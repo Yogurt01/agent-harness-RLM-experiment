@@ -1,0 +1,804 @@
+# RLM feasibility run — log
+
+Labels: [obs] observed in this session · [doc] from docs · [paper] arXiv 2512.24601v3 · [assump] estimate.
+
+## Versions
+| Item | Value |
+|---|---|
+| Repo | https://github.com/alexzhang13/rlm @ `d04208afbad29ca675ab13478c40ee8bebc84bfe` (2026-09-24), unmodified, cloned at `rlm-repro/rlm` [obs] |
+| rlms | 0.1.3 (pyproject) [obs] |
+| Local CPU env | Python 3.12.3, uv 0.12.5, `rlm-repro/.venv` [obs] |
+| Kaggle CLI | 2.2.4, user `bnnguynhu`, auth `ACCESS_TOKEN` (token file present, 600) [obs] |
+| Quota before run | GPU 0.00/30.00 h, TPU 0.00/20.00 h, resets 2026-10-24T00:00Z [obs, 2026-10-19] |
+| Kaggle server env (vLLM) | `vllm==0.8.5.post1`, torch 2.6.0, transformers 4.51.3, openai 1.79.0 (lock resolved with `--exclude-newer 2025-06-01`), Python 3.12 — `kernel/vllm-lock.txt` |
+| Kaggle client env (rlms) | rlms @ pinned commit, openai 3.35.1, pyarrow 26.0.0 — `kernel/rlm-lock.txt` |
+| Runner | `kernel/run_rlm.py` (sha256 prefix `b08bfa859338dffa`), locks embedded |
+
+## Phase 2 decisions (approved 2026-10-19)
+- Model: `Qwen/Qwen3-8B`, fp16, TP=2 on T4×2, `--max-model-len 32768`, non-thinking (`enable_thinking: false`), temp 0.7 / top_p 0.8 / top_k 20. Fallback `Qwen/Qwen3-4B-Instruct-2507` (same session) if load fails or the sanity prompt (17+25) returns garbage.
+- Depth 1 = library `max_depth=1` with default prompt (`RLM_SYSTEM_PROMPT` + `ORCHESTRATOR_ADDENDUM`).
+- Depth 0 = paper App. C(2) prompt adapted to the `answer` dict protocol, `orchestrator=False`, and `LocalREPL._llm_query`/`_llm_query_batched` replaced at runtime **inside the runner** by a stub that returns an error string and records the attempt. No library file edited.
+- Both depths: `max_iterations=12`, `max_timeout=900 s`/task, root `max_tokens=2048`, sub `max_tokens=1024`, client timeout 600 s, `environment="local"`.
+- 20,000-char REPL truncation (`rlm/utils/parsing.py:26`) NOT patched; per task we log blocks whose formatted output exceeds 20,000 chars (`blocks_over_trunc`, `iters_with_trunc`, `max_block_output_chars`).
+- Tasks: (a) README quickstart needle (examples/quickstart.py, seed 0, 6,050,175 chars); (b) OOLONG-synth validation `trec_coarse`, `context_len=16384` (all 50 such rows are in shard `validation-00003`, 773 KB [obs]); 5 tasks stratified by answer type with seed 42: 14000046 (COMPARISON), 14000025 (COMPARISON), 14000016 (NUMERIC), 14000061 (LABEL), 14000059 (USER). Scored with a copy of the repo's `_synth_score` (training/environments/oolong/oolong/env.py:39-73).
+- Run order: per task depth 0 then depth 1 (pairs stay complete if the budget runs out). Push cap `--timeout 14400`; max 3 pushes without asking.
+
+### Deviations from the Phase 1 plan
+- `kaggle kernels push` uploads only `code_file` [obs: kaggle/api/kaggle_api_extended.py, request.text = script_body], so the depth-0 prompt and scorer live inside `run_rlm.py` instead of separate files.
+- vLLM and rlms run in two separate venvs: resolving them together pulled transformers 5.x next to vLLM 0.8.5 [obs], which vLLM 0.8.5 predates.
+- vLLM 0.8.5 chosen because Qwen3 needs ≥0.8.5 [doc: Qwen3 model card] and that line still has the V0 engine for compute capability < 8.0 (T4 = 7.5) [assump, see risks]. Request fields used by the library (`max_completion_tokens`, `top_k`, `chat_template_kwargs`) exist in its `ChatCompletionRequest` [obs: vllm v0.8.5.post1 protocol.py:246,271,334].
+- Known leak at depth 0: the library's metadata user message always says "Each sub-LLM call can handle roughly ~100k tokens at once." (`rlm/utils/prompts.py:235`); not changeable without editing the library.
+
+## Free CPU checks (2026-10-19) [obs]
+- `uv pip install ./rlm pytest pytest-asyncio ipython jupyter_client ipykernel dill` into `.venv` (Python 3.12.3).
+- `env -i PATH=$PATH HOME=$HOME .venv/bin/python -m pytest -q -p no:cacheprovider --ignore=tests/test_docker_repl_persistent.py --ignore=tests/test_docker_repl_robustness.py` (run in `rlm/`): **354 passed, 7 skipped in 79.8 s** (skips = tests needing OPENROUTER/GEMINI keys; Docker tests excluded to avoid image pulls). No API keys in env, no `.env` file. Clone still clean (`git status` empty).
+- Dry run of the worker against `tools/mock_openai.py` (scripted model, no GPU): 4 runs (needle + 1 OOLONG × depth 0/1) all `ok`; depth 0 `llm_query` blocked and recorded (`subcalls_blocked=1`), depth 1 sub-call passed through (`logged_subcalls=1`); a 30K-char print counted as 1 truncation hit; request params reached the server as `max_completion_tokens` 2048/1024, `top_k` 20, `chat_template_kwargs.enable_thinking=false`.
+
+## Time estimate vs. actual
+| Stage | Est. low / typical / high | Actual |
+|---|---|---|
+| Queue + boot | 1 / 3 / 5 min | |
+| Install (2 venvs) | 3 / 6 / 12 min | |
+| Model download (16.4 GB) | 3 / 6 / 15 min | |
+| vLLM load + warmup | 2 / 4 / 8 min | |
+| Data (OOLONG shard, 773 KB) | <1 min (was 1 / 3 / 10 before shard lookup) | |
+| Needle d0 + d1 | 5 / 10 / 25 min | |
+| OOLONG d0 ×5 | 10 / 20 / 50 min | |
+| OOLONG d1 ×5 | 15 / 40 / 75 min | |
+| **Total GPU session** | **~0.7 / 1.5–2 / 3.5–4 h** | **14.1 min, 0.24 GPU-h** (per-stage actuals under "Run 1") |
+
+## Kaggle runs
+| # | Time (local) | Command | Version / link | Outcome | GPU h |
+|---|---|---|---|---|---|
+| 1 | 2026-10-19 11:25:33 +07 | `kaggle kernels push -p kernel --accelerator NvidiaTeslaT4 --timeout 14400` | v1, https://www.kaggle.com/code/bnnguynhu/rlm-feasibility | COMPLETE at ~11:40; all 12 runs executed, 11 `ok`, 1 `BadRequestError` (needle d0) | 0.24 (quota 0.00 → 0.24 h) |
+
+Status polling: `kaggle kernels status bnnguynhu/rlm-feasibility` every 60 s; logs: `kaggle kernels logs bnnguynhu/rlm-feasibility > outputs/v1_kernel.log`; outputs: `kaggle kernels output bnnguynhu/rlm-feasibility -p outputs/v1 -o -q` (224 MB, mostly trajectories). Analysis: `.venv/bin/python -I compare.py outputs/v1 --digest outputs/v1/digest.md`.
+
+### Run 1 environment [obs, outputs/v1/env.json, vllm_qwen3-8b.log]
+- Kaggle image Python 3.13.15 (system); both venvs Python 3.12 via uv. GPUs: 2 × Tesla T4. Disk free in /kaggle/temp: 1148.8 GB.
+- Served model: `qwen3-8b` (no fallback needed); sanity reply "42".
+- vLLM 0.8.5.post1: "Compute Capability < 8.0 is not supported by the V1 Engine. Falling back to V0", XFormers attention (no FlashAttention-2 on Turing), bf16 cast to fp16, weights 7.64 GiB/GPU, KV cache 2.96 GiB/GPU, "Maximum concurrency for 32768 tokens per request: 1.32x".
+- Throughput (vLLM metrics, 93 samples): generation median 17.4 tok/s (max 25.9), prompt up to 1328 tok/s. 111 chat requests, one HTTP 400.
+
+### Actual stage times [obs, timings.json]
+| Stage | Estimate (typical) | Actual |
+|---|---|---|
+| Queue + boot | 3 min | ~0.1 min (push 11:25:33 → first log line 04:25:39 UTC) |
+| Install (2 venvs) | 6 min | 62.4 s |
+| Model download | 6 min | 70.5 s |
+| vLLM load + warmup | 4 min | 160.0 s |
+| Sanity | — | 1.1 s |
+| Needle d0 + d1 | 10 min | 97.4 + 63.7 s |
+| OOLONG d0 ×5 | 20 min | 180.2 s (10–79 s each) |
+| OOLONG d1 ×5 | 40 min | 206.1 s (7–72 s each) |
+| **Total** | **1.5–2 h (range 0.7–4 h)** | **848.6 s = 14.1 min; quota charged 0.24 GPU-h** |
+
+Why faster than estimated (hypothesis): runs were short (3–13 iterations, few output tokens, 7–97 s/run) because the model either answered quickly or looped cheaply; sub-call prompts were tiny (≤281 chars); uv installs and HF downloads were fast.
+
+### Run 1 results [obs, results.jsonl / digest.md]
+| Run | Status | Score | Iters | Ended by | Sub-calls attempted / blocked | Trunc. blocks (>20K) | Max block out | Secs |
+|---|---|---|---|---|---|---|---|---|
+| needle_d0 | BadRequestError (context 33,563+2,048 > 32,768 tok) | 0 | 6 | — | 0/0 | 0 | 10,104 | 97.4 |
+| needle_d1 | ok | 0 | 12+1 | default_answer | 9/0 | 0 | 1,060 | 63.7 |
+| oolong_14000046_d0 (COMPARISON) | ok | 0 | 3 | answer_ready | 0/0 | 0 | 1,060 | 12.5 |
+| oolong_14000046_d1 | ok | 0 | 12+1 | default_answer | 5/0 (+1 TypeError call) | 0 | 2,129 | 72.4 |
+| oolong_14000025_d0 (COMPARISON) | ok | 0 | 8 | answer_ready | 0/0 | 0 | 1,094 | 64.1 |
+| oolong_14000025_d1 | ok | 0 | 12 | answer_ready | 0/0 | 0 | 1,060 | 49.6 |
+| oolong_14000016_d0 (NUMERIC, gold 64) | ok | ~0 (answered 14) | 4 | answer_ready | 0/0 | 0 | 1,111 | 10.0 |
+| oolong_14000016_d1 | ok | ~0 (answered 0) | 3 | answer_ready | 0/0 | 0 | 1,060 | 7.0 |
+| oolong_14000061_d0 (LABEL) | ok | 1 (guess, see notes) | 9 | answer_ready | 0/0 | 0 | 10,060 | 78.6 |
+| oolong_14000061_d1 | ok | 1 | 6 | answer_ready | 1/0 | 0 | 1,060 | 26.5 |
+| oolong_14000059_d0 (USER) | ok | 1 | 4 | answer_ready | 0/0 | 0 | 2,911 | 15.0 |
+| oolong_14000059_d1 | ok | 1 (via default-answer text) | 12+1 | default_answer | 0/0 | 0 | 1,571 | 50.6 |
+
+OOLONG (5 tasks, 16K tokens): depth 0 = 40.0, depth 1 = 40.0. Needle: 0/1 at both depths.
+
+### Trajectory notes [obs unless marked]
+- Truncation limit never hit (0 blocks over 20,000 chars in all 12 runs; max 10,104).
+- Depth 0 never tried `llm_query` (0 blocked calls).
+- No run used the `re` module; probing used `print(context[:N])`, `splitlines`, `count`, `split`.
+- Depth 1 sub-calls: 15 successful calls in 3 runs; 14 of 15 prompts carried no context slice (77–281 chars, e.g. "Search for the line containing 'SECRET_NUMBER=' in the context…"), and the sub-model replied "please provide the text". The one useful sub-call (14000061) classified the single relevant question as "entity".
+- Model passed `model="gpt-4o"` to `llm_query`; the handler fell back to the default client.
+- One call `llm_query(..., context=context)` raised TypeError. The original `_llm_query(prompt, model=None)` would also reject the kwarg; the message names the runner's wrapper.
+- OOLONG trec_coarse contexts contain no labels. In 4/5 tasks the root searched for "Label:"/"label:" strings that do not exist instead of classifying questions (semantically, e.g. via sub-calls).
+- 14000061_d0: after finding no labels, the root submitted "Label: entity" with no evidence → scored correct by guess.
+- needle_d0: printed 10K-char slices in 6 consecutive turns until the root history overflowed 32K tokens. needle_d1: the final string search matched the instruction line "SECRET_NUMBER=<digits>" first and stopped.
+- Default-answer endings: 3/6 at depth 1, 0/6 at depth 0; in two of them the returned "answer" is an unexecuted ```repl``` block.
+- Library usage accounting: with `sub_sampling_args` the sub-call client is a mirror with the same model name, and `LMHandler.get_usage_summary()` (lm_handler.py:237-251) merges by model name, so root-model tokens are dropped whenever sub-calls occur (e.g. needle_d1 reports 9 calls). Per-run token totals at depth 1 are not reliable.
+
+## Run v2 — OOLONG 20 tasks (approved 2026-10-19)
+
+### Changes vs. v1 (everything else identical: Qwen3-8B fp16 TP=2 on T4×2, vLLM 0.8.5.post1, rlms @ d04208a unmodified, max_iterations=12, root/sub max_tokens 2048/1024, 900 s per-task timeout, temp 0.7/top_p 0.8/top_k 20, non-thinking)
+- Tasks: OOLONG-synth validation trec_coarse @ 16,384 tokens, 20 tasks = v1's 5 (14000046, 14000025, 14000016, 14000061, 14000059) + 15 drawn with `random.Random(42).sample` from the other 45 (sorted by id): 14000055, 14000020, 14000013, 14000031, 14000029, 14000028, 14000021, 14000019, 14000049, 14000018, 14000041, 14000014, 14000057, 14000050, 14000052. Mix: 11 COMPARISON (3-way choice), 7 NUMERIC, 1 LABEL, 1 USER. Needle task dropped.
+- Kaggle cap `--timeout 7200` (2 h); `KAGGLE_BUDGET_S = 7200` so the worker skips runs that cannot finish before the cap (rows written as `skipped_budget`). Results are still appended to results.jsonl after every run.
+- Runner records the prompt text of blocked depth-0 sub-calls (needed for the "contains input" metric). Runner sha256 prefix `4800f23aa1583daf`.
+- No setting changed to avoid a crash: the only crash in v1 was the needle task (context overflow), which is not in v2.
+
+### Metric definitions (compare.py, post-hoc, identical for v1 and v2)
+- ran out of turns: last logged iteration is `_default_answer` (no code, answer never submitted).
+- sub-call "contains input text": the prompt contains at least one question text (≥15 chars, the part after `|| Instance:`) from that task's context.
+- "Label:" search: a code block uses a string literal starting with `label` as a search target (`'Label:' in line`, `.split/.find/.count('label…')`, `re.*('label…')`). Same for `answer` (contexts contain neither).
+- 20K limit: formatted REPL output of a block > 20,000 chars (measured in the runner with the library's `format_execution_result`).
+- context overflow: vLLM 400 "maximum context length".
+- tokens: Qwen3-8B `tokenizer.json`, counted over trajectory message contents (root input = all messages sent each turn; sub-calls = logged prompt/response); chat-template tokens not included.
+- v1 recomputed with these definitions: label search 4 runs (3 tasks: 14000025 d0+d1, 14000061 d0, 14000016 d1), "Answer:" search 2 runs (14000046 d0+d1), sub-calls with input 1/15. Earlier note "4/5 tasks searched Label:" was imprecise; corrected here.
+
+### Estimate (before push)
+| Stage | Basis | Low / typical / high |
+|---|---|---|
+| Setup (install + download + vLLM start) | v1 actual 4.9 min [obs] | 4 / 5 / 10 min |
+| 40 runs | v1 OOLONG mean 38.6 s/run [obs] × 40 | 20 / 30 / ~100 min (deadline-limited) |
+| **Total** | | **~25 / 35 / 120 min → 0.4 / 0.6 / 2.0 GPU-h** |
+
+### v2 Kaggle run
+| # | Time (local) | Command | Version / link | Outcome | GPU h |
+|---|---|---|---|---|---|
+| 2 | 2026-10-19 12:11:43 +07 | `kaggle kernels push -p kernel --accelerator NvidiaTeslaT4 --timeout 7200` | v2, https://www.kaggle.com/code/bnnguynhu/rlm-feasibility (version 2) | COMPLETE at ~13:25; 40/40 runs executed, none skipped; 38 `ok`, 2 `TimeoutExceededError` (depth 1) | 1.21 (quota 0.24 → 1.45 h) |
+
+Outputs: `kaggle kernels output bnnguynhu/rlm-feasibility -p outputs/v2 -o -q` (26 MB); logs in `outputs/v2_kernel.log`. Metrics: `.venv/bin/python -I compare.py outputs/v2 --shard <validation-00003 parquet> --tokenizer <Qwen3-8B tokenizer.json> --csv outputs/v2/metrics.csv` → per-run table in `outputs/v2/metrics.csv`.
+
+### v2 time [obs, timings.json, env.json]
+| Stage | Estimate (typical / high) | Actual |
+|---|---|---|
+| Install | — | 68.5 s |
+| Model download | — | 78.6 s |
+| vLLM start | — | 165.0 s |
+| Setup total | 5 / 10 min | 5.2 min |
+| 40 runs | 30 / ~100 min | 4022 s = 67.0 min (depth 0: 1234 s, depth 1: 2786 s) |
+| **Total** | **35 / 120 min → 0.6 / 2.0 GPU-h** | **4341 s = 72.4 min → 1.21 GPU-h** |
+
+Why above typical [obs]: two depth-1 runs took 904 s (14000055) and 1478 s (14000021) = 2382 s, 59% of worker time. 14000021 exceeded the 900 s per-task cap because `max_timeout` is only checked between iterations (rlm.py:363); one iteration ran 1143 s. Other slow turns were degenerate repetition up to the 2048-token output cap (e.g. 14000055_d1 turns of 84–119 s each, 14000052_d0 turns of 89–102 s). vLLM generation throughput median 23.7 tok/s (779 samples); no HTTP 400s.
+
+### v2 results (20 tasks, trec_coarse @16K) [obs]
+> **Note (2026-10-22):** depth-1 numbers and claims in this section are affected by the batched sub-call bug; see "Re-evaluation of depth-1 results" at the end of this log.
+| Metric | Depth 0 | Depth 1 |
+|---|---|---|
+| Tasks | 20 | 20 |
+| Mean score (scorer, ×100) | 25.0 | 30.0 |
+| Exact correct (score = 1) | 5/20 | 6/20 |
+| COMPARISON (11, 3-way) mean / exact | 27.3 / 3 | 36.4 / 4 |
+| NUMERIC (7) mean / exact | 0.0 / 0 | 0.0 / 0 |
+| LABEL (1) / USER (1) | 1 / 1 | 1 / 1 |
+| Paired per task | d1 > d0 on 5, d1 < d0 on 6, ties 9 | |
+| Ran out of turns (default answer) | 2 | 1 |
+| Timeouts (900 s cap) | 0 | 2 |
+| Runs with sub-calls | 0 (0 attempts, 0 blocked) | 2 |
+| Sub-calls attempted (runner instrumentation) | 0 | 777 |
+| Sub-calls completed and logged | 0 | 329 |
+| … of which prompt contained input text | — | 318 (317 in 14000021, 1 in 14000061) |
+| Runs searching a "Label:" string | 5 | 4 |
+| Runs searching "Label:" or "Answer:" | 7 | 6 |
+| Runs hitting the 20,000-char stdout limit | 0 | 0 |
+| Context overflows | 0 | 0 |
+| Tokens from trajectories: root in / root out | 395,399 / 24,109 | 326,252 / 26,170 |
+| Tokens from trajectories: sub in / sub out | 0 / 0 | 4,454 / 76,761 (logged calls only) |
+
+Same 5 tasks as v1: depth 0 40.0 (2/5) in both v1 and v2; depth 1 40.0 (2/5) in v1 → 60.0 (3/5) in v2. Only 14000025_d1 changed (0 → 1); temperature 0.7 sampling, so this is run-to-run variance [hyp].
+
+### v2 trajectory notes
+> **Note (2026-10-22):** depth-1 numbers and claims in this section are affected by the batched sub-call bug; see "Re-evaluation of depth-1 results" at the end of this log.
+- 14000021_d1 [obs]: the root extracted all 388 questions and called `llm_query_batched(questions)` (388 prompts). Every prompt hit the library's fixed 300 s socket timeout ("Error: Request failed: timed out", comms_utils.py:179). The next turn re-ran it as 39 sequential batches of 10 (1143 s); 328 calls completed. The prompts were the bare question text with **no classification instruction**, so the sub-model answered the questions; `count('numeric value')` = 0. So "contains input text" is not the same as "useful sub-call": 317/328 contained input, ~0 asked the right thing.
+- 14000061_d1 [obs]: the same single useful classification sub-call as in v1.
+- The other 18 depth-1 runs made no sub-calls [obs]. In v1, 3/6 depth-1 runs made sub-calls, 14/15 without input; in v2 the without-input pattern did not recur (11 of 329 logged prompts lacked input, all in 14000021) [obs].
+- Depth 0 never attempted `llm_query` (0 blocked) in v1 or v2 [obs].
+- NUMERIC tasks scored 0 at both depths [obs]. Of the 14 NUMERIC runs, 7 contain a literal `.count("…")` over the context, 4 use keyword heuristics on question words, 3 (all depth 1, answer 0) searched for a non-existent `label:` string, and 1 (14000021_d1) used sub-calls [obs, code-pattern scan; categories overlap]. None classified each question semantically with a correctly instructed sub-call [obs].
+
+## Run v3 — Qwen3-4B-Instruct-2507, same 20 tasks (approved 2026-10-19)
+
+### Changes vs. v2
+- Model: `Qwen/Qwen3-4B-Instruct-2507` only (architecture `Qwen3ForCausalLM`, bf16 weights cast to fp16, max_position_embeddings 262,144) [obs: HF config.json]. **No fallback**: if it fails, the run stops instead of silently serving Qwen3-8B. Runner sha256 prefix `f19dcd9dd23f4b11`; v2 runner saved as `outputs/v2/run_rlm_v2.py`.
+- Everything else identical to v2: TP=2 on T4×2, `--max-model-len 32768`, vLLM 0.8.5.post1, rlms @ d04208a unmodified, same 20 task ids and order, max_iterations=12, root/sub max_tokens 2048/1024, 900 s per-task timeout, temp 0.7 / top_p 0.8 / top_k 20 (= the model's own generation_config defaults [obs]), `chat_template_kwargs.enable_thinking=false` (the 2507 Instruct model has no thinking mode, so the flag should have no effect [hyp]), 2 h Kaggle cap.
+- Token counts for v3 use the 4B model's own `tokenizer.json`.
+
+### Estimate (before push)
+| Stage | Basis | Low / typical / high |
+|---|---|---|
+| Setup | v2 5.2 min [obs]; ~half the weights to download [assump] | 4 / 5 / 10 min |
+| 40 runs | v2 67 min [obs]; 4B decodes faster (~1.5–2× [assump]) but runs may loop or time out like v2 | 20 / 40 / ~105 min (deadline-limited) |
+| **Total** | | **~25 / 45 / 120 min → 0.4 / 0.75 / 2.0 GPU-h** |
+
+### v3 Kaggle run
+| # | Time (local) | Command | Version / link | Outcome | GPU h |
+|---|---|---|---|---|---|
+| 3 | 2026-10-19 22:55:30 +0700 | `kaggle kernels push -p kernel --accelerator NvidiaTeslaT4 --timeout 7200` | v3, https://www.kaggle.com/code/bnnguynhu/rlm-feasibility (version 3) | COMPLETE; queued ~3.5 h (kernel started 19:29 UTC = 02:29 +07), ran 19:29–20:24 UTC; 40/40 runs, 39 `ok`, 1 `TimeoutExceededError` (depth 1) | 0.92 (quota 1.45 → 2.37 h) |
+
+Outputs: `outputs/v3/` (logs `outputs/v3_kernel.log`), metrics `outputs/v3/metrics.csv` (tokens counted with the 4B model's tokenizer.json). The local status watcher only noticed completion at 08:31 +07 (≈5 h after the run ended) — not charged, no effect on results.
+
+### v3 time [obs]
+| Stage | Estimate (typical / high) | Actual |
+|---|---|---|
+| Queue | not estimated | ~3.5 h (not charged to quota) |
+| Install / download / vLLM start | — | 64.5 s / 28.3 s / 125.0 s |
+| Setup total | 5 / 10 min | 3.7 min |
+| 40 runs | 40 / ~105 min | 3112 s = 51.9 min (depth 0: 899 s, depth 1: 2210 s) |
+| **Total session** | **45 / 120 min → 0.75 / 2.0 GPU-h** | **3336 s = 55.6 min → 0.92 GPU-h** |
+
+vLLM: V0 engine, XFormers, generation median 39.2 tok/s (614 samples; 8B in v2: 23.7), no HTTP 400s [obs]. Longest run: 14000049_d1, 1010 s (593 sub-calls, timed out after the iteration in progress finished) [obs].
+
+### v3 results vs. v2 (same 20 tasks, same settings) [obs]
+> **Note (2026-10-22):** depth-1 numbers and claims in this section are affected by the batched sub-call bug; see "Re-evaluation of depth-1 results" at the end of this log.
+| Metric | 8B d0 (v2) | 8B d1 (v2) | 4B d0 (v3) | 4B d1 (v3) |
+|---|---|---|---|---|
+| Tasks | 20 | 20 | 20 | 20 |
+| Mean score (×100) | 25.0 | 30.0 | 25.0 | 29.5 |
+| Exact correct | 5/20 | 6/20 | 5/20 | 5/20 |
+| COMPARISON (11) mean / exact | 27.3 / 3 | 36.4 / 4 | 27.3 / 3 | 27.3 / 3 |
+| NUMERIC (7) mean (partial credit 0.75^|err|) | 0.0 | 0.0 | 0.1 | 12.8 |
+| LABEL / USER | 1 / 1 | 1 / 1 | 1 / 1 | 1 / 1 |
+| Paired d1 vs d0 (better / worse / tie) | — | 5 / 6 / 9 | — | 8 / 5 / 7 |
+| Ran out of turns | 2 | 1 | 1 | 1 |
+| Timeouts | 0 | 2 | 0 | 1 |
+| Runs with sub-calls | 0 | 2 | 0 | 9 |
+| Sub-calls attempted / completed & logged | 0 | 777 / 329 | 0 | 1612 / 1051 |
+| … logged prompts containing input text | — | 318 | — | 1028 |
+| Runs with "Label:" search | 5 | 4 | 3 | 1 |
+| Runs with "Label:" or "Answer:" search | 7 | 6 | 3 | 2 |
+| 20K stdout-limit hits / context overflows | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
+| Tokens root in / out | 395,399 / 24,109 | 326,252 / 26,170 | 176,385 / 31,987 | 360,897 / 42,065 |
+| Tokens sub in / out (logged calls) | 0 | 4,454 / 76,761 | 0 | 90,546 / 52,145 |
+
+Same 5 tasks as v1: 4B d0 40.0 (2/5), d1 42.7 (2/5).
+
+### v3 trajectory notes
+> **Note (2026-10-22):** depth-1 numbers and claims in this section are affected by the batched sub-call bug; see "Re-evaluation of depth-1 results" at the end of this log.
+- [obs, sampled 8 of 9 sub-calling runs] The 4B root usually wrote instructed classification sub-calls containing the question text (e.g. 14000057: 200/200 prompts "Classify the following question's answer into one of these categories: … Only return the category name"), unlike 8B in v2 (bare questions). Other forms: per-category yes/no prompts (14000020, 238 calls), whole-context prompts (14000013, 23.7K chars; 14000018, 39K chars → "147").
+- [obs] 14000029_d1: one sub-call asked to "Extract all lines … User ID 64959" without passing the context; the sub-model invented lines ("What is the capital of France?"). The run still scored 1.
+- [obs] 14000049_d1: 593 instructed sub-calls, but responses were verbose ("The correct category for the question … is …"), and the run timed out at 1010 s.
+- [obs] NUMERIC improved only as partial credit (14000018_d1 answered 64, score 0.75 = off by one); no NUMERIC task was exact at either depth or model.
+- [hyp] Per-question classification by a 4B sub-model is noisy, so aggregate counts stay off even when the decomposition is right; comparisons (3-way) stay near chance (27.3 vs ~33).
+
+## v4 plan — truncation-limit sweep, depth 0 (draft; superseded by the approved v4 below)
+- Patch (runner only): `truncation_limit(limit)` rebinds `rlm.core.rlm.format_iteration` to call the library's own `format_iteration(iteration, max_character_length=limit)`; the only call site is rlm.py:456 and the name is bound at import (rlm.py:27-30), so this is the value the root sees. Verified locally with the mock server: limit 2000 → model saw 2,035 chars ("REPL output:" header + first 2,000 chars + "... + [28156 chars...]"); 20000 → 20,035; per-request `seed` reached the server. Library clone unchanged.
+- Depth-0 prompt has no "~20K" (only the depth-1 prompt, prompts.py:138); leave unchanged.
+- Draft configs (task-major order): 20000:1, 20000:2, 2000:1, 2000:2, 5000:1, 5000:2 on the v3 model and 20 tasks, depth 0; cap 3 h. Runner sha256 prefix `4c7b75c040d5c15d`.
+- v3 depth-0 output sizes [obs]: 92 blocks, median 261 chars, p90 1,198, max 10,126; blocks over 2,000: 2 (2/20 runs); over 5,000: 1 (1/20 runs); over 500: 24 (9/20 runs).
+
+## Run v4 — truncation-limit sweep, depth 0 (approved 2026-10-21: option B + 500)
+
+### Setup (changes vs. v3)
+- Same model (Qwen3-4B-Instruct-2507, TP=2 on T4×2, fp16, max-model-len 32768), vLLM 0.8.5.post1, rlms @ d04208a unmodified, same 20 tasks, max_iterations=12, root max_tokens 2048, 900 s per-task timeout, temp 0.7 / top_p 0.8 / top_k 20, depth-0 prompt unchanged (it contains no number for the limit).
+- Depth 0 only. 8 configurations `limit:seed`: 20000:1, 20000:2, 500:1, 500:2, 2000:1, 2000:2, 5000:1, 5000:2 → 160 runs, task-major (each task runs all 8 configs before the next task), results appended after every run.
+- Truncation limit set by the runtime patch `truncation_limit()` in the runner (rebinds `rlm.core.rlm.format_iteration` to the library function with `max_character_length=limit`; tested locally, see v4 plan above). Per-request `seed` passed via sampling args (v1–v3 had no seed).
+- Kaggle cap `--timeout 10800` (3 h); runs that cannot finish before the cap are written as `skipped_budget`. Runner sha256 prefix `b3fc27182f04a9a5`.
+
+### Estimate (before push; basis v3 depth 0: 45 s/run, setup 3.7 min [obs])
+| | Low | Typical | High |
+|---|---|---|---|
+| 160 runs + setup | 100 min | 124 min | 180 min (cap) |
+| GPU-h | 1.7 | 2.1 | 3.0 |
+Queue time (v3: ~3.5 h) is not charged and not estimated.
+
+### Decision rule (fixed before the run, from the plan)
+- Primary outcome: exact-correct count /20 per configuration; per-task paired comparison. Mean score secondary.
+- Noise: the two seeded 20K runs (v3 depth 0 as a third, unseeded 20K reference): exact-count gap and number of tasks whose exact-correctness flips.
+- A limit L "changes results" only if all hold: (1) both L seeds lie outside the range of the 20K runs, on the same side; (2) |mean exact-count difference (L seeds vs 20K seeds)| ≥ max(2 × 20K seed-to-seed gap, 3 tasks = 15 points); (3) two-sided sign test over tasks whose seed-averaged exact-correctness differs, p < 0.05 (≤5 changed tasks: impossible; 6 → 6/6; 8 → 8/8; 10 → 9/10; 12 → 10/12).
+- If L cut output (≥1 truncated turn in either seed) in fewer than 3 tasks, L is "untested" regardless of scores.
+
+### v4 Kaggle run
+| # | Time (local) | Command | Version / link | Outcome | GPU h |
+|---|---|---|---|---|---|
+| 4 | 2026-10-21 15:23:01 +0700 | `kaggle kernels push -p kernel --accelerator NvidiaTeslaT4 --timeout 10800` | v4, https://www.kaggle.com/code/bnnguynhu/rlm-feasibility (version 4) | COMPLETE; no queue (kernel started 08:23 UTC = 15:23 +07), ran 08:23–10:30 UTC; 160/160 runs `ok`, none skipped | 2.12 (quota 2.37 → 4.49 h) |
+
+Outputs: `outputs/v4/` (94 MB; logs `outputs/v4_kernel.log`). Metrics: `compare.py … --csv outputs/v4/metrics.csv` (summary `outputs/v4/summary.txt`); decision rule: `.venv/bin/python -I tools/v4_decision.py outputs/v4/metrics.csv --v3 outputs/v3/metrics.csv` → `outputs/v4/decision.txt`. The local watcher was stopped when the previous Claude session ended; status/outputs fetched on 2026-10-22. Local `kernel/run_rlm.py` still has sha256 prefix `b3fc27182f04a9a5` (= pushed); `kaggle kernels pull …/4` returned 403, so the pushed source was not re-downloaded.
+
+### v4 time [obs]
+| Stage | Estimate (low / typical / high) | Actual |
+|---|---|---|
+| Queue | not estimated | none |
+| Install / download / vLLM start | — | 190.6 s / 34.3 s / 120.0 s |
+| 160 runs | — | 7273 s = 121.2 min (45.4 s/run; v3 depth 0: 45.0) |
+| **Session** | **100 / 124 / 180 min → 1.7 / 2.1 / 3.0 GPU-h** | **7624 s = 127.1 min → 2.12 GPU-h** |
+vLLM generation median 35.8 tok/s, no HTTP 400s.
+
+### v4 results (20 tasks, depth 0, Qwen3-4B-Instruct-2507) [obs]
+| limit | seed | exact | mean score | turns | ran out | timeouts | tasks cut | turns cut | chars printed/turn | 'Label:' runs | 'Answer:' runs |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 500 | 1 | 3/20 | 15.1 | 5.5 | 1 | 0 | 11 | 27 | 418 | 0 | 0 |
+| 500 | 2 | 3/20 | 16.2 | 5.7 | 1 | 0 | 8 | 17 | 314 | 0 | 0 |
+| 2000 | 1 | 3/20 | 15.0 | 4.7 | 1 | 0 | 0 | 0 | 340 | 0 | 0 |
+| 2000 | 2 | 5/20 | 25.2 | 5.1 | 1 | 0 | 2 | 3 | 358 | 1 | 0 |
+| 5000 | 1 | 3/20 | 15.0 | 4.7 | 1 | 0 | 0 | 0 | 340 | 0 | 0 |
+| 5000 | 2 | 4/20 | 20.2 | 4.7 | 0 | 0 | 0 | 0 | 340 | 0 | 0 |
+| 20000 | 1 | 3/20 | 15.0 | 4.7 | 1 | 0 | 0 | 0 | 340 | 0 | 0 |
+| 20000 | 2 | 4/20 | 20.2 | 4.7 | 0 | 0 | 0 | 0 | 340 | 0 | 0 |
+v3 depth 0 (unseeded, other session), same tasks: 5/20; 3 runs with "Label:" search.
+
+### Decision rule outcome [obs, tools/v4_decision.py]
+- Noise: 20K seed 1 vs seed 2 = 3 vs 4 exact (gap 1); 5 tasks flip (14000029, 14000031, 14000041, 14000049, 14000061). Criterion-2 threshold = max(2×1, 3) = 3 tasks.
+- 500: tasks cut 14 (either seed). Exact 3 and 3 vs 20K range [3,4] → C1 false; |diff| 0.5 < 3 → C2 false; seed-averaged per task up 2 / down 3, sign test p = 1.0 → C3 false. **Verdict: no change detected (within noise).**
+- 2000: tasks cut 2 (14000018, 14000049; seed 2 only). **Verdict: untested (<3 tasks cut).**
+- 5000: tasks cut 0. **Verdict: untested.**
+
+### Supplementary observations (not part of the pre-registered rule)
+- With a per-request seed the runs were deterministic [obs]: every run with no truncated turn is identical (all root responses) to the same-seed 20K run (2000:1, 5000:1, 5000:2 identical to their 20K run on 20/20 tasks; 2000:2 on 18/20; 500 on 9/20 and 12/20). Every diverging run diverges on the turn right after its first truncated turn. So within a seed, differences are caused by the limit alone.
+- Same-seed paired effect of 500 [obs]: seed 1 — 11 runs diverged, exact gained 2 (14000029, 14000046), lost 2 (14000041, 14000049); seed 2 — 8 diverged, exact gained 0, lost 1 (14000059). Net −1 exact over 40 paired runs. Truncated runs took more turns: 6.1 → 7.6 (seed 1), 4.8 → 7.3 (seed 2).
+- 2000 seed 2 [obs]: 2 runs cut; 14000049 went 0 → 1 (the one run with a "Label:" search), 14000018 numeric partial credit only.
+- "Label:"/"Answer:" search [obs]: 0 runs in 7 of 8 configs (1 in 2000:2), vs 3 runs in v3's unseeded depth-0 run. The seeded 20K runs show 0, so the drop from v3 is sampling variation, not the limit [hyp].
+- Printed characters per turn stayed similar at 500 (314–418) vs 20K (340) [obs]: the model was not told the limit and did not print less [hyp: it does not adapt within 12 turns].
+
+## v4 review and corrections (2026-10-22; no new runs, existing outputs only)
+
+### 1. Score-reading bug
+- Where [obs]: only in an inline Python command run in the chat session on 2026-10-22 (the "within-seed paired outcome changes" check), never saved to a file. It read scores from `outputs/v4/metrics.csv` as strings and cut them to 4 characters before testing exactness: `ch=[(t[7:], m[(t,20000,s)]['score'][:4], m[(t,l,s)]['score'][:4]) ...]`, then `float(a)==1`. A partial score such as `1.0090689833159348e-08` became `"1.00"` and was counted as fully correct.
+- Effect [obs]: that command reported "limit 500 seed 1: lost 3"; the real value is 2 (14000016 was counted as a 20K-correct task). This number had been written into the first version of the supplementary bullet and was corrected before the chat report.
+- Not affected [obs]: `compare.py` and `tools/v4_decision.py` test `float(score) == 1.0` on full values; no saved script slices score strings (grep). An earlier display-only slice (`score[:5]`) in the v1-vs-v2 check did not affect the claim: recomputed from results.jsonl, the only exactness change between v1 and v2 on shared runs is 14000025_d1.
+- Recomputed from exact floats in `outputs/v4/results.jsonl` [obs]: fully-correct counts 500: 3, 3; 2000: 3, 5; 5000: 3, 4; 20000: 3, 4 (seeds 1, 2). Same-seed vs 20K: 500 s1 gained 14000029, 14000046 / lost 14000041, 14000049; 500 s2 gained none / lost 14000059; 2000 s2 gained 14000049 / lost none; all others none. Vs both 20K runs: 500 s1 gained 14000046; 500 s2 lost 14000059; others none. Seed-averaged sign tests: 500 up 2 / down 3, p = 1.000; 2000 up 1 / down 0, p = 1.000; 5000 none, p = 1.000. **No number in the main table, the decision-rule section or the flips changes.**
+
+### 2. Corrected conclusion (replaces the chat wording "the read budget doesn't matter at this input size")
+- Under the pre-registered rule: **no effect detected at 500; 2000 and 5000 untested** (they cut output in 2 and 0 tasks). [obs]
+- 500 characters per block is far below realistic settings (library default 20,000) and was included only because 2K/5K were expected to cut almost nothing at 16K tokens. [obs/design]
+- With 20 tasks the rule can only detect effects of about 15–20 points or more (criterion 2 needs ≥3 tasks = 15 points; the sign test needs ≥6 changed tasks all in one direction). Smaller effects would not be detected; this is not evidence of no effect. [hyp, from the rule's arithmetic]
+
+### 3. Noise with v3 as a third 20K reference
+- 20K references [obs]: seed 1 = 3/20, seed 2 = 4/20, v3 depth 0 = 5/20 (**unseeded**, different session, same model/tasks/settings). Range 3–5. Task flips: s1 vs s2 = 5; s1 vs v3 = 4 (14000014, 14000049, 14000052, 14000061); s2 vs v3 = 5 (14000014, 14000029, 14000031, 14000041, 14000052).
+- Re-check [obs]: max gap 2 → criterion-2 threshold max(2×2, 3) = 4 tasks. 500 (3, 3), 2000 (3, 5), 5000 (3, 4) all lie inside 3–5 → C1 false; |diff vs 3-reference mean 4.0| = 1.0, 0.0, 0.5 < 4 → C2 false. Verdicts unchanged: 500 no change detected; 2000 and 5000 untested. Vs all three references: 500 s1 gains 14000046, 500 s2 loses 14000059.
+- "Label:"/"Answer:" search varies with sampling [obs]: the same 4B depth-0 configuration gave 3 runs (v3, unseeded) and 0 and 0 (v4 seeded 20K runs). Implication for 8B vs 4B (v2 vs v3): "Label:" runs 5 vs 3 (depth 0) and 4 vs 1 (depth 1); "Label:" or "Answer:" 7 vs 3 and 6 vs 2. These are single runs per model/depth, and the differences (2–4 runs) are about the size of the 0–3 spread seen on one configuration, so they **cannot be attributed to the model** [hyp]. The earlier chat statement that this search "mostly disappeared" with 4B is withdrawn.
+
+### 4. Files reported as "changed on disk" and kernel-code check
+- Files [obs]: `compare.py` and `kernel/run_rlm.py`. They were changed by Claude (this session's previous turn), via Python edit scripts run through Bash; the editor's file tracker does not see those writes, so it flagged them after the session restart. Evidence: mtimes 2026-10-21 15:19:04 +07 (compare.py, the limit/seed grouping edit) and 15:22:33 +07 (run_rlm.py, setting the 8 configs), both before the push at 15:23:01; no later writes.
+- Kernel code [obs]: `kaggle kernels pull bnnguynhu/rlm-feasibility/4` returned 403, but `kaggle kernels pull bnnguynhu/rlm-feasibility` (latest version, no version suffix) worked on 2026-10-22. The downloaded `rlm-feasibility.py` has sha256 prefix `b3fc27182f04a9a5`, identical to local `kernel/run_rlm.py` and to the hash recorded in LOG.md before the push. The kernel's `lastRunTime` (2026-10-21 08:23:05 UTC) matches v4's `env.json` start (08:23:08 UTC), so the latest version is v4. Behaviour also matches: 8 configs in the coded order, task-major, `trunc_limit`/`seed`/`turn_outputs` fields present.
+
+### 5. Gap 1: this experiment vs. the Zhang vs. Alizadeh question
+Interpretation used here (check it): gap 1 = does recursion (depth 1 vs depth 0, "no sub-calls") help, and how does that depend on input length relative to the model's window. Zhang et al. (arXiv 2512.24601v3, Table 1) report depth 1 ≥ depth 0 on OOLONG for both GPT-5 (56.0 vs 36.0) and Qwen3-Coder-480B (48.0 vs 43.5). Alizadeh et al. (arXiv 2603.15653v1, Table 1, their replication marked †) report RLM vs RLM (no sub-calls) on OOLONG 131K of 45.7 vs 39.1 (Qwen3-Coder-480B) and 53.0 vs 50.5 (GPT-5), say recursion "is not the primary driver", that its effect is inconsistent across backbones (hurts GPT-5 on CodeQA/BrowseComp+), and that for contexts within the model's window RLM often underperforms the base model. [paper; read from the PDFs]
+
+| Aspect | This project (v2–v4) | Zhang et al. | Alizadeh et al. |
+|---|---|---|---|
+| Model | Qwen3-8B (non-thinking) and Qwen3-4B-Instruct-2507; same model for sub-calls; fp16 on T4×2, vLLM 0.8.5 | GPT-5 (medium reasoning) root + GPT-5-mini sub-calls; Qwen3-Coder-480B-A35B; RLM-Qwen3-8B (Fig. 3a) | Same two backbones as Zhang (GPT-5 + GPT-5-mini; Qwen3-Coder-480B) |
+| Input length | 16K tokens only | OOLONG 131K (50 tasks); CodeQA 23K–4.2M; BrowseComp+ 6–11M | Same main tasks; plus OOLONG trec_coarse 1K–4M (≈650 tasks, 50 per length) and full LongBench-v2 |
+| Window regime | 16K is well inside both models' windows (Alizadeh's "<131K" regime) | 131K and beyond | Both, reported separately (<131K vs ≥131K) |
+| Depth | depth 0 (paper-style no-sub-call prompt + runtime-blocked `llm_query`) vs depth 1 (library prompt); v4 depth 0 only | depths 0–3 | depth 1 vs no sub-calls (+ SRLM variants) |
+| Tasks | OOLONG trec_coarse validation, 20 tasks (11 comparison, 7 numeric, 1 label, 1 user) | OOLONG, OOLONG-Pairs, BrowseComp+, CodeQA | Same + full OOLONG sweep + full LongBench-v2 |
+| Base-model baseline | not run | yes | yes |
+| Implementation | rlms library @ d04208a (2026-09), max 12 iterations, 20K-char stdout cap | original implementation (Algorithm 1; stdout "metadata") | RLM replication, max 30 steps, 600 s per step |
+| Scoring | repo rule-based `_synth_score` | "following the original paper" | GPT-5-mini judge |
+| Repetitions | 1 run per config (v2/v3); 2 seeds (v4, depth 0) | single numbers, no seeds reported | no seeds/variance reported (none found in the text) |
+
+### Options for the next step (not run; costs are estimates from observed per-run times: 4B depth 0 ≈ 45 s/run, depth 1 ≈ 110 s/run; 8B depth 0 ≈ 62 s, depth 1 ≈ 139 s; setup ≈ 4–6 min)
+| Option | What it tests | Runs | Time / GPU-h (estimate) |
+|---|---|---|---|
+| A. Verification-only kernel (no tasks): start the 4B server at `--max-model-len` 65536 and 131072, record KV/activation memory, time one long prefill | Whether longer inputs are feasible (prerequisite for C and D) | 0 tasks | 10–20 min / 0.2–0.35 |
+| B. Base model (no RLM) on the same 20 tasks at 16K, 4B | Alizadeh's within-window claim (RLM vs base) at the size already run | 20 single calls | 5–10 min + setup / ~0.2 |
+| C. Depth 0 vs depth 1, 4B, same 20 tasks at 16K, 2 more seeds | Whether the d1–d0 gap (v3: 25.0 vs 29.5) exceeds seed noise | 80 | ~105 min / ~1.8 |
+| D. Length sweep, 4B, depth 0 and 1, OOLONG trec_coarse at 32K / 64K / 131K, 20 tasks each, 1 seed | Length dependence of d1–d0 (the core of gap 1), RLM path only | 120 | ~4–8 h / 4–8 (per-run time at long lengths unknown; split over several pushes) |
+| E. D plus base model at 32K/64K | Base vs RLM across lengths | +40 | +0.3–1 h; 131K base likely infeasible (see below) |
+
+What must be verified first for longer inputs [obs from logs unless marked]:
+- 4B on T4×2 at `--max-model-len 32768`: weights 3.87 GiB/GPU, activation peak 1.68 GiB/GPU, **KV cache 7.44 GiB/GPU**.
+- KV per token (config: 36 layers, 8 KV heads, head_dim 128, fp16) = 144 KiB total = 72 KiB per GPU at TP=2 [computed]. 7.44 GiB/GPU ≈ 108K tokens of cache in total [computed]. A single 131K-token sequence needs 9.0 GiB/GPU [computed] → **a base-model call at 131K does not fit**; 64K needs 4.5 GiB/GPU and plausibly fits [hyp]. The activation peak is profiled at `max_num_batched_tokens = max_model_len` on the V0 engine (no chunked prefill by default), so it will grow with a larger max length [hyp, needs option A].
+- The RLM path does not put the input in the root context (it lives in the REPL), so RLM at 131K can run with a 32K window as long as sub-call prompts stay under it; the library's prompt suggests ~100K-character chunks (~25K tokens) [obs: prompts.py:131, 235].
+- OOLONG shards for long lengths are large (validation shards 5/6/8 are 380–790 MB) [obs: HF file list]; download time to check.
+- The fixed 300 s socket timeout for sub-calls (comms_utils.py:179) and the per-turn overrun of `max_timeout` (v2: 1478 s on a 900 s cap) will matter more with more sub-calls at long lengths [obs].
+
+## Gap 1 (corrected) and gap 3 review (2026-10-22; local analysis only, no runs)
+
+### Gap 1 — corrected definition
+Gap 1 = the root model's per-turn read budget at depth 0 (stdout truncation length, iteration cap, depth-0 prompt) as a hidden variable that could change the measured recursion effect (depth 1 − depth 0). It is **not** about input length or whether depth 1 beats depth 0. The Step-5 table in the previous section (model / input length / tasks) answered a different question; it is superseded by the tables below.
+
+### Library defaults at each paper date [obs: `git` in rlm-repro/rlm, full history, 143 commits; arXiv submission history]
+Commit used = last commit before the arXiv timestamp.
+| Date (arXiv) | Commit | `max_iterations` default | `max_character_length` (stdout cut) | Truncation text in the default system prompt | Per-turn user message | Depth-0 (no sub-call) prompt in library |
+|---|---|---|---|---|---|---|
+| Zhang v1, 2025-12-31 03:43 UTC | 6f54d98 (2025-12-27) | 30 (`rlm/core/rlm.py:48`) | 20000 (`rlm/utils/parsing.py:47`); head kept + "... + [N chars...]"; code also echoed back each turn | "You will only be able to see truncated outputs from the REPL environment…" (no number) | "Think step-by-step … Your next action:" (no turn count) | none |
+| Zhang v2, 2026-01-28 18:59 UTC | b052ed1 (2026-01-26) | 30 | 20000 | same, no number | same | none |
+| Alizadeh v1, 2026-03-07 01:18 UTC | 2e5764b (2026-03-02) | 30 (`rlm.py:58`) | 20000 (`parsing.py:74`) | same, no number | same | none |
+| Zhang v3, 2026-05-11 15:26 UTC | 03a1774 (2026-04-27) | 30 | 20000 | same, no number | same | none |
+| This project, d04208a (2026-09-24) | — | 30 (`rlm.py:57`) | 20000 (`parsing.py:26`) | active prompt says "REPL outputs over ~20K characters are truncated" (`prompts.py:138`) | "Turn i/max:" (shows the cap) | none |
+- Both defaults were set on 2025-12-26 (243b2f7 for `max_iterations=30`, e427eb6 for `max_character_length=20000`) and never changed (`git log -G`). The single call site always uses the default. Tags: v1.0.0 2026-01-12 … v0.1.3 2026-06-25; PyPI `rlms` 0.0.1a1 2026-01-18 … 0.1.3 2026-06-26.
+- The "~20K" sentence, the short system prompt + `ORCHESTRATOR_ADDENDUM`, and the "Turn i/max" user message were all introduced in de762b9 (2026-05-24), **after** all three paper dates. So at every paper date the model was not told the number, nor the turn cap.
+- Alizadeh et al.'s "maximum of 30 program interaction steps" (and 600 s per step) equals the library's `max_iterations` default at their date (30 since 2025-12-26) [obs]. Whether they used the library or this default is not stated [not verified].
+
+### What the papers state [paper]
+- Zhang et al. v3 §2: "Only (constant-size) metadata about stdout, like a short prefix and length, is appended to M's history"; footnote: "if we trim each turn to c tokens …"; end of §2: printed output "is truncated to prevent overflowing the context too quickly". No number for the truncation length; no iteration cap stated for Table 1 (the only cap given is 20 iterations for MRCRv2 training, App. A). App. C prompts say "You will only be able to see truncated outputs" (no number); the depth-0 prompt is App. C (2) (also present in v1). Code link: github.com/alexzhang13/rlm (v3 abstract). App. C.3 says the LongCoT harness "was forked from the original implementation used for evaluating Table 1" — so Table 1 used "the original implementation"; whether that equals a specific commit of the public library is not stated.
+- Alizadeh et al. v1 §3.3: 30 steps, 600 s per step, 260K max generation tokens (Qwen3-Coder), original RLM prompt "as in [75]" with a confidence suffix; "no sub-calls variant that disables this self-query procedure" without giving its prompt. No truncation length stated. No RLM code source/commit stated (the only "official open-source code" footnote refers to OOLONG).
+- **Not verified:** which code version / commit either paper used; Zhang's Table-1 iteration cap and truncation length; whether Zhang's "constant-size metadata" means a different truncation than the public library's 20,000-char head; Alizadeh's no-sub-call prompt and truncation.
+
+### This project vs. the dispute, on the gap-1 knobs
+| Knob | This project | Zhang et al. | Alizadeh et al. | Library default at their dates |
+|---|---|---|---|---|
+| Stdout read budget per turn | 20,000 chars (v1–v3, library default, unpatched); v4: 500/2,000/5,000/20,000 at depth 0 only | "constant-size metadata (short prefix + length)"; no number | not stated | 20,000 chars head + "[N chars...]"; code echoed |
+| Iteration cap | 12 (runner), shown to the model as "Turn i/12" | not stated for Table 1 | 30 steps, 600 s/step | 30, not shown to the model |
+| Depth-0 prompt | paper App. C(2) adapted to the `answer` dict + runtime-blocked `llm_query`; metadata message still mentions sub-LLMs | App. C(2) | not given ("disables" sub-calls) | none in library |
+| Depth-1 prompt | 2026-09 library prompt (short + orchestrator addendum, "~20K" sentence) | App. C(1a)/(1d) | original prompt "as in [75]" + confidence suffix | the older long prompt (no number) |
+| Measured d1 − d0 | v2 (8B) +5.0, v3 (4B) +4.5 points on 20 tasks @16K, within noise | GPT-5 OOLONG +20.0; Qwen3-Coder +4.5 | Qwen3-Coder +6.6; GPT-5 +2.5 (OOLONG 131K, replication) | — |
+
+### Which next-step options test gap 1
+- Previous options A–E: **none tests gap 1.** A (memory check) and D/E (length sweep, base model) vary input length; B compares RLM with the base model; C adds seeds to d1 − d0 at one fixed budget. v4 varied the budget at depth 0 only, so it cannot show a change in d1 − d0.
+- A gap-1 test needs budget × depth: d1 − d0 measured at ≥2 settings of one knob, same tasks and seeds (v4 showed seeded runs are deterministic until the first difference, so paired comparisons are clean).
+
+| Option (not run) | Knob × depth | Runs | Time / GPU-h (estimate; basis v3: d0 45 s/run, d1 110 s/run, setup 4–6 min) | Caveat |
+|---|---|---|---|---|
+| F. Truncation × depth, 4B, 16K | depth 1 at 500 and 20K, seeds 1–2 (depth 0 at both exists from v4) | 80 | ~2.5 h / ~2.5 | at 16K only 500 binds; 20K/2K/5K would need longer inputs |
+| G. Iteration cap × depth, 4B, 16K | caps 12 vs 30 at depth 0 and 1, seeds 1–2 | 160 (80 new at cap 30 if cap-12 runs are rerun seeded) | ~3.5–5 h / 3.5–5 | at 16K the cap bound in few runs (see below) |
+| H. Depth-0 prompt × depth, 4B, 16K | depth 0 with paper C(2) vs library prompt (with sub-calls blocked), seeds 1–2; depth 1 fixed | 80 depth-0 runs | ~1–1.2 h / ~1.1 | changes d0 only; d1 − d0 shifts by the d0 change |
+| I. Turn-cap visibility | "Turn i/max" (current) vs paper-era "Your next action:" at depth 0 and 1 | 80–160 | 1.5–4 h | needs a second runtime patch (`build_user_prompt`) |
+| (prerequisite for F/G at longer inputs) A. memory check | — | 0 | 0.2–0.35 GPU-h | see v4 review |
+
+### Does gap 1 still stand?
+Observed:
+- The two numeric settings are library defaults that never changed (20,000 chars; 30 iterations); Alizadeh's 30 steps matches the default. So they are recoverable from the code, but neither paper states that it used them.
+- Zhang et al. describe "constant-size metadata" of stdout, while the public library returns up to 20,000 chars per block (and, at their dates, echoed the code). Their Table 1 used "the original implementation".
+- The library never contained a depth-0 prompt; depth 0 is paper-specific, and Alizadeh's depth-0 prompt is not published in the paper.
+- Our data: at 16K tokens, a 500-char budget at depth 0 had no detectable effect (2K/5K untested); we never varied the budget at depth 1, so the recursion effect's sensitivity to the budget is untested.
+Hypothesis:
+- **Gap 1 still stands, but it is narrower.** The iteration cap is probably not hidden for Alizadeh (30 = default, stated). The truncation length is probably the 20,000 default for anyone using the library, but this is unverified for both papers, and Zhang's own description (constant-size metadata) conflicts with it. The depth-0 prompt remains genuinely implementation-specific. Empirically the question is open: no budget × depth data exist.
+
+### Runner cap of 12 vs library default 30
+- Observed: every run (v1–v4) used `max_iterations=12`, and the current library shows the model "Turn i/12". Runs that hit the cap (default answer after 12 turns): v1 d1 3/6, d0 0/6; v2 d0 2/20, d1 1/20; v3 d0 1/20, d1 1/20; v4 (d0) 6/160. Runs whose final answer was an unexecuted ```repl block (mostly after the cap): v1 2, v2 3, v3 1, v4 6.
+- Hypothesis: at 16K the cap binds in a minority of runs, so its average effect is probably small, but not zero: (a) capped runs might finish (or keep looping) with 30 turns; (b) the visible "Turn i/12" may change pacing at both depths, whereas the papers' library versions did not show the cap; (c) with a 32K window, more turns raise the overflow risk (v1 needle d0 overflowed after 6 turns of 10K-char prints). Whether the cap shifts d1 − d0 is untested (option G).
+
+## Gap 3 — failure modes of small models (v1–v4, from saved trajectories)
+Counts from `tools/gap3_failure_modes.py` (definitions in its docstring; output `outputs/gap3_failure_modes.txt`) [obs].
+
+| Failure mode | v1 8B (6 runs/depth) | v2 8B (20/depth) | v3 4B (20/depth) | v4 4B d0 (160) |
+|---|---|---|---|---|
+| Searched for a nonexistent "Label:" string (runs) | d0 2, d1 2 | d0 5, d1 4 | d0 3, d1 1 | 1 |
+| … "Label:" or "Answer:" (runs) | d0 3, d1 3 | d0 7, d1 6 | d0 3, d1 2 | 1 |
+| Sub-calls whose prompt has the input but no classification instruction (prompts / runs) | 0 / 0 | 326 / 1 (14000021: bare questions, the sub-model answered them) | 1 / 1 | — |
+| Sub-calls referring to data they do not contain ("wrong input") (prompts / runs) | 14 / 2 (needle 9, 14000046 5) | 0 / 0 | 1 / 1 (14000029: "Extract all lines … User ID 64959" without the context; the sub-model invented lines) | — |
+| Verbose replies to instructed single-question classification prompts (replies / instructed prompts / runs) | 1 / 1 / 1 | 3 / 3 / 2 | 593 / 1034 / 1 (14000049: "The correct category for the question … is …") | — |
+| Sub-calls attempted but not logged (failed) (calls / runs) | 0 | 448 / 1 (388-prompt batch hit the 300 s socket timeout, then retries) | 561 / 3 (cause not determined; one "Error:" string seen) | — |
+| Depth-1 runs with any sub-call | 3/6 | 2/20 | 9/20 | — |
+| Final answer = unexecuted ```repl block (runs) | d1 2 | d0 2, d1 1 | d0 1 | 6 |
+| Ran out of turns / timeout / context overflow (runs) | 3 / 0 / 1 | 3 / 2 / 0 | 2 / 1 / 0 | 6 / 0 / 0 |
+Caveats [obs]: the instruction/verbose detectors are regex heuristics checked by hand on samples; the "Label:" counts vary with sampling on a fixed configuration (0–3 runs), so differences between versions of ≤3 runs are not meaningful [hyp].
+
+Minimal guardrail tests (design only; not recommended to run yet):
+- Pick one failure mode and one runtime guardrail in the runner (no library edits), e.g. (1) sub-call format guard: wrap `llm_query(_batched)` to append "Reply with exactly one of: <labels>" when the prompt looks like a classification, and/or parse the reply to a label; (2) nonexistent-string guard: after each REPL block, if the code searched for a literal that occurs 0 times in `context`, append a one-line note to stdout; (3) missing-input guard: flag sub-call prompts that mention "the context/lines/text" but contain no context text; (4) batch guard: split batches above 20 prompts to avoid the 300 s socket timeout.
+- Design: same 20 tasks, same model (4B, where sub-calls are frequent), depth 1, seeds 1–2, guard off vs on. Seeded runs are identical until the guard first fires, so each pair isolates the guard's effect. Primary outcome: the failure-mode count it targets; secondary: exact-correct count, turns, time. Size: 80 runs ≈ 2.5 h / 2.5 GPU-h at v3's 110 s/run (one guard); estimate only.
+
+## rlm-minimal, unlogged sub-calls, and which gap-1 option first (2026-10-22; local only, no runs)
+
+### rlm-minimal [obs]
+- Cloned https://github.com/alexzhang13/rlm-minimal into `rlm-repro/rlm-minimal`, HEAD `973f8d4acf3af2c86dc170af91607bf8b0c4d0ea` (2026-01-06); full history, 8 commits (2025-10-16 → 2026-01-06), no tags. State at Zhang v1 (2025-12-31) = 2290f12 (2025-10-17); at Zhang v3 (2026-05-11) = 973f8d4. The only change between them outside the README is the example model order in `main.py` (gpt-5 root / gpt-5-nano sub). Truncation and cap code unchanged since db7605c (2025-10-16).
+
+| Aspect | rlm-minimal (same at v1 and v3 dates) | main `rlm` library at Zhang v1 date (6f54d98) | main `rlm` at Zhang v3 date (03a1774) | Zhang et al. text |
+|---|---|---|---|---|
+| Stdout to root each turn | character cut at **100,000** chars + "..." (no count), `rlm/utils/utils.py:45,61-62`; code echoed back; variable names listed (values cut at 100 chars) | character cut at **20,000** chars + "... + [N chars...]"; code echoed | same 20,000 cut | v1: only "printing a few lines back to the root" and "truncated outputs"; v2/v3 §2: "Only (constant-size) metadata about stdout, like a short prefix and length" |
+| Iteration cap | `max_iterations=20` default (`rlm_repl.py:26`); example `main.py` uses 10 | 30 | 30 | not stated for Table 1 |
+| System prompt | long prompt, "You will only be able to see truncated outputs" (no number); `FINAL()`/`FINAL_VAR()`; per-turn "Think step-by-step … Your next action:" (no turn count) | same long prompt family, no number, no turn count | same | App. C (1a)/(2), no number |
+| Sub-calls | `llm_query(prompt)` = one blocking plain LM call (`repl.py:169-171`, 300 s timeout), no batching, no recursion | `llm_query` + `llm_query_batched` (async, since 2025-12-27) | + `rlm_query`, shared async client (since 2026-01-04) | v1 App. B: "We implemented all sub-LM queries naively as blocking / sequential calls" |
+| Depth-0 (no sub-call) prompt | none | none | none | App. C (2) |
+
+Which implementation matches the paper's stdout description [obs]: **neither.** Both public implementations cut stdout by characters (100,000 or 20,000) and send the head of the output, not constant-size metadata. The "constant-size metadata" wording first appears in Zhang v2 (2026-01-28); v1 does not contain it, while v1 already contains the same Table-1 depth-0/1 numbers and costs (so the runs predate the wording). One small difference between versions: GPT-5 OOLONG depth 1 is 56.50 in v1/v2 and 56.0 in v3 (where 56.5 is listed for depth 2) [paper].
+
+What this means [hyp]:
+- For gap 1: the root's per-turn read budget in Zhang's Table 1 is not determined by any public source. Candidates: 100,000 chars (rlm-minimal, the blog-era code; its blocking sub-calls match v1 App. B), 20,000 chars (the main library at v1), or a constant-size summary (the v2/v3 text). The 5× difference between the two public cuts, and the gap between either cut and "constant-size metadata", is exactly the kind of hidden read-budget variable gap 1 is about. The iteration cap is likewise 20 (minimal) vs 30 (library) vs not stated.
+- For comparability of v1–v4: our runs used the 2026-09 library (20,000-char cut, 12-turn cap shown as "Turn i/12", post-May depth-1 prompt, batched async sub-calls) and the paper's App. C(2) depth-0 prompt. They are comparable to "this library version" behaviour, not to a known Table-1 configuration; together with the model/length/task differences, only qualitative comparison with the paper is defensible.
+- Not verifiable from public material: which implementation and commit produced Table 1 (Zhang) or the † replications (Alizadeh); the truncation length either used; Zhang's Table-1 iteration cap; Alizadeh's depth-0 prompt.
+
+### Why 561 v3 sub-calls were not logged [obs, settled locally]
+- vLLM's access log for v3 shows exactly 1,240 `POST /v1/chat/completions … 200` = 188 root calls + 1,051 logged sub-calls + 1 sanity check, and no non-200 responses. So the 561 unlogged calls never completed at the server. **[Corrected 2026-10-22 after replay R1: in R1, 1,303 of 1,679 failed calls (78%) were received by vLLM and then aborted, and 376 (22%) were never received; none of the failed calls completed. In v3, with `--disable-log-requests`, only completions (`200`) were visible.]**
+- `LMHandler._handle_batched` runs each batched request in a fresh event loop (`asyncio.run`, `rlm/core/lm_handler.py:100`), while `OpenAIClient` keeps one `AsyncOpenAI` client (`rlm/clients/openai.py:83`) whose pooled keep-alive connections belong to the previous, closed loop. Failed prompts come back as `"Error: llm() call failed - Event loop is closed"`, and `_llm_query_batched` returns them as strings without logging them (`local_repl.py`), so the model just sees error strings in its result list.
+- Local reproduction (`tools/check_batched_logging.py` against `tools/mock_openai.py` with `MOCK_KEEPALIVE=1`, i.e. HTTP/1.1 keep-alive like vLLM's server): 388 prompts in 20-prompt batches in one REPL block → 388 attempted, **188 errors, 200 logged**, all errors "Event loop is closed"; per-batch errors alternate 0,16,4,16,4,…,8. The same counts as v3 run 14000057 (388 attempted, 200 logged); see the round-2 sweep for how robust this is. With HTTP/1.0 (no keep-alive) the same check logs 388/388.
+- v2 is different: vLLM served 389 more requests than were logged — the 388-prompt batch in 14000021 completed server-side, but the client socket timeout (300 s) had already expired; the remaining ~60 unlogged v2 calls never completed (no `200` line; whether vLLM received them is unknown because request logging was off; consistent with the same event-loop failure) [hyp for the 60].
+- History [obs]: batched `asyncio.run` since 9695141 (2025-12-27); shared `AsyncOpenAI` since 35ff799 (2026-01-04). So the failure condition existed at the Alizadeh and Zhang-v3 dates, not at the Zhang-v1 date; whether it fired in their runs depends on their implementation and server keep-alive (unknown).
+- Consequence [obs/hyp]: in v3, 561/1612 = 35% of depth-1 sub-calls silently failed (3 runs: 14000020, 14000049, 14000057). Depth-1 results that use `llm_query_batched` more than once are biased by a library bug, so any measured d1 − d0 from this library version is confounded until the bug is worked around (e.g. a runtime patch in the runner giving each batch its own async client). Depth 0 (v4) is unaffected.
+
+### Which gap-1 option to run first (recommendation only; nothing run)
+Constraints: ~15–20-point detectable effects with 20 tasks; at 16K the 2K/5K/20K cuts and the 12-turn cap rarely bind; depth-1 measurements currently hit the batching bug.
+- F (truncation × depth): not first. At 16K only the unrealistic 500-char cut binds; depth 1 would be confounded by the batching bug.
+- G (cap 12 vs 30 × depth): not first. The cap bound in ≤3/20 runs per configuration, so the possible effect is about at the detection floor; depth 1 is confounded by the bug.
+- I (turn-cap visibility): not first. It acts on every turn, but needs depth 1 and a second runtime patch; confounded by the bug.
+- **H (depth-0 prompt variant) is the one worth running first**, because (1) the depth-0 prompt acts on every depth-0 run, not only on runs that hit a limit, so it is the only knob with a chance of a ≥15-point effect at 16K; (2) it is the knob that is truly implementation-specific (no public library has one; Zhang's App. C(2); Alizadeh's unpublished); (3) it is depth-0 only, so it is unaffected by the batching bug, and with seeds 1–2 the v4 seeded 20K runs serve as paired controls; (4) it is the cheapest (~80 runs, ~1–1.2 GPU-h). Since depth 1 is unchanged, any shift in d0 shifts d1 − d0 by the same amount.
+- Caveat [hyp]: a null result from H would mean "no effect ≥15–20 points detected", not "no effect". Before any option that measures depth 1 (F, G, I), the batching bug should be worked around in the runner and checked locally with the keep-alive mock.
+
+## Unlogged sub-calls attributed, depth-1 re-evaluation, upstream check, Table-1 versions, option H (2026-10-22; local only)
+
+### 1. The 561 unlogged v3 sub-calls, per run [obs]
+| Run (v3 depth 1) | Sub-call pattern (from runner records + trajectory) | Attempted | Logged | Unlogged | Direct evidence in trajectory | Local replay (keep-alive mock, `tools/replay_batches.py`) | Verdict |
+|---|---|---|---|---|---|---|---|
+| 14000057 | turn 3: 20 `llm_query_batched` calls (19×20 + 8) in one block | 388 | 200 | **188** | none (results not printed) | 188 errors / 200 logged with fast latency (with or without a 5 s idle timeout); 178 with 0.2–6 s random latency | **count matched (188) in all 8 swept latency settings (0.05–1.0 s); see round-2 replay section** |
+| 14000020 | turn 3: 1×20; turn 4: 1×20; turn 5: 19×20 + 8 | 428 | 238 (20, 19, 199) | **190** (0, 1, 189) | turn 4 output contains "Event loop is closed" once | with vLLM-like 5 s idle timeout, 0.3 s latency and 10 s between turns: 0 / 1 / 189 errors, 238 logged (same counts as observed); without the idle timeout: 0 / 16 / 192 | **count matched (0/1/189) whenever the gap between turns is ≥6 s; trajectory shows 9.6 s and 14.0 s; with a 3 s gap the replay gives 208 — see round-2 replay section** |
+| 14000049 | turn 6: 19×20 + 8 batched; turn 7: 388 single `llm_query` (sync client) | 776 | 593 (205, 388) | **183** (183, 0) | turn 6 output contains "Event loop is closed" 3 times | 188 errors with fast latency; 182 with 0.2–6 s latency; turn 7 singles: 0 errors in all replays | **mechanism reproduced, count not pinned**: 188 under fixed or moderate latency, 182–185 only under an assumed wide latency spread (0.2–6 s); turn-7 single calls lose 0 in all replays — see round-2 replay section |
+| Total | | 1612 | 1051 | **561** | | | |
+- Mechanism [obs, code + replay]: `LMHandler._handle_batched` runs every batched request in a new event loop (`asyncio.run`, `rlm/core/lm_handler.py:100`); `OpenAIClient` keeps one `AsyncOpenAI` client (`rlm/clients/openai.py:83`); keep-alive connections opened in an earlier (now closed) loop are reused → "Event loop is closed" for those prompts; `_llm_query_batched` returns them as `"Error: llm() call failed - Event loop is closed"` strings and does not log them. vLLM 0.8.5 closes idle keep-alive connections after 5 s (`TIMEOUT_KEEP_ALIVE = 5`, `vllm/entrypoints/openai/api_server.py:97` at v0.8.5.post1), which is why the first batch of a new turn mostly survives. Single `llm_query` calls use the sync client and are unaffected.
+- Server side [obs]: vLLM access log for v3 has exactly 1,240 `200` responses = 188 root + 1,051 logged + 1 sanity; 0 non-200. The failed calls never completed at the server. **[Corrected 2026-10-22 after replay R1: in R1, 1,303 of 1,679 failed calls (78%) were received by vLLM and then aborted, and 376 (22%) were never received; none of the failed calls completed. In v3, with `--disable-log-requests`, only completions (`200`) were visible.]**
+- Undetermined: (a) the 183 for 14000049 — settle by a real-server replay (below) or, in future runs, by not passing `--disable-log-requests` so vLLM logs each received request; (b) v2 14000021: 448 unlogged = 388 (one 388-prompt batch; the client socket timed out at 300 s, `comms_utils.py:179`, but vLLM completed them: 389 extra `200`s, 1 of them unexplained) + 60 in turn 6 (39 batches of 10; no error text printed; consistent with the event-loop failure but not shown) — settle with a mock replay where the 388-batch exceeds 300 s, followed by the 39×10 sequence.
+- Real-vLLM check (needs a GPU; described only, not run): start the same vLLM 0.8.5.post1 server with the 4B model on T4×2 (as in v3, but without `--disable-log-requests`), run `tools/replay_batches.py` against it with the three sequences above and `REPLAY_GAP` set to the observed turn times (e.g. 14000020: ~10 s between turns 3/4/5); expected 188 / 190 / ~183 errors, all "Event loop is closed", and server-side request counts equal to logged counts. **[Corrected 2026-10-22 after replay R1: in R1, 1,303 of 1,679 failed calls (78%) were received by vLLM and then aborted, and 376 (22%) were never received; none of the failed calls completed. In v3, with `--disable-log-requests`, only completions (`200`) were visible.]** Then repeat with the workaround (section 5) and expect 0 errors. ~10–15 min of GPU, ~0.25 GPU-h.
+
+### 2. Re-evaluation of depth-1 results (v1–v3) given the bug and the 300 s timeout
+Which runs are affected [obs]: v1 depth 1 used only single `llm_query` calls (sync client) → unaffected. v2: only 14000021 (388-batch client timeout + 60 unlogged); the other 19 depth-1 runs made no batched calls. v3: 14000020, 14000049, 14000057 (35% of all v3 depth-1 sub-calls failed silently); 14000013 made one batched call of size 1 (no failure); the other 16 made no batched calls. All depth-0 runs (v1–v4) made no served sub-calls → unaffected.
+
+| Claim in LOG.md / chat | Status | Why |
+|---|---|---|
+| v3 4B depth-1 mean 29.5 (5/20 exact) | **Unknown** | error-affected runs: 14000020 (190 of 428 attempted sub-calls lost = 44%; turn 4: 1/20, turn 5: 189/388 = 49%), 14000049 (183/776 = 24%; its batched turn lost 183/388 = 47%, then turn 7 re-ran all 388 as single calls with 0 lost, and the run hit the 900 s timeout), 14000057 (188/388 = 48%). A fixed run would follow a different trajectory, so 29.5 is neither a lower nor an upper bound; the earlier "29.5–44.5" was only the maximum possible gain if each affected run went from its score to 1 with nothing else changing (corrected 2026-10-22). |
+| v3 d1 − d0 = +4.5; paired 8/5/7 | **Unknown** | depends on the unknown depth-1 value above (earlier "+4.5 to +19.5" withdrawn) |
+| v2 8B depth-1 mean 30.0 (6/20); d1 − d0 = +5.0; paired 5/6/9 | **Unknown** | error-affected run: 14000021 (448 of 776 attempted sub-calls lost = 58%; turn 4: 388/388 = 100%, the 300 s client socket timeout, although vLLM completed them; turn 6: 60/388 = 15%). The other 19 depth-1 runs made no batched calls. Earlier "30.0–35.0" was only a maximum possible gain (corrected 2026-10-22). |
+| "4B scores almost the same as 8B" (depth 1) | **Withdrawn** for depth 1 (stands for depth 0: 25.0 vs 25.0) | depth-1 values unreliable |
+| "Measured d1 − d0: v2 +5.0, v3 +4.5, within noise" (gap-1 table) | **Withdrawn** | depth-1 values unknown; no d1 − d0 claim is made |
+| "Sub-calls now carry an instruction" (4B) | **Stands, narrowed** | describes the logged prompts (observed); the failed calls' prompts were not logged |
+| "Answers stay wrong because per-question classification by a 4B sub-model is noisy" [hyp] | **Withdrawn** | in the 3 batched runs 48% (14000057: 188/388), 49% (14000020 turn 5: 189/388) and 47% (14000049 turn 6: 183/388) of classifications were error strings; the aggregate counts were computed on missing data, so classifier noise cannot be inferred |
+| "Decomposition works mechanically" (chat) | **Withdrawn** | the batched pipeline silently lost about half of the items in those runs |
+| 14000049: verbose replies; timed out at 1010 s | **Verbose replies stand** (logged replies); **timeout partly a downstream effect** | after the batch turn lost 183 items, turn 7 re-ran all 388 as sequential single calls (832 s) [obs] |
+| v2 14000021: "Every prompt hit the 300 s socket timeout" | **Corrected** | the client timed out, but vLLM completed the 388 requests; plus 60 later failures |
+| v3 sub-call token totals (90,546 in / 52,145 out) | **Lower bounds** | failed calls produced no tokens on the client side |
+| Gap-3 table: "561/3 attempted but not logged (cause not determined)" | **Updated**: cause = event-loop bug (section 1) | |
+| Option C rationale "(v3: 25.0 vs 29.5)" | **Withdrawn** | depth-1 value unreliable |
+Still stands [obs]: all depth-0 results (v1–v4), all of v4 and its decision-rule verdicts, v1 depth-1 results, the v2 depth-1 runs other than 14000021, the v3 depth-1 runs other than the three listed, the "Label:"/"Answer:" counts (root behaviour), the logged-prompt observations (bare questions in v2 14000021, missing input in v3 14000029, verbose replies in v3 14000049), and the library-default / paper-version findings.
+
+### 3. Upstream check (fetched 2026-10-22) [obs]
+- `git fetch origin --tags` in `rlm-repro/rlm`: `origin/main` is still `d04208a` (2026-09-24, "Update README paper."); 0 commits after it. Tags: v1.0.0 (2026-01-12), v0.1.0, v0.1.1, v0.1.1a, v0.1.2 (2026-05-28), v0.1.3 (2026-06-25); none newer.
+- So: **no upstream fix** for the batched-call / event-loop bug, and **no change** to the stdout truncation (20,000) or prompts since d04208a. Other branches and open pull requests were not inspected [not verified].
+
+### 4. Zhang et al. Table 1 across versions [paper; parsed from the three PDFs]
+- Rows: v1 "RLM" / "RLM (no sub-calls)" → v2 same labels → v3 "RLM (recursion depth=1)" / "(recursion depth=0)" plus new depth 2 and 3 rows; "Summary agent" (v1, v2) → "Compaction agent" (v3); v2 adds CodeAct (+ sub-calls) and a Qwen3-8B block (later Fig. 3a); v3 adds OpenCode and Claude Code. v1 reports two decimals, v2/v3 one decimal with "non-zero scores rounded to at least 0.1" (explains 0.04 → 0.1 and 0.01 → 0.1 in GPT-5 Base/Compaction OOLONG-Pairs).
+- Every GPT-5 and Qwen3-Coder depth-0 and depth-1 value and cost is identical across v1, v2, v3 after rounding, **except one**: GPT-5 OOLONG depth 1 = 56.50 (v1), 56.5 (v2), 56.0 (v3), with the same cost $0.43 ± $0.85 in all three. v3's depth 2 row has OOLONG 56.5 with a different cost ($1.10 ± $3.25).
+- What the text says: v1 limitations: the experiments use "recursion depth of one (i.e. sub-calls are LMs)"; v3 §3.2 defines depth 0 = no sub-calls, 1 = sub-calls to LMs, >1 = sub-calls to RLMs, "assume depth=1 if not stated". All three versions state that RLM(GPT-5) "outperform[s] the base model by 28.4%" on OOLONG: (56.5 − 44.0) / 44.0 = 28.4%, whereas 56.0 would give 27.3% — so v3's text matches 56.5 and its table says 56.0.
+- Reading [hyp]: identical values and costs indicate the same runs relabelled (RLM → depth 1, no sub-calls → depth 0), consistent with the stated definitions; there is no sign of a changed depth definition. (The earlier sentence on the 56.5 → 56.0 change is superseded by "Table 1: two hypotheses" in the round-3 section.)
+
+### 5. Option H — pre-registered design (not run)
+**Scope:** H is a depth-0 sensitivity check: does the depth-0 score depend on which system prompt the depth-0 root gets? It is **not** a test of the recursion effect. Depth 1 is not run; any d0 shift Δ would shift d1 − d0 by −Δ only if depth 1 is unchanged, and current depth-1 data are partly bug-affected, so no d1 − d0 claim will be made from H.
+
+| Item | Definition |
+|---|---|
+| Variant P (control) | the paper's Appendix C(2) "RLM with REPL (no sub-calls)" prompt, adapted to the `answer` dict (= `DEPTH0_SYSTEM_PROMPT` in `kernel/run_rlm.py`), `orchestrator=False`, sub-calls blocked. Existing data: v4 20K seed 1 (3/20), seed 2 (4/20); v3 depth 0 unseeded (5/20). Re-run seeds 1–2 in the same session as an in-session control (also checks cross-session determinism against v4). |
+| Variant L (test) | the library's own default prompt at d04208a (`RLM_SYSTEM_PROMPT` + `ORCHESTRATOR_ADDENDUM`, i.e. exactly the depth-1 prompt, `orchestrator=True`), with `llm_query`, `llm_query_batched`, `rlm_query`, `rlm_query_batched` blocked by the runner stub (returns an error string, attempt recorded). |
+| Fixed | Qwen3-4B-Instruct-2507, T4×2, vLLM 0.8.5.post1, same 20 tasks, depth 0, 20,000-char cut, `max_iterations=12`, root max_tokens 2048, temp 0.7 / top_p 0.8 / top_k 20, 900 s per task; task-major order |
+| Seeds | 1 and 2 (per-request `seed`, as in v4) |
+| Primary measure | exact-correct count /20 per run |
+| Secondary | mean score; blocked sub-call attempts per run; turns; ran out of turns; timeouts; "Label:"/"Answer:" search runs |
+| Noise reference | P runs at 20K: 3, 4, 5 of 20 (range 3–5, max gap 2) — plus the in-session P re-runs if they differ from v4 |
+| Decision rule | L "changes depth-0 results" only if all hold: (1) both L seeds lie outside the P range on the same side (≤2 or ≥6 of 20 with the current range); (2) \|mean(L seeds) − mean(P runs)\| ≥ max(2 × max P gap, 3) = 4 tasks (20 points) with the current references; (3) two-sided sign test over tasks whose seed-averaged exactness differs between L and P (same seeds), p < 0.05 (≤5 changed tasks: impossible; 6 → 6/6; 8 → 8/8; 10 → 9/10; 12 → 10/12). Otherwise: "no depth-0 prompt effect of ≥20 points detected". |
+| Interpretation limits | Minimum detectable effect ≈ 20 points with these references. Under L the model is told about sub-call tools it cannot use; blocked-call counts are reported so a "tool invited but unavailable" effect can be separated from a pure wording effect (an optional variant L− with the sub-call lines removed would isolate it; not part of the rule). |
+| Size / cost (estimate) | L: 40 runs; P re-run: 40 runs; ~45 s/run (v3/v4 depth 0), possibly up to 1.5× under L → 60–90 min + 5 min setup ≈ 1.1–1.6 GPU-h (0.6–0.9 GPU-h without the P re-run) |
+
+**Runner workaround for the batching bug** (needed before any depth-1 run; harmless at depth 0):
+- Preferred, no patch: pass `default_headers={"Connection": "close"}` in `backend_kwargs` (and therefore `other_backend_kwargs`). `OpenAIClient` forwards extra kwargs to both `openai.OpenAI` and `openai.AsyncOpenAI` (`rlm/clients/openai.py:72-82`), so every request closes its connection and no pooled connection can outlive its event loop. Cost: one new TCP connection per request (local, negligible).
+- Alternative runtime patch in the runner (if the header is not honoured): wrap `OpenAIClient.acompletion` so each call uses a short-lived `openai.AsyncOpenAI(...)` created inside the running loop (`async with`), copying the library's usage tracking; or replace `client.async_client` with a fresh client at the start of each batch.
+- Also for v2-type failures: the 300 s client socket timeout for batched requests is hard-coded (`comms_utils.py:179/231`); a runner-side guard that splits batches above ~20 prompts keeps each request well under it.
+- Local check before any GPU run (described, not run): (1) baseline — replay the three v3 sequences against `tools/mock_openai.py` with `MOCK_KEEPALIVE=1 MOCK_IDLE_TIMEOUT=5` and confirm 188 / 190 / ~183 errors (already observed above); (2) the same replays with the workaround (add the header via the replay tool's client kwargs) → expect 0 errors and logged = attempted in all blocks; (3) the 4-run mock dry run of `kernel/run_rlm.py` at depth 1 with a scripted 20-batch loop → logged sub-calls = attempted. Only then use it on Kaggle.
+
+## Round-2 corrections and additions (2026-10-22; local only, no runs)
+
+### Upstream tags, branches, issues/PRs [obs, fetched 2026-10-22]
+- Tags (all lightweight, i.e. point directly at commits), by date: **v1.0.0** 2026-01-12 (18a9368) · v0.1.0 2026-02-07 (640ba36) · v0.1.1 2026-02-16 (bcb9b25) · v0.1.1a 2026-02-18 (beb0603) · v0.1.2 2026-05-28 (1ec7c6b) · **v0.1.3** 2026-06-25 (72d6940). Both earlier statements described this same list: by date, v1.0.0 is the oldest tag (despite its higher number) and v0.1.3 the newest; no tag is newer than 2026-06-25. PyPI `rlms` has 0.0.1a1 … 0.1.3 and no 1.0.0.
+- Remote branches (all fetched): main (d04208a, 2026-09-24) plus fix_docker, alexzhang13-patch-1, training_harness, fix/dedupe-sub-client-instantiation, new_final_answer_format, ipython_docs, ipython_repl, bye_litellm, semaphore_batched_lms, alexzhang13-pi-openai-base-url, compaction, adapting_to_verifiers, tools_subtools, fix/broken-pipe-parallel-execution, docker_repl_load_context, alternative_backend_for_depths. Eight have commits not in main (1–5 each); none of them changes the per-batch `asyncio.run` or the shared `AsyncOpenAI` client (`git diff` of `rlm/core/lm_handler.py` / `rlm/clients/openai.py`).
+- GitHub search (issues + PRs, open and closed) in alexzhang13/rlm for "Event loop is closed", "event loop", "keep-alive", "keepalive", "llm_query_batched", "batched", "asyncio", "AsyncOpenAI", "timed out", "semaphore": **no issue or PR reports the event-loop / keep-alive failure.** Related only by topic: #9 (merged 2026-01-04, "use async clients for acompletion" — introduced the shared async client), #131 (merged 2026-03-02, semaphore for batched sub-calls), #136 (open, parallel rlm subcalls with thread safety), #123 (closed, inner LLM calls missing usage tracking/response in logs — no event-loop mention), #159 (closed unmerged, single sub-client instantiation; mentions connection pools only as construction cost). Bodies and comments of #9, #123, #131, #136, #159 contain no "event loop"/"keep-alive"/"asyncio.run" text. No issue was opened.
+
+### Option H: what P and L actually differ in [obs, from `kernel/run_rlm.py`, `rlm/utils/prompts.py` and the logged prompts of v4 20K s1 and v3 depth 1]
+- Identical in both (not a difference): the metadata user message (including "Each sub-LLM call can handle roughly ~100k tokens at once"), the per-turn "Turn i/12:" message with the first-turn safeguard, the REPL namespace (`llm_query`, `llm_query_batched`, `rlm_query*`, `SHOW_VARS` exist in both; under H all sub-call functions are blocked), 20,000-char cut, 12-turn cap. Only the system prompt differs (3,362 vs 5,357 chars).
+
+| Feature (system prompt) | P: paper App. C(2), adapted | L: library `RLM_SYSTEM_PROMPT` + `ORCHESTRATOR_ADDENDUM` |
+|---|---|---|
+| Framing | "You are tasked with answering a query with associated context … REPL … strongly encouraged to use" | "You are a Recursive Language Model (RLM) …" |
+| Tools described | `context`, `print()`, `answer` dict | `context`, `llm_query` (~500K chars), `llm_query_batched`, `rlm_query(_batched)`, `SHOW_VARS`, `answer` dict (sub-call tools blocked under H) |
+| Read-budget text | "You will only be able to see truncated outputs … to not overflow the context window" (no number) | "REPL outputs over ~20K characters are truncated … only `print(...)` output (stdout) is shown … a bare expression on the last line is silently discarded. Always wrap inspections in `print(...)`" |
+| Strategy text | look through the entire context, chunk, keep buffers | probe the context first; plan in prose; one `repl` block per turn; do not set `ready` on turn 1 |
+| Code examples | 2 (peek first 10,000 chars; keyword/regex search with buffers) | none |
+| Orchestrator addendum | absent (`orchestrator=False`) | present: act as orchestrator, plan the decomposition, push long-context work into `llm_query`, ~100K chars per sub-prompt / ~20 prompts per batch, delegate, submit best inference before running out of turns |
+| Turn display | none in the system prompt (both get "Turn i/12" as a user message) | same |
+
+- **H compares one bundle of all these differences and cannot attribute an effect to any single feature.**
+- At most two smaller one-feature variants (not run; 40 runs each = 20 tasks × seeds 1–2, ~45–60 s/run → ~30–45 min ≈ 0.5–0.8 GPU-h each, less if run in the same session as H):
+  - **H1 = P + the read-budget sentence** (L's "REPL outputs over ~20K characters are truncated … always wrap inspections in print(...)" appended to P). Changes only what the root is told about its per-turn read budget — the feature closest to gap 1. Compare with P.
+  - **H2 = L without the orchestrator addendum** (`orchestrator=False`, a library flag, no text edits). Removes only the sub-call orchestration block. Compare with L.
+
+### Table 1, GPT-5 OOLONG depth 1 (56.5 in v1/v2, 56.0 in v3)
+- The earlier reading "a table edit or transcription error, not a new run" is a **hypothesis**, not a finding.
+- Evidence for it [paper]: the cost is identical in all three versions ($0.43 ± $0.85); the text in all three versions says RLM(GPT-5) beats the base model on OOLONG "by 28.4%", which equals (56.5 − 44.0)/44.0, while 56.0 gives 27.3%; v3's depth-2 row shows 56.5 (with a different cost).
+- Evidence against it / for an alternative [paper]: v3 adds Figure 9 (absent in v1/v2), which shows RLM(GPT-5, depth 1) correct on 28 OOLONG tasks in every comparison row (7+21, 11+17, 6+22, 9+19, 8+20), i.e. 28/50 = 56.0%. For GPT-5, every other OOLONG cell in Table 1 also equals 2 × its Figure-9 correct count (base 22 → 44.0, no sub-calls 18 → 36.0, compaction 23 → 46.0, CodeAct+BM25 19 → 38.0, CodeAct+sub-calls 20 → 40.0; the small red segments are unlabeled and read as 1). v1/v2 state that OOLONG numeric answers get partial credit 0.75^|y−ŷ|, so 56.5 could be 28 correct + 0.25 partial credit and 56.0 the binary count; v3 no longer states the scoring rule. But Qwen3-Coder depth 0 is 43.5 in all versions while Figure 9 implies 22 correct (44.0), so v3's table still contains non-binary values.
+- Superseded by "Table 1: two hypotheses" in the round-3 section below.
+
+### Round-2: replay parameters and sensitivity (supersedes "exact" in section 1 above)
+Provenance of the replay parameters [obs]:
+| Parameter | Value used | Source | Independent of the counts? |
+|---|---|---|---|
+| Batch sizes and order, which turn each batch is in | e.g. 14000057: 19×20 + 8 in one block | runner `subcall_records` + per-turn logged counts in the trajectory | yes |
+| Single vs batched calls (14000049 turn 7: 388 single calls) | single calls use the sync client | trajectory + library code | yes |
+| Server keep-alive close | 5 s (`MOCK_IDLE_TIMEOUT=5`) | vLLM v0.8.5.post1 `api_server.py:97` `TIMEOUT_KEEP_ALIVE = 5` | yes |
+| Client keep-alive expiry | 5 s (library default, not set by the mock) | openai 3.35.1 `DEFAULT_CONNECTION_LIMITS` (`keepalive_expiry=5.0`); same openai/httpx/httpcore/anyio versions locally and in the Kaggle `rlm-env` freeze | yes |
+| Batch concurrency | 16 | library default `batch_max_concurrent=16` (`lm_handler.py:159`) | yes |
+| Gap between turns (`REPLAY_GAP`) | 10 s originally; swept 3–14 s | trajectory: generation time before the batch turn ≈ 9.6 s (turn 4) and 14.0 s (turn 5) for 14000020 | partly (value read from the trajectory, but the original 10 s was chosen before reading it) |
+| Per-request latency (`MOCK_DELAY`) | 0.3 s fixed originally; swept | mean only, inferred from block execution times: 14000057 11.5 s / 20 batches ≈ 0.3 s per 16-wide wave; 14000020 0.2–0.4 s; 14000049 93 s / 20 batches ≈ 2.3 s | mean: partly; distribution shape (spread): **tuned/assumed** |
+| Mock server | Python `http.server` with HTTP/1.1 keep-alive and a socket idle timeout | stand-in for vLLM's uvicorn server | fidelity assumption |
+
+All replay settings tried so far, rounds 1–3 [obs] (mock = `tools/mock_openai.py` with HTTP/1.1 keep-alive; "idle 5 s" = `MOCK_IDLE_TIMEOUT=5`; gap = pause between replayed turns):
+| Run (real unlogged) | Setting | Replay unlogged |
+|---|---|---|
+| 14000057 (188) | no idle timeout, latency 0 s (`check_batched_logging.py`) and replay latency 0 s / 0.3 s (round 1) | 188, 188, 188 |
+| | idle 5 s, latency 0.3 s fixed (round 1) | 188 |
+| | idle 5 s, latency uniform 0.2–6 s (round 1) | **178** |
+| | idle 5 s, latency 0.1 / 0.3 / 0.6 / 1.0 s fixed; uniform 0.1–0.5 and 0.05–1.0 s ×2 (round-2 sweep) | 188 in all 8 |
+| | idle 5 s, latency 0.3 s, replay-kernel dry run (round 3) | 188 |
+| | **spread over 14 settings** | **178–188** (13 × 188, 1 × 178) |
+| 14000020 (0 / 1 / 189 = 190) | no idle timeout, no gap, latency 0 s and 0.3 s (round 1) | 0/16/192 = 208, 208 |
+| | idle 5 s, gap 10 s, latency 0.3 s (round 1) | 0/1/189 = 190 |
+| | idle 5 s, gap 10 s, latency uniform 0.2–6 s (round 1) | 0/1/185 = **186** |
+| | idle 5 s, gap 3 s × latency 0.2 / 0.4 s (sweep) | 208, 208 |
+| | idle 5 s, gap 6 / 10 / 14 s × latency 0.2 / 0.4 s; uniform 0.1–0.5 s at gap 10 s ×2 (sweep) | 190 in all 8 |
+| | idle 5 s, gaps 9.6 s / 14.0 s from the trajectory, latency 0.3 s (round-3 dry run) | 190 |
+| | **spread over 15 settings** | **186–208** (10 × 190, 4 × 208, 1 × 186; the 208s all have a gap < 5 s or no idle timeout) |
+| 14000049 batched turn (183) | no idle timeout, latency 0 s and 0.3 s (round 1) | 188, 188 |
+| | idle 5 s, latency 0.3 s fixed (round 1) | 188 |
+| | idle 5 s, latency uniform 0.2–6 s (round 1) | **182** |
+| | idle 5 s, latency 1.0 / 2.3 / 3.0 s fixed; uniform 0.5–4 s ×2 (sweep) | 188 in all 5 |
+| | idle 5 s, latency uniform 0.2–6 s ×2 (sweep) | **185, 183** |
+| | idle 5 s, latency 0.3 s, replay-kernel dry run (round 3) | 188 |
+| | **spread over 12 settings** | **182–188** (9 × 188, 1 each of 182, 183, 185) |
+| 14000049 single-call turn (0) | every setting | 0 |
+What the evidence supports (replacing "exact" and "no tuned parameter"):
+- 14000057: 188 in 13 of 14 settings — every setting with fixed latency or a spread up to 1 s, which brackets the ~0.3 s mean inferred for this run; with an assumed wide spread (uniform 0.2–6 s) the replay gives 178. So the observed 188 is reproduced under latencies consistent with the measured mean, but not under every setting.
+- 14000020: 190 in 10 of the 11 settings where the pause between turns is ≥ 6 s with the 5 s keep-alive close (the 11th, under the wide 0.2–6 s latency spread, gave 186); 208 when the pause is shorter or connections never idle out. The trajectory's pauses (9.6 s, 14.0 s) fall in the ≥ 6 s range, so the observed count follows from independently evidenced parameters.
+- 14000049: the mechanism is reproduced (errors only in the batched turn, none in the single-call turn); the batched-turn count is 188 in 9 of 12 settings and 182–185 only under the assumed wide latency spread. The real 183 is consistent with the latter, but the latency distribution is not measured, so the count is not pinned down.
+
+Real-vLLM replay (described only, needs a GPU; not run):
+1. New private Kaggle script kernel on T4×2 with internet: the same two locked venvs as v3 (`vllm==0.8.5.post1` env, rlms @ d04208a env), download `Qwen/Qwen3-4B-Instruct-2507`, start the server with the v3 arguments (`--dtype half --tensor-parallel-size 2 --max-model-len 32768 --gpu-memory-utilization 0.90 --seed 0`) but **without `--disable-log-requests`**, so every received request is logged.
+2. Embed `tools/replay_batches.py`; use the real sub-call prompts: the logged prompts of the three runs plus the missing ones rebuilt from the same code (the model's prompt template applied to the task's 388 questions), with the v3 sub-call sampling (temp 0.7, top_p 0.8, top_k 20, max_tokens 1024, non-thinking), so latency and reply lengths match the real runs.
+3. Replay each run's sequence with `REPLAY_GAP` = the generation times read from its trajectory (14000020: 9.6 s before turn 4, 14.0 s before turn 5), 3 repetitions each; record per-block attempted / errors / logged and count vLLM "Added request" lines per block.
+4. Repeat once with the workaround (`default_headers={"Connection": "close"}`); expect 0 errors and requests received = attempted.
+5. Expected without the workaround: ~188 / 190 / 182–188 errors, all "Event loop is closed", and requests received = logged. **[Corrected 2026-10-22 after replay R1: in R1, 1,303 of 1,679 failed calls (78%) were received by vLLM and then aborted, and 376 (22%) were never received; none of the failed calls completed. In v3, with `--disable-log-requests`, only completions (`200`) were visible.]**
+Cost estimate: setup ~5 min (v3: 3.7 min); replays ~12 s (14000057), ~45 s (14000020), ~95 s (14000049) each → 3 reps + 1 workaround rep ≈ 10 min; total ~15–20 min ≈ **0.25–0.35 GPU-h**.
+
+## Round-3 (2026-10-22; local only, no runs)
+
+### Table 1: two hypotheses for GPT-5 OOLONG depth 1 (56.5 in v1/v2, 56.0 in v3)
+No conclusion is drawn; both hypotheses remain open [paper unless marked].
+
+| | (a) Transcription error / table edit in v3 (same value, mistyped or edited) | (b) The OOLONG score was computed differently in v3 (e.g. without partial credit) |
+|---|---|---|
+| For | Cost identical in v1/v2/v3 ($0.43 ± $0.85), so no sign of a new run. All three versions say RLM(GPT-5) beats the base model on OOLONG "by 28.4%" = (56.5 − 44.0)/44.0; with 56.0 it would be 27.3%. v3's depth-2 row shows 56.5, so the number could have been copied into the wrong row. | v1 (lines 214–215) and v2 (306–307) state that OOLONG numeric answers score 0.75^\|y−ŷ\| and other answers exact match; v3's OOLONG paragraph (301–304) gives no scoring rule. v3 adds Figure 9: RLM(GPT-5, depth 1) correct on 28 OOLONG tasks in every row → 28/50 = 56.0%. Every other GPT-5 OOLONG cell equals 2 × its Figure-9 correct count (base 22 → 44.0, no sub-calls 18 → 36.0, compaction 23 → 46.0, CodeAct+BM25 19 → 38.0, CodeAct+sub-calls 20 → 40.0; unlabeled red segments read as 1). Under v1/v2's partial credit, 56.5 = 28 correct + 0.25 partial credit is possible. |
+| Against | Figure 9 (v3) implies exactly 56.0 for this cell, so 56.0 is not obviously a typo. | No other cell changed: Qwen3-Coder depth 0 is 43.5 in all versions although Figure 9 implies 22 correct (44.0), so v3's table still contains non-binary values; the 28.4% sentence was not updated; costs unchanged. |
+| What would settle it | A statement of how v3's table scores OOLONG (none found in v3's text); per-task scores or trajectories for GPT-5 OOLONG depth 1 (not released, as far as found); an erratum or changelog (none found); or the evaluation code used for Table 1 (which code produced Table 1 is not stated; see the rlm-minimal section). | same |
+Identical costs argue against a new run under either hypothesis [hyp].
+
+### Option H1: what it changes and what it can tell
+- H1 changes **what the model is told** about its read limit (P plus L's sentence: "REPL outputs over ~20K characters are truncated … only `print(...)` output is shown … a bare expression on the last line is silently discarded. Always wrap inspections in `print(...)`"). It does **not** change the actual limit, which stays 20,000 characters.
+- At 16K the actual limit is never reached [obs]: stdout > 20,000 chars in 0 blocks of the v4 P 20K runs (max 1,617 and 2,222 chars), v3 depth 0 (max 10,049) and v3 depth 1 (max 5,001).
+- The one behaviour the sentence targets is common [obs]: blocks ending in a bare expression (output silently discarded) are 27% (25/94) and 39% (37/94) of blocks in v4 P 20K seeds 1/2 (8/20 and 12/20 runs) and 10% (9/92) in v3 depth 0; but runs that already had the sentence (v3 depth 1, prompt L) still had 23% (25/109; 10/20 runs).
+- Detection floor and likely result [hyp]: the pre-registered rule needs ≥ 4 tasks (20 points) of change against a reference whose own spread is 3–5/20, so H1's effect would have to reach about one in five tasks. The actual limit does not bind, and the sentence did not remove bare-expression blocks where it was present, so a large score effect is unlikely and **a null result is the most likely outcome**. The bare-expression rate and turns per run are measurable process outcomes that could still move.
+- H1 can tell: whether telling the root about the read budget and the print rule changes the depth-0 score by ≥ 20 points at 16K, and whether it changes printing behaviour (bare-expression rate, chars printed per turn, turns).
+- H1 cannot tell: the effect of the actual read limit (not varied, not reached); anything about long inputs where the limit binds; the recursion effect (depth 1 is not run, and depth-1 data are bug-affected); which read-budget setting the papers used. A null result means "no effect ≥ 20 points detected", not "no effect".
+
+### Upstream #123 and #136 (full text and comments read via the GitHub REST API; nothing posted) [obs]
+- #123 "Inner LLM calls missing usage tracking and response in logs" (issue, opened and closed 2026-02-25 within 4 minutes; author's only comment: "Filed on wrong repo by mistake. Closing immediately."). Symptom: sub-calls **are** present in the logs but with `answer: None` and `usage: {}`, and child-RLM usage is not propagated; it points at a `claude_cli` backend and a `delegation_tools.py` that are not in this repo. **Different symptom and cause**: our failed sub-calls are absent from the logs because they returned "Event loop is closed" errors, which are not logged by design.
+- #136 "Make rlm subcalls parallel with thread safety and semaphore" (open PR, 2026-03-11; maintainer comments 2026-03-18 "pretty important to get in" and 2026-04-21 "Fix linting issues first, otherwise lgtm!"). It adds thread-pool parallelism for `rlm_query_batched` (child RLMs), a lock around `_pending_llm_calls` appends and a `_temp_cwd` fix; tests include "partial failure handling". It does not touch `llm_query_batched`, the shared `AsyncOpenAI` client or event loops. **Different cause** (thread-safety of child-RLM calls), though in the same area (tracking of sub-calls under concurrency).
+
+### Kaggle plan: real-vLLM replay of the event-loop failure (prepared, NOT pushed; awaiting approval)
+Files (created locally):
+- `tools/build_replay_spec.py` → `kernel_replay/replay_spec.json` (294 KB): per run, the turns with sub-calls, the exact batch sizes from the runner records, the pause before each turn from the trajectory (14000020: 9.6 s before turn 4, 14.0 s before turn 5; 14000049: 13.2 s before turn 7), and prompts = each turn's logged prompts cycled to the attempted count (failed prompts were not logged). 14000049's 388 sequential single calls are cut to 40.
+- `kernel_replay/replay_vllm_src.py` + `tools/build_replay_kernel.py` → `kernel_replay/replay_vllm.py` (single file, 48.8 KB, sha256 prefix `9385d7eb68fb56c6`; embeds `kernel/vllm-lock.txt`, `kernel/rlm-lock.txt` and the spec).
+- `kernel_replay/kernel-metadata.json`: new private kernel `bnnguynhu/rlm-eventloop-replay`, script, GPU, internet, `NvidiaTeslaT4`.
+What the kernel does: install the same two locked venvs as v3; download Qwen3-4B-Instruct-2507; start vLLM 0.8.5.post1 with v3's arguments **without** `--disable-log-requests` (plus `--max-log-len 80`); then, with the unmodified library (`OpenAIClient` + `LMHandler` + `LocalREPL`, v3 sub-call sampling), replay 14000057, 14000020, 14000049 three times (baseline), then once more each with `default_headers={"Connection": "close"}`. Per replayed turn it writes attempted / errors (by message) / logged / seconds and the number of vLLM per-request log lines ("Received request", "Added request", `POST … 200`; which of these v0.8.5 prints is unverified) to `replay_results.jsonl`.
+Local dry run (worker mode against the keep-alive mock, idle 5 s, latency 0.3 s, 1 repetition) [obs]: baseline 188 / 0-1-189 / 188 (+ 0 in the 40 single calls); workaround pass 0 errors in every turn, logged = attempted (388/388).
+Commands (after approval):
+```
+kaggle kernels push -p kernel_replay --accelerator NvidiaTeslaT4 --timeout 3600
+kaggle kernels status bnnguynhu/rlm-eventloop-replay
+kaggle kernels logs bnnguynhu/rlm-eventloop-replay > outputs/replay_kernel.log
+kaggle kernels output bnnguynhu/rlm-eventloop-replay -p outputs/replay_v1 -o -q
+```
+Expected [hyp, from v3 and the local replays]:
+| Run | Baseline errors (each of 3 reps) | Local replay spread | With `Connection: close` |
+|---|---|---|---|
+| 14000057 | 188 | 178–188 | 0 |
+| 14000020 (turns 3/4/5) | 0 / 1 / 189 = 190 | 186–208 | 0 |
+| 14000049 batched turn | about 183 | 182–188 | 0 |
+| 14000049 single calls | 0 | 0 | 0 |
+Plus: vLLM request lines per turn = logged calls in baseline (failed calls never reach the server) **[Corrected 2026-10-22 after replay R1: in R1, 1,303 of 1,679 failed calls (78%) were received by vLLM and then aborted, and 376 (22%) were never received; none of the failed calls completed. In v3, with `--disable-log-requests`, only completions (`200`) were visible.]**; = attempted with the workaround.
+Cost estimate: setup 4–6 min (v3 3.7 min; v4 install alone 3.2 min); baseline replays ≈ 4 min per repetition (14000057 ≈ 12 s, 14000020 ≈ 35 s incl. pauses, 14000049 ≈ 93 s batched + 13 s pause + 40 single calls × ~2.1 s ≈ 85 s) × 3 ≈ 12 min; workaround pass ≈ 6 min (all prompts served, so 14000049's batched turn takes longer than in v3). Total ≈ 22–26 min ≈ **0.35–0.45 GPU-h**, slightly above the earlier 0.25–0.35 estimate, which did not count the 40 single calls per pass or the fully served workaround pass. Cutting the single calls to 10 would save ≈ 4 min (≈ 0.07 GPU-h). Cap: `--timeout 3600` (1 h).
+
+## Final plan summary: real-vLLM replay (NOT pushed; awaiting approval; 2026-10-22)
+
+**Files** (all under `rlm-repro/`; sha256 prefixes):
+| File | Role | sha256 |
+|---|---|---|
+| `kernel_replay/replay_vllm.py` | the only file Kaggle uploads (`code_file`); self-contained, 48,811 bytes | `9385d7eb68fb56c6` |
+| `kernel_replay/kernel-metadata.json` | kernel settings | `ba7beb02b812b1b6` |
+| `kernel_replay/replay_vllm_src.py` | source template of the kernel (not uploaded) | `97167496fca681f5` |
+| `kernel_replay/replay_spec.json` | replay spec embedded (zlib + base64) in the kernel (not uploaded separately) | `2152828c963fd72a` |
+| `tools/build_replay_spec.py`, `tools/build_replay_kernel.py` | rebuild the spec from `outputs/v3` and assemble the kernel | — |
+| `kernel/vllm-lock.txt`, `kernel/rlm-lock.txt` | the same lock files as v1–v4, embedded in the kernel | — |
+
+**Commands** (after approval; one push):
+```
+kaggle kernels push -p kernel_replay --accelerator NvidiaTeslaT4 --timeout 3600
+kaggle kernels status bnnguynhu/rlm-eventloop-replay
+kaggle kernels logs bnnguynhu/rlm-eventloop-replay > outputs/replay_kernel.log
+kaggle kernels output bnnguynhu/rlm-eventloop-replay -p outputs/replay_v1 -o -q
+kaggle quota
+```
+
+**Kernel settings:** new private script kernel `bnnguynhu/rlm-eventloop-replay`; GPU on, `NvidiaTeslaT4` (T4 ×2, tensor parallel 2); internet on (pip and Hugging Face download); no datasets, models or kernels attached; `--timeout 3600` (= `KAGGLE_BUDGET_S`). Model `Qwen/Qwen3-4B-Instruct-2507`, fp16, `--max-model-len 32768`, `--gpu-memory-utilization 0.90`, `--seed 0` — the v3 server arguments, except per-request logging is ON (no `--disable-log-requests`, plus `--max-log-len 80`). Software: `vllm==0.8.5.post1`, torch 2.6.0, transformers 4.51.3 (server venv); `rlms` @ d04208a unmodified, openai 3.35.1, httpx 0.28.1 (client venv). Sub-call sampling as in v3: temperature 0.7, top_p 0.8, top_k 20, max_tokens 1024, non-thinking; no per-request seed (v3 had none). Library defaults: batch concurrency 16, client keep-alive expiry 5 s.
+
+**Sequence:** baseline replays of 14000057, 14000020, 14000049, repeated 3 times; then one pass of each with `default_headers={"Connection": "close"}`. One row per replayed turn in `replay_results.jsonl`: attempted, errors (by message), logged, seconds, vLLM per-request log-line counts.
+
+**Expected without the workaround, and acceptance range** (pre-registered; per repetition):
+| Run / turn | v3 observed | Expected | Acceptance range (= spread of all local replays) |
+|---|---|---|---|
+| 14000057 turn 3 | 188 | 188 | 178–188 |
+| 14000020 turns 3 / 4 / 5 | 0 / 1 / 189 (= 190) | 0 / 1 / 189 | total 186–208, turn 3 = 0 |
+| 14000049 turn 6 (batched) | 183 | about 183 | 182–188 |
+| 14000049 turn 7 (40 single calls) | 0 (of 388) | 0 | 0 |
+Reading: **confirmed** if, in every repetition, all errors are "Event loop is closed", every count is inside its range, and vLLM's per-request lines equal the logged calls (failed calls never reach the server); **[Corrected 2026-10-22 after replay R1: in R1, 1,303 of 1,679 failed calls (78%) were received by vLLM and then aborted, and 376 (22%) were never received; none of the failed calls completed. In v3, with `--disable-log-requests`, only completions (`200`) were visible.]** **partly confirmed** if the errors are "Event loop is closed" but some counts fall outside the ranges; **not confirmed** if there are no errors or the errors are of another kind. If the vLLM log does not contain one of the counted patterns, the request check falls back to `POST … 200` lines.
+**Expected with `Connection: close`:** 0 errors in every turn and logged = attempted (388 / 20 / 20 / 388 / 388 / 40), with vLLM request lines = attempted. Accepted only if all turns show 0 errors. (Local dry run against the keep-alive mock: exactly this.)
+
+**Estimated cost:** setup 4–6 min + baseline ≈ 4 min × 3 + workaround pass ≈ 6 min → ≈ 22–26 min ≈ **0.35–0.45 GPU-h** (cap 1 h). Quota before push: 25.51 GPU-h remaining this week (2026-10-22).
+
+**Compressed or changed compared with the original v3 runs:**
+- Only the sub-call traffic is replayed: no root model calls, no task prompts, no scoring. The root's generation time between turns is replaced by a sleep of the measured length (14000020: 9.6 s before turn 4, 14.0 s before turn 5; 14000049: 13.2 s before turn 7), so the server is idle during the pauses (in v3 it was busy generating the root's next turn).
+- Prompts: the logged prompts of each turn are reused in order and cycled to the attempted count; the prompts of the calls that failed in v3 were never logged, so they are approximated by the same turn's logged prompts. Batch sizes and order are exact (runner records).
+- Batches within a turn are issued back to back by a fixed loop; the model's own code may have done small amounts of work between batches.
+- 14000049 turn 7: 40 of the original 388 sequential single calls (819 s in v3).
+- Three repetitions of each run plus a workaround pass (v3 ran each once, without the workaround).
+- Per-request logging is on (small extra logging overhead).
+- Fresh client, handler and REPL per replay; the library is used unmodified.
+
+**Credentials kept out of the kernel:**
+- The kernel needs none: the model is public (no Hugging Face token), the vLLM server is local inside the kernel and the client uses the placeholder `api_key="EMPTY"`; no Kaggle Secrets are used.
+- The uploaded file was scanned on 2026-10-22: 0 matches for `KAGGLE_KEY`, `KAGGLE_API_TOKEN`, `KAGGLE_USERNAME`, `access_token`, `kaggle.json`, `hf_…`, `HF_TOKEN`, `sk-…`, `OPENAI_API_KEY`, `kaggle_secrets`, `UserSecretsClient`, `Authorization`.
+- The Kaggle API token stays in `~/.kaggle/access_token` on this machine and is used only by the local `kaggle` CLI to push and fetch; it is never printed, logged, copied into `rlm-repro/` or committed. The kernel is private. Embedded prompts are OOLONG-synth questions (public dataset).
+
+### Replay: approved 2026-10-22 with one change to the pre-registered ranges (recorded before the push)
+- 14000020: **confirmed** range tightened to a total of **186–192** (turn 3 = 0); **193–208 = partly confirmed**; outside 186–208 or other error kinds as before. All other ranges, the workaround criterion, files, command and settings unchanged (`replay_vllm.py` sha256 `9385d7eb68fb56c6`, metadata `ba7beb02b812b1b6`). Max 1 push.
+
+### Replay Kaggle run
+| # | Time (local) | Command | Version / link | Outcome | GPU h |
+|---|---|---|---|---|---|
+| R1 | 2026-10-22 12:30:52 +07 | `kaggle kernels push -p kernel_replay --accelerator NvidiaTeslaT4 --timeout 3600` | v1, https://www.kaggle.com/code/bnnguynhu/rlm-eventloop-replay | COMPLETE ~12:55 +07; started immediately (05:30:58 UTC); all 24 replayed turns written | 0.40 (quota 4.49 → 4.89 h) |
+- 2026-10-22 12:51 +07 [obs]: status RUNNING; `kaggle kernels logs` returned an empty log (1 byte) 20 min after the push, while GPU quota rose 4.49 → 4.84 h (≈ 21 min billed) — the kernel is running; the live log endpoint shows nothing (cause unknown; v1–v4 logs were visible while running).
+
+### Replay R1 results (2026-10-22) [obs unless marked]
+Outputs: `outputs/replay_v1/` (`replay_results.jsonl`, `vllm.log` 4.1 MB, `timings.json`, `env.json`, freezes); kernel log `outputs/replay_kernel.log` (only available after completion; the live log endpoint returned nothing while running). Environment as planned: T4 ×2, vllm 0.8.5.post1, torch 2.6.0, transformers 4.51.3; client openai 3.35.1, httpx 0.28.1, rlms @ d04208a.
+
+Time: install 214.0 s, download 29.4 s, vLLM start 125.0 s, replay 1,056.8 s; session 1,425.5 s = 23.8 min → **0.40 GPU-h** (estimate 22–26 min, 0.35–0.45 GPU-h).
+
+Per turn (aborted = vLLM "Received request" lines − completed `200` lines in that turn's window; never received = errors − aborted):
+| Run / turn | Rep | Workaround | Attempted | Errors | Logged | vLLM received | Completed (200) | Aborted | Never received | Stderr traceback |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 14000057 t3 | 1 / 2 / 3 | no | 388 | 188 / 188 / 188 | 200 / 200 / 200 | 339 / 338 / 343 | 200 / 200 / 200 | 139 / 138 / 143 | 49 / 50 / 45 | no / yes / yes |
+| 14000020 t3 | 1 / 2 / 3 | no | 20 | 0 / 0 / 0 | 20 | 20 | 20 | 0 | 0 | no |
+| 14000020 t4 | 1 / 2 / 3 | no | 20 | 1 / 1 / 1 | 19 | 19 | 19 | 0 | 1 | no |
+| 14000020 t5 | 1 / 2 / 3 | no | 388 | 189 / 189 / 189 | 199 | 338 / 341 / 346 | 199 | 139 / 142 / 147 | 50 / 47 / 42 | no |
+| 14000049 t6 | 1 / 2 / 3 | no | 388 | 183 / 175 / 187 | 205 / 213 / 201 | 336 / 349 / 348 | 205 / 213 / 201 | 131 / 136 / 147 | 52 / 39 / 40 | yes / yes / yes |
+| 14000049 t7 (single calls) | 1 / 2 / 3 | no | 40 | 0 / 0 / 0 | 40 | 40 | 40 | 0 | 0 | no |
+| all six turns | – | **yes** (`Connection: close`) | 388, 20, 20, 388, 388, 40 | **0** in every turn | = attempted | = attempted | = attempted | 0 | 0 | yes in 1 turn (14000020 t5) |
+- Every baseline error message is "Error: llm() call failed - Event loop is closed" (1,679 errors).
+- Whole vLLM log: 4,600 "Received request" = 3,297 `200` + 1,303 "Aborted request"; 0 non-200 responses; the workaround pass had no aborts, so all 1,303 aborts belong to the baseline: of 1,679 failed calls, 1,303 (78%) reached vLLM and were aborted, 376 (22%) were never received. The per-turn split above sums to 1,262 aborted / 417 never received: 41 request lines fell outside the per-turn counting windows (the counter skips log lines written during the pauses), so the per-turn split is approximate; the whole-log totals are exact.
+- Completed (`200`) lines equal logged calls in every turn (24/24).
+
+Against the pre-registered criteria:
+| Run | Error kind | Count vs range | vLLM per-request lines = logged? | Verdict under the pre-registered rule |
+|---|---|---|---|---|
+| 14000057 | all "Event loop is closed" | 188 / 188 / 188 in 178–188 ✔ | **no** (received 338–343 vs logged 200); completed = logged ✔ | counts confirmed; server-side criterion not met |
+| 14000020 | all "Event loop is closed" | 190 / 190 / 190 in the tightened 186–192 ✔; turn 3 = 0 ✔ | **no** (received 338–346 vs logged 199 in turn 5); completed = logged ✔ | counts confirmed; server-side criterion not met |
+| 14000049 batched | all "Event loop is closed" | 183 ✔, **175 ✘ (below 182–188)**, 187 ✔ | **no** (received 336–349 vs logged 201–213); completed = logged ✔ | partly confirmed (1 of 3 counts outside range); server-side criterion not met |
+| 14000049 single calls | – | 0 / 0 / 0 ✔ | yes (40 = 40) | confirmed |
+| Workaround (all) | – | 0 errors in all 6 turns, logged = attempted ✔ | yes (received = completed = attempted, no aborts) ✔ | accepted |
+The rule's "confirmed" required all three conditions; because the per-request condition failed for every failing turn, no run with errors meets the full "confirmed" definition. The rule did not define a category for that case; it is reported as above rather than relabelled.
+
+What this confirms [obs]:
+- On a real vLLM 0.8.5.post1 server with the same client stack and the unmodified library, replaying v3's sub-call sequences produces "Event loop is closed" failures in the same pattern as v3: 14000057 188 (v3 188), 14000020 0/1/189 (v3 0/1/189), 14000049 175–187 (v3 183), single calls 0 (v3 0).
+- The failed calls are never completed by the server (completed = logged in every turn), matching v3's access log.
+- `default_headers={"Connection": "close"}` removes the failures in this replay (0 of 1,244 calls failed; no aborts).
+What it does not confirm / corrects:
+- The earlier statement "the failed calls never reached the server" was **wrong**: in this replay 78% of the failed calls were received by vLLM and then aborted; only 22% never arrived. In v3 (with `--disable-log-requests`) only completions were visible, which is why the earlier reading over-stated it.
+- 14000049's count varies between repetitions (175–187), consistent with its slower turns letting some connections expire [hyp]; one value fell outside the pre-registered range.
+- Even with the workaround, 1 of 6 turns printed an asyncio traceback ending in "RuntimeError: Event loop is closed" to stderr (no failed calls). In a real RLM run that stderr would be shown to the root model in its REPL output and counted as an error turn by the library (`format_execution_result` includes stderr; `_check_iteration_limits` treats stderr as an error) [hyp, from code].
+- Nothing about task scores: fixed depth-1 runs would take different trajectories; no d1 − d0 claim follows. v2's 300 s client timeout and its 60 later losses were not replayed. Prompts of the failed v3 calls were approximated; root generation was replaced by sleeps; 14000049 turn 7 used 40 of 388 single calls.
+
+## Hand-off round 2 (2026-10-22; local only, no runs)
+- "Never reached the server" statements corrected in place (LOG.md lines 470, 473, 495, 497, 629, 677, 712; pre-registered predictions kept verbatim with a dated correction note) and HANDOFF.md line 20: in replay R1, 1,303 of 1,679 failed calls (78%) were received by vLLM and aborted, 376 (22%) never received; none completed.
+- Revisions pinned [obs, HF API]: Qwen3-8B `b968826d9c46dd6066d109eabc6255188de91218`; Qwen3-4B-Instruct-2507 `cdbee75f17c01a7cc42f958dc650907174af0554`; oolong-synth `f0d59eaf0febf130664cfceb710436c8e3216b2b` (v1, v2) / `81d2f8d9349f6ff329d695f9be494051e9f05cb9` (v3, v4; README-only change adding `license: mit`), shard LFS sha256 `ad294595113adc6c2bb7bbe5ef696ebddc8f32c045d7b7e4f7fd595a7f424a67` identical in both.
+- Dataset text in outputs [obs]: OOLONG trajectories contain 776 of 3,411 distinct context lines; `replay_spec.json` 417 questions; `tools/oolong_val_meta.json` all 1,300 validation questions with gold answers. License MIT (card); upstream source terms unverified. Recommendation: private repo; trajectories outside git (HANDOFF.md §8).
+- `BACKUP_MANIFEST.txt` created (sha256 of 341+ authored/Kaggle-produced files); archive command in HANDOFF.md §10 (not run).
+- HANDOFF.md next steps now state what A and B do and do not test about gap 1, and that the `Connection: close` stderr traceback must be resolved before any depth-1 re-run.
+
+## Restructure: path changes (2026-10-26; no runs)
+Entries above this section are kept verbatim; their paths refer to the old layout. The folder `rlm-repro/` became `experiments/rlm-repro/` inside a new git repository at the project root (`git init -b main`, no remote). Paths inside the folder (`outputs/…`, `kernel/…`, `tools/…`, `compare.py`) are unchanged relative to it, so the commands above still work when run from `experiments/rlm-repro/`. [obs]
+
+| Old path | New path |
+|---|---|
+| `rlm-repro/LOG.md`, `HANDOFF.md`, `BACKUP_MANIFEST.txt`, `compare.py` | `experiments/rlm-repro/` (same names) |
+| `rlm-repro/kernel/`, `kernel_replay/`, `tools/`, `outputs/` | `experiments/rlm-repro/` (same names) |
+| `rlm-repro/rlm/` (clone at d04208a) | `third_party/rlm/` (git-ignored) |
+| `rlm-repro/rlm-minimal/` (clone at 973f8d4) | `third_party/rlm-minimal/` (git-ignored) |
+| `rlm-repro/.venv/` | not moved (absolute paths); left in the git-ignored legacy folder `rlm-repro/` with `__pycache__/`. A new `.venv` was built at `experiments/rlm-repro/.venv` |
+
+- Checks [obs]: `sha256sum -c BACKUP_MANIFEST.txt` (the 2026-10-22 manifest) gave 342 OK before the moves (in `rlm-repro/`) and 342 OK after (in `experiments/rlm-repro/`). Both clones: HEAD unchanged (`d04208afbad29ca675ab13478c40ee8bebc84bfe`, `973f8d4acf3af2c86dc170af91607bf8b0c4d0ea`), `git status` empty.
+- New files [obs]: `BACKUP_MANIFEST-2026-10-22.txt` (byte-identical copy of the original manifest, sha256 `7b1e0ae67ea07486`); `local-env-lock.txt` (`uv pip freeze` of the old `.venv`, 83 packages; its one local entry, `rlms @ file://<home>/…/rlm-repro/rlm`, was replaced by `rlms @ git+https://github.com/alexzhang13/rlm@d04208afbad29ca675ab13478c40ee8bebc84bfe`). The new `.venv` was installed offline from the uv cache with these pins plus `../../third_party/rlm`; its freeze equals the old one except for the local path of the rlms line. The install refreshed the clone's upstream-ignored `rlms.egg-info/`; tracked files unchanged.
+- `BACKUP_MANIFEST.txt` regenerated after editing HANDOFF.md and this file (now also lists the two new files). Files with verbatim OOLONG text (HANDOFF.md §8) are git-ignored and are not committed (decision in `docs/decision-log.md` at the repository root).
+
+## Correction: backup archive (2026-10-26)
+- The hand-off round 2 entry above says the archive command was "not run", and HANDOFF.md §10 said "no archive was created". Both are outdated: `rlm-repro-backup-2026-10-22.tar.gz` exists (188,120,994 bytes, 2026-10-22 16:20 +07, sha256 `948b04b02d48681510487700790f2a36478fc810025d16f66b3d08b3f325cede`) at the project root, plus an identical copy (same sha256) one folder up. [obs]
+- `tar -tzf` lists **343 entries = 342 manifest entries + `BACKUP_MANIFEST.txt`**; the list equals the manifest's path list, and the archived `BACKUP_MANIFEST.txt` is byte-identical to the 2026-10-22 manifest. [obs]
+- The same entry says the manifest covers "341+" files; the exact count is 342. [obs]

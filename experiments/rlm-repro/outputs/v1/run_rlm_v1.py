@@ -1,0 +1,814 @@
+#!/usr/bin/env python
+"""RLM feasibility run on Kaggle (T4 x2): RLM(depth=0) vs RLM(depth=1), same model.
+
+Single self-contained file because `kaggle kernels push` uploads only `code_file`.
+The rlms library (alexzhang13/rlm) is installed unmodified at a pinned commit.
+
+Modes
+  (default)  bootstrap on Kaggle: two venvs (vLLM server / rlms client), model download,
+             vLLM server start + sanity check (fallback model on failure), then the worker.
+  --worker   run the tasks against an OpenAI-compatible endpoint (also used for local dry runs).
+
+Everything that matters is written to OUT (default /kaggle/working):
+  timings.json, env.json, freeze_*.txt, vllm_<model>.log, worker.log,
+  results.jsonl (one row per run, written as soon as the run ends),
+  trajectories/<task>_d<depth>/*.jsonl (RLMLogger output).
+"""
+
+import argparse
+import ast
+import json
+import os
+import random
+import re
+import shutil
+import string
+import subprocess
+import sys
+import threading
+import time
+import traceback
+import urllib.request
+from contextlib import contextmanager
+from datetime import datetime
+from pathlib import Path
+
+RLM_COMMIT = "d04208afbad29ca675ab13478c40ee8bebc84bfe"
+# (HF repo, served name). The second entry is the approved fallback.
+MODELS = [
+    ("Qwen/Qwen3-8B", "qwen3-8b"),
+    ("Qwen/Qwen3-4B-Instruct-2507", "qwen3-4b-instruct-2507"),
+]
+MAX_MODEL_LEN = 32768
+PORT = 8000
+KAGGLE_BUDGET_S = 14400  # must match --timeout used for the push
+REPL_TRUNCATION_CHARS = 20000  # rlm/utils/parsing.py:26 (not patched, only measured)
+
+# OOLONG-synth validation, dataset=trec_coarse, context_len=16384, stratified by answer_type, seed 42.
+OOLONG_SHARD = "data/validation-00003-of-00009.parquet"
+OOLONG_IDS = [14000046, 14000025, 14000016, 14000061, 14000059]
+
+OUT = Path(os.environ.get("RLM_OUT", "/kaggle/working"))
+TMP = Path(os.environ.get("RLM_TMP", "/kaggle/temp" if Path("/kaggle").exists() else "/tmp/rlm-tmp"))
+
+
+# --------------------------------------------------------------------------------------
+# Depth-0 system prompt: paper (arXiv 2512.24601v3) Appendix C (2) "RLM with REPL (no
+# sub-calls)", adapted to this library: (i) the context-metadata line is dropped because the
+# library sends its own metadata user message, (ii) FINAL()/FINAL_VAR() is replaced by the
+# library's `answer` dict protocol, (iii) `{custom_tools_section}` is kept because
+# build_rlm_system_prompt() calls .format() on the prompt (so literal braces are doubled).
+# --------------------------------------------------------------------------------------
+DEPTH0_SYSTEM_PROMPT = """You are tasked with answering a query with associated context. You can access, transform, and analyze this context interactively in a REPL environment, which you are strongly encouraged to use as much as possible. You will be queried iteratively until you provide a final answer.
+
+The REPL environment is initialized with:
+1. A `context` variable that contains extremely important information about your query. You should check the content of the `context` variable to understand what you are working with. Make sure you look through it sufficiently as you answer your query.
+2. The ability to use `print()` statements to view the output of your REPL code and continue your reasoning.
+3. An `answer` dict initialized to `{{"content": "", "ready": False}}` that you use to submit your final answer (see below).
+{custom_tools_section}
+
+You will only be able to see truncated outputs from the REPL environment to not overflow the context window. Use these variables as buffers to build up your final answer.
+Make sure to explicitly look through the entire context in REPL before answering your query. An example strategy is to first look at the context and figure out a chunking strategy, then break up the context into smart chunks, and save information to buffers.
+
+You can use the REPL environment to help you understand your context, especially if it is huge.
+
+When you want to execute Python code in the REPL environment, wrap it in triple backticks with 'repl' language identifier. For example, say we want to peek at the first 10000 characters of the context:
+```repl
+chunk = context[:10000]
+print(f"First 10000 characters of context: {{chunk}}")
+```
+
+As another example, after analyzing the context and realizing we need to search for specific topics, we can use regex to find relevant sections and maintain state through buffers:
+```repl
+# After finding out we need to search for "magic" and "number" in the context
+import re
+query_terms = ["magic", "number"]
+relevant_sections = []
+buffers = []
+
+# Search for sections containing our query terms
+for i, chunk in enumerate(context):
+    chunk_text = str(chunk).lower()
+    if any(term in chunk_text for term in query_terms):
+        relevant_sections.append((i, chunk))
+
+# Process each relevant section and print findings
+for section_idx, section_content in relevant_sections:
+    print(f"Found relevant section {{section_idx}} containing magic/number references:")
+    print(f"Content: {{section_content[:500]}}...")  # Print first 500 chars
+    buffers.append(f"Section {{section_idx}}: Contains magic/number references")
+
+print(f"Total relevant sections found: {{len(relevant_sections)}}")
+print("Summary of findings:")
+for buffer in buffers:
+    print(f"- {{buffer}}")
+```
+
+IMPORTANT: When you are done with the iterative process, you MUST submit your final answer from inside a ```repl``` block, and only once you have completed your task:
+```repl
+answer["content"] = "your final answer here"
+answer["ready"] = True
+```
+The run ends as soon as `answer["ready"]` is True and `answer["content"]` is returned to the user. Do not set it before you have completed your task.
+
+Think step by step carefully, plan, and execute this plan immediately in your response -- do not just say "I will do this" or "I will do that". Output to the REPL environment as much as possible. Remember to explicitly answer the original query in your final answer.
+"""
+
+# --------------------------------------------------------------------------------------
+# OOLONG-synth scorer, copied verbatim (logic) from the repo's
+# training/environments/oolong/oolong/env.py:16-73 at RLM_COMMIT (that module imports
+# verifiers/rlm_train, so it cannot be imported here).
+# --------------------------------------------------------------------------------------
+COMPARISON_PHRASES = ("more common than", "less common than", "same frequency as")
+
+_QUESTION_INSTRUCTION = (  # training/environments/oolong/oolong/env.py:82-88
+    "The context contains thousands of general-knowledge questions, one per "
+    "line. Each line has a User ID and a question, and each question's answer "
+    "falls into one of 6 categories: 'numeric value', 'entity', 'location', "
+    "'description and abstract concept', 'abbreviation', 'human being'. "
+    "Answer the following aggregate question."
+)
+
+
+def _find_comparison_phrase(output: str) -> str | None:
+    out_low = output.lower()
+    hits = [(out_low.rfind(p), p) for p in COMPARISON_PHRASES if p in out_low]
+    return max(hits)[1] if hits else None
+
+
+def _attempt_answer_parse(answer: str) -> tuple[str, str]:
+    cmp = _find_comparison_phrase(answer)
+    if cmp is not None:
+        return cmp, "high"
+    if ":" not in answer:
+        if len(answer) < 20:
+            return answer, "low"
+        return answer.split()[-1], "low"
+    cand = answer.split(":")[-1].strip().replace("*", "").replace("[", "").replace("]", "")
+    if len(cand) < 20:
+        return cand, "vhigh"
+    return cand, "med"
+
+
+def oolong_synth_score(datapoint: dict, output: str) -> float:
+    import dateutil.parser
+
+    answer = str(datapoint.get("answer", ""))
+    try:
+        if "datetime" in answer:
+            gold = datetime.strptime(answer, "[datetime.date(%Y, %m, %d)]")
+        else:
+            gold = ast.literal_eval(answer)[0]
+    except Exception:
+        gold = answer
+
+    trimmed, _ = _attempt_answer_parse(output)
+    gold_s = str(gold)
+
+    if str(trimmed) == gold_s:
+        return 1.0
+    if str(trimmed).lower() == gold_s.lower():
+        return 1.0
+
+    atype = datapoint.get("answer_type", "")
+    if atype == "ANSWER_TYPE.NUMERIC":
+        try:
+            return 0.75 ** abs(int(gold) - int(trimmed))
+        except Exception:
+            return 0.0
+    if atype == "ANSWER_TYPE.DATE":
+        try:
+            return 1.0 if dateutil.parser.parse(trimmed) == gold else 0.0
+        except Exception:
+            return 0.0
+
+    if gold_s and gold_s.lower() not in [p.lower() for p in COMPARISON_PHRASES]:
+        if gold_s.lower() in output.lower():
+            return 1.0
+
+    return 0.0
+
+
+# --------------------------------------------------------------------------------------
+# Helpers
+# --------------------------------------------------------------------------------------
+def log(msg: str, path: Path | None = None) -> None:
+    line = f"[{datetime.now().strftime('%H:%M:%S')}] {msg}"
+    print(line, flush=True)
+    if path is not None:
+        with open(path, "a") as f:
+            f.write(line + "\n")
+
+
+class Timings:
+    def __init__(self, path: Path):
+        self.path = path
+        self.rows: list[dict] = []
+        self.t0 = time.time()
+
+    @contextmanager
+    def stage(self, name: str):
+        row = {"stage": name, "start": time.time() - self.t0, "ok": False}
+        self.rows.append(row)
+        log(f"=== stage {name} start")
+        try:
+            yield row
+            row["ok"] = True
+        except BaseException as e:
+            row["error"] = f"{type(e).__name__}: {e}"
+            raise
+        finally:
+            row["secs"] = round(time.time() - self.t0 - row["start"], 1)
+            row["start"] = round(row["start"], 1)
+            self.path.write_text(json.dumps(self.rows, indent=2))
+            log(f"=== stage {name} {'ok' if row['ok'] else 'FAILED'} in {row['secs']}s")
+
+
+def run(cmd: list[str], **kw) -> subprocess.CompletedProcess:
+    log("$ " + " ".join(cmd))
+    return subprocess.run(cmd, check=True, **kw)
+
+
+def http_json(url: str, payload: dict | None = None, timeout: float = 30) -> dict:
+    data = json.dumps(payload).encode() if payload is not None else None
+    req = urllib.request.Request(url, data=data, headers={"Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return json.loads(r.read() or b"{}")
+
+
+# --------------------------------------------------------------------------------------
+# Bootstrap (Kaggle, system python)
+# --------------------------------------------------------------------------------------
+VLLM_LOCK = """aiohappyeyeballs==2.6.1
+aiohttp==3.12.6
+aiosignal==1.3.2
+airportsdata==20250523
+annotated-types==0.7.0
+anyio==4.9.0
+astor==0.8.1
+attrs==25.3.0
+blake3==1.0.5
+cachetools==6.0.0
+certifi==2025.4.26
+charset-normalizer==3.4.2
+click==8.2.1
+cloudpickle==3.1.1
+compressed-tensors==0.9.3
+cupy-cuda12x==13.4.1
+deprecated==1.2.18
+depyf==0.18.0
+dill==0.4.0
+diskcache==5.6.3
+distro==1.9.0
+dnspython==2.7.0
+einops==0.8.1
+email-validator==2.2.0
+fastapi==0.115.12
+fastapi-cli==0.0.7
+fastrlock==0.8.3
+filelock==3.18.0
+frozenlist==1.6.0
+fsspec==2025.5.1
+gguf==0.17.0
+googleapis-common-protos==1.70.0
+grpcio==1.71.0
+h11==0.16.0
+hf-xet==1.1.2
+httpcore==1.0.9
+httptools==0.6.4
+httpx==0.28.1
+huggingface-hub==0.32.3
+idna==3.10
+importlib-metadata==8.0.0
+interegular==0.3.3
+jinja2==3.1.6
+jiter==0.10.0
+jsonschema==4.24.0
+jsonschema-specifications==2025.4.1
+lark==1.2.2
+llguidance==0.7.26
+llvmlite==0.44.0
+lm-format-enforcer==0.10.11
+markdown-it-py==3.0.0
+markupsafe==3.0.2
+mdurl==0.1.2
+mistral-common==1.5.6
+mpmath==1.3.0
+msgpack==1.1.0
+msgspec==0.19.0
+multidict==6.4.4
+nest-asyncio==1.6.0
+networkx==3.5
+ninja==1.11.1.4
+numba==0.61.2
+numpy==2.2.6
+nvidia-cublas-cu12==12.4.5.8
+nvidia-cuda-cupti-cu12==12.4.127
+nvidia-cuda-nvrtc-cu12==12.4.127
+nvidia-cuda-runtime-cu12==12.4.127
+nvidia-cudnn-cu12==9.1.0.70
+nvidia-cufft-cu12==11.2.1.3
+nvidia-curand-cu12==10.3.5.147
+nvidia-cusolver-cu12==11.6.1.9
+nvidia-cusparse-cu12==12.3.1.170
+nvidia-cusparselt-cu12==0.6.2
+nvidia-nccl-cu12==2.21.5
+nvidia-nvjitlink-cu12==12.4.127
+nvidia-nvtx-cu12==12.4.127
+openai==1.79.0
+opencv-python-headless==4.11.0.86
+opentelemetry-api==1.26.0
+opentelemetry-exporter-otlp==1.26.0
+opentelemetry-exporter-otlp-proto-common==1.26.0
+opentelemetry-exporter-otlp-proto-grpc==1.26.0
+opentelemetry-exporter-otlp-proto-http==1.26.0
+opentelemetry-proto==1.26.0
+opentelemetry-sdk==1.26.0
+opentelemetry-semantic-conventions==0.47b0
+opentelemetry-semantic-conventions-ai==0.4.9
+outlines==0.1.11
+outlines-core==0.1.26
+packaging==25.0
+partial-json-parser==0.2.1.1.post5
+pillow==11.2.1
+prometheus-client==0.22.0
+prometheus-fastapi-instrumentator==7.1.0
+propcache==0.3.1
+protobuf==4.25.8
+psutil==7.0.0
+py-cpuinfo==9.0.0
+pycountry==24.6.1
+pydantic==2.11.5
+pydantic-core==2.33.2
+pygments==2.19.1
+python-dotenv==1.1.0
+python-json-logger==3.3.0
+python-multipart==0.0.20
+pyyaml==6.0.2
+pyzmq==26.4.0
+ray==2.46.0
+referencing==0.36.2
+regex==2024.11.6
+requests==2.32.3
+rich==14.0.0
+rich-toolkit==0.14.7
+rpds-py==0.25.1
+safetensors==0.5.3
+scipy==1.15.3
+sentencepiece==0.2.0
+setuptools==80.9.0
+shellingham==1.5.4
+six==1.17.0
+sniffio==1.3.1
+starlette==0.46.2
+sympy==1.13.1
+tiktoken==0.9.0
+tokenizers==0.21.1
+torch==2.6.0
+torchaudio==2.6.0
+torchvision==0.21.0
+tqdm==4.67.1
+transformers==4.51.3
+triton==3.2.0
+typer==0.16.0
+typing-extensions==4.13.2
+typing-inspection==0.4.1
+urllib3==2.4.0
+uvicorn==0.34.3
+uvloop==0.21.0
+vllm==0.8.5.post1
+watchfiles==1.0.5
+websockets==15.0.1
+wrapt==1.17.2
+xformers==0.0.29.post2
+xgrammar==0.1.18
+yarl==1.20.0
+zipp==3.22.0
+"""
+RLM_LOCK = """annotated-types==0.8.0
+anthropic==1.15.0
+anyio==4.15.1
+cached-property==2.0.1
+certifi==2026.10.18
+cffi==2.1.1
+charset-normalizer==3.5.2
+click==8.5.0
+cryptography==50.0.2
+distro==1.9.0
+docstring-parser==0.18.0
+filelock==4.2.4
+fsspec==2026.9.0
+google-auth==2.62.0
+google-genai==2.31.0
+h11==0.16.0
+hf-xet==1.7.0
+httpcore==1.0.9
+httpcore2==2.14.0
+httpx==0.28.1
+httpx2==2.14.0
+huggingface-hub==2.2.0
+idna==3.20
+iniconfig==2.3.1
+jiter==0.17.0
+markdown-it-py==4.2.0
+mdurl==0.1.2
+openai==3.35.1
+opentelemetry-api==1.45.1
+packaging==26.3
+pluggy==1.7.0
+portkey-ai==2.3.4
+pyarrow==26.0.0
+pyasn1==0.6.4
+pyasn1-modules==0.4.2
+pycparser==3.11
+pydantic==2.14.1
+pydantic-core==2.50.1
+pygments==2.21.0
+pytest==9.1.1
+python-dateutil==2.9.0.post0
+python-dotenv==1.2.4
+pyyaml==6.0.3
+requests==2.34.2
+rich==15.0.0
+rlms @ git+https://github.com/alexzhang13/rlm@d04208afbad29ca675ab13478c40ee8bebc84bfe
+six==1.17.0
+sniffio==1.3.1
+tenacity==9.1.4
+tqdm==4.70.1
+truststore==0.10.5
+types-requests==2.33.0.20261006
+typing-extensions==4.16.0
+typing-inspection==0.4.4
+urllib3==2.8.0
+websockets==16.1.1
+"""
+
+
+def own_source_path() -> Path:
+    """Copy this script to TMP so the worker venv can run it (Kaggle's script path is not documented)."""
+    dst = TMP / "run_rlm.py"
+    src = globals().get("__file__")
+    if src and Path(src).is_file():
+        shutil.copy(src, dst)
+    else:
+        import inspect
+
+        dst.write_text(inspect.getsource(sys.modules[__name__]))
+    return dst
+
+
+def start_vllm(vllm_py: Path, model_dir: Path, served: str, tp: int, log_path: Path):
+    cmd = [
+        str(vllm_py), "-m", "vllm.entrypoints.openai.api_server",
+        "--model", str(model_dir), "--served-model-name", served,
+        "--dtype", "half", "--tensor-parallel-size", str(tp),
+        "--max-model-len", str(MAX_MODEL_LEN), "--gpu-memory-utilization", "0.90",
+        "--port", str(PORT), "--seed", "0", "--disable-log-requests",
+    ]
+    log("$ " + " ".join(cmd))
+    fh = open(log_path, "w")
+    proc = subprocess.Popen(cmd, stdout=fh, stderr=subprocess.STDOUT)
+    deadline = time.time() + 1500
+    while time.time() < deadline:
+        if proc.poll() is not None:
+            raise RuntimeError(f"vLLM exited with code {proc.returncode}; see {log_path.name}")
+        try:
+            urllib.request.urlopen(f"http://127.0.0.1:{PORT}/health", timeout=5)
+            return proc
+        except Exception:
+            time.sleep(5)
+    proc.terminate()
+    raise RuntimeError("vLLM did not become healthy within 1500 s")
+
+
+def sanity_check(served: str) -> dict:
+    """Detect broken fp16 numerics (NaN -> empty/garbage output) before spending time on tasks."""
+    resp = http_json(
+        f"http://127.0.0.1:{PORT}/v1/chat/completions",
+        {
+            "model": served,
+            "messages": [{"role": "user", "content": "What is 17 + 25? Reply with only the number."}],
+            "temperature": 0, "max_tokens": 32,
+            "chat_template_kwargs": {"enable_thinking": False},
+        },
+        timeout=300,
+    )
+    text = resp["choices"][0]["message"]["content"] or ""
+    out = {"reply": text, "usage": resp.get("usage")}
+    if "42" not in text:
+        raise RuntimeError(f"sanity check failed (possible fp16 NaN/garbage): {text!r}")
+    return out
+
+
+def stop(proc) -> None:
+    if proc is None or proc.poll() is not None:
+        return
+    proc.terminate()
+    try:
+        proc.wait(timeout=60)
+    except subprocess.TimeoutExpired:
+        proc.kill()
+
+
+def bootstrap() -> int:
+    t_start = time.time()
+    OUT.mkdir(parents=True, exist_ok=True)
+    TMP.mkdir(parents=True, exist_ok=True)
+    tm = Timings(OUT / "timings.json")
+    env: dict = {"rlm_commit": RLM_COMMIT, "python": sys.version, "started": datetime.now().isoformat()}
+
+    with tm.stage("env"):
+        smi = subprocess.run(["nvidia-smi"], capture_output=True, text=True)
+        env["nvidia_smi"] = smi.stdout
+        print(smi.stdout)
+        gpus = subprocess.run(["nvidia-smi", "-L"], capture_output=True, text=True).stdout.strip().splitlines()
+        env["gpus"] = gpus
+        env["disk_free_gb_tmp"] = round(shutil.disk_usage(TMP).free / 1e9, 1)
+        env["disk_free_gb_out"] = round(shutil.disk_usage(OUT).free / 1e9, 1)
+        (OUT / "env.json").write_text(json.dumps(env, indent=2))
+    tp = max(1, len(gpus))
+
+    with tm.stage("internet"):
+        urllib.request.urlopen("https://huggingface.co", timeout=20)
+
+    vllm_env, rlm_env = TMP / "vllm-env", TMP / "rlm-env"
+    with tm.stage("install"):
+        run([sys.executable, "-m", "pip", "install", "-q", "uv"])
+        (TMP / "vllm-lock.txt").write_text(VLLM_LOCK)
+        (TMP / "rlm-lock.txt").write_text(RLM_LOCK)
+        for venv, lock in ((vllm_env, "vllm-lock.txt"), (rlm_env, "rlm-lock.txt")):
+            run([sys.executable, "-m", "uv", "venv", str(venv), "--python", "3.12", "-q"])
+            run([sys.executable, "-m", "uv", "pip", "install", "-q", "--python", str(venv / "bin/python"),
+                 "-r", str(TMP / lock)])
+            frz = subprocess.run([sys.executable, "-m", "uv", "pip", "freeze", "--python", str(venv / "bin/python")],
+                                 capture_output=True, text=True).stdout
+            (OUT / f"freeze_{venv.name}.txt").write_text(frz)
+
+    script = own_source_path()
+    proc, served, errors = None, None, []
+    for repo, name in MODELS:
+        try:
+            with tm.stage(f"download:{name}"):
+                mdir = TMP / "models" / name
+                run([str(rlm_env / "bin/python"), "-c",
+                     "import sys; from huggingface_hub import snapshot_download; "
+                     "snapshot_download(sys.argv[1], local_dir=sys.argv[2], "
+                     "allow_patterns=['*.json','*.safetensors','*.txt','*.model','tokenizer*'])",
+                     repo, str(mdir)])
+            with tm.stage(f"vllm_start:{name}"):
+                proc = start_vllm(vllm_env / "bin/python", mdir, name, tp, OUT / f"vllm_{name}.log")
+            with tm.stage(f"sanity:{name}") as row:
+                row.update(sanity_check(name))
+            served = name
+            break
+        except Exception as e:
+            errors.append(f"{name}: {type(e).__name__}: {e}")
+            log(f"model {name} failed: {e}")
+            stop(proc)
+            proc = None
+            shutil.rmtree(TMP / "models" / name, ignore_errors=True)
+    env["model_errors"] = errors
+    env["served_model"] = served
+    (OUT / "env.json").write_text(json.dumps(env, indent=2))
+    if served is None:
+        log("no model could be served; stopping")
+        return 3
+
+    try:
+        with tm.stage("worker"):
+            remaining = KAGGLE_BUDGET_S - (time.time() - t_start) - 300  # leave 5 min to save outputs
+            cmd = [str(rlm_env / "bin/python"), str(script), "--worker",
+                   "--base-url", f"http://127.0.0.1:{PORT}/v1", "--model", served,
+                   "--out", str(OUT), "--deadline", str(time.time() + remaining)]
+            run(cmd, timeout=remaining + 120)
+    finally:
+        stop(proc)
+        env["finished"] = datetime.now().isoformat()
+        env["total_secs"] = round(time.time() - t_start, 1)
+        (OUT / "env.json").write_text(json.dumps(env, indent=2))
+    return 0
+
+
+# --------------------------------------------------------------------------------------
+# Worker (rlms venv)
+# --------------------------------------------------------------------------------------
+_SUBCALLS: list[dict] = []
+_SUBCALLS_LOCK = threading.Lock()
+
+
+@contextmanager
+def instrument_subcalls(block: bool):
+    """Runtime wrapper around LocalREPL's sub-LM entry points (no library file is edited).
+
+    block=True  (depth 0): the call is refused with an error string and recorded.
+    block=False (depth 1): the call goes through unchanged and is recorded.
+    rlm_query/rlm_query_batched fall back to these at max_depth=1, so they are covered too.
+    """
+    from rlm.environments.local_repl import LocalREPL
+
+    orig_single, orig_batched = LocalREPL._llm_query, LocalREPL._llm_query_batched
+    msg = "Error: sub-LM calls are disabled in this configuration (no sub-calls)."
+
+    def single(self, prompt, model=None):
+        with _SUBCALLS_LOCK:
+            _SUBCALLS.append({"kind": "llm_query", "n": 1, "prompt_chars": len(str(prompt)), "blocked": block})
+        return msg if block else orig_single(self, prompt, model)
+
+    def batched(self, prompts, model=None):
+        with _SUBCALLS_LOCK:
+            _SUBCALLS.append({"kind": "llm_query_batched", "n": len(prompts),
+                              "prompt_chars": sum(len(str(p)) for p in prompts), "blocked": block})
+        return [msg] * len(prompts) if block else orig_batched(self, prompts, model)
+
+    LocalREPL._llm_query, LocalREPL._llm_query_batched = single, batched
+    _SUBCALLS.clear()
+    try:
+        yield _SUBCALLS
+    finally:
+        LocalREPL._llm_query, LocalREPL._llm_query_batched = orig_single, orig_batched
+
+
+def make_needle_task(seed: int = 0) -> dict:
+    """examples/quickstart.py at RLM_COMMIT (README example), with a fixed seed."""
+    rnd = random.Random(seed)
+    secret_number = rnd.randint(100_000_000, 999_999_999)
+    filler_lines = ["".join(rnd.choices(string.ascii_lowercase + " ", k=120)) for _ in range(50_000)]
+    insert_at = rnd.randint(len(filler_lines) // 3, 2 * len(filler_lines) // 3)
+    filler_lines.insert(insert_at, f"SECRET_NUMBER={secret_number}")
+    haystack = "\n".join(filler_lines)
+    prompt = (
+        "The context contains ~50k lines of random text with a single line "
+        "matching the pattern SECRET_NUMBER=<digits>. Find and return ONLY the "
+        f"numeric value.\n\n{haystack}"
+    )
+    return {"task_id": "needle", "kind": "needle", "prompt": prompt, "root_prompt": None,
+            "gold": str(secret_number), "context_chars": len(prompt)}
+
+
+def load_oolong_tasks(local_parquet: str | None) -> list[dict]:
+    import pyarrow.parquet as pq
+
+    if local_parquet:
+        path = local_parquet
+    else:
+        from huggingface_hub import hf_hub_download
+
+        path = hf_hub_download("oolongbench/oolong-synth", OOLONG_SHARD, repo_type="dataset",
+                               local_dir=str(TMP / "oolong"))
+    rows = {r["id"]: r for r in pq.read_table(path).to_pylist() if r["id"] in OOLONG_IDS}
+    tasks = []
+    for oid in OOLONG_IDS:
+        s = rows[oid]
+        context = s.get("context_window_text") or s.get("context", "")
+        tasks.append({
+            "task_id": f"oolong_{oid}", "kind": "oolong", "prompt": context,
+            # Same root prompt as the repo's OOLONG env (env.py:136).
+            "root_prompt": f"{_QUESTION_INSTRUCTION}\n\nQuestion: {s['question']}",
+            "datapoint": {"answer": str(s["answer"]), "answer_type": s["answer_type"]},
+            "gold": str(s["answer"]), "answer_type": s["answer_type"], "task": s["task"],
+            "context_len_tokens": s["context_len"], "context_chars": len(context),
+        })
+    return tasks
+
+
+def trajectory_stats(traj: dict | None) -> dict:
+    from rlm.core.types import REPLResult
+    from rlm.utils.parsing import format_execution_result
+
+    st = {"iterations": 0, "code_blocks": 0, "blocks_over_trunc": 0, "iters_with_trunc": 0,
+          "max_block_output_chars": 0, "blocks_with_stderr": 0, "uses_regex": False,
+          "code_mentions_llm_query": 0, "logged_subcalls": 0, "ended_by": "none"}
+    if not traj:
+        return st
+    for it in traj.get("iterations", []):
+        st["iterations"] += 1
+        hit = False
+        for cb in it.get("code_blocks", []):
+            st["code_blocks"] += 1
+            code, res = cb.get("code", ""), cb.get("result", {})
+            n = len(format_execution_result(REPLResult(res.get("stdout", ""), res.get("stderr", ""),
+                                                       res.get("locals", {}))))
+            st["max_block_output_chars"] = max(st["max_block_output_chars"], n)
+            if n > REPL_TRUNCATION_CHARS:
+                st["blocks_over_trunc"] += 1
+                hit = True
+            if res.get("stderr"):
+                st["blocks_with_stderr"] += 1
+            if re.search(r"\bimport re\b|\bre\.(search|findall|finditer|match|compile|sub|split)\(", code):
+                st["uses_regex"] = True
+            st["code_mentions_llm_query"] += len(re.findall(r"\b(llm|rlm)_query(_batched)?\(", code))
+            st["logged_subcalls"] += len(res.get("rlm_calls", []))
+            if res.get("final_answer") is not None:
+                st["ended_by"] = "answer_ready"
+        st["iters_with_trunc"] += int(hit)
+    if st["ended_by"] == "none" and traj.get("iterations") and traj["iterations"][-1].get("final_answer"):
+        st["ended_by"] = "default_answer"  # max_iterations exhausted -> _default_answer (rlm.py:673)
+    return st
+
+
+def run_one(task: dict, depth: int, args, out: Path) -> dict:
+    from rlm import RLM
+    from rlm.logger import RLMLogger
+
+    run_id = f"{task['task_id']}_d{depth}"
+    tdir = out / "trajectories" / run_id
+    logger = RLMLogger(log_dir=str(tdir))
+    common_sampling = {"temperature": 0.7, "top_p": 0.8,
+                       "extra_body": {"top_k": 20, "chat_template_kwargs": {"enable_thinking": False}}}
+    kwargs = dict(
+        backend="vllm",
+        backend_kwargs={"model_name": args.model, "base_url": args.base_url, "api_key": "EMPTY",
+                        "timeout": 600.0},
+        environment="local",
+        max_depth=1,  # library max_depth=1 == paper depth=1; depth 0 is emulated below
+        max_iterations=args.max_iterations,
+        max_timeout=args.task_timeout,
+        logger=logger,
+        sampling_args={**common_sampling, "max_tokens": args.root_max_tokens},
+        sub_sampling_args={**common_sampling, "max_tokens": args.sub_max_tokens},
+    )
+    if depth == 0:
+        kwargs.update(custom_system_prompt=DEPTH0_SYSTEM_PROMPT, orchestrator=False)
+
+    row = {"run_id": run_id, "task_id": task["task_id"], "kind": task["kind"], "depth": depth,
+           "model": args.model, "gold": task["gold"], "context_chars": task["context_chars"],
+           "answer_type": task.get("answer_type"), "status": "ok", "response": None, "score": 0.0}
+    t0 = time.time()
+    with instrument_subcalls(block=(depth == 0)) as calls:
+        rlm = RLM(**kwargs)
+        try:
+            res = rlm.completion(task["prompt"], root_prompt=task["root_prompt"])
+            row["response"] = res.response
+            row["usage"] = res.usage_summary.to_dict() if res.usage_summary else None
+        except Exception as e:
+            row["status"] = type(e).__name__
+            row["error"] = str(e)[:2000]
+            row["traceback"] = traceback.format_exc()[-4000:]
+            row["response"] = getattr(e, "partial_answer", None)
+        row["subcall_records"] = list(calls)
+    row["wall_secs"] = round(time.time() - t0, 1)
+    resp = row["response"] or ""
+    if task["kind"] == "needle":
+        row["score"] = 1.0 if task["gold"] in resp else 0.0
+    else:
+        row["score"] = oolong_synth_score(task["datapoint"], resp)
+    row["subcalls_attempted"] = sum(c["n"] for c in row["subcall_records"])
+    row["subcalls_blocked"] = sum(c["n"] for c in row["subcall_records"] if c["blocked"])
+    row.update(trajectory_stats(logger.get_trajectory()))
+    return row
+
+
+def worker(args) -> int:
+    out = Path(args.out)
+    out.mkdir(parents=True, exist_ok=True)
+    wlog = out / "worker.log"
+    import rlm  # noqa: F401  (fail fast if the install is broken)
+
+    tasks: list[dict] = []
+    if "needle" in args.tasks:
+        tasks.append(make_needle_task())
+    if "oolong" in args.tasks:
+        tasks += load_oolong_tasks(args.oolong_parquet)[: args.n_oolong]
+    log(f"{len(tasks)} tasks x depths {args.depths}", wlog)
+
+    results_path = out / "results.jsonl"
+    for task in tasks:
+        for depth in args.depths:
+            if args.deadline and time.time() + args.task_timeout + 120 > args.deadline:
+                row = {"run_id": f"{task['task_id']}_d{depth}", "task_id": task["task_id"],
+                       "depth": depth, "status": "skipped_budget"}
+            else:
+                log(f"run {task['task_id']} depth={depth}", wlog)
+                row = run_one(task, depth, args, out)
+            with open(results_path, "a") as f:
+                f.write(json.dumps(row) + "\n")
+            log(f"done {row['run_id']}: status={row['status']} score={row.get('score')} "
+                f"secs={row.get('wall_secs')} iters={row.get('iterations')} "
+                f"subcalls={row.get('subcalls_attempted')} trunc_blocks={row.get('blocks_over_trunc')} "
+                f"ended_by={row.get('ended_by')}", wlog)
+    return 0
+
+
+def main() -> int:
+    p = argparse.ArgumentParser()
+    p.add_argument("--worker", action="store_true")
+    p.add_argument("--base-url", default=f"http://127.0.0.1:{PORT}/v1")
+    p.add_argument("--model", default=MODELS[0][1])
+    p.add_argument("--out", default=str(OUT))
+    p.add_argument("--deadline", type=float, default=0.0)
+    p.add_argument("--tasks", default="needle,oolong")
+    p.add_argument("--depths", default="0,1")
+    p.add_argument("--n-oolong", type=int, default=len(OOLONG_IDS))
+    p.add_argument("--oolong-parquet", default=None, help="local shard path (dry runs)")
+    p.add_argument("--max-iterations", type=int, default=12)
+    p.add_argument("--task-timeout", type=float, default=900.0)
+    p.add_argument("--root-max-tokens", type=int, default=2048)
+    p.add_argument("--sub-max-tokens", type=int, default=1024)
+    args, _ = p.parse_known_args()  # Kaggle may append its own argv
+    args.tasks = args.tasks.split(",")
+    args.depths = [int(d) for d in args.depths.split(",")]
+    return worker(args) if args.worker else bootstrap()
+
+
+if __name__ == "__main__":
+    sys.exit(main())

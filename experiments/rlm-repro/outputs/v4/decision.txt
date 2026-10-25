@@ -1,0 +1,38 @@
+tasks covered by all 8 configs: 20
+
+| limit | seed | exact | mean score | turns (mean) | ran out | timeouts | tasks cut | turns cut | blocks cut | chars printed/turn | chars shown/turn | 'Label:' runs | 'Answer:' runs |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 500 | 1 | 3/20 | 15.1 | 5.5 | 1 | 0 | 11 | 27 | 27 | 418 | 299 | 0 | 0 |
+| 500 | 2 | 3/20 | 16.2 | 5.7 | 1 | 0 | 8 | 17 | 17 | 314 | 222 | 0 | 0 |
+| 2000 | 1 | 3/20 | 15.0 | 4.7 | 1 | 0 | 0 | 0 | 0 | 340 | 391 | 0 | 0 |
+| 2000 | 2 | 5/20 | 25.2 | 5.1 | 1 | 0 | 2 | 3 | 3 | 358 | 364 | 1 | 0 |
+| 5000 | 1 | 3/20 | 15.0 | 4.7 | 1 | 0 | 0 | 0 | 0 | 340 | 391 | 0 | 0 |
+| 5000 | 2 | 4/20 | 20.2 | 4.7 | 0 | 0 | 0 | 0 | 0 | 340 | 353 | 0 | 0 |
+| 20000 | 1 | 3/20 | 15.0 | 4.7 | 1 | 0 | 0 | 0 | 0 | 340 | 391 | 0 | 0 |
+| 20000 | 2 | 4/20 | 20.2 | 4.7 | 0 | 0 | 0 | 0 | 0 | 340 | 353 | 0 | 0 |
+
+v3 depth 0 (unseeded, other session) on the same tasks: exact 5/20
+
+Noise (20K seed 1 vs seed 2): exact 3 vs 4 (gap 1); tasks flipping: 5 ['oolong_14000029', 'oolong_14000031', 'oolong_14000041', 'oolong_14000049', 'oolong_14000061']
+Criterion 2 threshold: |diff| >= max(2*1, 3) = 3 tasks
+
+limit 500: tasks cut 14 ['oolong_14000016', 'oolong_14000018', 'oolong_14000019', 'oolong_14000020', 'oolong_14000021', 'oolong_14000029', 'oolong_14000031', 'oolong_14000041', 'oolong_14000046', 'oolong_14000049', 'oolong_14000050', 'oolong_14000055', 'oolong_14000057', 'oolong_14000059']
+  seed 1: exact 3; vs both 20K runs: gains 1 ['oolong_14000046'], losses 0 []
+  seed 2: exact 3; vs both 20K runs: gains 0 [], losses 1 ['oolong_14000059']
+  seed-averaged per task vs 20K: up 2, down 3, sign-test p = 1.000
+  C1 both seeds outside 20K range [3,4] same side: False; C2 |diff| 0.5 >= 3: False; C3 p<0.05: False
+  verdict: no change detected (within noise)
+
+limit 2000: tasks cut 2 ['oolong_14000018', 'oolong_14000049']
+  seed 1: exact 3; vs both 20K runs: gains 0 [], losses 0 []
+  seed 2: exact 5; vs both 20K runs: gains 0 [], losses 0 []
+  seed-averaged per task vs 20K: up 1, down 0, sign-test p = 1.000
+  C1 both seeds outside 20K range [3,4] same side: False; C2 |diff| 0.5 >= 3: False; C3 p<0.05: False
+  verdict: UNTESTED (fewer than 3 tasks cut)
+
+limit 5000: tasks cut 0 []
+  seed 1: exact 3; vs both 20K runs: gains 0 [], losses 0 []
+  seed 2: exact 4; vs both 20K runs: gains 0 [], losses 0 []
+  seed-averaged per task vs 20K: up 0, down 0, sign-test p = 1.000
+  C1 both seeds outside 20K range [3,4] same side: False; C2 |diff| 0.0 >= 3: False; C3 p<0.05: False
+  verdict: UNTESTED (fewer than 3 tasks cut)

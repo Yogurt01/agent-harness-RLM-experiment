@@ -1,0 +1,51 @@
+[
+  {
+    "stage": "env",
+    "start": 0.0,
+    "ok": true,
+    "secs": 0.5
+  },
+  {
+    "stage": "internet",
+    "start": 0.5,
+    "ok": true,
+    "secs": 0.2
+  },
+  {
+    "stage": "install",
+    "start": 0.7,
+    "ok": true,
+    "secs": 62.4
+  },
+  {
+    "stage": "download:qwen3-8b",
+    "start": 63.1,
+    "ok": true,
+    "secs": 70.5
+  },
+  {
+    "stage": "vllm_start:qwen3-8b",
+    "start": 133.5,
+    "ok": true,
+    "secs": 160.0
+  },
+  {
+    "stage": "sanity:qwen3-8b",
+    "start": 293.6,
+    "ok": true,
+    "reply": "42",
+    "usage": {
+      "prompt_tokens": 28,
+      "total_tokens": 31,
+      "completion_tokens": 3,
+      "prompt_tokens_details": null
+    },
+    "secs": 1.1
+  },
+  {
+    "stage": "worker",
+    "start": 294.6,
+    "ok": true,
+    "secs": 549.9
+  }
+]

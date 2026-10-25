@@ -1,0 +1,41 @@
+# Python environments and caches (rebuild: experiments/rlm-repro/HANDOFF.md section 5)
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Upstream clones, pinned to d04208a (rlm) and 973f8d4 (rlm-minimal); re-clone per README.md
+/third_party/rlm/
+/third_party/rlm-minimal/
+
+# Legacy folder left by the 2026-10-26 restructure (old .venv and caches only)
+/rlm-repro/
+
+# Backup archives stay outside git
+*.tar.gz
+
+# Datasets (re-download from Hugging Face)
+*.parquet
+
+# Third-party material, not to be published
+/raw_papers/*.pdf
+/kaggle-cli/README.md
+
+# Large outputs
+experiments/rlm-repro/outputs/*/trajectories/
+experiments/rlm-repro/outputs/*_live.log
+
+# Verbatim OOLONG text (experiments/rlm-repro/HANDOFF.md section 8): never commit
+experiments/rlm-repro/outputs/v1/digest.md
+experiments/rlm-repro/outputs/*/results.jsonl
+experiments/rlm-repro/outputs/*/metrics.csv
+experiments/rlm-repro/outputs/replay_v1/vllm.log
+experiments/rlm-repro/kernel_replay/replay_spec.json
+experiments/rlm-repro/kernel_replay/replay_vllm.py
+experiments/rlm-repro/tools/oolong_val_meta.json
+
+# Credentials
+.env
+kaggle.json
+access_token
+.kaggle/

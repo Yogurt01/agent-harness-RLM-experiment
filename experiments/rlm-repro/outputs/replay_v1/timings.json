@@ -1,0 +1,32 @@
+[
+  {
+    "stage": "env",
+    "secs": 0.0,
+    "ok": true
+  },
+  {
+    "stage": "internet",
+    "secs": 0.2,
+    "ok": true
+  },
+  {
+    "stage": "install",
+    "secs": 214.0,
+    "ok": true
+  },
+  {
+    "stage": "download",
+    "secs": 29.4,
+    "ok": true
+  },
+  {
+    "stage": "vllm_start",
+    "secs": 125.0,
+    "ok": true
+  },
+  {
+    "stage": "replay",
+    "secs": 1056.8,
+    "ok": true
+  }
+]

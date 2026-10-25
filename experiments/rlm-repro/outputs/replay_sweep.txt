@@ -1,0 +1,26 @@
+14000057 | latency=0.1 | gap=0 | block 1: attempted 388 errors 188 logged 200;TOTAL attempted 388 errors 188 logged 200;
+14000057 | latency=0.3 | gap=0 | block 1: attempted 388 errors 188 logged 200;TOTAL attempted 388 errors 188 logged 200;
+14000057 | latency=0.6 | gap=0 | block 1: attempted 388 errors 188 logged 200;TOTAL attempted 388 errors 188 logged 200;
+14000057 | latency=1.0 | gap=0 | block 1: attempted 388 errors 188 logged 200;TOTAL attempted 388 errors 188 logged 200;
+14000057 | latency=0.1,0.5 | gap=0 | block 1: attempted 388 errors 188 logged 200;TOTAL attempted 388 errors 188 logged 200;
+14000057 | latency=0.05,1.0 | gap=0 | block 1: attempted 388 errors 188 logged 200;TOTAL attempted 388 errors 188 logged 200;
+14000057-rep2 | latency=0.1,0.5 | gap=0 | block 1: attempted 388 errors 188 logged 200;TOTAL attempted 388 errors 188 logged 200;
+14000057-rep2 | latency=0.05,1.0 | gap=0 | block 1: attempted 388 errors 188 logged 200;TOTAL attempted 388 errors 188 logged 200;
+14000020 | latency=0.2 | gap=3 | block 1: attempted 20 errors 0 logged 20;block 2: attempted 20 errors 16 logged 4;block 3: attempted 388 errors 192 logged 196;TOTAL attempted 428 errors 208 logged 220;
+14000020 | latency=0.4 | gap=3 | block 1: attempted 20 errors 0 logged 20;block 2: attempted 20 errors 16 logged 4;block 3: attempted 388 errors 192 logged 196;TOTAL attempted 428 errors 208 logged 220;
+14000020 | latency=0.2 | gap=6 | block 1: attempted 20 errors 0 logged 20;block 2: attempted 20 errors 1 logged 19;block 3: attempted 388 errors 189 logged 199;TOTAL attempted 428 errors 190 logged 238;
+14000020 | latency=0.4 | gap=6 | block 1: attempted 20 errors 0 logged 20;block 2: attempted 20 errors 1 logged 19;block 3: attempted 388 errors 189 logged 199;TOTAL attempted 428 errors 190 logged 238;
+14000020 | latency=0.2 | gap=10 | block 1: attempted 20 errors 0 logged 20;block 2: attempted 20 errors 1 logged 19;block 3: attempted 388 errors 189 logged 199;TOTAL attempted 428 errors 190 logged 238;
+14000020 | latency=0.4 | gap=10 | block 1: attempted 20 errors 0 logged 20;block 2: attempted 20 errors 1 logged 19;block 3: attempted 388 errors 189 logged 199;TOTAL attempted 428 errors 190 logged 238;
+14000020 | latency=0.2 | gap=14 | block 1: attempted 20 errors 0 logged 20;block 2: attempted 20 errors 1 logged 19;block 3: attempted 388 errors 189 logged 199;TOTAL attempted 428 errors 190 logged 238;
+14000020 | latency=0.4 | gap=14 | block 1: attempted 20 errors 0 logged 20;block 2: attempted 20 errors 1 logged 19;block 3: attempted 388 errors 189 logged 199;TOTAL attempted 428 errors 190 logged 238;
+14000020 | latency=0.1,0.5 | gap=10 | block 1: attempted 20 errors 0 logged 20;block 2: attempted 20 errors 1 logged 19;block 3: attempted 388 errors 189 logged 199;TOTAL attempted 428 errors 190 logged 238;
+14000020-rep2 | latency=0.1,0.5 | gap=10 | block 1: attempted 20 errors 0 logged 20;block 2: attempted 20 errors 1 logged 19;block 3: attempted 388 errors 189 logged 199;TOTAL attempted 428 errors 190 logged 238;
+14000049 | latency=1.0 | gap=14 | block 1: attempted 388 errors 188 logged 200;TOTAL attempted 388 errors 188 logged 200;
+14000049 | latency=2.3 | gap=14 | block 1: attempted 388 errors 188 logged 200;TOTAL attempted 388 errors 188 logged 200;
+14000049 | latency=3.0 | gap=14 | block 1: attempted 388 errors 188 logged 200;TOTAL attempted 388 errors 188 logged 200;
+14000049 | latency=0.5,4 | gap=14 | block 1: attempted 388 errors 188 logged 200;TOTAL attempted 388 errors 188 logged 200;
+14000049 | latency=0.2,6 | gap=14 | block 1: attempted 388 errors 185 logged 203;TOTAL attempted 388 errors 185 logged 203;
+14000049-rep2 | latency=0.5,4 | gap=14 | block 1: attempted 388 errors 188 logged 200;TOTAL attempted 388 errors 188 logged 200;
+14000049-rep2 | latency=0.2,6 | gap=14 | block 1: attempted 388 errors 183 logged 205;TOTAL attempted 388 errors 183 logged 205;
+DONE

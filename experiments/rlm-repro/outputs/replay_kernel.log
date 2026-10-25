@@ -1,0 +1,48 @@
+[{"stream_name":"stdout","time":1.004605704,"data":"[05:30:58] === env\n"}
+,{"stream_name":"stdout","time":1.045200684,"data":"[05:30:58] === internet\n"}
+,{"stream_name":"stdout","time":1.202515783,"data":"[05:30:58] === install\n"}
+,{"stream_name":"stdout","time":1.202556446,"data":"[05:30:58] $ /usr/bin/python3 -m pip install -q uv\n"}
+,{"stream_name":"stdout","time":33.947291859,"data":"   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 17.2/17.2 MB 579.6 kB/s eta 0:00:00\n"}
+,{"stream_name":"stdout","time":36.481595988,"data":"[05:31:33] $ /usr/bin/python3 -m uv venv /kaggle/temp/vllm-env --python 3.12 -q\n"}
+,{"stream_name":"stdout","time":36.898189134,"data":"[05:31:33] $ /usr/bin/python3 -m uv pip install -q --python /kaggle/temp/vllm-env/bin/python -r /kaggle/temp/vllm-env-lock.txt\n"}
+,{"stream_name":"stdout","time":211.84517922,"data":"[05:34:28] $ /usr/bin/python3 -m uv venv /kaggle/temp/rlm-env --python 3.12 -q\n"}
+,{"stream_name":"stdout","time":212.008679704,"data":"[05:34:29] $ /usr/bin/python3 -m uv pip install -q --python /kaggle/temp/rlm-env/bin/python -r /kaggle/temp/rlm-env-lock.txt\n"}
+,{"stream_name":"stdout","time":215.237890453,"data":"[05:34:32] === download\n"}
+,{"stream_name":"stdout","time":215.237918837,"data":"[05:34:32] $ /kaggle/temp/rlm-env/bin/python -c import sys; from huggingface_hub import snapshot_download; snapshot_download(sys.argv[1], local_dir=sys.argv[2], allow_patterns=['*.json','*.safetensors','*.txt','*.model','tokenizer*']) Qwen/Qwen3-4B-Instruct-2507 /kaggle/temp/models/qwen3-4b-instruct-2507\n"}
+,{"stream_name":"stderr","time":216.26504197,"data":"\rFetching 10 files:   0%|          | 0/10 [00:00\u003c?, ?it/s]Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stderr","time":244.574722584,"data":"\rFetching 10 files:  20%|██        | 2/10 [00:00\u003c00:00, 11.13it/s]\rFetching 10 files:  40%|████      | 4/10 [00:00\u003c00:00, 11.38it/s]\rFetching 10 files:  70%|███████   | 7/10 [00:00\u003c00:00, 12.23it/s]\rFetching 10 files:  80%|████████  | 8/10 [00:19\u003c00:00, 12.23it/s]\rFetching 10 files:  90%|█████████ | 9/10 [00:28\u003c00:04,  4.86s/it]\rFetching 10 files: 100%|██████████| 10/10 [00:28\u003c00:00,  2.84s/it]\n"}
+,{"stream_name":"stdout","time":244.642324103,"data":"[05:35:01] === vllm_start\n"}
+,{"stream_name":"stdout","time":244.642349947,"data":"[05:35:01] $ /kaggle/temp/vllm-env/bin/python -m vllm.entrypoints.openai.api_server --model /kaggle/temp/models/qwen3-4b-instruct-2507 --served-model-name qwen3-4b-instruct-2507 --dtype half --tensor-parallel-size 2 --max-model-len 32768 --gpu-memory-utilization 0.90 --port 8000 --seed 0 --max-log-len 80\n"}
+,{"stream_name":"stdout","time":369.662905066,"data":"[05:37:06] === replay\n"}
+,{"stream_name":"stdout","time":369.662967403,"data":"[05:37:06] $ /kaggle/temp/rlm-env/bin/python /kaggle/temp/replay_vllm.py --worker --base-url http://127.0.0.1:8000/v1 --model qwen3-4b-instruct-2507 --vllm-log /kaggle/working/vllm.log --out /kaggle/working\n"}
+,{"stream_name":"stdout","time":382.514122363,"data":"[05:37:19] oolong_14000057_d1 turn 3 rep 1 workaround=False: attempted 388 errors 188 logged 200 vllm {'Received request': 339, 'Added request': 339, 'POST 200': 200} 11.4 s\n"}
+,{"stream_name":"stdout","time":383.564222722,"data":"[05:37:20] oolong_14000020_d1 turn 3 rep 1 workaround=False: attempted 20 errors 0 logged 20 vllm {'Received request': 20, 'Added request': 20, 'POST 200': 20} 0.6 s\n"}
+,{"stream_name":"stdout","time":393.775430403,"data":"[05:37:30] oolong_14000020_d1 turn 4 rep 1 workaround=False: attempted 20 errors 1 logged 19 vllm {'Received request': 19, 'Added request': 19, 'POST 200': 19} 0.6 s\n"}
+,{"stream_name":"stdout","time":415.006467034,"data":"[05:37:52] oolong_14000020_d1 turn 5 rep 1 workaround=False: attempted 388 errors 189 logged 199 vllm {'Received request': 338, 'Added request': 338, 'POST 200': 199} 7.2 s\n"}
+,{"stream_name":"stdout","time":506.544293287,"data":"[05:39:23] oolong_14000049_d1 turn 6 rep 1 workaround=False: attempted 388 errors 183 logged 205 vllm {'Received request': 336, 'Added request': 336, 'POST 200': 205} 91.1 s\n"}
+,{"stream_name":"stdout","time":601.519916,"data":"[05:40:58] oolong_14000049_d1 turn 7 rep 1 workaround=False: attempted 40 errors 0 logged 40 vllm {'Received request': 40, 'Added request': 40, 'POST 200': 40} 81.8 s\n"}
+,{"stream_name":"stdout","time":612.928216877,"data":"[05:41:09] oolong_14000057_d1 turn 3 rep 2 workaround=False: attempted 388 errors 188 logged 200 vllm {'Received request': 338, 'Added request': 338, 'POST 200': 200} 11.2 s\n"}
+,{"stream_name":"stdout","time":614.089210801,"data":"[05:41:11] oolong_14000020_d1 turn 3 rep 2 workaround=False: attempted 20 errors 0 logged 20 vllm {'Received request': 20, 'Added request': 20, 'POST 200': 20} 0.7 s\n"}
+,{"stream_name":"stdout","time":624.307707571,"data":"[05:41:21] oolong_14000020_d1 turn 4 rep 2 workaround=False: attempted 20 errors 1 logged 19 vllm {'Received request': 19, 'Added request': 19, 'POST 200': 19} 0.6 s\n"}
+,{"stream_name":"stdout","time":645.657833611,"data":"[05:41:42] oolong_14000020_d1 turn 5 rep 2 workaround=False: attempted 388 errors 189 logged 199 vllm {'Received request': 341, 'Added request': 341, 'POST 200': 199} 7.3 s\n"}
+,{"stream_name":"stdout","time":774.495903999,"data":"[05:43:51] oolong_14000049_d1 turn 6 rep 2 workaround=False: attempted 388 errors 175 logged 213 vllm {'Received request': 349, 'Added request': 349, 'POST 200': 213} 128.4 s\n"}
+,{"stream_name":"stdout","time":873.181473944,"data":"[05:45:30] oolong_14000049_d1 turn 7 rep 2 workaround=False: attempted 40 errors 0 logged 40 vllm {'Received request': 40, 'Added request': 40, 'POST 200': 40} 85.5 s\n"}
+,{"stream_name":"stdout","time":884.268673037,"data":"[05:45:41] oolong_14000057_d1 turn 3 rep 3 workaround=False: attempted 388 errors 188 logged 200 vllm {'Received request': 343, 'Added request': 343, 'POST 200': 200} 11.0 s\n"}
+,{"stream_name":"stdout","time":885.403051263,"data":"[05:45:42] oolong_14000020_d1 turn 3 rep 3 workaround=False: attempted 20 errors 0 logged 20 vllm {'Received request': 20, 'Added request': 20, 'POST 200': 20} 0.7 s\n"}
+,{"stream_name":"stdout","time":895.607268725,"data":"[05:45:52] oolong_14000020_d1 turn 4 rep 3 workaround=False: attempted 20 errors 1 logged 19 vllm {'Received request': 19, 'Added request': 19, 'POST 200': 19} 0.6 s\n"}
+,{"stream_name":"stdout","time":917.576042783,"data":"[05:46:14] oolong_14000020_d1 turn 5 rep 3 workaround=False: attempted 388 errors 189 logged 199 vllm {'Received request': 346, 'Added request': 346, 'POST 200': 199} 8.0 s\n"}
+,{"stream_name":"stdout","time":1012.644082349,"data":"[05:47:49] oolong_14000049_d1 turn 6 rep 3 workaround=False: attempted 388 errors 187 logged 201 vllm {'Received request': 348, 'Added request': 348, 'POST 200': 201} 94.6 s\n"}
+,{"stream_name":"stdout","time":1105.264324276,"data":"[05:49:22] oolong_14000049_d1 turn 7 rep 3 workaround=False: attempted 40 errors 0 logged 40 vllm {'Received request': 40, 'Added request': 40, 'POST 200': 40} 79.4 s\n"}
+,{"stream_name":"stdout","time":1122.17374167,"data":"[05:49:39] oolong_14000057_d1 turn 3 rep 0 workaround=True: attempted 388 errors 0 logged 388 vllm {'Received request': 388, 'Added request': 388, 'POST 200': 388} 16.9 s\n"}
+,{"stream_name":"stdout","time":1122.854295929,"data":"[05:49:39] oolong_14000020_d1 turn 3 rep 0 workaround=True: attempted 20 errors 0 logged 20 vllm {'Received request': 20, 'Added request': 20, 'POST 200': 20} 0.6 s\n"}
+,{"stream_name":"stdout","time":1133.151626755,"data":"[05:49:50] oolong_14000020_d1 turn 4 rep 0 workaround=True: attempted 20 errors 0 logged 20 vllm {'Received request': 20, 'Added request': 20, 'POST 200': 20} 0.7 s\n"}
+,{"stream_name":"stdout","time":1159.177020334,"data":"[05:50:16] oolong_14000020_d1 turn 5 rep 0 workaround=True: attempted 388 errors 0 logged 388 vllm {'Received request': 388, 'Added request': 388, 'POST 200': 388} 12.0 s\n"}
+,{"stream_name":"stdout","time":1336.491009277,"data":"[05:53:13] oolong_14000049_d1 turn 6 rep 0 workaround=True: attempted 388 errors 0 logged 388 vllm {'Received request': 388, 'Added request': 388, 'POST 200': 388} 177.0 s\n"}
+,{"stream_name":"stdout","time":1426.250624214,"data":"[05:54:43] oolong_14000049_d1 turn 7 rep 0 workaround=True: attempted 40 errors 0 logged 40 vllm {'Received request': 40, 'Added request': 40, 'POST 200': 40} 76.6 s\n"}
+,{"stream_name":"stderr","time":1428.843893955,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":1428.843923084,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":1429.203950503,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":1429.203976192,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":1430.271612618,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":1431.422850113,"data":"[NbConvertApp] Writing 368231 bytes to __results__.html\n"}
+]
