@@ -1,15 +1,15 @@
-# BACKUP_MANIFEST.txt — sha256 of every non-regenerable or authored file in experiments/rlm-repro/ (regenerated 2026-10-27T01:27:44+07:00; previous version: BACKUP_MANIFEST-2026-10-22.txt)
+# BACKUP_MANIFEST.txt — sha256 of every non-regenerable or authored file in experiments/rlm-repro/ (regenerated 2026-10-27T01:45:08+07:00; previous version: BACKUP_MANIFEST-2026-10-22.txt)
 # Format: sha256sum (two spaces, path relative to experiments/rlm-repro/). Verify: cd experiments/rlm-repro && sha256sum -c BACKUP_MANIFEST.txt
 # Covered: LOG.md, HANDOFF.md, compare.py, local-env-lock.txt, BACKUP_MANIFEST-2026-10-22.txt, kernel/, kernel_replay/, tools/, outputs/ (all Kaggle results, trajectories, logs, freezes, derived files).
 # Excluded (regenerable): .venv/, __pycache__/ folders, BACKUP_MANIFEST.txt itself; upstream clones live in ../../third_party/ (d04208a / 973f8d4).
 # Regenerate (from experiments/rlm-repro/): find . -type f -not -path './.venv/*' -not -path '*/__pycache__/*' -not -name BACKUP_MANIFEST.txt | sed 's|^\./||' | LC_ALL=C sort | xargs -d '\n' sha256sum  (then put these header lines back on top)
 7b1e0ae67ea07486b7289a2894b431b2bd0ed9aabd2a24448ed87b82e6f18a53  BACKUP_MANIFEST-2026-10-22.txt
-cddfe6648cb7879a93631c8cfbefc2afc36035a986e57fef8d740a403cda8b10  HANDOFF.md
-fa7d607947f684f583af9a0606a0f04a3102e0bdfdb4b4dfaa4fc692b9d65af1  LOG.md
+bd009de92f9fc8dbba638261be3b112f441c7b0787c31a2ec7fbb97e7eec42a9  HANDOFF.md
+733c255107008fff1586b631e38f616828ee6ca550df5c4bbd9df6f74fbafb69  LOG.md
 f2ddec6e174c89641591dfeea2d8fc293c00ee0e7f148b82deb4a7834b9c5769  compare.py
 18e651eb770ebcff53ec84c768bfb67dc3f93eca7a6ed317408f03a6e3b151af  kernel/kernel-metadata.json
 1a06e1248dcc126f5977fe82ac7682a25908fb23aba595d76e241d2578b8e77f  kernel/rlm-lock.txt
-d38636dc29bcf5e3a73dea083c7f009a8ef5a41346dcab8db7d0bce6f50e9cbb  kernel/run_rlm.py
+1ba67dd9453b8f27ec58cfa6e2d9cd149d844d8e8c1825bfd2460072db6e9467  kernel/run_rlm.py
 66e116289ff944e137793f628fdbdbcd97963613cb1c7f7057c4e8feef02c5e6  kernel/vllm-lock.txt
 ba7beb02b812b1b6da2c3b43ef6ab232f6fc7c719a552a1460efcfa966d42b97  kernel_replay/kernel-metadata.json
 2152828c963fd72a0f8630619136f65913442c4527dee4394cbe0d8b9a18f3f3  kernel_replay/replay_spec.json

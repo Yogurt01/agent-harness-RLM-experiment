@@ -34,10 +34,12 @@ from datetime import datetime
 from pathlib import Path
 
 RLM_COMMIT = "d04208afbad29ca675ab13478c40ee8bebc84bfe"
-# (HF repo, served name). v1/v2: Qwen3-8B with Qwen3-4B-Instruct-2507 as fallback.
+# (HF repo, served name, revision). v1/v2: Qwen3-8B with Qwen3-4B-Instruct-2507 as fallback.
 # v3: Qwen3-4B-Instruct-2507 only (no fallback, so a failure is not silently replaced by 8B).
+# v1-v5 downloaded without a revision; from 2026-10-27 the revision is pinned (the one inferred for v3-v5,
+# HANDOFF.md section 4).
 MODELS = [
-    ("Qwen/Qwen3-4B-Instruct-2507", "qwen3-4b-instruct-2507"),
+    ("Qwen/Qwen3-4B-Instruct-2507", "qwen3-4b-instruct-2507", "cdbee75f17c01a7cc42f958dc650907174af0554"),
 ]
 MAX_MODEL_LEN = 32768
 PORT = 8000
@@ -69,6 +71,11 @@ EVENT_LOOP_TRACEBACK = "RuntimeError: Event loop is closed"
 # OOLONG-synth validation, dataset=trec_coarse, context_len=16384. v1: 5 tasks stratified by answer_type
 # (seed 42). v2: those 5 first, then 15 drawn with random.Random(42).sample from the other 45 (sorted by id).
 OOLONG_SHARD = "data/validation-00003-of-00009.parquet"
+# Pinned from 2026-10-27 (v1-v5 downloaded without a revision; v3-v5 inferred to be this one). The shard's
+# sha256 is computed at run time and written to worker.log and data_versions.json.
+OOLONG_REVISION = "81d2f8d9349f6ff329d695f9be494051e9f05cb9"
+OOLONG_SHARD_SHA256 = "ad294595113adc6c2bb7bbe5ef696ebddc8f32c045d7b7e4f7fd595a7f424a67"  # LFS sha256, HANDOFF.md section 4
+DATA_INFO: dict = {}
 OOLONG_IDS = [14000046, 14000025, 14000016, 14000061, 14000059,
               14000055, 14000020, 14000013, 14000031, 14000029, 14000028, 14000021, 14000019,
               14000049, 14000018, 14000041, 14000014, 14000057, 14000050, 14000052]
@@ -581,15 +588,16 @@ def bootstrap() -> int:
 
     script = own_source_path()
     proc, served, errors = None, None, []
-    for repo, name in MODELS:
+    for repo, name, revision in MODELS:
         try:
-            with tm.stage(f"download:{name}"):
+            with tm.stage(f"download:{name}") as row:
+                row["revision"] = revision
                 mdir = TMP / "models" / name
                 run([str(rlm_env / "bin/python"), "-c",
                      "import sys; from huggingface_hub import snapshot_download; "
-                     "snapshot_download(sys.argv[1], local_dir=sys.argv[2], "
+                     "snapshot_download(sys.argv[1], local_dir=sys.argv[2], revision=sys.argv[3], "
                      "allow_patterns=['*.json','*.safetensors','*.txt','*.model','tokenizer*'])",
-                     repo, str(mdir)])
+                     repo, str(mdir), revision])
             with tm.stage(f"vllm_start:{name}"):
                 proc = start_vllm(vllm_env / "bin/python", mdir, name, tp, OUT / f"vllm_{name}.log")
             with tm.stage(f"sanity:{name}") as row:
@@ -749,7 +757,17 @@ def load_oolong_tasks(local_parquet: str | None, ids: list[int] = OOLONG_IDS) ->
         from huggingface_hub import hf_hub_download
 
         path = hf_hub_download("oolongbench/oolong-synth", OOLONG_SHARD, repo_type="dataset",
-                               local_dir=str(TMP / "oolong"))
+                               revision=OOLONG_REVISION, local_dir=str(TMP / "oolong"))
+    import hashlib
+
+    h = hashlib.sha256()
+    with open(path, "rb") as fh:
+        for block in iter(lambda: fh.read(1 << 20), b""):
+            h.update(block)
+    DATA_INFO.update({"dataset": "oolongbench/oolong-synth", "shard": OOLONG_SHARD,
+                      "revision": None if local_parquet else OOLONG_REVISION, "local_file": bool(local_parquet),
+                      "shard_sha256": h.hexdigest(), "expected_sha256": OOLONG_SHARD_SHA256,
+                      "sha256_matches": h.hexdigest() == OOLONG_SHARD_SHA256})
     rows = {r["id"]: r for r in pq.read_table(path).to_pylist() if r["id"] in ids}
     tasks = []
     for oid in ids:
@@ -927,6 +945,9 @@ def worker(args) -> int:
         lo, _, hi = args.task_range.partition(":")
         ids = ids[int(lo or 0): int(hi) if hi else len(ids)]
         tasks += load_oolong_tasks(args.oolong_parquet, ids)[: args.n_oolong]
+        (out / "data_versions.json").write_text(json.dumps({**DATA_INFO, "models": MODELS}, indent=2))
+        log(f"data: {DATA_INFO['shard']} revision={DATA_INFO['revision']} sha256={DATA_INFO['shard_sha256']} "
+            f"matches_expected={DATA_INFO['sha256_matches']}", wlog)
     log(f"{len(tasks)} tasks x depths {args.depths} x arms {args.arms}", wlog)
 
     configs = [(int(c.split(":")[0]), int(c.split(":")[1])) for c in args.configs.split(",") if c] \
@@ -962,7 +983,7 @@ def main() -> int:
     p = argparse.ArgumentParser()
     p.add_argument("--worker", action="store_true")
     p.add_argument("--base-url", default=f"http://127.0.0.1:{PORT}/v1")
-    p.add_argument("--model", default=MODELS[0][1])
+    p.add_argument("--model", default=MODELS[0][1])  # served name
     p.add_argument("--out", default=str(OUT))
     p.add_argument("--deadline", type=float, default=0.0)
     p.add_argument("--tasks", default="oolong")
