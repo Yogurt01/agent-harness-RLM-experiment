@@ -41,7 +41,7 @@ MODELS = [
 ]
 MAX_MODEL_LEN = 32768
 PORT = 8000
-KAGGLE_BUDGET_S = 10800  # must match --timeout used for the push (v2/v3: 7200; v4, option H sessions: 3 h cap)
+KAGGLE_BUDGET_S = 21600  # must match --timeout used for the push (v2/v3: 7200; v4: 3 h; option H: 6 h, one session; Kaggle limit 12 h)
 REPL_TRUNCATION_CHARS = 20000  # library default, rlm/utils/parsing.py:26
 # "limit:seed" pairs, run task-major so a budget cut leaves every config on the same subset of tasks.
 # Empty string = v1-v3 behaviour (20000, no seed). v4 (truncation sweep, depth 0) used
