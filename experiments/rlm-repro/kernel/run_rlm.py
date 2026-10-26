@@ -43,17 +43,23 @@ MODELS = [
 ]
 MAX_MODEL_LEN = 32768
 PORT = 8000
-KAGGLE_BUDGET_S = 21600  # must match --timeout used for the push (v2/v3: 7200; v4: 3 h; option H: 6 h, one session; Kaggle limit 12 h)
+KAGGLE_BUDGET_S = 5400  # must match --timeout used for the push (v2/v3: 7200; v4: 3 h; option H: 6 h; depth-1 pilot: 1.5 h)
+MEMCHECK_LENGTHS = [65536, 131072]  # after the worker: restart vLLM at these --max-model-len values (empty = skip)
+MEMCHECK_RESERVE_S = 1200  # session time kept free for the memory check
 REPL_TRUNCATION_CHARS = 20000  # library default, rlm/utils/parsing.py:26
 # "limit:seed" pairs, run task-major so a budget cut leaves every config on the same subset of tasks.
 # Empty string = v1-v3 behaviour (20000, no seed). v4 (truncation sweep, depth 0) used
 # "20000:1,20000:2,500:1,500:2,2000:1,2000:2,5000:1,5000:2".
 # Option H (pre-registered 2026-10-26, docs/gap1-go-stop-rules.md G1/G2): depth 0, arms P and L,
 # 40 tasks x seeds 1-4 at the 20,000-character cut; per task and seed both arms run back to back.
-SWEEP_CONFIGS = "20000:1,20000:2,20000:3,20000:4"
-SWEEP_DEPTHS = "0"
-SWEEP_ARMS = "P,L"
-TASK_SET = "h40"  # "v2" = the 20 tasks of v2-v4; "h40" = those 20 + OOLONG_IDS_V5_NEW (option H)
+# Option H (v5) used: SWEEP_CONFIGS "20000:1,20000:2,20000:3,20000:4", SWEEP_DEPTHS "0", SWEEP_ARMS "P,L", TASK_SET "h40".
+# Depth-1 pilot (2026-10-27; EXCLUDED from every analysis, no task scores): depth 1, library prompt, all patches,
+# 6 tasks (TASK_SETS["pilot_d1"]) x seeds 98, 99 = 12 runs, scoring disabled (NO_SCORE).
+SWEEP_CONFIGS = "20000:98,20000:99"
+SWEEP_DEPTHS = "1"
+SWEEP_ARMS = "P"  # arms apply to depth 0 only
+TASK_SET = "pilot_d1"  # "v2" = the 20 tasks of v2-v4; "h40" = those 20 + OOLONG_IDS_V5_NEW (option H)
+NO_SCORE = True  # pilot: do not compute task scores
 # Depth-1 prerequisites (2026-10-26; roadmap R5/R6/R8), runtime only, no library file edited:
 #  - every request sends "Connection: close", so no pooled keep-alive connection outlives the event
 #    loop of an llm_query_batched call (batching bug, LOG.md "Replay R1 results");
@@ -84,7 +90,9 @@ OOLONG_IDS = [14000046, 14000025, 14000016, 14000061, 14000059,
 OOLONG_IDS_V5_NEW = [14000022, 14000053, 14000027, 14000045, 14000023, 14000038, 14000035, 14000040, 14000017,
                      14000012, 14000048, 14000042, 14000034, 14000033, 14000039, 14000060, 14000051, 14000032,
                      14000058, 14000056]
-TASK_SETS = {"v2": OOLONG_IDS, "h40": OOLONG_IDS + OOLONG_IDS_V5_NEW}
+# Depth-1 pilot: random.Random(20261027).sample(h40, 6), none of the 10 held-out tasks (tools/oolong_pick_pilot_d1.json).
+OOLONG_IDS_PILOT_D1 = [14000029, 14000061, 14000031, 14000019, 14000051, 14000035]
+TASK_SETS = {"v2": OOLONG_IDS, "h40": OOLONG_IDS + OOLONG_IDS_V5_NEW, "pilot_d1": OOLONG_IDS_PILOT_D1}
 
 OUT = Path(os.environ.get("RLM_OUT", "/kaggle/working"))
 TMP = Path(os.environ.get("RLM_TMP", "/kaggle/temp" if Path("/kaggle").exists() else "/tmp/rlm-tmp"))
@@ -495,12 +503,13 @@ def own_source_path() -> Path:
     return dst
 
 
-def start_vllm(vllm_py: Path, model_dir: Path, served: str, tp: int, log_path: Path):
+def start_vllm(vllm_py: Path, model_dir: Path, served: str, tp: int, log_path: Path,
+               max_model_len: int = MAX_MODEL_LEN, wait_s: int = 1500):
     cmd = [
         str(vllm_py), "-m", "vllm.entrypoints.openai.api_server",
         "--model", str(model_dir), "--served-model-name", served,
         "--dtype", "half", "--tensor-parallel-size", str(tp),
-        "--max-model-len", str(MAX_MODEL_LEN), "--gpu-memory-utilization", "0.90",
+        "--max-model-len", str(max_model_len), "--gpu-memory-utilization", "0.90",
         "--port", str(PORT), "--seed", "0",
     ]
     # v1-v4 ran with --disable-log-requests; per-request logging lets received / aborted / completed
@@ -510,7 +519,7 @@ def start_vllm(vllm_py: Path, model_dir: Path, served: str, tp: int, log_path: P
     log("$ " + " ".join(cmd))
     fh = open(log_path, "w")
     proc = subprocess.Popen(cmd, stdout=fh, stderr=subprocess.STDOUT)
-    deadline = time.time() + 1500
+    deadline = time.time() + wait_s
     while time.time() < deadline:
         if proc.poll() is not None:
             raise RuntimeError(f"vLLM exited with code {proc.returncode}; see {log_path.name}")
@@ -520,7 +529,97 @@ def start_vllm(vllm_py: Path, model_dir: Path, served: str, tp: int, log_path: P
         except Exception:
             time.sleep(5)
     proc.terminate()
-    raise RuntimeError("vLLM did not become healthy within 1500 s")
+    raise RuntimeError(f"vLLM did not become healthy within {wait_s} s")
+
+
+def _vllm_memory_lines(log_path: Path) -> dict:
+    """KV-cache and memory lines that vLLM 0.8.5 (V0) prints at start-up (see outputs/v4/vllm_*.log)."""
+    info: dict = {}
+    try:
+        text = log_path.read_text(errors="ignore")
+    except OSError:
+        return info
+    for pat, key in ((r"model weights take ([\d.]+)GiB", "weights_gib"),
+                     (r"activation peak memory takes ([\d.]+)GiB", "activation_peak_gib"),
+                     (r"reserved for KV Cache is (-?[\d.]+)GiB", "kv_cache_gib"),
+                     (r"# cuda blocks: (\d+)", "gpu_blocks"),
+                     (r"Maximum concurrency for (\d+) tokens per request: ([\d.]+)x", "max_concurrency")):
+        m = re.findall(pat, text)
+        if m:
+            info[key] = m[-1]
+    errs = [l.strip()[-300:] for l in text.splitlines() if re.search(r"Error|error:|larger than|exceeds|out of memory", l)]
+    if errs:
+        info["error_lines"] = errs[-5:]
+    return info
+
+
+def _gpu_memory() -> list[str]:
+    try:
+        q = subprocess.run(["nvidia-smi", "--query-gpu=memory.used,memory.total", "--format=csv,noheader"],
+                           capture_output=True, text=True, timeout=60)
+        return q.stdout.strip().splitlines()
+    except Exception as e:
+        return [f"nvidia-smi failed: {type(e).__name__}"]
+
+
+def _filler(n_chars: int, seed: int = 0) -> str:
+    """Generated filler text (random lowercase words; no dataset text)."""
+    rnd = random.Random(seed)
+    words, total = [], 0
+    while total < n_chars:
+        w = "".join(rnd.choices(string.ascii_lowercase, k=rnd.randint(2, 9)))
+        words.append(w)
+        total += len(w) + 1
+    return " ".join(words)[:n_chars]
+
+
+def _prefill(served: str, text: str, timeout: float = 1200) -> dict:
+    t0 = time.time()
+    try:
+        resp = http_json(f"http://127.0.0.1:{PORT}/v1/chat/completions",
+                         {"model": served, "messages": [{"role": "user", "content": text}], "temperature": 0,
+                          "max_tokens": 1, "chat_template_kwargs": {"enable_thinking": False}}, timeout=timeout)
+        return {"ok": True, "secs": round(time.time() - t0, 2),
+                "prompt_tokens": (resp.get("usage") or {}).get("prompt_tokens"), "chars": len(text)}
+    except Exception as e:
+        body = ""
+        if hasattr(e, "read"):
+            try:
+                body = e.read().decode(errors="ignore")[:300]
+            except Exception:
+                pass
+        return {"ok": False, "secs": round(time.time() - t0, 2), "chars": len(text),
+                "error": f"{type(e).__name__}: {e}"[:300], "body": body}
+
+
+def memory_check(vllm_py: Path, mdir: Path, served: str, tp: int, lengths: list[int]) -> list[dict]:
+    """Restart vLLM at each --max-model-len; record start-up, KV cache / GPU memory, and the time of one
+    prefill of generated filler text near the length (calibrated tokens per character). Failures are recorded."""
+    results = []
+    for L in lengths:
+        r: dict = {"max_model_len": L}
+        lp = OUT / f"vllm_memcheck_{L}.log"
+        t0, proc = time.time(), None
+        try:
+            proc = start_vllm(vllm_py, mdir, served, tp, lp, max_model_len=L, wait_s=900)
+            r.update(started=True, start_secs=round(time.time() - t0, 1))
+        except Exception as e:
+            r.update(started=False, start_secs=round(time.time() - t0, 1), error=f"{type(e).__name__}: {e}"[:300])
+        r["vllm"] = _vllm_memory_lines(lp)
+        r["gpu_memory_used_total_mib"] = _gpu_memory()
+        if r["started"]:
+            cal = _prefill(served, _filler(20000, seed=1))
+            r["calibration"] = cal
+            ratio = (cal.get("prompt_tokens") or 0) / cal["chars"] if cal.get("ok") and cal.get("prompt_tokens") else 0.3
+            target_tokens = L - 256
+            r["prefill"] = _prefill(served, _filler(int(target_tokens / ratio), seed=2))
+            r["prefill"]["target_tokens"] = target_tokens
+            r["gpu_memory_after_prefill_mib"] = _gpu_memory()
+        stop(proc)
+        results.append(r)
+        log(f"memcheck {L}: started={r['started']} prefill={r.get('prefill', {}).get('ok')}")
+        time.sleep(10)
+    return results
 
 
 def sanity_check(served: str) -> dict:
@@ -619,13 +718,21 @@ def bootstrap() -> int:
 
     try:
         with tm.stage("worker"):
-            remaining = KAGGLE_BUDGET_S - (time.time() - t_start) - 300  # leave 5 min to save outputs
+            reserve = MEMCHECK_RESERVE_S if MEMCHECK_LENGTHS else 0
+            remaining = KAGGLE_BUDGET_S - (time.time() - t_start) - 300 - reserve  # 5 min to save outputs
             cmd = [str(rlm_env / "bin/python"), str(script), "--worker",
                    "--base-url", f"http://127.0.0.1:{PORT}/v1", "--model", served,
                    "--out", str(OUT), "--deadline", str(time.time() + remaining),
                    "--configs", SWEEP_CONFIGS, "--depths", SWEEP_DEPTHS, "--arms", SWEEP_ARMS,
-                   "--task-set", TASK_SET]
+                   "--task-set", TASK_SET] + (["--no-score"] if NO_SCORE else [])
             run(cmd, timeout=remaining + 120)
+        if MEMCHECK_LENGTHS:
+            with tm.stage("memcheck") as row:
+                stop(proc)
+                proc = None
+                mc = memory_check(vllm_env / "bin/python", TMP / "models" / served, served, tp, MEMCHECK_LENGTHS)
+                (OUT / "memcheck.json").write_text(json.dumps(mc, indent=2))
+                row["lengths"] = MEMCHECK_LENGTHS
     finally:
         stop(proc)
         env["finished"] = datetime.now().isoformat()
@@ -702,6 +809,85 @@ def instrument_subcalls(block: bool, split: bool = False):
         LocalREPL._llm_query, LocalREPL._llm_query_batched = orig_single, orig_batched
 
 
+_TB_FRAME = re.compile(r'^  File "[^"]*/asyncio/[^"/]+\.py", line \d+, in \S+$')
+
+
+def filter_eventloop_tracebacks(stderr: str) -> tuple[str, list[str], int]:
+    """R4 rule (approved 2026-10-27): remove from REPL stderr only blocks that end with the line
+    "RuntimeError: Event loop is closed" and contain only asyncio frames, i.e. a "Traceback (most recent call
+    last):" header (optionally preceded by one "Exception ignored in: ..." line), then only `File ".../asyncio/..."`
+    frame lines and their 4-space-indented source lines. Any other line (a frame outside asyncio, another
+    message) makes the block ineligible. Returns (new stderr, removed blocks, number of event-loop tracebacks kept)."""
+    lines = stderr.split("\n")
+    remove, removed, kept = set(), [], 0
+    for i, line in enumerate(lines):
+        if line != EVENT_LOOP_TRACEBACK:
+            continue
+        j, frames, ok = i - 1, 0, False
+        while j >= 0:
+            l = lines[j]
+            if l == "Traceback (most recent call last):":
+                ok = frames > 0
+                break
+            if _TB_FRAME.match(l):
+                frames += 1
+            elif not (l.startswith("    ") and l.strip()):
+                break
+            j -= 1
+        if ok and j > 0 and lines[j - 1].startswith("Exception ignored in: "):
+            j -= 1
+        if ok and not (set(range(j, i + 1)) & remove):
+            remove |= set(range(j, i + 1))
+            removed.append("\n".join(lines[j:i + 1]))
+        else:
+            kept += 1
+    new = "\n".join(l for k, l in enumerate(lines) if k not in remove)
+    return new, removed, kept
+
+
+@contextmanager
+def eventloop_stderr_filter(enabled: bool):
+    """Runtime wrapper around LocalREPL.execute_code applying filter_eventloop_tracebacks to each code block's
+    stderr, before the root model sees it and before the library counts the turn as an error. A traceback is
+    removed only if no sub-call failed during that code block; every removal is logged (code-block index, size,
+    sha256 prefix) and tracebacks left in place are counted."""
+    import hashlib
+    from rlm.environments.local_repl import LocalREPL
+
+    orig = LocalREPL.execute_code
+    events: list[dict] = []
+    state = {"n": 0}
+
+    def patched(self, code):
+        before = len(_SUBCALLS)
+        res = orig(self, code)
+        state["n"] += 1
+        stderr = res.stderr or ""
+        if EVENT_LOOP_TRACEBACK in stderr:
+            new_calls = _SUBCALLS[before:]
+            failed = sum(r.get("failed", 0) for r in new_calls)
+            batched = sum(r["kind"] == "llm_query_batched" for r in new_calls)
+            new, removed, kept = filter_eventloop_tracebacks(stderr)
+            if removed and failed == 0:
+                res.stderr = new
+                for b in removed:
+                    events.append({"code_block": state["n"], "action": "removed", "chars": len(b),
+                                   "sha256": hashlib.sha256(b.encode()).hexdigest()[:16], "batched_calls": batched})
+            elif removed:
+                kept += len(removed)
+            if kept:
+                events.append({"code_block": state["n"], "action": "kept", "count": kept,
+                               "reason": "subcall_failed" if failed else "not_pure_asyncio", "batched_calls": batched})
+        return res
+
+    if enabled:
+        LocalREPL.execute_code = patched
+    try:
+        yield events
+    finally:
+        LocalREPL.execute_code = orig
+
+
 @contextmanager
 def truncation_limit(limit: int):
     """Runtime override of the per-block REPL output cap seen by the root model (no library file edited).
@@ -768,6 +954,8 @@ def load_oolong_tasks(local_parquet: str | None, ids: list[int] = OOLONG_IDS) ->
                       "revision": None if local_parquet else OOLONG_REVISION, "local_file": bool(local_parquet),
                       "shard_sha256": h.hexdigest(), "expected_sha256": OOLONG_SHARD_SHA256,
                       "sha256_matches": h.hexdigest() == OOLONG_SHARD_SHA256})
+    if not DATA_INFO["sha256_matches"]:  # fatal since 2026-10-27: abort before any run
+        raise RuntimeError(f"OOLONG shard sha256 {h.hexdigest()} != expected {OOLONG_SHARD_SHA256}; aborting")
     rows = {r["id"]: r for r in pq.read_table(path).to_pylist() if r["id"] in ids}
     tasks = []
     for oid in ids:
@@ -875,7 +1063,8 @@ def run_one(task: dict, depth: int, args, out: Path, limit: int = REPL_TRUNCATIO
            "answer_type": task.get("answer_type"), "status": "ok", "response": None, "score": 0.0,
            "trunc_limit": limit, "seed": seed, "depth1_patches": patched, "arm": arm if depth == 0 else "lib"}
     t0 = time.time()
-    with instrument_subcalls(block=(depth == 0), split=patched) as calls, truncation_limit(limit) as seen:
+    with instrument_subcalls(block=(depth == 0), split=patched) as calls, truncation_limit(limit) as seen, \
+            eventloop_stderr_filter(patched) as stderr_events:
         rlm = RLM(**kwargs)
         try:
             res = rlm.completion(task["prompt"], root_prompt=task["root_prompt"])
@@ -888,9 +1077,14 @@ def run_one(task: dict, depth: int, args, out: Path, limit: int = REPL_TRUNCATIO
             row["response"] = getattr(e, "partial_answer", None)
         row["subcall_records"] = list(calls)
         row["turn_outputs"] = list(seen)  # per formatted turn: raw block lengths, truncated flags, shown chars
+        row["stderr_filter_events"] = list(stderr_events)
+    row["eventloop_tracebacks_removed"] = sum(e["action"] == "removed" for e in row["stderr_filter_events"])
+    row["eventloop_tracebacks_kept"] = sum(e.get("count", 0) for e in row["stderr_filter_events"] if e["action"] == "kept")
     row["wall_secs"] = round(time.time() - t0, 1)
     resp = row["response"] or ""
-    if task["kind"] == "needle":
+    if args.no_score:
+        row["score"] = None  # depth-1 pilot: scores are not computed
+    elif task["kind"] == "needle":
         row["score"] = 1.0 if task["gold"] in resp else 0.0
     else:
         row["score"] = oolong_synth_score(task["datapoint"], resp)
@@ -992,6 +1186,7 @@ def main() -> int:
     p.add_argument("--task-set", default="v2", choices=sorted(TASK_SETS), help='"v2" (20 tasks) or "h40" (option H)')
     p.add_argument("--task-range", default="", help='slice of the task set, e.g. "0:20" (session split)')
     p.add_argument("--arms", default="P", help='depth-0 prompt arms, e.g. "P,L" (option H)')
+    p.add_argument("--no-score", action="store_true", help="do not compute task scores (depth-1 pilot)")
     p.add_argument("--resume-glob", default="/kaggle/input/*/results.jsonl",
                    help="results.jsonl of earlier sessions; their finished runs are skipped")
     p.add_argument("--oolong-parquet", default=None, help="local shard path (dry runs)")

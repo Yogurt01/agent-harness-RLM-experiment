@@ -1,0 +1,17 @@
+{
+ "purpose": "depth-1 pilot (2026-10-27): pre-registered as EXCLUDED from every analysis; no task scores computed or reported",
+ "method": "random.Random(20261027).sample(all_40 of tools/oolong_pick_v5.json, 6); none of the 10 held-out tasks",
+ "seed": 20261027,
+ "seeds_per_request": [
+  98,
+  99
+ ],
+ "pilot_6": [
+  14000029,
+  14000061,
+  14000031,
+  14000019,
+  14000051,
+  14000035
+ ]
+}
