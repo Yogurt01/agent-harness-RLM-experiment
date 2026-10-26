@@ -1,11 +1,11 @@
-# BACKUP_MANIFEST.txt — sha256 of every non-regenerable or authored file in experiments/rlm-repro/ (regenerated 2026-10-27T01:54:30+07:00; previous version: BACKUP_MANIFEST-2026-10-22.txt)
+# BACKUP_MANIFEST.txt — sha256 of every non-regenerable or authored file in experiments/rlm-repro/ (regenerated 2026-10-27T02:45:17+07:00; previous version: BACKUP_MANIFEST-2026-10-22.txt)
 # Format: sha256sum (two spaces, path relative to experiments/rlm-repro/). Verify: cd experiments/rlm-repro && sha256sum -c BACKUP_MANIFEST.txt
 # Covered: LOG.md, HANDOFF.md, compare.py, local-env-lock.txt, BACKUP_MANIFEST-2026-10-22.txt, kernel/, kernel_replay/, tools/, outputs/ (all Kaggle results, trajectories, logs, freezes, derived files).
 # Excluded (regenerable): .venv/, __pycache__/ folders, BACKUP_MANIFEST.txt itself; upstream clones live in ../../third_party/ (d04208a / 973f8d4).
 # Regenerate (from experiments/rlm-repro/): find . -type f -not -path './.venv/*' -not -path '*/__pycache__/*' -not -name BACKUP_MANIFEST.txt | sed 's|^\./||' | LC_ALL=C sort | xargs -d '\n' sha256sum  (then put these header lines back on top)
 7b1e0ae67ea07486b7289a2894b431b2bd0ed9aabd2a24448ed87b82e6f18a53  BACKUP_MANIFEST-2026-10-22.txt
-e810e6a45902a5466d39e1d47c4aecd071781d224a7349b480af043e570a03ce  HANDOFF.md
-1d6aad52885f8165c046bafbe2ed31bb07cd4d1c3e3952a7323ddf7674ca0063  LOG.md
+320593339751003fff3a42da58d7cbbb456e5ae821e294a7678e43254d2f7c46  HANDOFF.md
+b63008b0cb5e070ee3271f44e488297a899ea1cfc6e6c7017448d4c839126f7a  LOG.md
 f2ddec6e174c89641591dfeea2d8fc293c00ee0e7f148b82deb4a7834b9c5769  compare.py
 18e651eb770ebcff53ec84c768bfb67dc3f93eca7a6ed317408f03a6e3b151af  kernel/kernel-metadata.json
 1a06e1248dcc126f5977fe82ac7682a25908fb23aba595d76e241d2578b8e77f  kernel/rlm-lock.txt
@@ -18,6 +18,31 @@ ba7beb02b812b1b6da2c3b43ef6ab232f6fc7c719a552a1460efcfa966d42b97  kernel_replay/
 8dcc4f4ea9f749f0de0689ac3024aaccaef31f7d3620b4b88d7bd40fad31eb2a  local-env-lock.txt
 ac297189afaf3eb64d6371f31a2908750688bf32d60992858fa5eb4edcf1608d  outputs/gap3_failure_modes.txt
 30b2c80d89ffe4bdbc5a2e7d561d6f3d7ac0648393cbbccea778bf91719b1784  outputs/logs_last.txt
+e553a79fc34187e76057bd5d1f016655d4ba7cf91ab8bbb1f2dc6169da8df57e  outputs/pilot_d1/data_versions.json
+1e9241c6503aada2ed3842ce97030d38a4ddd1f6820bae19a78813cf5dcd3aa4  outputs/pilot_d1/env.json
+1a06e1248dcc126f5977fe82ac7682a25908fb23aba595d76e241d2578b8e77f  outputs/pilot_d1/freeze_rlm-env.txt
+66e116289ff944e137793f628fdbdbcd97963613cb1c7f7057c4e8feef02c5e6  outputs/pilot_d1/freeze_vllm-env.txt
+e1558b7c5496608f333b770788a6d09ad8dad2d47375e93017ae2ecc4a143d0e  outputs/pilot_d1/memcheck.json
+518ac20dae5b7570b042c16dd2c7252ce58ecd21b6f1c2cd8d187904dc0c18be  outputs/pilot_d1/results.jsonl
+97a2f90decef086cc664f59015ad14c580b2151c911fcd6cf325c981870d113e  outputs/pilot_d1/rlm-feasibility.log
+d83cf7512d52574f1274a94e0ae83e0101082597d3316bca4277ee41c0c07f50  outputs/pilot_d1/timings.json
+8faabb054d36e66e5a35f052a8ee4d98b5b61ee38822eff81d8fffd8d9a59b9e  outputs/pilot_d1/trajectories/oolong_14000019_d1_L20000_s98/rlm_2026-10-26_19-09-42_696f79cc.jsonl
+b3efce67f007dd92943b7283133444fc116ce0490130990f48cb7a16f538d427  outputs/pilot_d1/trajectories/oolong_14000019_d1_L20000_s99/rlm_2026-10-26_19-12-36_e17d5088.jsonl
+571a646d217a2f7f5532bf5f3935287b6763a404de4e236b87107f6af982ea5a  outputs/pilot_d1/trajectories/oolong_14000029_d1_L20000_s98/rlm_2026-10-26_18-58-32_58044ede.jsonl
+cd292cc0bda07a16a02713f3258848bd52bdc5a01cbab6d806821e331e20b3c2  outputs/pilot_d1/trajectories/oolong_14000029_d1_L20000_s99/rlm_2026-10-26_18-59-07_ece26deb.jsonl
+0d171b597c86bac320a69505828378d580d2e356afc4a9db8438e058a9aebe03  outputs/pilot_d1/trajectories/oolong_14000031_d1_L20000_s98/rlm_2026-10-26_19-00-37_cea8d17c.jsonl
+6b2f89186f0ea04c54f0961bd952e4f70c8ab9e9384b20eb6219c0032fc7c802  outputs/pilot_d1/trajectories/oolong_14000031_d1_L20000_s99/rlm_2026-10-26_19-08-47_8f4a3aac.jsonl
+65aabb28f90b2d8560afffa06af9f50eef6abaa30370daae8303d0034f20e9ac  outputs/pilot_d1/trajectories/oolong_14000035_d1_L20000_s98/rlm_2026-10-26_19-14-39_8139d231.jsonl
+8208a9cd6feb509f0102f38ed01539afde1bac8cfe321f43989070f1e9412ae8  outputs/pilot_d1/trajectories/oolong_14000035_d1_L20000_s99/rlm_2026-10-26_19-17-06_2fa4ca4c.jsonl
+514545e700ce94e95ef9a32216cf029d75356c7b876df4246f7257c73578bed5  outputs/pilot_d1/trajectories/oolong_14000051_d1_L20000_s98/rlm_2026-10-26_19-13-11_402a65da.jsonl
+fb91ebdc50615b808748803aab291f1888f25a4e84fa966171a26cc60ea3e6ff  outputs/pilot_d1/trajectories/oolong_14000051_d1_L20000_s99/rlm_2026-10-26_19-14-21_a1ceee7c.jsonl
+f2ca5f8c8088f1b622e821daf430d3eadefa36f50216deb225d7f3ffd6b104a1  outputs/pilot_d1/trajectories/oolong_14000061_d1_L20000_s98/rlm_2026-10-26_18-59-39_b23b3f4c.jsonl
+23476df3da48e4ff01627538b6988be1b7f55f89950132249b598fc77a8b0f07  outputs/pilot_d1/trajectories/oolong_14000061_d1_L20000_s99/rlm_2026-10-26_19-00-08_02045d1a.jsonl
+226aabe3e4673b4a5902676b66c36c1c2b5ab0f2279ef463c5c6ec1af4eea457  outputs/pilot_d1/vllm_memcheck_131072.log
+a1b5411c6a6fc116519fec7f4c21e4408b9f7f423204f350914eca85706e80ea  outputs/pilot_d1/vllm_memcheck_65536.log
+dc7d45704df456c20eefdec805243aeaca04e2a8ed95379beb07dfeda1922b24  outputs/pilot_d1/vllm_qwen3-4b-instruct-2507.log
+67713da312210a1b694c379a2cbb578efde005ddb91df7a5563d47a382f9e6ca  outputs/pilot_d1/worker.log
+3f55aa6eaea4408f65d2c7f5fe2aa71c29f32ade38d1431babf255803e458883  outputs/pilot_d1_kernel.log
 fb5688150f89d3e3856613e6157cbf0c8689e245f7e93618542ed14c8223c2a0  outputs/replay_kernel.log
 01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b  outputs/replay_kernel_live.log
 06cc20a2fbb5012f8e09d385c4375f1ef53adc0a359f81012e2e58075c4b4e65  outputs/replay_sweep.txt

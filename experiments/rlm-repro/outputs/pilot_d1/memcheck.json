@@ -1,0 +1,65 @@
+[
+  {
+    "max_model_len": 65536,
+    "started": true,
+    "start_secs": 65.0,
+    "vllm": {
+      "weights_gib": "3.87",
+      "activation_peak_gib": "1.40",
+      "kv_cache_gib": "7.74",
+      "gpu_blocks": "7045",
+      "max_concurrency": [
+        "65536",
+        "1.72"
+      ]
+    },
+    "gpu_memory_used_total_mib": [
+      "12795 MiB, 15360 MiB",
+      "12795 MiB, 15360 MiB"
+    ],
+    "calibration": {
+      "ok": true,
+      "secs": 9.31,
+      "prompt_tokens": 9694,
+      "chars": 20000
+    },
+    "prefill": {
+      "ok": true,
+      "secs": 76.28,
+      "prompt_tokens": 65455,
+      "chars": 134681,
+      "target_tokens": 65280
+    },
+    "gpu_memory_after_prefill_mib": [
+      "12921 MiB, 15360 MiB",
+      "12917 MiB, 15360 MiB"
+    ]
+  },
+  {
+    "max_model_len": 131072,
+    "started": false,
+    "start_secs": 50.0,
+    "error": "RuntimeError: vLLM exited with code 1; see vllm_memcheck_131072.log",
+    "vllm": {
+      "weights_gib": "3.87",
+      "activation_peak_gib": "1.40",
+      "kv_cache_gib": "7.74",
+      "gpu_blocks": "7045",
+      "max_concurrency": [
+        "131072",
+        "0.86"
+      ],
+      "error_lines": [
+        "s pid=1537)\u001b[0;0m ERROR 10-26 19:21:05 [multiproc_worker_utils.py:238] ValueError: The model's max seq len (131072) is larger than the maximum number of tokens that can be stored in KV cache (112720). Try increasing `gpu_memory_utilization` or decreasing `max_model_len` when initializing the engine.",
+        "raise ValueError(",
+        "ValueError: The model's max seq len (131072) is larger than the maximum number of tokens that can be stored in KV cache (112720). Try increasing `gpu_memory_utilization` or decreasing `max_model_len` when initializing the engine.",
+        "raise RuntimeError(",
+        "RuntimeError: Engine process failed to start. See stack trace for the root cause."
+      ]
+    },
+    "gpu_memory_used_total_mib": [
+      "0 MiB, 15360 MiB",
+      "0 MiB, 15360 MiB"
+    ]
+  }
+]
