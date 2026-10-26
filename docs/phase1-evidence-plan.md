@@ -84,3 +84,30 @@ All seven are local or configuration work (0 GPU-h).
 3. Step A, after the traceback rule is pre-registered.
 4. Memory check, then F or G at an input length where the cut or the cap binds in at least 3 tasks.
 Each push requires the project lead's approval (see [roadmap.md](roadmap.md)); mentor consultation is scheduled before step 2.
+
+## 9. Order of work: options
+Added 2026-10-26. The order in §8 is kept unchanged; this section re-examines it. Everything here is [Syn] (reasoning over the sources cited) or [Hyp] (expected outcomes). GPU-hour figures are the estimates of §3; none of the options has been run.
+
+### 9a. Facts the order has to respect
+1. The depth-0 prompt is printed in all three versions of Zhang 2025 (`additional-information.md:10`). Variant P is therefore Zhang's documented prompt; what is unpublished is Alizadeh's "no sub-calls" prompt (`LOG.md:392`). Option H tests whether depth 0 is *sensitive* to its prompt, not which prompt Alizadeh used. [Syn]
+2. H1 changes only what the model is told about the limit, not the limit itself, which stays at 20,000 characters and is never reached at 16K (`LOG.md:645-646`). It cannot test the read budget as such, and a null result was judged most likely (`LOG.md:648`). [Syn]
+3. At 16K tokens the 2,000- and 5,000-character limits almost never cut output (2 and 0 tasks in v4, `LOG.md:309-310`). F at 16K can only use the unrealistic 500-character cut; realistic limits need longer inputs, hence the memory check first. [Syn]
+4. The stderr traceback seen with `Connection: close` blocks every depth-1 run (Step A, F, G, I) until it is measured and a filter-or-accept rule is pre-registered (`HANDOFF.md` §3). Depth-0 experiments (H, H1, H2) and the memory check are not blocked. [Syn]
+
+### 9b. A Gap 1 test that is possible at 16K [Syn]
+Gap 1 needs Δ at two or more settings of one read-budget knob at both depths (§1). At 16K the depth-0 prompt is the only knob that acts on every run. Running Step A (depth 1, library prompt) next to H (depth 0 under P and under L) gives Δ_P = d1 − d0(P) and Δ_L = d1 − d0(L) on the same tasks and seeds. That is a two-setting test of the prompt knob, with depth 1 held fixed; Δ_L is also the prompt-matched comparison that Step A alone lacks (both depths get prompt L, depth 0 with sub-call tools blocked), and it costs no more than H plus Step A. It says nothing about the truncation length or the iteration cap.
+
+### 9c. Options
+
+| Option | Order | GPU-h (estimate) | Can tell about Gap 1 | Cannot tell | Label |
+|---|---|---|---|---|---|
+| **O1: current order (§8)** | prerequisites (local) → H + H1 + H2 → Step A → memory check → F or G at a binding length | 3.6–5.2 before F/G; F/G at longer inputs unknown | Prompt sensitivity at depth 0 (H), its attribution to read-budget text vs. orchestration text (H1, H2), Δ at one setting (Step A); with 9b, Δ at two prompt settings | Truncation and cap effects until F/G run at a binding length; H1 cannot test the real limit (fact 2), so 0.5–0.8 GPU-h buys mostly process measures | [Syn] |
+| **O2: prompt test first, attribution only if needed** | prerequisites (local, including the traceback rule) → H → Step A → H1 and H2 **only if** H shows an effect → memory check | 2.6–3.55 (H 1.1–1.6, Step A 1.3–1.6, memory check 0.2–0.35); +1.0–1.6 if H1 and H2 are needed | The 9b test: whether Δ depends on the depth-0 prompt at 16K for Qwen3-4B; whether a bug-free Δ exists at all | Truncation and cap; longer inputs; larger models; which prompt feature matters unless H1/H2 follow | [Syn] |
+| **O3: binding length first** | memory check (and prerequisites in parallel) → depth-0 truncation sweep at a longer input where 2,000 / 5,000 / 20,000 cut in ≥ 3 tasks → depth 1 at the same length and settings once the traceback rule exists | memory check 0.2–0.35; then unknown [Unv]: per-run times at long inputs were never measured; LOG's length-sweep option D (120 runs at 32K/64K/131K, both depths) was estimated at 4–8 GPU-h (`LOG.md:362`) | Whether the realistic truncation limits change depth 0 and then Δ: the truncation part of Gap 1, at lengths where it can bind | The prompt knob; anything before the memory check succeeds; cost is open-ended | [Syn]; cost [Unv] |
+
+### 9d. Expected outcomes per option [Hyp]
+- **O1 and O2:** if H detects no prompt effect of at least 4 tasks, Δ_P ≈ Δ_L, and the prompt part of Gap 1 is weakened for this model at 16K. If H detects one, Gap 1 gains its first positive evidence, and H1/H2 then say which feature drives it.
+- **O3:** if the realistic cuts bind but change no fully correct count by at least 4 tasks, the truncation part of Gap 1 is weakened; if they do change it, the depth-1 run at the same length decides whether Δ moves too.
+
+### 9e. Recommendation [Syn]
+**O2, then O3.** O2 is the cheapest route to an actual two-setting Gap 1 test (9b). It drops H1 from the first push, because H1 cannot move the real limit (fact 2), and it keeps H1/H2 as a conditional follow-up that only pays when there is an effect to attribute. H can run while the traceback (fact 4) is being resolved, since depth 0 is unaffected; Step A waits for the pre-registered rule. O3 follows, because the truncation part of Gap 1 cannot be tested at 16K (fact 3), and its cost can only be estimated after the memory check. The order in §8 (O1) remains valid if the mentor consultation (roadmap R2) prefers attributing any prompt effect within one Kaggle session.

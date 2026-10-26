@@ -1,5 +1,7 @@
 # Results
 
+> **Rebuilding the tables:** `tables/build_tables.py` reads `experiments/rlm-repro/outputs/v*/metrics.csv` and `outputs/replay_v1/replay_results.jsonl`. The `metrics.csv` files are git-ignored (they contain dataset text), so **`configurations_v1_v4.csv` cannot be rebuilt from a fresh clone**. Rebuilding needs the local `outputs/` folder or the backup archive `rlm-repro-backup-2026-10-22.tar.gz`; `metrics.csv` can also be regenerated with `compare.py` from the trajectories (also not in git) and the OOLONG shard. The committed CSVs are the reference copies.
+
 Summaries of the five Kaggle runs of this project: four feasibility runs (v1–v4) and a real-vLLM replay (R1) of a batching bug in the `rlm` library. All runs use OOLONG-synth validation trec_coarse at 16K tokens (or, for R1, sub-call traffic from v3), the unmodified `rlm` library at d04208a, vLLM 0.8.5.post1 on Kaggle T4 ×2. Numbers are copied from [LOG.md](../experiments/rlm-repro/LOG.md) and [HANDOFF.md](../experiments/rlm-repro/HANDOFF.md) and cross-checked against `outputs/v*/metrics.csv` (all aggregates matched on 2026-10-26). These files contain no dataset text, gold answers, model responses or prompts from the dataset.
 
 **Before quoting any number:**
