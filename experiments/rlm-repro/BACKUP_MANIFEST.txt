@@ -1,11 +1,11 @@
-# BACKUP_MANIFEST.txt — sha256 of every non-regenerable or authored file in experiments/rlm-repro/ (regenerated 2026-10-26T01:40:59+07:00; previous version: BACKUP_MANIFEST-2026-10-22.txt)
+# BACKUP_MANIFEST.txt — sha256 of every non-regenerable or authored file in experiments/rlm-repro/ (regenerated 2026-10-26T11:45:45+07:00; previous version: BACKUP_MANIFEST-2026-10-22.txt)
 # Format: sha256sum (two spaces, path relative to experiments/rlm-repro/). Verify: cd experiments/rlm-repro && sha256sum -c BACKUP_MANIFEST.txt
 # Covered: LOG.md, HANDOFF.md, compare.py, local-env-lock.txt, BACKUP_MANIFEST-2026-10-22.txt, kernel/, kernel_replay/, tools/, outputs/ (all Kaggle results, trajectories, logs, freezes, derived files).
 # Excluded (regenerable): .venv/, __pycache__/ folders, BACKUP_MANIFEST.txt itself; upstream clones live in ../../third_party/ (d04208a / 973f8d4).
 # Regenerate (from experiments/rlm-repro/): find . -type f -not -path './.venv/*' -not -path '*/__pycache__/*' -not -name BACKUP_MANIFEST.txt | sed 's|^\./||' | LC_ALL=C sort | xargs -d '\n' sha256sum  (then put these header lines back on top)
 7b1e0ae67ea07486b7289a2894b431b2bd0ed9aabd2a24448ed87b82e6f18a53  BACKUP_MANIFEST-2026-10-22.txt
 fddccb529f95b17e72cf1b36c5f8a503149ada7086df4e5f5ef7de01b3b38a91  HANDOFF.md
-0c5d3e67276fa0e2410c7eddfe590c85862ff59d4d62b1f991eeee83789a2e70  LOG.md
+c6f6b4d027d4253c4b9679f77ab222b1c3ca283bfe861e487126a637f500be82  LOG.md
 f2ddec6e174c89641591dfeea2d8fc293c00ee0e7f148b82deb4a7834b9c5769  compare.py
 18e651eb770ebcff53ec84c768bfb67dc3f93eca7a6ed317408f03a6e3b151af  kernel/kernel-metadata.json
 1a06e1248dcc126f5977fe82ac7682a25908fb23aba595d76e241d2578b8e77f  kernel/rlm-lock.txt
@@ -343,6 +343,7 @@ c43d87319c75c912db88702ce4039074730ae2bfa3a26081e5d5fbf6947a67ba  tools/oolong_m
 42bef03fa7610a8872a16a46c8472f4d9989920482cc52c0cd0a7c3d850c66a2  tools/oolong_pick.json
 2f74b9d6ba655be24248f066139b81eb76b8da57eb1f96046e7811a65583bacc  tools/oolong_pick_v2.json
 99298d3866a29c31df572f1c07a92aa36a6fc5b751cf77783031c4b4cc302a59  tools/oolong_val_meta.json
+cf4c8649ffb9e12939e3d1146a59c9d593842f615cb81784d84f07e144c6303c  tools/power_mde.py
 12373ab9888858a3b462a2e7e65711a74b410d3b04cb61d27953db74d140f4ef  tools/replay_batches.py
 bef7a655ca344b7820722de932c9dbdd2727ff254bd728d3b01e68521c56d831  tools/replay_sweep.sh
 f4c2edc58d04d26e7dac0b02c47eb48bffc922d81f4ba2da4b589e5126a701cc  tools/scan_dataset_text.py
