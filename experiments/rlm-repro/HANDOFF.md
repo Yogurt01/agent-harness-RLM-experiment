@@ -10,6 +10,7 @@ Scope: does the official RLM code (alexzhang13/rlm; Zhang, Kraska, Khattab, arXi
 | v3 (2026-10-19/20) | Qwen3-4B-Instruct-2507, same 20 tasks, depth 0 vs 1 | depth 0: 25.0 (5/20); depth 1: 29.5 (5/20); 0.92 GPU-h | Depth 0: yes. **Depth 1: unreliable** — batching bug (14000020, 14000049, 14000057 lost 44–48% of their batched sub-calls; 561 in total). |
 | v4 (2026-10-21) | Qwen3-4B, depth 0 only, stdout cut 500 / 2,000 / 5,000 / 20,000 chars × seeds 1–2, 20 tasks | fully correct 3,3 / 3,5 / 3,4 / 3,4 of 20; pre-registered rule: **no effect detected at 500; 2,000 and 5,000 untested** (cut output in 2 and 0 tasks); 2.12 GPU-h | Yes (depth 0, no sub-calls). Detectable effects ≥ ~15–20 points only. Seeded runs were deterministic. |
 | Replay R1 (2026-10-22) | real vLLM 0.8.5 + same client stack; v3's sub-call sequences ×3, then `Connection: close` | errors 188/188/188 (v3 188), 190/190/190 (v3 190), 183/175/187 (v3 183); with `Connection: close`: 0 errors, all logged; 0.40 GPU-h | Yes for the mechanism. Error counts in range except one (175 vs 182–188). Prediction "failed calls never reach the server" was wrong: 78% were received and aborted. |
+| v5 = option H (2026-10-26/27) | Qwen3-4B, depth 0, prompt P (paper App. C (2)) vs L (library prompt, sub-calls blocked), 40 OOLONG tasks @16K × seeds 1–4, pre-registered (c404924, 880bfc0) | 320/320 runs ok; fully correct (seed-averaged) P 25.0, L 41.9 points; L − P +16.9 points, 21 tasks up / 4 down / 15 tied, exact p = 0.000328 → **effect detected** (G2, single confirmatory test); mean score +16.6, p = 0.000355; 4.92 GPU-h | Yes (depth 0 only). Shows a depth-0 prompt effect for this model at 16K; it does not show which prompt feature matters (bundle), anything at depth 1, or the read-budget part (truncation, cap). |
 **All depth-1 results from v2 and v3 are unreliable because of the batching bug** (and, in v2, the fixed 300 s client socket timeout). Their scores and any depth-1 minus depth-0 difference are unknown, not bounded.
 
 ## 2. Established, not established, open
@@ -27,7 +28,7 @@ Not established:
 - Exact cause of 14000049's run-to-run variation (175–187) [hyp: latency-dependent connection expiry]; v2's 60 later losses (not replayed).
 Open:
 - Table 1, GPT-5 OOLONG depth 1: 56.5 (v1/v2) vs 56.0 (v3) — two hypotheses, unresolved: (a) transcription/table edit (same cost; unchanged "28.4%" text; 56.5 in v3's depth-2 row) vs (b) changed scoring (v1/v2 state numeric partial credit, v3 does not; v3 Figure 9 shows 28/50 correct = 56.0). Settled only by the authors' scoring statement, per-task scores, an erratum, or the evaluation code.
-- Option H (depth-0 prompt bundle P vs L) and the one-feature variants H1 (P + read-budget sentence) and H2 (L without orchestrator addendum): **pre-registered, not run.**
+- Option H (depth-0 prompt bundle P vs L): **run as v5 (2026-10-26/27): effect detected** (L − P +16.9 points, exact p = 0.000328; see the v5 row in §1). The one-feature variants H1 (P + read-budget sentence) and H2 (L without orchestrator addendum): not run; they are the pre-planned follow-up to attribute the effect (`docs/gap1-go-stop-rules.md` G2).
 
 ## 3. Before re-running depth 1
 - With `Connection: close`, 1 of 6 replay turns (14000020 turn 5) still printed an asyncio traceback ending in "RuntimeError: Event loop is closed" to stderr, with no failed calls. In a real RLM run that stderr would be shown to the root model and counted as an error turn by the library (`format_execution_result` includes stderr; `_check_iteration_limits` treats stderr as an error) [hyp, from code].
@@ -49,9 +50,9 @@ Open:
 | Kaggle image | Python 3.13.15 system; T4 ×2; vLLM V0 engine, XFormers |
 | Models | `Qwen/Qwen3-8B` @ `b968826d9c46dd6066d109eabc6255188de91218` (main since 2025-07-26; used in v1, v2); `Qwen/Qwen3-4B-Instruct-2507` @ `cdbee75f17c01a7cc42f958dc650907174af0554` (main since 2025-09-17; used in v3, v4, R1). Determined from the HF commit history (read-only API, 2026-10-22): no commits after these dates, so `snapshot_download` (no revision given) resolved to them; the local HF cache `refs/main` for Qwen3-4B-Instruct-2507 also points to `cdbee75`. Not recorded in the kernel logs; assumes no force-push. |
 | Data | `oolongbench/oolong-synth`, `data/validation-00003-of-00009.parquet` (trec_coarse @16,384), LFS sha256 `ad294595113adc6c2bb7bbe5ef696ebddc8f32c045d7b7e4f7fd595a7f424a67`, 773,810 bytes. Dataset revision: `f0d59eaf0febf130664cfceb710436c8e3216b2b` (2026-06-20) for v1, v2 (downloaded before 2026-10-19 14:50 UTC); `81d2f8d9349f6ff329d695f9be494051e9f05cb9` (2026-10-19 14:50 UTC, README-only change adding `license: mit`) for v3, v4 and local analysis. The shard is byte-identical in both revisions (same LFS sha256). 20 task ids in `kernel/run_rlm.py`. |
-| Kaggle kernels | `bnnguynhu/rlm-feasibility` versions 1 (v1), 2 (v2), 3 (v3), 4 (v4); `bnnguynhu/rlm-eventloop-replay` version 1 (R1). All private. |
+| Kaggle kernels | `bnnguynhu/rlm-feasibility` versions 1 (v1), 2 (v2), 3 (v3), 4 (v4), 5 (v5 = option H, pushed 2026-10-26 20:03:25 +07); `bnnguynhu/rlm-eventloop-replay` version 1 (R1). All private. |
 | Kaggle CLI / account | kaggle 2.2.4, user `bnnguynhu`, token in `~/.kaggle/access_token` (outside the repo; never copied) |
-| GPU quota used | 4.89 of 30 GPU-h in the week ending 2026-10-24: v1 0.24, v2 1.21, v3 0.92, v4 2.12, R1 0.40. Current quota not checked (the weekly quota has reset since). |
+| GPU quota used | 4.89 of 30 GPU-h in the week ending 2026-10-24: v1 0.24, v2 1.21, v3 0.92, v4 2.12, R1 0.40. Week ending 2026-10-31: 4.92 of 30 GPU-h (v5) as of 2026-10-27. |
 | Papers | Zhang et al. arXiv 2512.24601 v1 (2025-12-31), v2 (2026-01-28), v3 (2026-05-11); Alizadeh et al. arXiv 2603.15653 v1 (2026-03-07) |
 
 ## 5. How to resume
@@ -105,6 +106,7 @@ What each says about gap 1 (read budget × depth as a hidden variable in the rec
 | `outputs/v2/`, `outputs/v3/` | 27 MB each | v2/v3 Kaggle outputs (+ `run_rlm_v2.py`, `run_rlm_v3.py` copies; derived `metrics.csv`) | **no** (derived: yes) |
 | `outputs/v4/` | 94 MB | v4 Kaggle outputs (160 runs); derived `metrics.csv`, `summary.txt`, `decision.txt` | **no** (derived: yes) |
 | `outputs/replay_v1/` | 4 MB | replay R1 outputs incl. `vllm.log` (per-request lines) and `replay_results.jsonl` | **no** |
+| `outputs/v5/`, `outputs/v5_kernel.log` | 208 MB | v5 (option H) Kaggle outputs: `results.jsonl` (320 runs), trajectories, `vllm_qwen3-4b-instruct-2507.log` (per-request logging: prompt prefixes = dataset text), env, timings, freezes, logs; `results.jsonl`, trajectories and the vLLM log are git-ignored | **no** |
 | `outputs/v*_kernel.log`, `outputs/replay_kernel.log`, `outputs/logs_last.txt` | 12–60 KB | Kaggle kernel logs | **no** |
 | `outputs/*_live.log`, `outputs/status_*.txt` | ≤ 1 KB | polling leftovers (live logs empty, last status lines) | trivial |
 | `outputs/gap3_failure_modes.txt` | 2 KB | gap-3 failure-mode counts | yes (`tools/gap3_failure_modes.py`) |
