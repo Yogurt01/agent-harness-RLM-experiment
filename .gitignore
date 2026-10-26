@@ -33,6 +33,10 @@ experiments/rlm-repro/outputs/replay_v1/vllm.log
 experiments/rlm-repro/kernel_replay/replay_spec.json
 experiments/rlm-repro/kernel_replay/replay_vllm.py
 experiments/rlm-repro/tools/oolong_val_meta.json
+# vLLM server logs with per-request logging (prompt prefixes = dataset text), any run under outputs/:
+# runner writes vllm_<model>.log, the replay kernel vllm.log. The v1-v4 logs were written with
+# --disable-log-requests (no dataset text) and stay tracked; this rule does not untrack them.
+experiments/rlm-repro/outputs/**/vllm*.log
 
 # Credentials
 .env

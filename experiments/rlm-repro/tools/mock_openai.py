@@ -2,6 +2,12 @@
 
 Root calls (system prompt present) get a 2-turn script: probe + oversized print + one llm_query,
 then submit via answer[...]. Sub-calls (single user message) get a fixed reply.
+
+Optional (environment variables; default behaviour unchanged):
+  MOCK_SCRIPT=batched  root script with two turns of llm_query_batched calls (batch sizes 20, 20, 45, 20,
+                       then 20, 30), each turn printing attempted / errors / order check, then submit.
+  MOCK_ECHO=1          sub-call reply = "sub-answer:" + the prompt (lets the script check result order).
+  MOCK_LOG=<path>      append one JSON line per request: kind (root/sub), seed, Connection header.
 """
 
 import json
@@ -24,6 +30,22 @@ answer["content"] = m[0] if m else "Answer: description and abstract concept is 
 answer["ready"] = True
 ```"""
 
+_BATCH_TURN = """Batched sub-calls.
+```repl
+import re
+qs = [f"item {{i}}" for i in range({total})]
+res, pos, per_batch = [], 0, []
+for n in {sizes}:
+    out = llm_query_batched(qs[pos:pos + n])
+    per_batch.append(sum(o.startswith("Error") for o in out))
+    res += out
+    pos += n
+errs = sum(o.startswith("Error") for o in res)
+order_ok = all(o == "sub-answer:" + q for o, q in zip(res, qs) if not o.startswith("Error"))
+print("BATCHTURN attempted", len(res), "errors", errs, "order_ok", order_ok, "per_batch", per_batch)
+```"""
+BATCH_TURNS = [_BATCH_TURN.format(total=105, sizes=[20, 20, 45, 20]), _BATCH_TURN.format(total=50, sizes=[20, 30])]
+
 SEEN = []
 
 
@@ -39,11 +61,20 @@ class H(BaseHTTPRequestHandler):
             __import__("time").sleep(delay)
         msgs = body["messages"]
         SEEN.append({k: v for k, v in body.items() if k != "messages"})
-        if msgs[0]["role"] == "system":
+        env = __import__("os").environ
+        is_root = msgs[0]["role"] == "system"
+        if env.get("MOCK_LOG"):
+            with open(env["MOCK_LOG"], "a") as f:
+                f.write(json.dumps({"kind": "root" if is_root else "sub", "seed": body.get("seed"),
+                                    "connection": self.headers.get("Connection")}) + "\n")
+        if is_root:
             n_assistant = sum(m["role"] == "assistant" for m in msgs)
-            text = TURN1 if n_assistant == 0 else TURN2
+            if env.get("MOCK_SCRIPT") == "batched":
+                text = BATCH_TURNS[n_assistant] if n_assistant < len(BATCH_TURNS) else TURN2
+            else:
+                text = TURN1 if n_assistant == 0 else TURN2
         else:
-            text = "sub-answer"
+            text = "sub-answer:" + msgs[-1]["content"] if env.get("MOCK_ECHO") else "sub-answer"
         out = {
             "id": "x", "object": "chat.completion", "created": 0, "model": body["model"],
             "choices": [{"index": 0, "finish_reason": "stop",

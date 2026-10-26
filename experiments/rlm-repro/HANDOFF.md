@@ -89,7 +89,8 @@ What each says about gap 1 (read budget × depth as a hidden variable in the rec
 | `BACKUP_MANIFEST-2026-10-22.txt` | ~48 KB | the original 2026-10-22 manifest, byte-identical to the copy inside the archive (sha256 `7b1e0ae67ea07486`) | no (keep) |
 | `local-env-lock.txt` | 2 KB | package list of the local `.venv` (`uv pip freeze`, rlms line replaced by the pinned git URL) | keep |
 | `compare.py` | 12 KB | per-run metrics, summaries (all versions) | source |
-| `kernel/run_rlm.py` | 36 KB | Kaggle runner (v1–v4; current state = v4, sha256 `b3fc27182f04a9a5`) | source |
+| `kernel/run_rlm.py` | 38 KB | Kaggle runner. Current state (2026-10-26, sha256 `2bfb9ba48fb087e8`) = v4 plus the depth-1 prerequisites R5 (`Connection: close`), R6 (batches above 20 prompts split into chunks of ≤ 20) and R8 (seeds on sub-calls, attempted / completed / failed sub-call counts, vLLM request logging), runtime patches only, with an `--unpatched` switch (positive control); **R4 (stderr traceback rule) still open**. `SWEEP_CONFIGS` / `SWEEP_DEPTHS` / `KAGGLE_BUDGET_S` still hold the v4 values. See LOG.md "Depth-1 prerequisites in the runner" | source |
+| `outputs/v4/run_rlm_v4.py` | 34 KB | the v4 runner as pushed (sha256 `b3fc27182f04a9a5`), preserved before the 2026-10-26 changes | **no** (keep) |
 | `kernel/kernel-metadata.json` | 4 KB | `bnnguynhu/rlm-feasibility` settings | source |
 | `kernel/vllm-lock.txt`, `kernel/rlm-lock.txt` | 4 KB each | pinned dependency locks (embedded in the runners) | keep (the rlm lock was resolved without a date cut-off, so a re-resolve may differ) |
 | `kernel/__pycache__/`, `__pycache__/` | 52 KB, 28 KB | Python bytecode caches | yes |

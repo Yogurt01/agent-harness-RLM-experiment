@@ -47,6 +47,19 @@ REPL_TRUNCATION_CHARS = 20000  # library default, rlm/utils/parsing.py:26
 # every config on the same subset of tasks. Empty string = v1-v3 behaviour (20000, no seed).
 SWEEP_CONFIGS = "20000:1,20000:2,500:1,500:2,2000:1,2000:2,5000:1,5000:2"
 SWEEP_DEPTHS = "0"
+# Depth-1 prerequisites (2026-10-26; roadmap R5/R6/R8), runtime only, no library file edited:
+#  - every request sends "Connection: close", so no pooled keep-alive connection outlives the event
+#    loop of an llm_query_batched call (batching bug, LOG.md "Replay R1 results");
+#  - llm_query_batched calls above SUBCALL_BATCH_MAX prompts are split into chunks of at most that size
+#    (guard against the hard-coded 300 s socket timeout, rlm/core/comms_utils.py:179/231);
+#  - per-request seeds also on sub-calls; sub-calls counted as attempted / completed / failed;
+#  - vLLM logs every received request (no --disable-log-requests; prompts cut to 80 chars).
+# DEPTH1_PATCHES = False (or --unpatched / RLM_DEPTH1_PATCHES=0) reproduces the v1-v4 behaviour of the
+# first two items (positive control); seeds, counting and request logging stay on.
+DEPTH1_PATCHES = os.environ.get("RLM_DEPTH1_PATCHES", "1") != "0"
+SUBCALL_BATCH_MAX = 20
+VLLM_LOG_REQUESTS = True
+EVENT_LOOP_TRACEBACK = "RuntimeError: Event loop is closed"
 
 # OOLONG-synth validation, dataset=trec_coarse, context_len=16384. v1: 5 tasks stratified by answer_type
 # (seed 42). v2: those 5 first, then 15 drawn with random.Random(42).sample from the other 45 (sorted by id).
@@ -470,8 +483,12 @@ def start_vllm(vllm_py: Path, model_dir: Path, served: str, tp: int, log_path: P
         "--model", str(model_dir), "--served-model-name", served,
         "--dtype", "half", "--tensor-parallel-size", str(tp),
         "--max-model-len", str(MAX_MODEL_LEN), "--gpu-memory-utilization", "0.90",
-        "--port", str(PORT), "--seed", "0", "--disable-log-requests",
+        "--port", str(PORT), "--seed", "0",
     ]
+    # v1-v4 ran with --disable-log-requests; per-request logging lets received / aborted / completed
+    # requests be counted (HANDOFF.md section 3). The log then holds prompt prefixes (dataset text):
+    # never commit it (docs/data-and-privacy.md).
+    cmd += ["--max-log-len", "80"] if VLLM_LOG_REQUESTS else ["--disable-log-requests"]
     log("$ " + " ".join(cmd))
     fh = open(log_path, "w")
     proc = subprocess.Popen(cmd, stdout=fh, stderr=subprocess.STDOUT)
@@ -604,12 +621,19 @@ _SUBCALLS: list[dict] = []
 _SUBCALLS_LOCK = threading.Lock()
 
 
+def _n_failed(results) -> int:
+    """Sub-call returns that are library error strings ("Error: ..."), counted as failed."""
+    return sum(isinstance(r, str) and r.startswith("Error:") for r in results)
+
+
 @contextmanager
-def instrument_subcalls(block: bool):
+def instrument_subcalls(block: bool, split: bool = False):
     """Runtime wrapper around LocalREPL's sub-LM entry points (no library file is edited).
 
     block=True  (depth 0): the call is refused with an error string and recorded.
-    block=False (depth 1): the call goes through unchanged and is recorded.
+    block=False (depth 1): the call goes through and is recorded with completed / failed counts.
+    split=True  (depth 1, DEPTH1_PATCHES): llm_query_batched calls above SUBCALL_BATCH_MAX prompts are
+                sent as consecutive chunks of at most SUBCALL_BATCH_MAX; results keep the input order.
     rlm_query/rlm_query_batched fall back to these at max_depth=1, so they are covered too.
     """
     from rlm.environments.local_repl import LocalREPL
@@ -618,17 +642,37 @@ def instrument_subcalls(block: bool):
     msg = "Error: sub-LM calls are disabled in this configuration (no sub-calls)."
 
     def single(self, prompt, model=None):
+        rec = {"kind": "llm_query", "n": 1, "prompt_chars": len(str(prompt)), "blocked": block,
+               "prompts": [str(prompt)] if block else []}
         with _SUBCALLS_LOCK:
-            _SUBCALLS.append({"kind": "llm_query", "n": 1, "prompt_chars": len(str(prompt)), "blocked": block,
-                              "prompts": [str(prompt)] if block else []})
-        return msg if block else orig_single(self, prompt, model)
+            _SUBCALLS.append(rec)
+        if block:
+            return msg
+        out = orig_single(self, prompt, model)
+        rec["failed"] = _n_failed([out])
+        rec["completed"] = 1 - rec["failed"]
+        return out
 
     def batched(self, prompts, model=None):
+        prompts = list(prompts)
+        rec = {"kind": "llm_query_batched", "n": len(prompts),
+               "prompt_chars": sum(len(str(p)) for p in prompts), "blocked": block,
+               "prompts": [str(p) for p in prompts] if block else []}
         with _SUBCALLS_LOCK:
-            _SUBCALLS.append({"kind": "llm_query_batched", "n": len(prompts),
-                              "prompt_chars": sum(len(str(p)) for p in prompts), "blocked": block,
-                              "prompts": [str(p) for p in prompts] if block else []})
-        return [msg] * len(prompts) if block else orig_batched(self, prompts, model)
+            _SUBCALLS.append(rec)
+        if block:
+            return [msg] * len(prompts)
+        if split and len(prompts) > SUBCALL_BATCH_MAX:
+            chunks = [prompts[i:i + SUBCALL_BATCH_MAX] for i in range(0, len(prompts), SUBCALL_BATCH_MAX)]
+            out = []
+            for ch in chunks:
+                out += orig_batched(self, ch, model)
+            rec["chunks"] = [len(ch) for ch in chunks]
+        else:
+            out = orig_batched(self, prompts, model)
+        rec["failed"] = _n_failed(out)
+        rec["completed"] = len(out) - rec["failed"]
+        return out
 
     LocalREPL._llm_query, LocalREPL._llm_query_batched = single, batched
     _SUBCALLS.clear()
@@ -716,13 +760,21 @@ def trajectory_stats(traj: dict | None, limit: int = REPL_TRUNCATION_CHARS) -> d
 
     st = {"iterations": 0, "code_blocks": 0, "blocks_over_trunc": 0, "iters_with_trunc": 0,
           "max_block_output_chars": 0, "blocks_with_stderr": 0, "uses_regex": False,
-          "code_mentions_llm_query": 0, "logged_subcalls": 0, "ended_by": "none"}
+          "code_mentions_llm_query": 0, "logged_subcalls": 0, "ended_by": "none",
+          # library error turns: any code block with non-empty stderr (rlm/core/rlm.py:520-531)
+          "iters_with_stderr": 0, "blocks_with_eventloop_traceback": 0, "iters_with_eventloop_traceback": 0}
     if not traj:
         return st
     for it in traj.get("iterations", []):
         st["iterations"] += 1
         hit = False
+        err_turn = loop_turn = False
         for cb in it.get("code_blocks", []):
+            stderr = (cb.get("result") or {}).get("stderr") or ""
+            err_turn |= bool(stderr)
+            if EVENT_LOOP_TRACEBACK in stderr:
+                st["blocks_with_eventloop_traceback"] += 1
+                loop_turn = True
             st["code_blocks"] += 1
             code, res = cb.get("code", ""), cb.get("result", {})
             n = len(format_execution_result(REPLResult(res.get("stdout", ""), res.get("stderr", ""),
@@ -740,6 +792,8 @@ def trajectory_stats(traj: dict | None, limit: int = REPL_TRUNCATION_CHARS) -> d
             if res.get("final_answer") is not None:
                 st["ended_by"] = "answer_ready"
         st["iters_with_trunc"] += int(hit)
+        st["iters_with_stderr"] += int(err_turn)
+        st["iters_with_eventloop_traceback"] += int(loop_turn)
     if st["ended_by"] == "none" and traj.get("iterations") and traj["iterations"][-1].get("final_answer"):
         st["ended_by"] = "default_answer"  # max_iterations exhausted -> _default_answer (rlm.py:673)
     return st
@@ -755,18 +809,24 @@ def run_one(task: dict, depth: int, args, out: Path, limit: int = REPL_TRUNCATIO
     logger = RLMLogger(log_dir=str(tdir))
     common_sampling = {"temperature": 0.7, "top_p": 0.8,
                        "extra_body": {"top_k": 20, "chat_template_kwargs": {"enable_thinking": False}}}
+    patched = args.depth1_patches
+    backend_kwargs = {"model_name": args.model, "base_url": args.base_url, "api_key": "EMPTY", "timeout": 600.0}
+    if patched:
+        # OpenAIClient forwards extra kwargs to openai.OpenAI and openai.AsyncOpenAI (rlm/clients/openai.py:72-82);
+        # RLM copies backend_kwargs into the mirrored sub-call client when only sub_sampling_args is given
+        # (rlm/core/rlm.py:128-138), so sub-calls send the header too (checked against the mock server).
+        backend_kwargs["default_headers"] = {"Connection": "close"}
+    seed_args = {"seed": seed} if seed is not None else {}
     kwargs = dict(
         backend="vllm",
-        backend_kwargs={"model_name": args.model, "base_url": args.base_url, "api_key": "EMPTY",
-                        "timeout": 600.0},
+        backend_kwargs=backend_kwargs,
         environment="local",
         max_depth=1,  # library max_depth=1 == paper depth=1; depth 0 is emulated below
         max_iterations=args.max_iterations,
         max_timeout=args.task_timeout,
         logger=logger,
-        sampling_args={**common_sampling, "max_tokens": args.root_max_tokens,
-                       **({"seed": seed} if seed is not None else {})},
-        sub_sampling_args={**common_sampling, "max_tokens": args.sub_max_tokens},
+        sampling_args={**common_sampling, "max_tokens": args.root_max_tokens, **seed_args},
+        sub_sampling_args={**common_sampling, "max_tokens": args.sub_max_tokens, **seed_args},
     )
     if depth == 0:
         kwargs.update(custom_system_prompt=DEPTH0_SYSTEM_PROMPT, orchestrator=False)
@@ -774,9 +834,9 @@ def run_one(task: dict, depth: int, args, out: Path, limit: int = REPL_TRUNCATIO
     row = {"run_id": run_id, "task_id": task["task_id"], "kind": task["kind"], "depth": depth,
            "model": args.model, "gold": task["gold"], "context_chars": task["context_chars"],
            "answer_type": task.get("answer_type"), "status": "ok", "response": None, "score": 0.0,
-           "trunc_limit": limit, "seed": seed}
+           "trunc_limit": limit, "seed": seed, "depth1_patches": patched}
     t0 = time.time()
-    with instrument_subcalls(block=(depth == 0)) as calls, truncation_limit(limit) as seen:
+    with instrument_subcalls(block=(depth == 0), split=patched) as calls, truncation_limit(limit) as seen:
         rlm = RLM(**kwargs)
         try:
             res = rlm.completion(task["prompt"], root_prompt=task["root_prompt"])
@@ -797,6 +857,8 @@ def run_one(task: dict, depth: int, args, out: Path, limit: int = REPL_TRUNCATIO
         row["score"] = oolong_synth_score(task["datapoint"], resp)
     row["subcalls_attempted"] = sum(c["n"] for c in row["subcall_records"])
     row["subcalls_blocked"] = sum(c["n"] for c in row["subcall_records"] if c["blocked"])
+    row["subcalls_completed"] = sum(c.get("completed", 0) for c in row["subcall_records"])
+    row["subcalls_failed"] = sum(c.get("failed", 0) for c in row["subcall_records"])
     row.update(trajectory_stats(logger.get_trajectory(), limit))
     return row
 
@@ -829,7 +891,8 @@ def worker(args) -> int:
             f.write(json.dumps(row) + "\n")
         log(f"done {row['run_id']}: status={row['status']} score={row.get('score')} "
             f"secs={row.get('wall_secs')} iters={row.get('iterations')} "
-            f"subcalls={row.get('subcalls_attempted')} trunc_blocks={row.get('blocks_over_trunc')} "
+            f"subcalls={row.get('subcalls_attempted')} failed={row.get('subcalls_failed')} "
+            f"trunc_blocks={row.get('blocks_over_trunc')} "
             f"ended_by={row.get('ended_by')}", wlog)
     return 0
 
@@ -850,7 +913,10 @@ def main() -> int:
     p.add_argument("--root-max-tokens", type=int, default=2048)
     p.add_argument("--sub-max-tokens", type=int, default=1024)
     p.add_argument("--configs", default="", help='truncation sweep, e.g. "2000:1,20000:2" (limit:seed)')
+    p.add_argument("--unpatched", action="store_true",
+                   help="positive control: no Connection: close, no batch splitting (v1-v4 behaviour)")
     args, _ = p.parse_known_args()  # Kaggle may append its own argv
+    args.depth1_patches = DEPTH1_PATCHES and not args.unpatched
     args.tasks = args.tasks.split(",")
     args.depths = [int(d) for d in args.depths.split(",")]
     return worker(args) if args.worker else bootstrap()
