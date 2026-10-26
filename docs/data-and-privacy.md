@@ -35,6 +35,7 @@ Found with `tools/scan_dataset_text.py` against the shard on 2026-10-22. Paths r
 
 ## Where the excluded data lives
 - `rlm-repro-backup-2026-10-22.tar.gz` at the repository root (git-ignored; 343 entries = 342 manifest entries + the manifest), plus an identical copy in the parent folder. [Src] `HANDOFF.md` §10
+- `rlm-repro-backup-2026-10-27.tar.gz` at the repository root (git-ignored; 679 entries incl. the v5 outputs; one copy only). [Src] `HANDOFF.md` §10
 - The files themselves under `experiments/rlm-repro/` on the local disk.
 - Older Kaggle kernel versions' outputs could not be re-downloaded by version (`kaggle kernels pull …/4` returned 403). [Src] `HANDOFF.md` §6
 
