@@ -43,8 +43,8 @@ MODELS = [
 ]
 MAX_MODEL_LEN = 32768
 PORT = 8000
-KAGGLE_BUDGET_S = 5400  # must match --timeout used for the push (v2/v3: 7200; v4: 3 h; option H: 6 h; depth-1 pilot: 1.5 h)
-MEMCHECK_LENGTHS = [65536, 131072]  # after the worker: restart vLLM at these --max-model-len values (empty = skip)
+KAGGLE_BUDGET_S = 25200  # must match --timeout used for the push (v2/v3: 7200; v4: 3 h; option H: 6 h; pilot: 1.5 h; Step A: 7 h)
+MEMCHECK_LENGTHS: list[int] = []  # after the worker: restart vLLM at these --max-model-len values (empty = skip; pilot: [65536, 131072])
 MEMCHECK_RESERVE_S = 1200  # session time kept free for the memory check
 REPL_TRUNCATION_CHARS = 20000  # library default, rlm/utils/parsing.py:26
 # "limit:seed" pairs, run task-major so a budget cut leaves every config on the same subset of tasks.
@@ -53,13 +53,15 @@ REPL_TRUNCATION_CHARS = 20000  # library default, rlm/utils/parsing.py:26
 # Option H (pre-registered 2026-10-26, docs/gap1-go-stop-rules.md G1/G2): depth 0, arms P and L,
 # 40 tasks x seeds 1-4 at the 20,000-character cut; per task and seed both arms run back to back.
 # Option H (v5) used: SWEEP_CONFIGS "20000:1,20000:2,20000:3,20000:4", SWEEP_DEPTHS "0", SWEEP_ARMS "P,L", TASK_SET "h40".
-# Depth-1 pilot (2026-10-27; EXCLUDED from every analysis, no task scores): depth 1, library prompt, all patches,
-# 6 tasks (TASK_SETS["pilot_d1"]) x seeds 98, 99 = 12 runs, scoring disabled (NO_SCORE).
-SWEEP_CONFIGS = "20000:98,20000:99"
+# Depth-1 pilot (version 6; EXCLUDED from every analysis): SWEEP_CONFIGS "20000:98,20000:99", SWEEP_DEPTHS "1",
+# TASK_SET "pilot_d1", NO_SCORE True, memory check at 65,536 / 131,072.
+# Step A (pre-registered 2026-10-27, docs/gap1-go-stop-rules.md): depth 1, library prompt (= arm L's system prompt and
+# metadata message), all patches, the 40 option-H tasks x seeds 1-4 = 160 runs, scored.
+SWEEP_CONFIGS = "20000:1,20000:2,20000:3,20000:4"
 SWEEP_DEPTHS = "1"
 SWEEP_ARMS = "P"  # arms apply to depth 0 only
-TASK_SET = "pilot_d1"  # "v2" = the 20 tasks of v2-v4; "h40" = those 20 + OOLONG_IDS_V5_NEW (option H)
-NO_SCORE = True  # pilot: do not compute task scores
+TASK_SET = "h40"  # "v2" = the 20 tasks of v2-v4; "h40" = those 20 + OOLONG_IDS_V5_NEW (option H, Step A)
+NO_SCORE = False  # True only for the pilot
 # Depth-1 prerequisites (2026-10-26; roadmap R5/R6/R8), runtime only, no library file edited:
 #  - every request sends "Connection: close", so no pooled keep-alive connection outlives the event
 #    loop of an llm_query_batched call (batching bug, LOG.md "Replay R1 results");
