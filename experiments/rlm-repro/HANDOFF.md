@@ -89,7 +89,7 @@ What each says about gap 1 (read budget × depth as a hidden variable in the rec
 | `BACKUP_MANIFEST-2026-10-22.txt` | ~48 KB | the original 2026-10-22 manifest, byte-identical to the copy inside the archive (sha256 `7b1e0ae67ea07486`) | no (keep) |
 | `local-env-lock.txt` | 2 KB | package list of the local `.venv` (`uv pip freeze`, rlms line replaced by the pinned git URL) | keep |
 | `compare.py` | 12 KB | per-run metrics, summaries (all versions) | source |
-| `kernel/run_rlm.py` | 38 KB | Kaggle runner. Current state (2026-10-26, sha256 `2bfb9ba48fb087e8`) = v4 plus the depth-1 prerequisites R5 (`Connection: close`), R6 (batches above 20 prompts split into chunks of ≤ 20) and R8 (seeds on sub-calls, attempted / completed / failed sub-call counts, vLLM request logging), runtime patches only, with an `--unpatched` switch (positive control); **R4 (stderr traceback rule) still open**. `SWEEP_CONFIGS` / `SWEEP_DEPTHS` / `KAGGLE_BUDGET_S` still hold the v4 values. See LOG.md "Depth-1 prerequisites in the runner" | source |
+| `kernel/run_rlm.py` | 41 KB | Kaggle runner. Current state (2026-10-26, sha256 `cc930a44cac70a42`) = v4 plus the depth-1 prerequisites R5 (`Connection: close`), R6 (batches above 20 prompts split into chunks of ≤ 20) and R8 (seeds on sub-calls, attempted / completed / failed sub-call counts, vLLM request logging), runtime patches only, with an `--unpatched` switch (positive control); **R4 (stderr traceback rule) still open**. Configured for **option H** (pre-registered 2026-10-26, `docs/gap1-go-stop-rules.md` G1/G2): depth 0, arms P and L (`--arms`), 40 tasks (`TASK_SET = "h40"`), seeds 1–4, 3 h session cap, resume from earlier sessions' `results.jsonl` (`--resume-glob`, default `/kaggle/input/*/results.jsonl`). See LOG.md "Option H prepared and pre-registered" | source |
 | `outputs/v4/run_rlm_v4.py` | 34 KB | the v4 runner as pushed (sha256 `b3fc27182f04a9a5`), preserved before the 2026-10-26 changes | **no** (keep) |
 | `kernel/kernel-metadata.json` | 4 KB | `bnnguynhu/rlm-feasibility` settings | source |
 | `kernel/vllm-lock.txt`, `kernel/rlm-lock.txt` | 4 KB each | pinned dependency locks (embedded in the runners) | keep (the rlm lock was resolved without a date cut-off, so a re-resolve may differ) |
@@ -98,9 +98,9 @@ What each says about gap 1 (read budget × depth as a hidden variable in the rec
 | `kernel_replay/replay_vllm.py` | 48 KB | the pushed replay kernel (sha256 `9385d7eb68fb56c6`) | yes (`tools/build_replay_kernel.py`), keep as pushed |
 | `kernel_replay/replay_spec.json` | 288 KB | replay sequences built from v3 trajectories | yes (`tools/build_replay_spec.py outputs/v3 …`) |
 | `kernel_replay/kernel-metadata.json` | 4 KB | `bnnguynhu/rlm-eventloop-replay` settings | source |
-| `tools/*.py`, `tools/replay_sweep.sh` | ~50 KB | analysis, mock server, replay, spec/kernel builders, decision rule, OOLONG metadata | source |
+| `tools/*.py`, `tools/replay_sweep.sh` | ~61 KB | analysis, mock server, replay, spec/kernel builders, decision rule, OOLONG metadata, power analysis (`power_mde.py`), option H analysis (`h_analysis.py`, pre-registered, sha256 `16f84fc4b06f64e9`) | source |
 | `tools/oolong_val_meta.json` | 628 KB | metadata columns of the 1,300 OOLONG validation rows | yes (`tools/oolong_meta.py`, if the dataset is unchanged) |
-| `tools/oolong_pick.json`, `tools/oolong_pick_v2.json` | 4 KB | chosen task ids (v1, v2–v4) | yes (seeded), keep |
+| `tools/oolong_pick.json`, `tools/oolong_pick_v2.json`, `tools/oolong_pick_v5.json` | 4 KB | chosen task ids (v1, v2–v4; option H: 40 tasks and 10 held out, seed 20261026; ids only) | yes (seeded), keep |
 | `outputs/v1/` | 224 MB | v1 Kaggle outputs: results, trajectories (needle trajectories 73 MB and 153 MB), logs, env, freezes; `run_rlm_v1.py` copy; derived `metrics.csv`, `digest.md` | **no** (derived files: yes) |
 | `outputs/v2/`, `outputs/v3/` | 27 MB each | v2/v3 Kaggle outputs (+ `run_rlm_v2.py`, `run_rlm_v3.py` copies; derived `metrics.csv`) | **no** (derived: yes) |
 | `outputs/v4/` | 94 MB | v4 Kaggle outputs (160 runs); derived `metrics.csv`, `summary.txt`, `decision.txt` | **no** (derived: yes) |

@@ -13,6 +13,7 @@ With the model and grader held fixed, does RLM(depth 0) accuracy vary with the r
 Qwen3-4B-Instruct-2507 (revision `cdbee75`) on Kaggle T4 ×2, vLLM 0.8.5.post1, fp16, `--max-model-len 32768`; rlms @ d04208a unmodified; OOLONG-synth validation trec_coarse at 16,384 tokens, the same 20 tasks as v2–v4; `max_iterations=12`; root `max_tokens` 2048; temperature 0.7, top_p 0.8, top_k 20; 900 s per task; per-request seeds 1 and 2; task-major order. [Src] `LOG.md:256-262`; `HANDOFF.md` §4
 
 ## 3. Experiments
+> **Note (2026-10-26):** option H's test and size are superseded by [gap1-go-stop-rules.md](gap1-go-stop-rules.md) G1/G2 (exact paired permutation test, 40 tasks × 4 seeds; pre-registered). This section is kept as written.
 
 | ID | What it changes | Depth | Runs | Estimated GPU-h | What it tests | What it does not test | Source |
 |---|---|---|---|---|---|---|---|
@@ -28,6 +29,7 @@ Qwen3-4B-Instruct-2507 (revision `cdbee75`) on Kaggle T4 ×2, vLLM 0.8.5.post1, 
 All GPU-hour figures are estimates from observed per-run times (Qwen3-4B depth 0 ≈ 45 s/run, depth 1 ≈ 110 s/run, setup 4–6 min). [Src] `LOG.md:356` Options B–E of `LOG.md:356-363` (base model, more seeds, length sweep) do not test Gap 1. [Src] `LOG.md:405`
 
 ## 4. Decision rules
+> **Note (2026-10-26):** option H's test and size are superseded by [gap1-go-stop-rules.md](gap1-go-stop-rules.md) G1/G2 (exact paired permutation test, 40 tasks × 4 seeds; pre-registered). This section is kept as written.
 
 ### 4a. The rule used in v4 (pre-registered before the run) [Src] `LOG.md:271-275`
 - Primary outcome: fully correct count out of 20 per configuration; per-task paired comparison. Mean score secondary.
@@ -79,6 +81,7 @@ All seven are local or configuration work (0 GPU-h).
 - Queue time (up to 3.5 h for v3) is not charged. [Src] `LOG.md:203`
 
 ## 8. Proposed order [Syn]
+> **Note (2026-10-26):** option H's test and size are superseded by [gap1-go-stop-rules.md](gap1-go-stop-rules.md) G1/G2 (exact paired permutation test, 40 tasks × 4 seeds; pre-registered). This section is kept as written.
 1. Prerequisites 1–7 locally (no GPU).
 2. H, H1, H2 in one Kaggle session (depth 0, unaffected by the batching bug).
 3. Step A, after the traceback rule is pre-registered.

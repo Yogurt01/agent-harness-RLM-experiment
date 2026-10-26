@@ -41,12 +41,17 @@ MODELS = [
 ]
 MAX_MODEL_LEN = 32768
 PORT = 8000
-KAGGLE_BUDGET_S = 10800  # must match --timeout used for the push (v2/v3: 7200; v4: 3 h cap)
+KAGGLE_BUDGET_S = 10800  # must match --timeout used for the push (v2/v3: 7200; v4, option H sessions: 3 h cap)
 REPL_TRUNCATION_CHARS = 20000  # library default, rlm/utils/parsing.py:26
-# v4 truncation sweep (depth 0 only): "limit:seed" pairs, run task-major so a budget cut leaves
-# every config on the same subset of tasks. Empty string = v1-v3 behaviour (20000, no seed).
-SWEEP_CONFIGS = "20000:1,20000:2,500:1,500:2,2000:1,2000:2,5000:1,5000:2"
+# "limit:seed" pairs, run task-major so a budget cut leaves every config on the same subset of tasks.
+# Empty string = v1-v3 behaviour (20000, no seed). v4 (truncation sweep, depth 0) used
+# "20000:1,20000:2,500:1,500:2,2000:1,2000:2,5000:1,5000:2".
+# Option H (pre-registered 2026-10-26, docs/gap1-go-stop-rules.md G1/G2): depth 0, arms P and L,
+# 40 tasks x seeds 1-4 at the 20,000-character cut; per task and seed both arms run back to back.
+SWEEP_CONFIGS = "20000:1,20000:2,20000:3,20000:4"
 SWEEP_DEPTHS = "0"
+SWEEP_ARMS = "P,L"
+TASK_SET = "h40"  # "v2" = the 20 tasks of v2-v4; "h40" = those 20 + OOLONG_IDS_V5_NEW (option H)
 # Depth-1 prerequisites (2026-10-26; roadmap R5/R6/R8), runtime only, no library file edited:
 #  - every request sends "Connection: close", so no pooled keep-alive connection outlives the event
 #    loop of an llm_query_batched call (batching bug, LOG.md "Replay R1 results");
@@ -67,6 +72,12 @@ OOLONG_SHARD = "data/validation-00003-of-00009.parquet"
 OOLONG_IDS = [14000046, 14000025, 14000016, 14000061, 14000059,
               14000055, 14000020, 14000013, 14000031, 14000029, 14000028, 14000021, 14000019,
               14000049, 14000018, 14000041, 14000014, 14000057, 14000050, 14000052]
+# Option H: 20 more of the 30 remaining trec_coarse 16K tasks, random.Random(20261026).sample(sorted remaining, 20);
+# the other 10 are held out for Phase 2. Ids, seed and held-out set: tools/oolong_pick_v5.json.
+OOLONG_IDS_V5_NEW = [14000022, 14000053, 14000027, 14000045, 14000023, 14000038, 14000035, 14000040, 14000017,
+                     14000012, 14000048, 14000042, 14000034, 14000033, 14000039, 14000060, 14000051, 14000032,
+                     14000058, 14000056]
+TASK_SETS = {"v2": OOLONG_IDS, "h40": OOLONG_IDS + OOLONG_IDS_V5_NEW}
 
 OUT = Path(os.environ.get("RLM_OUT", "/kaggle/working"))
 TMP = Path(os.environ.get("RLM_TMP", "/kaggle/temp" if Path("/kaggle").exists() else "/tmp/rlm-tmp"))
@@ -604,7 +615,8 @@ def bootstrap() -> int:
             cmd = [str(rlm_env / "bin/python"), str(script), "--worker",
                    "--base-url", f"http://127.0.0.1:{PORT}/v1", "--model", served,
                    "--out", str(OUT), "--deadline", str(time.time() + remaining),
-                   "--configs", SWEEP_CONFIGS, "--depths", SWEEP_DEPTHS]
+                   "--configs", SWEEP_CONFIGS, "--depths", SWEEP_DEPTHS, "--arms", SWEEP_ARMS,
+                   "--task-set", TASK_SET]
             run(cmd, timeout=remaining + 120)
     finally:
         stop(proc)
@@ -728,7 +740,7 @@ def make_needle_task(seed: int = 0) -> dict:
             "gold": str(secret_number), "context_chars": len(prompt)}
 
 
-def load_oolong_tasks(local_parquet: str | None) -> list[dict]:
+def load_oolong_tasks(local_parquet: str | None, ids: list[int] = OOLONG_IDS) -> list[dict]:
     import pyarrow.parquet as pq
 
     if local_parquet:
@@ -738,9 +750,9 @@ def load_oolong_tasks(local_parquet: str | None) -> list[dict]:
 
         path = hf_hub_download("oolongbench/oolong-synth", OOLONG_SHARD, repo_type="dataset",
                                local_dir=str(TMP / "oolong"))
-    rows = {r["id"]: r for r in pq.read_table(path).to_pylist() if r["id"] in OOLONG_IDS}
+    rows = {r["id"]: r for r in pq.read_table(path).to_pylist() if r["id"] in ids}
     tasks = []
-    for oid in OOLONG_IDS:
+    for oid in ids:
         s = rows[oid]
         context = s.get("context_window_text") or s.get("context", "")
         tasks.append({
@@ -800,7 +812,12 @@ def trajectory_stats(traj: dict | None, limit: int = REPL_TRUNCATION_CHARS) -> d
 
 
 def run_one(task: dict, depth: int, args, out: Path, limit: int = REPL_TRUNCATION_CHARS,
-            seed: int | None = None, tag: str = "") -> dict:
+            seed: int | None = None, tag: str = "", arm: str = "P") -> dict:
+    """One RLM run. At depth 0 the arm selects the system prompt (option H, LOG.md:529-543, 558-574):
+    P = paper App. C (2) prompt adapted (DEPTH0_SYSTEM_PROMPT), orchestrator=False (as v1-v4);
+    L = the library's own default prompt (RLM_SYSTEM_PROMPT + ORCHESTRATOR_ADDENDUM, orchestrator=True,
+        i.e. exactly the depth-1 prompt). In both arms all sub-LM calls are blocked by instrument_subcalls.
+    At depth 1 the arm is ignored (library default prompt, sub-calls served)."""
     from rlm import RLM
     from rlm.logger import RLMLogger
 
@@ -828,13 +845,17 @@ def run_one(task: dict, depth: int, args, out: Path, limit: int = REPL_TRUNCATIO
         sampling_args={**common_sampling, "max_tokens": args.root_max_tokens, **seed_args},
         sub_sampling_args={**common_sampling, "max_tokens": args.sub_max_tokens, **seed_args},
     )
-    if depth == 0:
+    if depth == 0 and arm == "P":
         kwargs.update(custom_system_prompt=DEPTH0_SYSTEM_PROMPT, orchestrator=False)
+    elif depth == 0 and arm == "L":
+        kwargs.update(orchestrator=True)  # library default prompt; no custom_system_prompt
+    elif depth == 0:
+        raise ValueError(f"unknown arm {arm!r}")
 
     row = {"run_id": run_id, "task_id": task["task_id"], "kind": task["kind"], "depth": depth,
            "model": args.model, "gold": task["gold"], "context_chars": task["context_chars"],
            "answer_type": task.get("answer_type"), "status": "ok", "response": None, "score": 0.0,
-           "trunc_limit": limit, "seed": seed, "depth1_patches": patched}
+           "trunc_limit": limit, "seed": seed, "depth1_patches": patched, "arm": arm if depth == 0 else "lib"}
     t0 = time.time()
     with instrument_subcalls(block=(depth == 0), split=patched) as calls, truncation_limit(limit) as seen:
         rlm = RLM(**kwargs)
@@ -863,6 +884,35 @@ def run_one(task: dict, depth: int, args, out: Path, limit: int = REPL_TRUNCATIO
     return row
 
 
+def resume_state(results_path: Path, resume_glob: str, wlog: Path) -> set[str]:
+    """Run ids already executed (any status except skipped_budget), from this output and from earlier
+    sessions' results.jsonl (e.g. a previous kernel's output attached via kernel_sources and mounted under
+    /kaggle/input). Rows found only in an earlier session are copied into this session's results.jsonl
+    (with "resumed_from") so that the final output is complete."""
+    import glob as _glob
+
+    def read(path):
+        rows = []
+        for line in open(path):
+            try:
+                rows.append(json.loads(line))
+            except json.JSONDecodeError:
+                pass
+        return [r for r in rows if r.get("status") != "skipped_budget" and r.get("run_id")]
+
+    done = {r["run_id"] for r in read(results_path)} if results_path.exists() else set()
+    for path in sorted(_glob.glob(resume_glob)) if resume_glob else []:
+        if Path(path).resolve() == results_path.resolve():
+            continue
+        new = [r for r in read(path) if r["run_id"] not in done]
+        with open(results_path, "a") as f:
+            for r in new:
+                f.write(json.dumps({**r, "resumed_from": path}) + "\n")
+        done |= {r["run_id"] for r in new}
+        log(f"resume: {len(new)} finished runs copied from {path}", wlog)
+    return done
+
+
 def worker(args) -> int:
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -873,20 +923,31 @@ def worker(args) -> int:
     if "needle" in args.tasks:
         tasks.append(make_needle_task())
     if "oolong" in args.tasks:
-        tasks += load_oolong_tasks(args.oolong_parquet)[: args.n_oolong]
-    log(f"{len(tasks)} tasks x depths {args.depths}", wlog)
+        ids = TASK_SETS[args.task_set]
+        lo, _, hi = args.task_range.partition(":")
+        ids = ids[int(lo or 0): int(hi) if hi else len(ids)]
+        tasks += load_oolong_tasks(args.oolong_parquet, ids)[: args.n_oolong]
+    log(f"{len(tasks)} tasks x depths {args.depths} x arms {args.arms}", wlog)
 
     configs = [(int(c.split(":")[0]), int(c.split(":")[1])) for c in args.configs.split(",") if c] \
         or [(REPL_TRUNCATION_CHARS, None)]
     results_path = out / "results.jsonl"
-    for task, depth, (limit, seed) in ((t, d, c) for t in tasks for d in args.depths for c in configs):
-        tag = f"_L{limit}_s{seed}" if args.configs else ""
+    done = resume_state(results_path, args.resume_glob, wlog)
+    arm_tag = args.arms != ["P"]  # v1-v4 run ids carry no arm suffix
+    # Task-major; per task: configs (limit, seed), then depths, then arms back to back.
+    for task, (limit, seed), depth, arm in ((t, c, d, a) for t in tasks for c in configs for d in args.depths
+                                            for a in (args.arms if d == 0 else ["lib"])):
+        tag = (f"_L{limit}_s{seed}" if args.configs else "") + (f"_{arm}" if arm_tag and depth == 0 else "")
+        run_id = f"{task['task_id']}_d{depth}{tag}"
+        if run_id in done:
+            log(f"resume: skip {run_id} (already in the output)", wlog)
+            continue
         if args.deadline and time.time() + args.task_timeout + 120 > args.deadline:
-            row = {"run_id": f"{task['task_id']}_d{depth}{tag}", "task_id": task["task_id"],
-                   "depth": depth, "trunc_limit": limit, "seed": seed, "status": "skipped_budget"}
+            row = {"run_id": run_id, "task_id": task["task_id"], "depth": depth, "trunc_limit": limit,
+                   "seed": seed, "arm": arm if depth == 0 else "lib", "status": "skipped_budget"}
         else:
-            log(f"run {task['task_id']} depth={depth} limit={limit} seed={seed}", wlog)
-            row = run_one(task, depth, args, out, limit, seed, tag)
+            log(f"run {task['task_id']} depth={depth} limit={limit} seed={seed} arm={arm}", wlog)
+            row = run_one(task, depth, args, out, limit, seed, tag, arm)
         with open(results_path, "a") as f:
             f.write(json.dumps(row) + "\n")
         log(f"done {row['run_id']}: status={row['status']} score={row.get('score')} "
@@ -906,7 +967,12 @@ def main() -> int:
     p.add_argument("--deadline", type=float, default=0.0)
     p.add_argument("--tasks", default="oolong")
     p.add_argument("--depths", default="0,1")
-    p.add_argument("--n-oolong", type=int, default=len(OOLONG_IDS))
+    p.add_argument("--n-oolong", type=int, default=1000)
+    p.add_argument("--task-set", default="v2", choices=sorted(TASK_SETS), help='"v2" (20 tasks) or "h40" (option H)')
+    p.add_argument("--task-range", default="", help='slice of the task set, e.g. "0:20" (session split)')
+    p.add_argument("--arms", default="P", help='depth-0 prompt arms, e.g. "P,L" (option H)')
+    p.add_argument("--resume-glob", default="/kaggle/input/*/results.jsonl",
+                   help="results.jsonl of earlier sessions; their finished runs are skipped")
     p.add_argument("--oolong-parquet", default=None, help="local shard path (dry runs)")
     p.add_argument("--max-iterations", type=int, default=12)
     p.add_argument("--task-timeout", type=float, default=900.0)
@@ -919,6 +985,7 @@ def main() -> int:
     args.depth1_patches = DEPTH1_PATCHES and not args.unpatched
     args.tasks = args.tasks.split(",")
     args.depths = [int(d) for d in args.depths.split(",")]
+    args.arms = [a for a in args.arms.split(",") if a]
     return worker(args) if args.worker else bootstrap()
 
 

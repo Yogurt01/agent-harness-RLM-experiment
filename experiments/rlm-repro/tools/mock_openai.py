@@ -7,7 +7,8 @@ Optional (environment variables; default behaviour unchanged):
   MOCK_SCRIPT=batched  root script with two turns of llm_query_batched calls (batch sizes 20, 20, 45, 20,
                        then 20, 30), each turn printing attempted / errors / order check, then submit.
   MOCK_ECHO=1          sub-call reply = "sub-answer:" + the prompt (lets the script check result order).
-  MOCK_LOG=<path>      append one JSON line per request: kind (root/sub), seed, Connection header.
+  MOCK_LOG=<path>      append one JSON line per request: kind (root/sub), seed, Connection header, and for root
+                       calls the sha256 prefix and length of the system prompt.
 """
 
 import json
@@ -65,8 +66,11 @@ class H(BaseHTTPRequestHandler):
         is_root = msgs[0]["role"] == "system"
         if env.get("MOCK_LOG"):
             with open(env["MOCK_LOG"], "a") as f:
+                sys_txt = msgs[0]["content"] if is_root else ""
                 f.write(json.dumps({"kind": "root" if is_root else "sub", "seed": body.get("seed"),
-                                    "connection": self.headers.get("Connection")}) + "\n")
+                                    "connection": self.headers.get("Connection"),
+                                    "system_sha": __import__("hashlib").sha256(sys_txt.encode()).hexdigest()[:16]
+                                    if is_root else None, "system_chars": len(sys_txt)}) + "\n")
         if is_root:
             n_assistant = sum(m["role"] == "assistant" for m in msgs)
             if env.get("MOCK_SCRIPT") == "batched":

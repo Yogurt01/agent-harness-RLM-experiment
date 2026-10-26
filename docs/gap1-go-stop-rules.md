@@ -1,6 +1,6 @@
 # Gap 1: go/stop rules (draft)
 
-**Status: DRAFT, not approved; thresholds marked PROPOSED need the mentor's approval before any GPU run.**
+**Status: DRAFT, not approved; thresholds marked PROPOSED need the mentor's approval before any GPU run.** **Exception: G1 and G2 are APPROVED for option H** (project lead, 2026-10-26; mentor review pending); the pre-registration is the commit that adds this line, and no option H run precedes it. G3, G4 and the STOP RULE stay PROPOSED and are to be frozen before Step A.
 
 Written 2026-10-26. Labels: [Src] source with locator, [Syn] synthesis, [Hyp] hypothesis, [OQ] open question, [Unv] unverified. Locators: [LOG.md](../experiments/rlm-repro/LOG.md), [phase1-evidence-plan.md](phase1-evidence-plan.md), [phase2-improvement-plan.md](phase2-improvement-plan.md), [gap1-rationale.md](gap1-rationale.md), [roadmap.md](roadmap.md), [results/power-mde-16k.md](../results/power-mde-16k.md).
 
@@ -54,12 +54,17 @@ G4 needs no depth-1 run and may run in parallel with G2; the STOP RULE is applie
 - **Shows / does not show.** It shows only what the searched sources contain; it cannot show that the question is new. **Phase 2 path:** none directly; a pre-emption may move effort to Phase 2 earlier (mentor decision).
 
 ### G1: statistical test for every Gap 1 comparison
-- **PROPOSED:** exact paired sign-flip permutation test on seed-averaged per-task differences, two-sided α = 0.05, **fully correct as the primary outcome**; mean score secondary (it adds no information at depth 0 because failures score ≈ 0, and its Monte Carlo test was slightly less conservative). [Src] `results/power-mde-16k.md`
+- **APPROVED for option H (project lead, 2026-10-26; mentor review pending); PROPOSED for other comparisons:** exact paired sign-flip permutation test on seed-averaged per-task differences, two-sided α = 0.05, **fully correct as the primary outcome**; mean score secondary (it adds no information at depth 0 because failures score ≈ 0, and its Monte Carlo test was slightly less conservative). [Src] `results/power-mde-16k.md`
 - **Why.** Under the v4 rule the MDE at 20 × 2 is 32.1 points and cannot fall below about 25 points at any size; the exact permutation test reaches 13.0 points at 40 × 4 with false-positive rates of 0.014–0.048 in simulation. [Src] `results/power-mde-16k.md`
-- **Pending decision.** This test **replaces the v4 rule (phase1 §4a/4b) only if the mentor approves**; until then the v4 rule and the option H rule of `LOG.md:541` remain the registered rules. [Syn]
-- **Multiplicity, PROPOSED:** G2 is the **single confirmatory test** of Gap 1 at 16K. G3 and any F/G tests are reported as **exploratory**, without a multiplicity correction, unless the mentor prefers a correction. [Syn]
+- **Decision (2026-10-26).** For option H this test **replaces** the v4 rule (phase1 §4a/4b) and the option H rule of `LOG.md:541` (approved by the project lead; mentor review pending). For any other comparison the replacement stays PROPOSED. [Src] decision of the project lead
+- **Multiplicity:** G2 is the **single confirmatory test** of Gap 1 at 16K (APPROVED). PROPOSED: G3 and any F/G tests are reported as **exploratory**, without a multiplicity correction, unless the mentor prefers a correction. [Syn]
 
-### G2: option H (depth 0, prompt P vs. L, 40 tasks × 4 seeds)
+### G2: option H (depth 0, prompt P vs. L, 40 tasks × 4 seeds) — APPROVED, pre-registered 2026-10-26
+**Pre-registration (fixed before any option H run; mentor review pending).**
+- **Design.** Qwen3-4B-Instruct-2507 at depth 0 on OOLONG-synth validation trec_coarse at 16K: the 20 tasks of v2–v4 plus 20 tasks drawn with `random.Random(20261026)` from the 30 remaining 16K tasks; the other 10 are held out for Phase 2 (ids only: `experiments/rlm-repro/tools/oolong_pick_v5.json`, sha256 `92a16b1904574215`). Seeds 1–4 (per-request seed). Arms: **P** = paper App. C (2) prompt as adapted in v1–v4, `orchestrator=False`; **L** = the library's default prompt with the orchestrator addendum (`orchestrator=True`, the depth-1 prompt), all sub-call tools blocked by the runner (`LOG.md:529-543, 558-574`). Fixed as in v4: 20,000-character cut, 12 iterations, root `max_tokens` 2048, 900 s per task, temperature 0.7 / top_p 0.8 / top_k 20. Order: task-major; per task and seed, P then L. Runner: `kernel/run_rlm.py`, sha256 `cc930a44cac70a42`.
+- **Test (G1).** Per task, fully correct averaged over the 4 seeds, difference L − P; exact two-sided paired sign-flip permutation test, α = 0.05; effect detected iff p < 0.05. Secondary: the same with mean score (Monte Carlo, 200,000 sign flips, RNG seed 20261026). Analysis script `experiments/rlm-repro/tools/h_analysis.py` (sha256 `16f84fc4b06f64e9`), written and dry-run on v4 data before any run.
+- **Data rules (in the script).** A run counts with its recorded score whatever its status; runs not executed (missing or `skipped_budget`) make the task incomplete and are re-run (resume) before the analysis; incomplete tasks that remain are excluded and reported; the first executed copy of a duplicated run is used.
+- **Reporting.** Per-arm fully correct per seed and seed-averaged, per-task flips (anonymous indices), effect in points, exact p, secondary p, and the MDE reminder: not detected means "no effect ≥ ~13 points detected".
 - **Criterion.** Test of G1 on L − P per task (the depth-1 runs, if any, cancel: Δ_P − Δ_L = d0(L) − d0(P), phase1 §9b). Cost 4.13–5.20 GPU-h (§1).
 - **Effect detected (p < 0.05):** the prompt part of Gap 1 is supported **at this setting** (Qwen3-4B, 16K, 20,000-character cut, 12-turn cap). Follow-up: H1 and H2 to attribute it (phase1 §9e). [Hyp]
 - **Not detected:** report **"no effect ≥ ~13 points detected"** (the model-based MDE at 40 × 4, `results/power-mde-16k.md`), never "no effect". [Syn]

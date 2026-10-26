@@ -22,7 +22,7 @@
 
 | # | Step | Owner | Depends on | GPU-h (estimate) |
 |---|---|---|---|---|
-| R11 | Option H, with H1 and H2 in the same session (depth 0) | agent | R2, R3 | 1.1–1.6 for H; +0.5–0.8 each for H1, H2 |
+| R11 | Option H, with H1 and H2 in the same session (depth 0). Note (2026-10-26): test and size superseded by [gap1-go-stop-rules.md](gap1-go-stop-rules.md) G1/G2 (40 × 4, pre-registered; 4.13–5.20 GPU-h) | agent | R2, R3 | 1.1–1.6 for H; +0.5–0.8 each for H1, H2 |
 | R12 | Step A: bug-free depth 1 at 16K, seeds 1–2 | agent | R4–R9 | 1.3–1.6 |
 | R13 | Memory check at `--max-model-len` 65,536 and 131,072 | agent | R3 | 0.2–0.35 |
 | R14 | F or G (budget × depth) at an input length where the cut or cap binds in ≥ 3 tasks | agent | R12, R13 | unknown at longer inputs [Unv]; ~2.5 (F) and 3.5–5 (G) at 16K |
