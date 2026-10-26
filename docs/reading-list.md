@@ -9,7 +9,7 @@
 | Alizadeh, Shojaee, Cho, Farajtabar. *Recursive Language Models Meet Uncertainty* (SRLM). arXiv:2603.15653v1. Preprint | H | read (v1) | [paper_review/SRLM.md](../paper_review/SRLM.md) |
 | Any later version of arXiv:2603.15653 | H | to read (not checked) | – |
 | Bertsch et al. 2025. *Oolong* (benchmark). arXiv:2511.02817 (as cited in `HANDOFF.md` §8) | H | to read (scoring protocol and splits at first hand) | – |
-| Papers citing arXiv:2512.24601 (RLM follow-ups and replications) | H | to read: **citation search pending** (project lead, Google Scholar) | [roadmap.md](roadmap.md) R1 |
+| Papers citing arXiv:2512.24601 (RLM follow-ups and replications) | H | **done (2026-10-26):** citation search by the project lead (Google Scholar, Semantic Scholar, web queries); see "Gap 1 citation search" below | [roadmap.md](roadmap.md) R1 |
 
 ## Implementations and non-peer-reviewed sources
 | Source | Priority | Status | Where |
@@ -41,3 +41,37 @@
 | Huang et al. 2024 (can language models self-correct?) | relevant to guardrails and self-debugging (C7) | M | to read |
 | Xiong et al. (verbalized confidence; SRLM ref. [68]) and SRLM refs. [13], [44] (trace length as an uncertainty signal) | needed to judge SRLM's selection signals (C4) | L | to read |
 | Snell et al. (inference-time scaling) | voting plateaus (C4) | L | to read |
+
+## Gap 1 citation search (2026-10-26) — verdict: Partial overlap found
+The only PARTIAL entry is SRLM, the paper that motivated Gap 1; no new overlap was found.
+Unresolved, possible PARTIAL (2):
+- Tripathi 2026, "Async Budgeted Sandbox Runtime for Recursive Language Models: Improving Reliability,
+  Cost Stability, and Safety" (AIAI 2026, IFIP AICT 793, DOI 10.1007/978-3-032-30801-6_3) — token/cost budget
+  enforcement in an RLM runtime; depths and Δ unknown. Full text not accessible as of 2026-10-26; to be read later.
+- "Optimal Context Stopping for Large Language Models" (OpenReview UtS1BwTilq; abstract copied from Google Scholar
+  by the project lead) — varies how much context is read (context saturation); full text must show whether
+  observation/context budgets are varied inside agent or REPL loops (→ PARTIAL) or only for plain inputs (→ RELATED).
+
+Sources: Semantic Scholar citers of 2512.24601 (101 unique) and of 2603.15653 (+2 not in that list);
+Google Scholar 'Cited by': 140 of 146 listed citations collected and screened (58 title-only; 6 not retrievable;
+line 140 a malformed record, excluded); 4 WebSearch queries. 180 unique papers: 0 PRE-EMPTS, 1 PARTIAL,
+2 unresolved, 177 RELATED (25 tabulated, 152 cite-only); 22 irrelevant query hits.
+Both citation lists were incomplete: Roy et al. 2026 (arXiv:2603.20105) and Sandlund 2026 (arXiv:2610.02404)
+appeared only among SRLM's Semantic Scholar citers; Lumer et al. 2026 (arXiv:2606.13643) was missing from
+Semantic Scholar; Mayumu et al. 2026 (arXiv:2603.24224) was found only by web query.
+Absence of evidence is not novelty.
+
+- [must read · ingested] Alizadeh et al. 2026, "Recursive Language Models Meet Uncertainty" (arXiv:2603.15653) — PARTIAL: depth 0 vs 1 re-run, setup fixed (§3.3, Table 1, Fig. 2).
+- [must read · not ingested · paywalled] Tripathi 2026 (see above) — unresolved, possible PARTIAL; to be read later.
+- [must read · not ingested] "Optimal Context Stopping for Large Language Models" (OpenReview UtS1BwTilq) — unresolved, possible PARTIAL; full text blocked by a bot check on 2026-10-26.
+- [should read · not ingested] Wang 2026, "Think, But Don't Overthink: Reproducing Recursive Language Models" (arXiv:2603.02615) — RELATED: depth 1 vs 2; settings unreported.
+- [should read · not ingested] Roy et al. 2026, "The Y-Combinator for LLMs" (arXiv:2603.20105) — RELATED: Normal RLM re-run with original prompts; no truncation/cap/prompt ablation (incl. App. C–D).
+- [should read · not ingested] Cao et al. 2026, "Coding Agents are Effective Long-Context Processors" (arXiv:2603.20432) — RELATED: RLM "exact setting", depth unstated.
+- [should read · not ingested] Bluestein et al. 2025, "Towards More Efficient Long-Context Handling: Smarter Partitioning, Retrieval, and Execution in Recursive Language Models" (draft) — RELATED: partitioning/retrieval/execution varied; budget question planned, not reported.
+- [optional · not ingested] Lumer et al. 2026, "Recursive Agent Harnesses" (arXiv:2606.13643) — RELATED: RLM baseline copied from Cao et al.
+- [optional · not ingested] Zhang et al. 2026, "Masking Stale Observations Helps Search Agents — Until It Doesn't" (arXiv:2606.00408) — RELATED (borderline): masking on/off in search agents; window and caps fixed.
+- [optional · not ingested] Jia et al. 2026, "Compressing Code Context for LLM-based Issue Resolution" (arXiv:2603.28119) — RELATED (borderline): input-context compression in Agentless.
+- [optional · not ingested] Lin et al. 2026, "Context as an Environment" (arXiv:2608.21690); Pham et al. 2026, "LongHarness Bench" (arXiv:2609.38137); Sandlund 2026, "Trained Agentic Context Management" (arXiv:2610.02404); Manz et al. 2026, "Beyond the Shell" — RELATED.
+- [optional · abstract or summary only] Manzari et al. 2026, "Recursive Vision Language Models for General Symbolic Reasoning" (arXiv:2608.01534); Zumarraga et al. 2026, "TimeRLM" (arXiv:2608.03391); Intini et al. 2026, "Long-form Video-to-Text Summarization using Recursive Language Models" (arXiv:2610.26431); Zhao et al. 2026, "LACUNA: Safe Agents as Recursive Program Holes" (arXiv:2605.28617); Mayumu et al. 2026, "RVLM: Recursive Vision-Language Models with Adaptive Depth" (arXiv:2603.24224); Yang et al. 2026 (arXiv:2603.02112, 2609.20831); Singhal et al. 2026, "No More Free Lunch" (arXiv:2609.29245); Rauf et al. 2026, "HPP: Hierarchical Programmatic Probing for Long Video Understanding" (arXiv:2606.21734); "RLM-on-KG" (arXiv:2604.17056); "C-RLM" (medRxiv); "Recursive Reasoning in Language Models: From Long Context to a Discovery Paradigm"; "HARLM" (design study, no experiments); "E-RLM: Environment Recursive Language Models" (formal runtime model, no experiments; abstract copied from Google Scholar by the project lead).
+- [outside window · should read] Lindenbauer et al. 2025, "The Complexity Trap" (arXiv:2508.21433) — observation masking in code agents.
+Unverified: full texts of Tripathi 2026, "Optimal Context Stopping", and "E-RLM"; 58 title-only GS entries; trajectory tails of 2608.21690 App. D.4 and 2606.00408 App. H.5; DISCO not found; GS duplicates 70/52 and 92/16 assumed.

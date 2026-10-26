@@ -1,0 +1,108 @@
+# Gap 1: go/stop rules (draft)
+
+**Status: DRAFT, not approved; thresholds marked PROPOSED need the mentor's approval before any GPU run.**
+
+Written 2026-10-26. Labels: [Src] source with locator, [Syn] synthesis, [Hyp] hypothesis, [OQ] open question, [Unv] unverified. Locators: [LOG.md](../experiments/rlm-repro/LOG.md), [phase1-evidence-plan.md](phase1-evidence-plan.md), [phase2-improvement-plan.md](phase2-improvement-plan.md), [gap1-rationale.md](gap1-rationale.md), [roadmap.md](roadmap.md), [results/power-mde-16k.md](../results/power-mde-16k.md).
+
+**Reliability statements (from CLAUDE.md):**
+- Depth-1 results of v2 and v3 are **unreliable** (batching bug; v2 also a 300 s timeout). They are never evidence for or against recursion.
+- v1 has only 5 tasks. v4 is depth 0 only; its 2,000- and 5,000-character limits were "untested" because they almost never cut output.
+- The Table 1 cell GPT-5, OOLONG, depth 1 (56.5 in v1/v2, 56.0 in v3) is unexplained.
+- Gap 1 is a hypothesis. Novelty is not claimed. Citation search (2026-10-26): no pre-emption found in the sources searched; one PARTIAL entry (SRLM, the paper that motivated Gap 1) and two unresolved entries ([reading-list.md](reading-list.md)).
+
+**Purpose.** Fix, before any GPU run, when Gap 1 continues, narrows or stops, and which Phase 2 path each outcome leads to. Gap 1 is defined in [gap1-rationale.md](gap1-rationale.md) §1. The setup is the one of phase1 §2 (Qwen3-4B-Instruct-2507, OOLONG trec_coarse at 16K, Kaggle T4 ×2) unless a gate says otherwise.
+
+## 1. Cost basis
+
+Observed per-run times: depth 0 ≈ 45 s, depth 1 ≈ 110 s, setup 4–6 min per Kaggle session [Src] `LOG.md:356`. Arm L of option H may run up to 1.5× slower [Src] `LOG.md:543`. One setup is counted per started 3-hour session [Hyp] (as in `results/power-mde-16k.md`). Kaggle quota: 30 GPU-h per week [Src] `LOG.md:12`; **current quota not checked**.
+
+| Item | Arithmetic | GPU-h |
+|---|---|---|
+| Step A, 40 tasks × 4 seeds (depth 1) | 160 runs × 110 s = 17,600 s = 4.89 h → 2 sessions; + 2 × (4–6 min) = 0.13–0.20 h | **5.02–5.09** |
+| Option H, 40 × 4, both arms, no slowdown | (160 P + 160 L) × 45 s = 14,400 s = 4.00 h → 2 sessions; + 0.13–0.20 h | **4.13–4.20** |
+| Option H, 40 × 4, arm L 1.5× slower | 160 × 45 s + 160 × 67.5 s = 18,000 s = 5.00 h → 2 sessions; + 0.13–0.20 h | **5.13–5.20** |
+| Memory check | [Src] `LOG.md:359` | 0.20–0.35 |
+| **Phase 1 total, no slowdown** | 4.13 + 5.02 + 0.20 = 9.35; 4.20 + 5.09 + 0.35 = 9.64 | **9.35–9.64** |
+| **Phase 1 total, L 1.5× slower** | 5.13 + 5.02 + 0.20 = 10.35; 5.20 + 5.09 + 0.35 = 10.64 | **10.35–10.64** |
+
+Step A's depth-0 counterpart is arm P of option H (same 40 tasks and 4 seeds), so no extra depth-0 runs are counted. [Syn] **Step A at 40 × 4 has no power analysis:** depth-1 noise is unknown because no reliable depth-1 run exists; `results/power-mde-16k.md` covers D1 and D2 only, and its depth-1 variance (equal to depth 0, or 1.5×) is an assumption. [Src] / [Hyp]
+
+## 2. Decision tree
+
+```
+G0 citation search ── pre-emption found ──► STOP Gap 1 as framed; mentor decides on reframing
+        │ partial overlap (cite it) / no pre-emption found in the sources searched
+        ▼
+G1 fix the test (mentor approval) ──► prerequisites for depth 1 (phase1 §6, incl. the traceback rule)
+        ▼
+G2 option H, depth 0, P vs L, 40 × 4 ── detected / not detected
+        ▼
+G3 Step A, depth 1, 40 × 4 ── sub-call use ≥ threshold / below
+        ▼
+G4 memory check ── truncation testable / untestable on T4 ×2
+        ▼
+STOP RULE ── stop → Phase 2 with C7 guardrails │ continue → F/G only with the mentor's cost approval
+```
+G4 needs no depth-1 run and may run in parallel with G2; the STOP RULE is applied after G2 and G4 and again before every further push. [Syn]
+
+### G0: citation search (done 2026-10-26)
+- **Outcome (2026-10-26): partial overlap + 2 unresolved → continue.** The only PARTIAL entry is SRLM (Alizadeh et al. 2026), the paper that motivated Gap 1; no pre-emption was found in the sources searched; two entries are unresolved until read ([open-issues.md](open-issues.md) §8). Details: [reading-list.md](reading-list.md), "Gap 1 citation search". [Src]
+- **Criterion.** The search (Google Scholar; papers citing arXiv:2512.24601; queries in [research-gap.md](research-gap.md) §8) finds a study that varies the root's read budget (truncation length, iteration cap or depth-0 prompt) together with recursion depth and reports the effect on Δ = depth 1 − depth 0.
+- **Pre-emption found:** stop Gap 1 as framed; the mentor decides whether and how to reframe (e.g. replication on small open models, or a different knob). No GPU run until then.
+- **Partial overlap found:** a study re-runs RLM at depth 0 and depth 1 without varying the setup, or varies a read-budget setting at one depth only. Continue, and cite the overlapping study in the Gap 1 documents ([research-gap.md](research-gap.md), [gap1-rationale.md](gap1-rationale.md), [reading-list.md](reading-list.md)). [Syn]
+- **No pre-emption found:** record "no pre-emption found in the sources searched" (with the search date and queries) and continue. This is not a novelty claim. [Syn]
+- **Shows / does not show.** It shows only what the searched sources contain; it cannot show that the question is new. **Phase 2 path:** none directly; a pre-emption may move effort to Phase 2 earlier (mentor decision).
+
+### G1: statistical test for every Gap 1 comparison
+- **PROPOSED:** exact paired sign-flip permutation test on seed-averaged per-task differences, two-sided α = 0.05, **fully correct as the primary outcome**; mean score secondary (it adds no information at depth 0 because failures score ≈ 0, and its Monte Carlo test was slightly less conservative). [Src] `results/power-mde-16k.md`
+- **Why.** Under the v4 rule the MDE at 20 × 2 is 32.1 points and cannot fall below about 25 points at any size; the exact permutation test reaches 13.0 points at 40 × 4 with false-positive rates of 0.014–0.048 in simulation. [Src] `results/power-mde-16k.md`
+- **Pending decision.** This test **replaces the v4 rule (phase1 §4a/4b) only if the mentor approves**; until then the v4 rule and the option H rule of `LOG.md:541` remain the registered rules. [Syn]
+- **Multiplicity, PROPOSED:** G2 is the **single confirmatory test** of Gap 1 at 16K. G3 and any F/G tests are reported as **exploratory**, without a multiplicity correction, unless the mentor prefers a correction. [Syn]
+
+### G2: option H (depth 0, prompt P vs. L, 40 tasks × 4 seeds)
+- **Criterion.** Test of G1 on L − P per task (the depth-1 runs, if any, cancel: Δ_P − Δ_L = d0(L) − d0(P), phase1 §9b). Cost 4.13–5.20 GPU-h (§1).
+- **Effect detected (p < 0.05):** the prompt part of Gap 1 is supported **at this setting** (Qwen3-4B, 16K, 20,000-character cut, 12-turn cap). Follow-up: H1 and H2 to attribute it (phase1 §9e). [Hyp]
+- **Not detected:** report **"no effect ≥ ~13 points detected"** (the model-based MDE at 40 × 4, `results/power-mde-16k.md`), never "no effect". [Syn]
+- **Shows / does not show.** It shows whether the depth-0 prompt bundle changes depth-0 accuracy for this model by about 13 points or more. It does not show which prompt feature matters, Alizadeh's actual prompt, effects on larger models, or anything about truncation or the cap.
+- **Phase 2 path** (phase2 conditioning table): detected → "Depth-0 prompt (option H) moves scores": prompt templates (candidate 3) and observation text become first-order variables, fixed before other comparisons. Not detected → counts toward "No read-budget or prompt effect detected" (decided together with G4).
+
+### G3: Step A (depth 1, bug-free, 40 tasks × 4 seeds)
+- **Precondition.** The phase1 §6 prerequisites, including a pre-registered rule for the stderr traceback seen with `Connection: close` (`HANDOFF.md` §3). Without it, no depth-1 run.
+- **Criterion, PROPOSED:** Δ (Step A minus arm P of G2, same tasks and seeds) is interpreted as a **recursion effect** only if **at least 5 of the 40 tasks have ≥ 1 completed (logged) sub-call in at least half of the seeds (≥ 2 of 4)**. Below that, Δ is reported as **"availability, not use"**. Sub-call counts are taken from the runner records (attempted, completed, failed).
+- **Basis.** Sub-call use varied strongly: 2/20 (Qwen3-8B, v2) and 9/20 (Qwen3-4B, v3) depth-1 runs made sub-calls, each from one run [Src] `LOG.md:440`; Prime Intellect report an RLM that made none on one split [Src] `additional-information.md:27`. The threshold 5 of 40 is a design choice [Hyp].
+- **Shows / does not show.** It shows a bug-free Δ at one read-budget setting and whether the root uses sub-calls. It does not show whether Δ changes with the budget, and depth 0 and depth 1 still use different system prompts (prompt and recursion are confounded, `HANDOFF.md` §5). No power analysis exists for this step (§1).
+- **Phase 2 path:** sub-call use below the threshold, or many failed calls → "Step A shows sub-calls rare or failing": candidates 2 (guardrails, C7) and 3 (sub-call templates and robust batching) first.
+
+### G4: memory check (truncation part of Gap 1)
+- **Criterion.** The truncation part of Gap 1 is **testable** only if both hold: (1) an input length exists at which the realistic cuts 2,000 / 5,000 / 20,000 characters each cut output in **≥ 3 tasks** (the v4 "untested" rule, `LOG.md:275`), estimated from a small depth-0 pilot or from printed-output sizes; and (2) the run fits on T4 ×2 (server starts at the required `--max-model-len`; no context overflow on the RLM path). Otherwise the truncation part is **untestable on current hardware**. [Src] rule; [Syn] application
+- **Basis.** At 16K, 2,000 and 5,000 cut in 2 and 0 tasks [Src] `LOG.md:309-310`; a single 131K-token sequence needs 9.0 GiB/GPU of KV cache against 7.44 GiB available, while the RLM path keeps the input in the REPL [Src] `LOG.md:366-368`.
+- **Shows / does not show.** It shows feasibility only, no score. Feasible does not mean the effect exists.
+- **Phase 2 path:** testable and later an effect at a binding length (F) → "Δ changes with the read budget at a binding length": candidate 1 (observation handling) becomes the priority. Untestable → candidate 1 loses its motivation from Gap 1 (it may still be tested as an engineering change).
+
+### STOP RULE (PROPOSED)
+**A stop means "Gap 1 not pursued further on current resources". It is not a disconfirmation of Gap 1.** Every part of Gap 1 (prompt, truncation, iteration cap) is recorded with one of two outcomes:
+- **not detected:** a G1 test was run and found no effect ≥ its MDE (e.g. G2: "no effect ≥ ~13 points detected");
+- **untested:** the part could not be tested (G4 infeasible, or the 15 GPU-h cap reached before its test was run).
+
+Stop Gap 1 and start Phase 2 with C7 guardrails (candidate 2) if **either**:
+1. **G2 not detected AND G4 infeasible**; or
+2. **cumulative Gap 1 GPU-h since 2026-10-26 exceeds 15 without any detected effect** ("detected effect" = a significant G1 test in G2 or in F/G; Step A's Δ alone does not count, because it is measured at one setting). Counted from 0 GPU-h on 2026-10-26 (no runs since replay R1). [Syn]
+
+Continue to options F/G only if **G4 is feasible and the mentor approves their cost** (unknown at longer inputs [Unv]; at 16K about 2.5 GPU-h for F and 3.5–5 for G, `LOG.md:410-411`). The Phase 1 core of §1 (9.35–10.64 GPU-h) fits under the 15 GPU-h cap; adding F or G at longer inputs is likely to reach it. [Syn]
+
+**After a stop.** Only parts with the outcome **not detected** map to the phase2 conditioning row "No read-budget or prompt effect detected" (drop candidate 1, keep candidates 2–4) [Src] `phase2-improvement-plan.md`. Parts with the outcome **untested** are recorded as untested and do not count as "no effect": for example, if G2 is not detected but the truncation part is untested, the prompt part maps to that row while the truncation part stays open, and candidate 1 is deprioritised for lack of evidence, not dropped as refuted. Robust batching (candidate 3a) is required for any depth-1 work regardless. [Syn]
+
+This resolves the apparent contradiction with [gap1-rationale.md](gap1-rationale.md) §5: that section defines when Gap 1 would be **disconfirmed** (no effect under option H and under a binding truncation change, at both depths), whereas this rule defines when Gap 1 **stops** on current resources; a stop with untested parts is not a disconfirmation. [Syn]
+
+## 3. What these rules cannot settle
+- Whether Gap 1 holds for GPT-5 or Qwen3-Coder-480B, or at the papers' settings. [Syn]
+- Effects smaller than the MDE (about 13 points at 40 × 4 for depth 0); depth-1 sensitivity is unknown. [Hyp]
+- The iteration-cap part at 16K, where the 12-turn cap bound in at most 3 runs per configuration (`LOG.md:426, 480`). [Src]
+
+## 4. Open questions for the mentor
+1. Approve the G1 test as the replacement for the v4 rule, and the multiplicity handling: G2 as the single confirmatory test at 16K, G3 and F/G exploratory without correction (or name the correction you prefer). [OQ]
+2. Approve the 40 × 4 size and the Phase 1 budget of 9.35–10.64 GPU-h (versus 3.6–5.2 in phase1 §7). [OQ]
+3. Approve the G3 threshold (≥ 5 of 40 tasks with completed sub-calls in ≥ 2 of 4 seeds). [OQ]
+4. Approve the 15 GPU-h cap in the STOP RULE. [OQ]
+5. Is a prompt-only result (G2 detected, G4 infeasible) enough to continue Gap 1, or should it move to Phase 2 as candidate 3? [OQ]
+6. How to reframe Gap 1 if G0 finds a pre-emption. [OQ]

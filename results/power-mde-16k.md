@@ -15,7 +15,7 @@
 - Depth-1 results of v2 and v3 are **unreliable** (batching bug; v2 also a 300 s timeout); they are not used here and are not evidence for or against recursion.
 - v1 has only 5 tasks. v4 is depth 0 only; its 2,000- and 5,000-character limits were "untested" because they almost never cut output.
 - The Table 1 cell GPT-5, OOLONG, depth 1 (56.5 in v1/v2, 56.0 in v3) is unexplained.
-- Gap 1 is a hypothesis; novelty is not claimed (citation search pending).
+- Gap 1 is a hypothesis. Novelty is not claimed. Citation search (2026-10-26): no pre-emption found in the sources searched; one PARTIAL entry (SRLM, the paper that motivated Gap 1) and two unresolved entries ([docs/reading-list.md](../docs/reading-list.md)).
 
 **What this analysis is.** It estimates the *sensitivity* of planned designs under a stated model. It says nothing about whether any effect exists. Privacy: only the run, task, configuration, seed and score columns of `metrics.csv` were read; from `tools/oolong_val_meta.json` only dataset, context length, context window and answer type (counts only). Tasks are anonymous (t01–t20, sorted by task id); no dataset text, gold answers, responses or prompts appear here.
 

@@ -1,0 +1,140 @@
+Meta context engineering via agentic skill evolution
+Loopformer: Elastic-depth looped transformers for latent reasoning via shortcut modulation
+Hyperagents
+Compressing code context for llm-based issue resolution
+-Knowledge: Evaluating Conversational Agents over Unstructured Knowledge
+Context language models
+Continual harness: Online adaptation for self-improving foundation agents
+Do LLMs benefit from their own words?
+Recursive multi-agent systems
+Terminal agents suffice for enterprise automation
+Agentic aggregation for parallel scaling of long-horizon agentic tasks
+Coding agents are effective long-context processors
+HealthBench Professional: Evaluating Large Language Models on Real Clinician Chats
+Report on the search futures workshop at ECIR 2024
+ROMA: Recursive Open Meta-Agent Framework for Long-Horizon Multi-Agent Systems
+SideQuest: Model-Driven KV Cache Management for Long-Horizon Agentic Reasoning
+Understanding the challenges in iterative generative optimization with LLMs
+Workspace optimization: How to train your agent
+Harness as a Language: A Minimalist Agent Framework With Maximal Expressivity
+Claimdb: A fact verification benchmark over large structured data
+Recursive models for long-horizon reasoning
+SEER: Long-Context Reasoning via Selective Visual-Text Compression
+Model-based agentic software engineering
+Context as an environment: Programmatic context management for long-horizon agents
+EnSI-RAG: Entity-Structure-Indexed Retrieval-Augmented Generation for Long-Document Question Answering
+Securing agents with tracked capabilities
+Twin: Playing an unknown game with a test-time digital twin
+Hierarchical visual agent: Managing contexts in joint image-text space for advanced chart reasoning
+Marquis: A three-stage pipeline for video retrieval-augmented generation
+DySCO: Dynamic Attention-Scaling Decoding for Long-Context Language Models
+Tracking Capabilities for Safer Agents
+GenAI for systems: Recurring challenges and design principles from software to silicon
+Automating computational reproducibility in social science: Comparing prompt-based and agent-based approaches
+Real-time spatial retrieval augmented generation for urban environments
+Context Compaction Theory
+Recursive Vision Language Models for General Symbolic Reasoning
+AMOS: Active Mining with Observable Steps for Agenda-Driven Review Knowledge Discovery
+[HTML] Knowledge graphs and large language models for prompt-based scientometric inquiry
+Deep Reasoning in General Purpose Agents via Structured Meta-Cognition
+Consolidation-Expansion Operator Mechanics: A Unified Framework for Adaptive Learning
+Recursive Agent Harnesses
+Dissecting Hierarchical Reasoning Models: A Mechanistic Study
+Harness as an Asset: Enforcing Determinism via the Convergent AI Agent Framework (CAAF)
+VACP: Visual Analytics Context Protocol
+Attention Once Is All You Need: Efficient Streaming Inference with Stateful Transformers
+Enhancing large language models for next location prediction with mobility-aware semantic tokenization and multi-step imitation learning
+LCM: Lossless Context Management
+C-RLM: Schema-Enforced Recursive Synthesis for Auditable, Long-Context Clinical Documentation
+Context Cartography: Toward Structured Governance of Contextual Space in Large Language Model Systems
+Videoatlas: Navigating long-form video in logarithmic compute
+When Does Continual Learning Require Learning
+Librarian Agents: Training LLMs to Curate Long-Context Workspaces that Anticipate Future Queries
+Agent Plasticity: Measuring Self-Improvement Through Experience
+[HTML] Augmenting Head and Neck Multidisciplinary Tumor Board Recommendations With Locally Run Large Language Models: Prospective Evaluation of Real …
+When Can LLM Reasoning Reliably Reuse Intermediate Results?
+Recursive Video In-Context Learning for Agentic Robot
+ProgAgent: Learning Tool Orchestration through Programmatic Training
+Register Tokens for Bounded-State Reasoning in Diffusion Language Models
+Bellman Language Models: Solving the Recurring Decisions of LLM Agents
+LongHarness Bench: Stress-Testing Language Model Harnesses for Long-Context Reasoning
+Project Greenhouse: Progress Toward Fully Open and Sovereign Agentic Search
+PEEK: Context Map as an Orientation Cache for Long-Context LLM Agents
+Better Harnesses, Smaller Models: Building 90% Cheaper Agents via Automated Harness Adaptation
+Multi-Agent Computer Use
+Think, But Don't Overthink: Reproducing Recursive Language Models
+Koi: Evidence-Guided, Self-Calibrating Planning for Multi-Cloud, Heterogeneous LLM Inference Fleets
+PopPy: Opportunistically Exploiting Parallelism in Python Compound AI Applications
+Meta-Agent: From Task Descriptions to Verified Multi-Agent Systems
+Retrieval over Reasoning: A Cost-Controlled Benchmark of Language Models for Energy-Retrofit Recommendation
+Librarian agents: Anticipatory filesystem construction via reinforcement learning
+Masking Stale Observations Helps Search Agents--Until It Doesn't: A Regime Map and Its Mechanism
+FineVerify: Scaling Test-Time Compute with Fine-Grained Self-Verification for Agentic Search
+When Less is Enough: Efficient Inference via Collaborative Reasoning
+LongHarness: Advancing Agentic Reasoning over 100M-Token Corpora via Stateful Evidence Management
+No More Free Lunch: Corpus Task Complexity Matters as Corpora Grow
+Oracular programming: A modular foundation for building llm-enabled software
+HPP: Hierarchical Programmatic Probing for Long Video Understanding by Decoupling Perception and Reasoning
+DISCO: Distributed Long Context Scaling with Grounding-Reasoning Disaggregation
+Failure Recovery via Belief Updates and World Modeling for Long-Horizon Agents
+Decentralized Multi-Agent Systems with Shared Context
+DAR: Deontic Reasoning with Agentic Harnesses
+Long-form Video-to-Text Summarization using Recursive Language Models
+NVIDIA-labs OO Agents: Native Python Object-Oriented Agents
+TimeRLM: Recursive Language Models Enable Precise Anomaly Localization in Long-Context Time-Series
+MemFit: Efficient Long-Term Agentic Memory
+LACUNA: Safe Agents as Recursive Program Holes
+: Structure-Originated Reasoning Data Improves Long-Context Reasoning Ability of Large Language Models
+Dossier: Deep Research via Ledger-Driven Branching Search and Query Encoding Learning
+Constrained Creativity for SysOps Agents
+Narrative World Model: Narratology-Grounded Writer Memory for Long-Form Fiction
+Chained Recursive Language Models for Multi-Iteration Reasoning
+SideQuest: Model-Driven KV Cache Management for Long-Horizon Agentic Workloads
+The Hitchhiker's Guide to Agentic AI: From Foundations to Systems
+The Model Knows When to Stop: Training-Free Early Stopping for Long-Context Reading
+Computing Utility Needs Monadic Abstractions
+On-Device GitHub Contributions Audit utilizing Recursive Language Models
+RLMOpt: Adaptive Prompt Optimization via Recursive Language Models
+[HTML] SpikeLab: Agentic tools for spike data analysis
+Post-Generation Verification Dominates Retrieval Optimization: A 2^ 4 Factorial Ablation of RAG Pipeline Features
+Self-Evaluating Recursive Agents
+Conversational Query Engine for Mixed-Modality Heterogeneous Enterprise Data Sources
+[HTML] Theory of mind in action: The instruction inference task in dynamic human-agent collaboration
+State Representation and Termination for Recursive Reasoning Systems
+MetaBench-Harness: Unlocking End-to-End Optimization of Benchmark Harnesses
+Toward Formalizing LLM-Based Agent Designs through Structural Context Modeling and Semantic Dynamics Analysis
+MedRLM: Recursive Multimodal Health Intelligence for Long-Context Clinical Reasoning, Sensor-Guided Screening, Evidence-Grounded Decision Support, and …
+RegMem: Graph-Based Regulatory Memory for Faithful Multi-turn RAG in Safety-Critical Domains
+RLM-on-KG: Heuristics First, LLMs When Needed: Adaptive Retrieval Control over Mention Graphs for Scattered Evidence
+SQL Tuning AI Agent with Dialectic Thinking
+Async Budgeted Sandbox Runtime for Recursive Language Models: Improving Reliability, Cost Stability, and Safety
+Recursive Reasoning in Language Models: From Long Context to a Discovery Paradigm
+Knowledge Gatekeeping: Cognitive Information Arbitrage with Large Language Models
+[PDF] AI code execution amplifies clinical hallucinations in medical triage
+The CPF3 Testing Protocol: A Systematic Framework for Assessing Architecturally Unpatchable Psychological Vulnerabilities in LLM Agents
+HARLM: Hierarchical Adaptive Recursive Language Models: Achieving Order-of-Magnitude Cost Reduction and Performance Gains Through Parallel Speculative …
+[TRÍCH DẪN] Intelligent Cyberattack Analysis of Traditional Honeypots: Cowrie Honeypot MITRE ATT&CK Mappings and Classifications Through an AI Enhanced …
+Machine Studying: A System-Level Reframing of Continual Adaptation from Declarative Corpora
+Learning from Comparisons: LLMs as Critics in Reinforcement Learning
+[TRÍCH DẪN] AI in Code Production & Review: A Comparative Analysis of LLM-based Tools versus Human Expertise
+[PDF] Personal Agents Need Deployment Context, Not More Training
+State-Space Modeling in Natural Language
+From Legal Documents to Transaction State: A Model-External Runtime for Evidence-Bound Transactional Legal Work
+Learning to Generalize Recursively: Structural Insights from the Tower of Hanoi
+MINDGRAPH: Faithful Concept-Graph Memory for Long-Context Reasoning
+[PDF] Towards More Efficient Long-Context Handling: Smarter Partitioning, Retrieval, and Execution in Recursive Language Models
+Optimal Context Stopping for Large Language Models
+[PDF] SubQ-1.1-Small Technical Report
+[PDF] Insight generation using language models in enterprise settings
+[PDF] Beyond the Shell: Extending Agents with Reactive Python Notebooks
+RLM 的アプローチによる症例報告テキストの自動反復アノテーションと品質制御の試み
+[PDF] Multi-Metric Evaluation of Large Language Models for Legislative Consolidation of Italian Senate Bills
+[PDF] Mechanistic Insights into Hierarchical Reasoning Models: A Review, Comparative Analysis, and Evaluation Against Authentic AI Protocols
+[PDF] Recursive Language Models for RTL Code Generation
+[PDF] E-RLM: Environment Recursive Language Models Typed Recursive Action Planning over Live Capability Graphs
+[HTML] Meta prueba agentes que planifican antes de actuar
+[PDF] Reinforcement Learning for Self-Guided Context Compression in Mathematical Reasoning
+[PDF] VeriTool: Safer Agents through Safer Tools
+[HTML] Modelos que editan su contexto mientras trabajan
+[TRÍCH DẪN] Implementing Agentic Context Engineering
+[TRÍCH DẪN] connexion Aerocontact Connexion

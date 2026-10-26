@@ -1,6 +1,6 @@
 # Gap 1: why it was chosen, objections, and how it has narrowed
 
-**Status (2026-10-26):** Gap 1 is a **hypothesis**. No experiment so far tests it, and **novelty is not claimed: the citation search is pending.** Labels: [Src] source with locator, [Syn] synthesis, [Hyp] hypothesis, [OQ] open question, [Unv] unverified. Numbering: Gap 1 = C1, Gap 2 = C4, Gap 3 = C7 ([research-gap.md](research-gap.md) §4).
+**Status (2026-10-26):** Gap 1 is a **hypothesis**. No experiment so far tests it. **Novelty is not claimed. Citation search (2026-10-26): no pre-emption found in the sources searched; one PARTIAL entry (SRLM, the paper that motivated Gap 1) and two unresolved entries ([reading-list.md](reading-list.md)).** Labels: [Src] source with locator, [Syn] synthesis, [Hyp] hypothesis, [OQ] open question, [Unv] unverified. Numbering: Gap 1 = C1, Gap 2 = C4, Gap 3 = C7 ([research-gap.md](research-gap.md) §4).
 
 ## 1. The gap
 
@@ -35,7 +35,7 @@
 7. **"With 20 tasks nothing small can be detected."** The pre-registered rule detects effects of about 15–20 points or more. [Src] `LOG.md:330, 541-542`
    **Reply:** accepted as a limitation. A null result means "no effect of at least 15–20 points detected", not "no effect". More tasks or seeds raise the cost linearly. [Syn]
 8. **"It may not be new."** [OQ]
-   **Reply:** none yet. Novelty is not claimed until the citation search (Google Scholar, papers citing arXiv:2512.24601) is done ([roadmap.md](roadmap.md)).
+   **Reply:** Novelty is not claimed. Citation search (2026-10-26): no pre-emption found in the sources searched; one PARTIAL entry (SRLM, the paper that motivated Gap 1) and two unresolved entries ([reading-list.md](reading-list.md)). Absence of evidence is not novelty.
 
 ## 4. What has weakened or narrowed Gap 1
 
@@ -53,5 +53,5 @@
 
 ## 5. What would end Gap 1
 - **Disconfirmation [Hyp]:** depth-0 scores unchanged (no effect ≥ 20 points) under option H and under a truncation change at a length where the cut binds in ≥ 3 tasks, at both depths, with Δ stable across settings.
-- **Pre-emption [OQ]:** the citation search finds a study that already varies the read budget × depth.
+- **Pre-emption [OQ]:** a study is found that already varies the read budget × depth. The citation search of 2026-10-26 found none in the sources searched; two entries remain unresolved until read ([open-issues.md](open-issues.md) §8).
 - **Resolution from sources [OQ]:** the authors publish the Table 1 configuration (implementation, commit, truncation, cap), or Alizadeh's depth-0 prompt and settings.

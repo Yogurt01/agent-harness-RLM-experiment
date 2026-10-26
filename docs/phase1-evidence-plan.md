@@ -1,6 +1,6 @@
 # Phase 1: evidence for the Gap 1 question
 
-**Purpose.** Phase 1 collects the evidence needed to answer the Gap 1 question. It is a plan: **nothing in this file has been run**, and **every expected outcome is a hypothesis [Hyp]**. Gap 1 itself is a hypothesis, and novelty is not claimed (citation search pending). Labels: [Src] source with locator, [Syn] synthesis, [Hyp] hypothesis, [OQ] open question, [Unv] unverified. Locators refer to [LOG.md](../experiments/rlm-repro/LOG.md) and [HANDOFF.md](../experiments/rlm-repro/HANDOFF.md).
+**Purpose.** Phase 1 collects the evidence needed to answer the Gap 1 question. It is a plan: **nothing in this file has been run**, and **every expected outcome is a hypothesis [Hyp]**. Gap 1 itself is a hypothesis. Novelty is not claimed. Citation search (2026-10-26): no pre-emption found in the sources searched; one PARTIAL entry (SRLM, the paper that motivated Gap 1) and two unresolved entries ([reading-list.md](reading-list.md)). Labels: [Src] source with locator, [Syn] synthesis, [Hyp] hypothesis, [OQ] open question, [Unv] unverified. Locators refer to [LOG.md](../experiments/rlm-repro/LOG.md) and [HANDOFF.md](../experiments/rlm-repro/HANDOFF.md).
 
 **Naming.** "Step A" and "Step B" are the two next steps of `HANDOFF.md` §5. "Options A–E" and "F–I" are from `LOG.md:356-414`. LOG's option A (memory check) is not the same as Step A; this file calls it "memory check".
 

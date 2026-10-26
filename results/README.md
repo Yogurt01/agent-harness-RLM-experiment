@@ -8,7 +8,7 @@ Summaries of the five Kaggle runs of this project: four feasibility runs (v1–v
 - **Depth-1 results of v2 and v3 are UNRELIABLE** (batching bug; v2 also a 300 s sub-call timeout). Never present them as evidence for or against recursion.
 - **v1 has only 5 OOLONG tasks.** **v4 is depth 0 only**; its 2,000- and 5,000-character limits are "untested" because they almost never cut output.
 - **The Table 1 cell GPT-5, OOLONG, depth 1 (56.5 in v1/v2, 56.0 in v3 of Zhang et al.) is unexplained** ([docs/open-issues.md](../docs/open-issues.md) §4).
-- **Gap 1 is a hypothesis**; no run tests it (no read budget × depth data), and novelty is not claimed (citation search pending).
+- **Gap 1 is a hypothesis**; no run tests it (no read budget × depth data). Novelty is not claimed. Citation search (2026-10-26): no pre-emption found in the sources searched; one PARTIAL entry (SRLM, the paper that motivated Gap 1) and two unresolved entries ([docs/reading-list.md](../docs/reading-list.md)).
 
 ## Index
 | File | Run |

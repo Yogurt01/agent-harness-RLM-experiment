@@ -93,7 +93,7 @@ The claim: RLMs beat base models and scaffolds, and recursion adds "strong benef
 
 | # | Status | Evidence collected in this project | What changed since the original analysis | Next step |
 |---|---|---|---|---|
-| C1 (Gap 1) | **Selected; hypothesis, narrowed** | v4: depth-0 truncation sweep at 16K (500: no effect detected; 2,000 and 5,000: untested). No reliable depth-1 data (v2/v3 batching bug). No read budget × depth data | Library defaults recoverable from code; Alizadeh's 30 steps equals the library default; three incompatible read-budget candidates for Zhang; the cut rarely binds at 16K | Phase 1 ([phase1-evidence-plan.md](phase1-evidence-plan.md)); citation search for novelty pending |
+| C1 (Gap 1) | **Selected; hypothesis, narrowed** | v4: depth-0 truncation sweep at 16K (500: no effect detected; 2,000 and 5,000: untested). No reliable depth-1 data (v2/v3 batching bug). No read budget × depth data | Library defaults recoverable from code; Alizadeh's 30 steps equals the library default; three incompatible read-budget candidates for Zhang; the cut rarely binds at 16K | Phase 1 ([phase1-evidence-plan.md](phase1-evidence-plan.md)). Novelty is not claimed. Citation search (2026-10-26): no pre-emption found in the sources searched; one PARTIAL entry (SRLM, the paper that motivated Gap 1) and two unresolved entries ([reading-list.md](reading-list.md)). |
 | C2 | Not pursued | None (no OOLONG-Pairs runs) | – | – |
 | C3 | Not pursued; partly absorbed | Depth-1 sub-call use 2/20 (8B) vs. 9/20 (4B) runs; Prime Intellect reports an RLM that never sub-called on one split | Supports defining recursion by calls actually made [Syn] | Log sub-call counts in every depth-1 run (Phase 1 prerequisite) |
 | C4 (Gap 2) | Runner-up; not run | None | Unchanged; cost (k samples per task) competes with C1 for GPU time | Revisit after Phase 1 |
@@ -117,7 +117,7 @@ Constraints: one researcher; open models run on Kaggle (T4 ×2, 30 GPU-hours per
 | C7 | **M:** the syntax-error link is correlational | **H** for the aim of improving RLMs | **H** | **H:** guardrails run on the same small models | [Syn] |
 | C8 | **L–M:** the analogy rests on other tasks | **M** | **M:** needs a value function with no outcome signal | **L:** many sequential calls per task | [Syn] |
 
-**The top two were C1 and C4; C7 was the runner-up.** [Syn] **Novelty has not been established for any of them: the citation search is pending.** [OQ]
+**The top two were C1 and C4; C7 was the runner-up.** [Syn] **Novelty is not claimed for any of them.** For C1 (Gap 1): citation search (2026-10-26): no pre-emption found in the sources searched; one PARTIAL entry (SRLM, the paper that motivated Gap 1) and two unresolved entries ([reading-list.md](reading-list.md)). C4 and C7 were not searched. [OQ]
 
 What could disqualify each:
 - **C1:** both papers may have used the library defaults (30 iterations, 20,000 characters), which would make the iteration cap and truncation length recoverable rather than hidden [Hyp]; depth 0 may be insensitive to the read budget [Hyp]; results on a small open model may not transfer to the GPT-5 dispute [Syn].
@@ -158,7 +158,7 @@ What could disqualify each:
 
 ## 8. Literature to check before any novelty claim
 
-Search queries (citation search pending, owner: project lead):
+Search queries (citation search done 2026-10-26 by the project lead; results in [reading-list.md](reading-list.md), "Gap 1 citation search"):
 1. `"recursive language models" Zhang Kraska Khattab 2512.24601 replication OR ablation recursion depth`
 2. `RLM REPL "no sub-calls" OR "depth 0" truncation "iteration budget" long-context sensitivity`
 3. `OOLONG trec_coarse long-context scaffold evaluation variance "multiple runs" grader judge sensitivity`
