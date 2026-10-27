@@ -12,6 +12,10 @@ Optional (environment variables; default behaviour unchanged):
                        calls the sha256 prefix and length of the system prompt.
   MOCK_LOG_MSG1=1      with MOCK_LOG, also log the full second message of root calls (the metadata user message;
                        may contain task text, so write the log to a scratch folder only).
+  MOCK_SCRIPT=long     root script printing 1,500 / 4,000 / 30,000 characters of the context in turns 2-4 (after a
+                       short probe), then submit (tests the per-turn stdout records of the long-input pilot).
+  MOCK_MAX_MODEL_LEN=N report prompt_tokens = message characters // 3 and, like vLLM, answer HTTP 400 "maximum
+                       context length" when prompt_tokens + max_tokens > N (tests the overflow records).
 """
 
 import json
@@ -48,6 +52,8 @@ errs = sum(o.startswith("Error") for o in res)
 order_ok = all(o == "sub-answer:" + q for o, q in zip(res, qs) if not o.startswith("Error"))
 print("BATCHTURN attempted", len(res), "errors", errs, "order_ok", order_ok, "per_batch", per_batch)
 ```"""
+LONG_TURNS = ["Probe.\n```repl\nimport re\nprint(len(context))\n```"] + [
+    f"Read.\n```repl\nprint(context[:{n}])\n```" for n in (1500, 4000, 30000)]
 BATCH_TURNS = [_BATCH_TURN.format(total=105, sizes=[20, 20, 45, 20]), _BATCH_TURN.format(total=50, sizes=[20, 30])]
 
 SEEN = []
@@ -84,9 +90,27 @@ class H(BaseHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(data)
             return
+        prompt_tokens = 10
+        if env.get("MOCK_MAX_MODEL_LEN"):
+            n_max = int(env["MOCK_MAX_MODEL_LEN"])
+            prompt_tokens = sum(len(m["content"] or "") for m in msgs) // 3
+            k = int(body.get("max_tokens") or body.get("max_completion_tokens") or 0)
+            if prompt_tokens + k > n_max:
+                data = json.dumps({"object": "error", "type": "BadRequestError", "code": 400, "message": (
+                    f"This model's maximum context length is {n_max} tokens. However, you requested "
+                    f"{prompt_tokens + k} tokens ({prompt_tokens} in the messages, "
+                    f"{k} in the completion). Please reduce the length of the messages or completion.")}).encode()
+                self.send_response(400)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(data)))
+                self.end_headers()
+                self.wfile.write(data)
+                return
         if is_root:
             n_assistant = sum(m["role"] == "assistant" for m in msgs)
-            if env.get("MOCK_SCRIPT") == "batched":
+            if env.get("MOCK_SCRIPT") == "long":
+                text = LONG_TURNS[n_assistant] if n_assistant < len(LONG_TURNS) else TURN2
+            elif env.get("MOCK_SCRIPT") == "batched":
                 text = BATCH_TURNS[n_assistant] if n_assistant < len(BATCH_TURNS) else TURN2
             else:
                 text = TURN1 if n_assistant == 0 else TURN2
@@ -96,7 +120,7 @@ class H(BaseHTTPRequestHandler):
             "id": "x", "object": "chat.completion", "created": 0, "model": body["model"],
             "choices": [{"index": 0, "finish_reason": "stop",
                          "message": {"role": "assistant", "content": text}}],
-            "usage": {"prompt_tokens": 10, "completion_tokens": 5, "total_tokens": 15},
+            "usage": {"prompt_tokens": prompt_tokens, "completion_tokens": 5, "total_tokens": prompt_tokens + 5},
         }
         data = json.dumps(out).encode()
         self.send_response(200)

@@ -1,0 +1,53 @@
+{
+ "purpose": "long-input depth-0 pilot (2026-10-27): EXCLUDED from every analysis; no task scores; later confirmatory runs at these lengths exclude these ids",
+ "source": "tools/oolong_val_meta.json (OOLONG-synth validation, dataset trec_coarse)",
+ "method": "per context length: random.Random(20261027).sample(sorted ids of that length, 10)",
+ "seed": 20261027,
+ "seeds_per_request": [
+  97
+ ],
+ "lengths": {
+  "65536": {
+   "shard": "data/validation-00006-of-00009.parquet",
+   "tasks_available": 50,
+   "windows_available": 2,
+   "pilot_ids": [
+    16000212,
+    16000206,
+    16000211,
+    16000215,
+    16000241,
+    16000249,
+    16000229,
+    16000209,
+    16000217,
+    16000204
+   ],
+   "pilot_tasks_per_window": {
+    "window 1": 7,
+    "window 2": 3
+   }
+  },
+  "131072": {
+   "shard": "data/validation-00007-of-00009.parquet",
+   "tasks_available": 50,
+   "windows_available": 2,
+   "pilot_ids": [
+    17000215,
+    17000209,
+    17000214,
+    17000218,
+    17000244,
+    17000252,
+    17000232,
+    17000212,
+    17000220,
+    17000207
+   ],
+   "pilot_tasks_per_window": {
+    "window 1": 3,
+    "window 2": 7
+   }
+  }
+ }
+}

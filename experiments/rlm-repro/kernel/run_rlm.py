@@ -41,9 +41,12 @@ RLM_COMMIT = "d04208afbad29ca675ab13478c40ee8bebc84bfe"
 MODELS = [
     ("Qwen/Qwen3-4B-Instruct-2507", "qwen3-4b-instruct-2507", "cdbee75f17c01a7cc42f958dc650907174af0554"),
 ]
-MAX_MODEL_LEN = 32768
+# v1 to P': 32768. Long-input pilot: 65536, because the root history may exceed 32768 (12 turns x up to 20,000
+# characters of REPL output at about 2.35 characters per token of OOLONG text; LOG.md "Long-input depth-0 pilot
+# prepared"); the memory check of version 6 showed that 65536 starts on T4 x2 (KV cache 112,720 tokens).
+MAX_MODEL_LEN = 65536
 PORT = 8000
-KAGGLE_BUDGET_S = 14400  # must match --timeout used for the push (v2/v3: 7200; v4: 3 h; option H: 6 h; pilot: 1.5 h; Step A: 7 h; P': 4 h)
+KAGGLE_BUDGET_S = 9000  # must match --timeout used for the push (v2/v3: 7200; v4: 3 h; option H: 6 h; pilot: 1.5 h; Step A: 7 h; P': 4 h; long-input pilot: 2.5 h)
 MEMCHECK_LENGTHS: list[int] = []  # after the worker: restart vLLM at these --max-model-len values (empty = skip; pilot: [65536, 131072])
 MEMCHECK_RESERVE_S = 1200  # session time kept free for the memory check
 REPL_TRUNCATION_CHARS = 20000  # library default, rlm/utils/parsing.py:26
@@ -59,11 +62,14 @@ REPL_TRUNCATION_CHARS = 20000  # library default, rlm/utils/parsing.py:26
 # metadata message), all patches, the 40 option-H tasks x seeds 1-4 = 160 runs, scored.
 # Step A (version 7) used SWEEP_DEPTHS "1", SWEEP_ARMS "P" (ignored at depth 1), the same configs and task set.
 # Arm P' ("Pc", pre-registered 2026-10-27): depth 0, arm P with the metadata message's sub-LLM sentence removed.
-SWEEP_CONFIGS = "20000:1,20000:2,20000:3,20000:4"
+# Arm P' (version 8) used SWEEP_CONFIGS "20000:1,20000:2,20000:3,20000:4", SWEEP_DEPTHS "0", SWEEP_ARMS "Pc", TASK_SET "h40".
+# Long-input depth-0 pilot (2026-10-27; EXCLUDED from every analysis, no scores): arm L, seed 97, 10 tasks each at
+# 65,536 and 131,072 tokens (TASK_SET "pilot_long"), --max-model-len 65536.
+SWEEP_CONFIGS = "20000:97"
 SWEEP_DEPTHS = "0"
-SWEEP_ARMS = "Pc"  # arms apply to depth 0 only: P, L, Pc (= P')
-TASK_SET = "h40"  # "v2" = the 20 tasks of v2-v4; "h40" = those 20 + OOLONG_IDS_V5_NEW (option H, Step A, P')
-NO_SCORE = False  # True only for the pilot
+SWEEP_ARMS = "L"  # arms apply to depth 0 only: P, L, Pc (= P')
+TASK_SET = "pilot_long"  # "v2" = the 20 tasks of v2-v4; "h40" = those 20 + OOLONG_IDS_V5_NEW (option H, Step A, P')
+NO_SCORE = True  # True only for the pilots
 # Depth-1 prerequisites (2026-10-26; roadmap R5/R6/R8), runtime only, no library file edited:
 #  - every request sends "Connection: close", so no pooled keep-alive connection outlives the event
 #    loop of an llm_query_batched call (batching bug, LOG.md "Replay R1 results");
@@ -81,10 +87,18 @@ EVENT_LOOP_TRACEBACK = "RuntimeError: Event loop is closed"
 # OOLONG-synth validation, dataset=trec_coarse, context_len=16384. v1: 5 tasks stratified by answer_type
 # (seed 42). v2: those 5 first, then 15 drawn with random.Random(42).sample from the other 45 (sorted by id).
 OOLONG_SHARD = "data/validation-00003-of-00009.parquet"
-# Pinned from 2026-10-27 (v1-v5 downloaded without a revision; v3-v5 inferred to be this one). The shard's
+# Pinned from 2026-10-27 (v1-v5 downloaded without a revision; v3-v5 inferred to be this one). Each shard's
 # sha256 is computed at run time and written to worker.log and data_versions.json.
 OOLONG_REVISION = "81d2f8d9349f6ff329d695f9be494051e9f05cb9"
 OOLONG_SHARD_SHA256 = "ad294595113adc6c2bb7bbe5ef696ebddc8f32c045d7b7e4f7fd595a7f424a67"  # LFS sha256, HANDOFF.md section 4
+# trec_coarse shard per context length (tools/oolong_val_meta.json) and its reference sha256: the LFS sha256 reported
+# by the HF API (get_paths_info at OOLONG_REVISION, 2026-10-27; it matched local downloads). A mismatch is fatal;
+# a shard with reference None would only be recorded.
+OOLONG_SHARDS = {
+    16384: (OOLONG_SHARD, OOLONG_SHARD_SHA256),
+    65536: ("data/validation-00006-of-00009.parquet", "5a7464d45c5ea30aa11817412c0e0d1415b217e2f5b8a5dc495f853df6ce9f28"),
+    131072: ("data/validation-00007-of-00009.parquet", "9dc9f46b624bc977bef1cd250dd2bb7efa7ec27c75aac4d18b71c31665484f1b"),
+}
 DATA_INFO: dict = {}
 OOLONG_IDS = [14000046, 14000025, 14000016, 14000061, 14000059,
               14000055, 14000020, 14000013, 14000031, 14000029, 14000028, 14000021, 14000019,
@@ -96,7 +110,17 @@ OOLONG_IDS_V5_NEW = [14000022, 14000053, 14000027, 14000045, 14000023, 14000038,
                      14000058, 14000056]
 # Depth-1 pilot: random.Random(20261027).sample(h40, 6), none of the 10 held-out tasks (tools/oolong_pick_pilot_d1.json).
 OOLONG_IDS_PILOT_D1 = [14000029, 14000061, 14000031, 14000019, 14000051, 14000035]
-TASK_SETS = {"v2": OOLONG_IDS, "h40": OOLONG_IDS + OOLONG_IDS_V5_NEW, "pilot_d1": OOLONG_IDS_PILOT_D1}
+# Long-input depth-0 pilot (EXCLUDED from every analysis; later confirmatory runs at these lengths exclude these ids):
+# per length, random.Random(20261027).sample(sorted trec_coarse ids of that length, 10) (tools/oolong_pick_pilot_long.json).
+OOLONG_IDS_PILOT_LONG = {
+    65536: [16000212, 16000206, 16000211, 16000215, 16000241, 16000249, 16000229, 16000209, 16000217, 16000204],
+    131072: [17000215, 17000209, 17000214, 17000218, 17000244, 17000252, 17000232, 17000212, 17000220, 17000207],
+}
+TASK_SETS = {"v2": OOLONG_IDS, "h40": OOLONG_IDS + OOLONG_IDS_V5_NEW, "pilot_d1": OOLONG_IDS_PILOT_D1,
+             # lengths interleaved, so a budget cut leaves both lengths with about the same number of tasks
+             "pilot_long": [i for pair in zip(*OOLONG_IDS_PILOT_LONG.values()) for i in pair]}
+TASK_LENGTHS = {i: 16384 for i in OOLONG_IDS + OOLONG_IDS_V5_NEW + OOLONG_IDS_PILOT_D1}
+TASK_LENGTHS.update({i: n for n, ids in OOLONG_IDS_PILOT_LONG.items() for i in ids})
 
 OUT = Path(os.environ.get("RLM_OUT", "/kaggle/working"))
 TMP = Path(os.environ.get("RLM_TMP", "/kaggle/temp" if Path("/kaggle").exists() else "/tmp/rlm-tmp"))
@@ -660,7 +684,8 @@ def bootstrap() -> int:
     OUT.mkdir(parents=True, exist_ok=True)
     TMP.mkdir(parents=True, exist_ok=True)
     tm = Timings(OUT / "timings.json")
-    env: dict = {"rlm_commit": RLM_COMMIT, "python": sys.version, "started": datetime.now().isoformat()}
+    env: dict = {"rlm_commit": RLM_COMMIT, "python": sys.version, "started": datetime.now().isoformat(),
+                 "max_model_len": MAX_MODEL_LEN}
 
     with tm.stage("env"):
         smi = subprocess.run(["nvidia-smi"], capture_output=True, text=True)
@@ -1017,7 +1042,10 @@ def truncation_limit(limit: int):
     rlm/core/rlm.py binds `format_iteration` at import (rlm.py:27-30) and calls it once per turn with
     the default `max_character_length=20000` (rlm.py:456, parsing.py:26). Rebinding the name in the
     `rlm.core.rlm` module makes that call use `limit`; truncation itself is still the library's code
-    (head kept, then "... + [N chars...]"). Per-block formatted lengths are recorded for the metrics.
+    (head kept, then "... + [N chars...]"). Per block and turn the runner records the raw stdout length
+    (`stdout_chars`), the formatted length before the cut (`block_chars`; the library cuts this one: stdout,
+    stderr and the list of REPL variable names), the length after the cut (`shown_block_chars`) and whether the
+    cut applied (`truncated`).
     """
     import rlm.core.rlm as core
     from rlm.utils import parsing
@@ -1028,7 +1056,10 @@ def truncation_limit(limit: int):
     def patched(iteration, max_character_length: int = limit):
         lens = [len(parsing.format_execution_result(cb.result)) for cb in iteration.code_blocks]
         msgs = orig(iteration, max_character_length=max_character_length)
-        seen.append({"block_chars": lens, "truncated": [n > max_character_length for n in lens],
+        c = max_character_length
+        seen.append({"stdout_chars": [len(cb.result.stdout or "") for cb in iteration.code_blocks],
+                     "block_chars": lens, "truncated": [n > c for n in lens],
+                     "shown_block_chars": [n if n <= c else c + len(f"... + [{n - c} chars...]") for n in lens],
                      "shown_chars": len(msgs[1]["content"]) if len(msgs) > 1 else 0})
         return msgs
 
@@ -1037,6 +1068,41 @@ def truncation_limit(limit: int):
         yield seen
     finally:
         core.format_iteration = orig
+
+
+def is_context_overflow(error_text: str) -> bool:
+    """vLLM's OpenAI server answers HTTP 400 "This model's maximum context length is N tokens. However, you
+    requested M tokens (P in the messages, K in the completion)..." when prompt + max_tokens exceeds --max-model-len."""
+    return "maximum context length" in error_text
+
+
+@contextmanager
+def root_call_log(enabled: bool):
+    """Depth 0: prompt and completion tokens (vLLM usage) of every root call, and the error type of a failed call
+    (with a context-overflow flag). At depth 0 sub-calls are blocked in the REPL, so every client call is a root call."""
+    calls: list[dict] = []
+    if not enabled:
+        yield calls
+        return
+    from rlm.clients.openai import OpenAIClient
+
+    orig = OpenAIClient.completion
+
+    def patched(self, *a, **k):
+        try:
+            out = orig(self, *a, **k)
+        except Exception as e:
+            calls.append({"error": type(e).__name__, "context_overflow": is_context_overflow(str(e))})
+            raise
+        calls.append({"prompt_tokens": getattr(self, "last_prompt_tokens", None),
+                      "completion_tokens": getattr(self, "last_completion_tokens", None)})
+        return out
+
+    OpenAIClient.completion = patched
+    try:
+        yield calls
+    finally:
+        OpenAIClient.completion = orig
 
 
 def make_needle_task(seed: int = 0) -> dict:
@@ -1056,29 +1122,44 @@ def make_needle_task(seed: int = 0) -> dict:
             "gold": str(secret_number), "context_chars": len(prompt)}
 
 
+def _shard_path(shard: str, local_parquet: str | None) -> str:
+    """Local file (dry runs: comma-separated paths, matched by file name) or a pinned download from the HF hub."""
+    if local_parquet:
+        for path in local_parquet.split(","):
+            if Path(path).name == Path(shard).name:
+                return path
+        raise FileNotFoundError(f"no local file for {shard} in --oolong-parquet")
+    from huggingface_hub import hf_hub_download
+
+    return hf_hub_download("oolongbench/oolong-synth", shard, repo_type="dataset",
+                           revision=OOLONG_REVISION, local_dir=str(TMP / "oolong"))
+
+
 def load_oolong_tasks(local_parquet: str | None, ids: list[int] = OOLONG_IDS) -> list[dict]:
+    import hashlib
     import pyarrow.parquet as pq
 
-    if local_parquet:
-        path = local_parquet
-    else:
-        from huggingface_hub import hf_hub_download
-
-        path = hf_hub_download("oolongbench/oolong-synth", OOLONG_SHARD, repo_type="dataset",
-                               revision=OOLONG_REVISION, local_dir=str(TMP / "oolong"))
-    import hashlib
-
-    h = hashlib.sha256()
-    with open(path, "rb") as fh:
-        for block in iter(lambda: fh.read(1 << 20), b""):
-            h.update(block)
-    DATA_INFO.update({"dataset": "oolongbench/oolong-synth", "shard": OOLONG_SHARD,
-                      "revision": None if local_parquet else OOLONG_REVISION, "local_file": bool(local_parquet),
-                      "shard_sha256": h.hexdigest(), "expected_sha256": OOLONG_SHARD_SHA256,
-                      "sha256_matches": h.hexdigest() == OOLONG_SHARD_SHA256})
-    if not DATA_INFO["sha256_matches"]:  # fatal since 2026-10-27: abort before any run
-        raise RuntimeError(f"OOLONG shard sha256 {h.hexdigest()} != expected {OOLONG_SHARD_SHA256}; aborting")
-    rows = {r["id"]: r for r in pq.read_table(path).to_pylist() if r["id"] in ids}
+    rows: dict = {}
+    by_shard: dict[str, list[int]] = {}
+    for oid in ids:
+        by_shard.setdefault(OOLONG_SHARDS[TASK_LENGTHS[oid]][0], []).append(oid)
+    DATA_INFO.update({"dataset": "oolongbench/oolong-synth", "revision": None if local_parquet else OOLONG_REVISION,
+                      "local_file": bool(local_parquet), "shards": []})
+    for shard, shard_ids in by_shard.items():
+        path = _shard_path(shard, local_parquet)
+        expected = next(ref for name, ref in OOLONG_SHARDS.values() if name == shard)
+        h = hashlib.sha256()
+        with open(path, "rb") as fh:
+            for block in iter(lambda: fh.read(1 << 20), b""):
+                h.update(block)
+        info = {"shard": shard, "shard_sha256": h.hexdigest(), "expected_sha256": expected,
+                "sha256_matches": None if expected is None else h.hexdigest() == expected, "bytes": Path(path).stat().st_size}
+        DATA_INFO["shards"].append(info)
+        if info["sha256_matches"] is False:  # fatal since 2026-10-27: abort before any run
+            raise RuntimeError(f"OOLONG shard {shard} sha256 {h.hexdigest()} != expected {expected}; aborting")
+        rows.update({r["id"]: r for r in pq.read_table(path, filters=[("id", "in", shard_ids)]).to_pylist()})
+    if len(DATA_INFO["shards"]) == 1:  # single-shard runs keep the earlier top-level keys
+        DATA_INFO.update(DATA_INFO["shards"][0])
     tasks = []
     for oid in ids:
         s = rows[oid]
@@ -1186,11 +1267,12 @@ def run_one(task: dict, depth: int, args, out: Path, limit: int = REPL_TRUNCATIO
     row = {"run_id": run_id, "task_id": task["task_id"], "kind": task["kind"], "depth": depth,
            "model": args.model, "gold": task["gold"], "context_chars": task["context_chars"],
            "answer_type": task.get("answer_type"), "status": "ok", "response": None, "score": 0.0,
-           "trunc_limit": limit, "seed": seed, "depth1_patches": patched, "arm": arm if depth == 0 else "lib"}
+           "trunc_limit": limit, "seed": seed, "depth1_patches": patched, "arm": arm if depth == 0 else "lib",
+           "context_len_tokens": task.get("context_len_tokens")}
     t0 = time.time()
     with instrument_subcalls(block=(depth == 0), split=patched) as calls, truncation_limit(limit) as seen, \
             eventloop_stderr_filter(patched) as stderr_events, subcall_error_capture(), \
-            metadata_without_subcall_sentence(depth == 0 and arm == "Pc"):
+            metadata_without_subcall_sentence(depth == 0 and arm == "Pc"), root_call_log(depth == 0) as root_calls:
         rlm = RLM(**kwargs)
         try:
             res = rlm.completion(task["prompt"], root_prompt=task["root_prompt"])
@@ -1204,9 +1286,14 @@ def run_one(task: dict, depth: int, args, out: Path, limit: int = REPL_TRUNCATIO
         row["subcall_records"] = list(calls)
         row["turn_outputs"] = list(seen)  # per formatted turn: raw block lengths, truncated flags, shown chars
         row["stderr_filter_events"] = list(stderr_events)
+        row["root_calls"] = list(root_calls)  # depth 0 only: per root call prompt / completion tokens or error
     row["eventloop_tracebacks_removed"] = sum(e["action"] == "removed" for e in row["stderr_filter_events"])
     row["eventloop_tracebacks_kept"] = sum(e.get("count", 0) for e in row["stderr_filter_events"] if e["action"] == "kept")
     row["wall_secs"] = round(time.time() - t0, 1)
+    row["context_overflow"] = any(c.get("context_overflow") for c in row["root_calls"]) or \
+        is_context_overflow(row.get("error") or "")
+    prompt_tokens = [c["prompt_tokens"] for c in row["root_calls"] if c.get("prompt_tokens")]
+    row["max_root_prompt_tokens"] = max(prompt_tokens) if prompt_tokens else None
     resp = row["response"] or ""
     if args.no_score:
         row["score"] = None  # depth-1 pilot: scores are not computed
@@ -1270,8 +1357,9 @@ def worker(args) -> int:
         ids = ids[int(lo or 0): int(hi) if hi else len(ids)]
         tasks += load_oolong_tasks(args.oolong_parquet, ids)[: args.n_oolong]
         (out / "data_versions.json").write_text(json.dumps({**DATA_INFO, "models": MODELS}, indent=2))
-        log(f"data: {DATA_INFO['shard']} revision={DATA_INFO['revision']} sha256={DATA_INFO['shard_sha256']} "
-            f"matches_expected={DATA_INFO['sha256_matches']}", wlog)
+        for sh in DATA_INFO["shards"]:
+            log(f"data: {sh['shard']} revision={DATA_INFO['revision']} sha256={sh['shard_sha256']} "
+                f"matches_expected={sh['sha256_matches']} bytes={sh['bytes']}", wlog)
     log(f"{len(tasks)} tasks x depths {args.depths} x arms {args.arms}", wlog)
 
     configs = [(int(c.split(":")[0]), int(c.split(":")[1])) for c in args.configs.split(",") if c] \
@@ -1299,7 +1387,8 @@ def worker(args) -> int:
             f"secs={row.get('wall_secs')} iters={row.get('iterations')} "
             f"subcalls={row.get('subcalls_attempted')} failed={row.get('subcalls_failed')} "
             f"trunc_blocks={row.get('blocks_over_trunc')} "
-            f"ended_by={row.get('ended_by')}", wlog)
+            f"ended_by={row.get('ended_by')} overflow={row.get('context_overflow')} "
+            f"max_root_prompt_tokens={row.get('max_root_prompt_tokens')}", wlog)
     return 0
 
 
@@ -1313,13 +1402,13 @@ def main() -> int:
     p.add_argument("--tasks", default="oolong")
     p.add_argument("--depths", default="0,1")
     p.add_argument("--n-oolong", type=int, default=1000)
-    p.add_argument("--task-set", default="v2", choices=sorted(TASK_SETS), help='"v2" (20 tasks) or "h40" (option H)')
+    p.add_argument("--task-set", default="v2", choices=sorted(TASK_SETS), help='"v2" (20 tasks), "h40" (option H), "pilot_long"')
     p.add_argument("--task-range", default="", help='slice of the task set, e.g. "0:20" (session split)')
     p.add_argument("--arms", default="P", help='depth-0 prompt arms, e.g. "P,L" (option H)')
     p.add_argument("--no-score", action="store_true", help="do not compute task scores (depth-1 pilot)")
     p.add_argument("--resume-glob", default="/kaggle/input/*/results.jsonl",
                    help="results.jsonl of earlier sessions; their finished runs are skipped")
-    p.add_argument("--oolong-parquet", default=None, help="local shard path (dry runs)")
+    p.add_argument("--oolong-parquet", default=None, help="local shard path(s), comma-separated (dry runs)")
     p.add_argument("--max-iterations", type=int, default=12)
     p.add_argument("--task-timeout", type=float, default=900.0)
     p.add_argument("--root-max-tokens", type=int, default=2048)
