@@ -46,7 +46,7 @@ MODELS = [
 # prepared"); the memory check of version 6 showed that 65536 starts on T4 x2 (KV cache 112,720 tokens).
 MAX_MODEL_LEN = 65536
 PORT = 8000
-KAGGLE_BUDGET_S = 9000  # must match --timeout used for the push (v2/v3: 7200; v4: 3 h; option H: 6 h; pilot: 1.5 h; Step A: 7 h; P': 4 h; long-input pilot: 2.5 h)
+KAGGLE_BUDGET_S = 28800  # must match --timeout used for the push (v2/v3: 7200; v4: 3 h; option H: 6 h; pilot: 1.5 h; Step A: 7 h; P': 4 h; long-input pilot: 2.5 h; H-131K + depth-1 pilot: 8 h)
 MEMCHECK_LENGTHS: list[int] = []  # after the worker: restart vLLM at these --max-model-len values (empty = skip; pilot: [65536, 131072])
 MEMCHECK_RESERVE_S = 1200  # session time kept free for the memory check
 REPL_TRUNCATION_CHARS = 20000  # library default, rlm/utils/parsing.py:26
@@ -65,11 +65,24 @@ REPL_TRUNCATION_CHARS = 20000  # library default, rlm/utils/parsing.py:26
 # Arm P' (version 8) used SWEEP_CONFIGS "20000:1,20000:2,20000:3,20000:4", SWEEP_DEPTHS "0", SWEEP_ARMS "Pc", TASK_SET "h40".
 # Long-input depth-0 pilot (2026-10-27; EXCLUDED from every analysis, no scores): arm L, seed 97, 10 tasks each at
 # 65,536 and 131,072 tokens (TASK_SET "pilot_long"), --max-model-len 65536.
+# Long-input pilot (version 9) used SWEEP_CONFIGS "20000:97", SWEEP_DEPTHS "0", SWEEP_ARMS "L", TASK_SET "pilot_long", NO_SCORE True.
+# Since version 10 the session runs PHASES (below); the SWEEP_* values are used only when PHASES is empty.
 SWEEP_CONFIGS = "20000:97"
 SWEEP_DEPTHS = "0"
 SWEEP_ARMS = "L"  # arms apply to depth 0 only: P, L, Pc (= P')
 TASK_SET = "pilot_long"  # "v2" = the 20 tasks of v2-v4; "h40" = those 20 + OOLONG_IDS_V5_NEW (option H, Step A, P')
 NO_SCORE = True  # True only for the pilots
+# Worker phases of one session, run in order against the same vLLM server; "out" is relative to OUT ("" = OUT itself);
+# "reserve_s" = session time kept free for the later phases when this phase starts (a later phase gets whatever is left).
+# H-131K (pre-registered 2026-10-27, confirmatory family "long input"): depth 0, arms P' and L, the 40 trec_coarse 131K
+# tasks not used in the long-input pilot, seeds 1-4, scored. Then the depth-1 pilot at 131K (EXCLUDED from every
+# analysis, no scores): depth 1, library prompt, all patches, the 10 long-input pilot tasks at 131K, seed 96.
+PHASES: list[dict] = [
+    {"out": "", "configs": "20000:1,20000:2,20000:3,20000:4", "depths": "0", "arms": "Pc,L", "task_set": "h131k",
+     "no_score": False, "reserve_s": 5400},
+    {"out": "pilot_d1_131k", "configs": "20000:96", "depths": "1", "arms": "P", "task_set": "pilot_d1_131k",
+     "no_score": True, "reserve_s": 0},
+]
 # Depth-1 prerequisites (2026-10-26; roadmap R5/R6/R8), runtime only, no library file edited:
 #  - every request sends "Connection: close", so no pooled keep-alive connection outlives the event
 #    loop of an llm_query_batched call (batching bug, LOG.md "Replay R1 results");
@@ -116,11 +129,15 @@ OOLONG_IDS_PILOT_LONG = {
     65536: [16000212, 16000206, 16000211, 16000215, 16000241, 16000249, 16000229, 16000209, 16000217, 16000204],
     131072: [17000215, 17000209, 17000214, 17000218, 17000244, 17000252, 17000232, 17000212, 17000220, 17000207],
 }
+# H-131K: the 40 trec_coarse 131,072-token tasks not used in the long-input pilot, sorted (tools/oolong_pick_h131k.json).
+OOLONG_IDS_H131K = [i for i in range(17000206, 17000256) if i not in OOLONG_IDS_PILOT_LONG[131072]]
 TASK_SETS = {"v2": OOLONG_IDS, "h40": OOLONG_IDS + OOLONG_IDS_V5_NEW, "pilot_d1": OOLONG_IDS_PILOT_D1,
              # lengths interleaved, so a budget cut leaves both lengths with about the same number of tasks
-             "pilot_long": [i for pair in zip(*OOLONG_IDS_PILOT_LONG.values()) for i in pair]}
+             "pilot_long": [i for pair in zip(*OOLONG_IDS_PILOT_LONG.values()) for i in pair],
+             "h131k": OOLONG_IDS_H131K, "pilot_d1_131k": OOLONG_IDS_PILOT_LONG[131072]}
 TASK_LENGTHS = {i: 16384 for i in OOLONG_IDS + OOLONG_IDS_V5_NEW + OOLONG_IDS_PILOT_D1}
 TASK_LENGTHS.update({i: n for n, ids in OOLONG_IDS_PILOT_LONG.items() for i in ids})
+TASK_LENGTHS.update({i: 131072 for i in OOLONG_IDS_H131K})
 
 OUT = Path(os.environ.get("RLM_OUT", "/kaggle/working"))
 TMP = Path(os.environ.get("RLM_TMP", "/kaggle/temp" if Path("/kaggle").exists() else "/tmp/rlm-tmp"))
@@ -679,6 +696,19 @@ def stop(proc) -> None:
         proc.kill()
 
 
+def worker_phases() -> list[dict]:
+    """PHASES, or one phase from the SWEEP_* settings when PHASES is empty (versions 1-9)."""
+    return PHASES or [{"out": "", "configs": SWEEP_CONFIGS, "depths": SWEEP_DEPTHS, "arms": SWEEP_ARMS,
+                       "task_set": TASK_SET, "no_score": NO_SCORE, "reserve_s": 0}]
+
+
+def worker_cmd(ph: dict, python: str, script: str, base_url: str, served: str, deadline: float) -> list[str]:
+    return [python, script, "--worker", "--base-url", base_url, "--model", served,
+            "--out", str(OUT / ph["out"]) if ph["out"] else str(OUT), "--deadline", str(deadline),
+            "--configs", ph["configs"], "--depths", ph["depths"], "--arms", ph["arms"],
+            "--task-set", ph["task_set"]] + (["--no-score"] if ph["no_score"] else [])
+
+
 def bootstrap() -> int:
     t_start = time.time()
     OUT.mkdir(parents=True, exist_ok=True)
@@ -746,15 +776,18 @@ def bootstrap() -> int:
         return 3
 
     try:
-        with tm.stage("worker"):
-            reserve = MEMCHECK_RESERVE_S if MEMCHECK_LENGTHS else 0
-            remaining = KAGGLE_BUDGET_S - (time.time() - t_start) - 300 - reserve  # 5 min to save outputs
-            cmd = [str(rlm_env / "bin/python"), str(script), "--worker",
-                   "--base-url", f"http://127.0.0.1:{PORT}/v1", "--model", served,
-                   "--out", str(OUT), "--deadline", str(time.time() + remaining),
-                   "--configs", SWEEP_CONFIGS, "--depths", SWEEP_DEPTHS, "--arms", SWEEP_ARMS,
-                   "--task-set", TASK_SET] + (["--no-score"] if NO_SCORE else [])
-            run(cmd, timeout=remaining + 120)
+        reserve = MEMCHECK_RESERVE_S if MEMCHECK_LENGTHS else 0
+        for ph in worker_phases():
+            # a failed phase is logged and the next phase still runs
+            with tm.stage("worker" + (f":{ph['out']}" if ph["out"] else "")) as row:
+                remaining = KAGGLE_BUDGET_S - (time.time() - t_start) - 300 - reserve - ph["reserve_s"]  # 5 min to save
+                row["deadline_in_s"] = round(remaining, 1)
+                try:
+                    run(worker_cmd(ph, str(rlm_env / "bin/python"), str(script), f"http://127.0.0.1:{PORT}/v1", served,
+                                   time.time() + remaining), timeout=remaining + 120)
+                except Exception as e:
+                    row["error"] = f"{type(e).__name__}: {e}"[:500]
+                    log(f"phase {ph['out'] or 'main'} failed: {row['error']}")
         if MEMCHECK_LENGTHS:
             with tm.stage("memcheck") as row:
                 stop(proc)

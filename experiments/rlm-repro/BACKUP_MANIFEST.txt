@@ -1,15 +1,15 @@
-# BACKUP_MANIFEST.txt — sha256 of every non-regenerable or authored file in experiments/rlm-repro/ (regenerated 2026-10-27T17:06:22+07:00; previous version: BACKUP_MANIFEST-2026-10-22.txt)
+# BACKUP_MANIFEST.txt — sha256 of every non-regenerable or authored file in experiments/rlm-repro/ (regenerated 2026-10-27T17:11:20+07:00; previous version: BACKUP_MANIFEST-2026-10-22.txt)
 # Format: sha256sum (two spaces, path relative to experiments/rlm-repro/). Verify: cd experiments/rlm-repro && sha256sum -c BACKUP_MANIFEST.txt
 # Covered: LOG.md, HANDOFF.md, compare.py, local-env-lock.txt, BACKUP_MANIFEST-2026-10-22.txt, kernel/, kernel_replay/, tools/, outputs/ (all Kaggle results, trajectories, logs, freezes, derived files).
 # Excluded (regenerable): .venv/, __pycache__/ folders, BACKUP_MANIFEST.txt itself; upstream clones live in ../../third_party/ (d04208a / 973f8d4).
 # Regenerate (from experiments/rlm-repro/): find . -type f -not -path './.venv/*' -not -path '*/__pycache__/*' -not -name BACKUP_MANIFEST.txt | sed 's|^\./||' | LC_ALL=C sort | xargs -d '\n' sha256sum  (then put these header lines back on top)
 7b1e0ae67ea07486b7289a2894b431b2bd0ed9aabd2a24448ed87b82e6f18a53  BACKUP_MANIFEST-2026-10-22.txt
-ec6d43b37d5ce068b6b65a93ae1d22459c26b75e35e61ccdcec93c41bb2701ea  HANDOFF.md
-5bdce50394132619ede57cd52c93c5ebda55fdb8ad5c36b6df08b74de0878fa8  LOG.md
+0c72e56c0078a383a1ceb96ae8745617453007cda0e38a2f20f32eb3556e86bc  HANDOFF.md
+ea2471075c81507169d47fd6b62aaf9265b59d9ae53783c4492f537cf33d6dbd  LOG.md
 f2ddec6e174c89641591dfeea2d8fc293c00ee0e7f148b82deb4a7834b9c5769  compare.py
 18e651eb770ebcff53ec84c768bfb67dc3f93eca7a6ed317408f03a6e3b151af  kernel/kernel-metadata.json
 1a06e1248dcc126f5977fe82ac7682a25908fb23aba595d76e241d2578b8e77f  kernel/rlm-lock.txt
-12ccbb56f9515dfbbfe75118f8dd9d55743f76e289913b3fdfff695c226a43eb  kernel/run_rlm.py
+caac362ea7d05c1d45cb059891d7727f3b989ac3239c6a700db40a5f9155d484  kernel/run_rlm.py
 66e116289ff944e137793f628fdbdbcd97963613cb1c7f7057c4e8feef02c5e6  kernel/vllm-lock.txt
 ba7beb02b812b1b6da2c3b43ef6ab232f6fc7c719a552a1460efcfa966d42b97  kernel_replay/kernel-metadata.json
 2152828c963fd72a0f8630619136f65913442c4527dee4394cbe0d8b9a18f3f3  kernel_replay/replay_spec.json
@@ -1063,11 +1063,13 @@ be92b4f4c47307e54217ea4395239f838ab9a58ca2d93816385d0f86d832ebfb  tools/build_re
 3b4918ded5fbb48a1eb82e8a63eb5896e475791ea362e0808fee218a8619b7e5  tools/build_replay_spec.py
 779b1eb931b55b2748e5fa515fef07735778dedabe8355bed64c2db097de001f  tools/check_batched_logging.py
 a3fe930f3e79a492c01d085bfc8542e8fa7bebd0b680e96690e9bc2bf363c960  tools/gap3_failure_modes.py
+89f986757634fbbbbb62c5de321907ceae1a41b0c287cf6825900f64848aef04  tools/h131k_analysis.py
 16f84fc4b06f64e90b9fc8fd5ff3898b906f1a2a35454be8dfc409fb4f90c4e4  tools/h_analysis.py
 f9ce112d100a9620f3cd5b570f91cd5b0c41b01cf262ee884f6b53162a73493b  tools/h_exploratory.py
 136e14eb915300617529f8e940d912a9ab4836f31396c387b05f3d66b02d2e40  tools/mock_openai.py
 c43d87319c75c912db88702ce4039074730ae2bfa3a26081e5d5fbf6947a67ba  tools/oolong_meta.py
 42bef03fa7610a8872a16a46c8472f4d9989920482cc52c0cd0a7c3d850c66a2  tools/oolong_pick.json
+8a8307d7255bf432adf27ff53b413d1edee8e3c7e3b013576b3dee0dae5b7db3  tools/oolong_pick_h131k.json
 a27d942c823fddde4e70a205c1036893bf187405b0acb9900bccb3efe4792670  tools/oolong_pick_pilot_d1.json
 cc50e85a55a85f1836d6883290925dca1511e130d1dd60ba311216c364f00be6  tools/oolong_pick_pilot_long.json
 2f74b9d6ba655be24248f066139b81eb76b8da57eb1f96046e7811a65583bacc  tools/oolong_pick_v2.json
@@ -1075,6 +1077,7 @@ cc50e85a55a85f1836d6883290925dca1511e130d1dd60ba311216c364f00be6  tools/oolong_p
 99298d3866a29c31df572f1c07a92aa36a6fc5b751cf77783031c4b4cc302a59  tools/oolong_val_meta.json
 d654673edd8308f5a3c0f6aaf1e0202e42a7bcbc211a3f09ac5627d567edb67b  tools/pclean_analysis.py
 b476b28b3c9041b911432578966fb340dbe293acf12b07601132c97afbec0fd5  tools/pclean_exploratory.py
+bdf6ed65f6366e359da1842a2a74abe07b7740df49f465b67c0749d7e408f59a  tools/pilot_d1_131k_report.py
 e5f544ff8ff8e5b04596fd1c45b418679fcd8fcb7f4bfd1a609b4dd53c7d0a67  tools/pilot_long_report.py
 cf4c8649ffb9e12939e3d1146a59c9d593842f615cb81784d84f07e144c6303c  tools/power_mde.py
 12373ab9888858a3b462a2e7e65711a74b410d3b04cb61d27953db74d140f4ef  tools/replay_batches.py
