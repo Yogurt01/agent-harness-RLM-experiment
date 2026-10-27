@@ -43,7 +43,7 @@ MODELS = [
 ]
 MAX_MODEL_LEN = 32768
 PORT = 8000
-KAGGLE_BUDGET_S = 25200  # must match --timeout used for the push (v2/v3: 7200; v4: 3 h; option H: 6 h; pilot: 1.5 h; Step A: 7 h)
+KAGGLE_BUDGET_S = 14400  # must match --timeout used for the push (v2/v3: 7200; v4: 3 h; option H: 6 h; pilot: 1.5 h; Step A: 7 h; P': 4 h)
 MEMCHECK_LENGTHS: list[int] = []  # after the worker: restart vLLM at these --max-model-len values (empty = skip; pilot: [65536, 131072])
 MEMCHECK_RESERVE_S = 1200  # session time kept free for the memory check
 REPL_TRUNCATION_CHARS = 20000  # library default, rlm/utils/parsing.py:26
@@ -57,10 +57,12 @@ REPL_TRUNCATION_CHARS = 20000  # library default, rlm/utils/parsing.py:26
 # TASK_SET "pilot_d1", NO_SCORE True, memory check at 65,536 / 131,072.
 # Step A (pre-registered 2026-10-27, docs/gap1-go-stop-rules.md): depth 1, library prompt (= arm L's system prompt and
 # metadata message), all patches, the 40 option-H tasks x seeds 1-4 = 160 runs, scored.
+# Step A (version 7) used SWEEP_DEPTHS "1", SWEEP_ARMS "P" (ignored at depth 1), the same configs and task set.
+# Arm P' ("Pc", pre-registered 2026-10-27): depth 0, arm P with the metadata message's sub-LLM sentence removed.
 SWEEP_CONFIGS = "20000:1,20000:2,20000:3,20000:4"
-SWEEP_DEPTHS = "1"
-SWEEP_ARMS = "P"  # arms apply to depth 0 only
-TASK_SET = "h40"  # "v2" = the 20 tasks of v2-v4; "h40" = those 20 + OOLONG_IDS_V5_NEW (option H, Step A)
+SWEEP_DEPTHS = "0"
+SWEEP_ARMS = "Pc"  # arms apply to depth 0 only: P, L, Pc (= P')
+TASK_SET = "h40"  # "v2" = the 20 tasks of v2-v4; "h40" = those 20 + OOLONG_IDS_V5_NEW (option H, Step A, P')
 NO_SCORE = False  # True only for the pilot
 # Depth-1 prerequisites (2026-10-26; roadmap R5/R6/R8), runtime only, no library file edited:
 #  - every request sends "Connection: close", so no pooled keep-alive connection outlives the event
@@ -980,6 +982,34 @@ def eventloop_stderr_filter(enabled: bool):
         LocalREPL.execute_code = orig
 
 
+METADATA_SUBCALL_SENTENCE = " Each sub-LLM call can handle roughly ~100k tokens at once."  # rlm/utils/prompts.py:235
+
+
+@contextmanager
+def metadata_without_subcall_sentence(enabled: bool):
+    """Arm P' (2026-10-27): remove exactly the sentence "Each sub-LLM call can handle roughly ~100k tokens at once."
+    from the library's metadata user message (built by build_rlm_system_prompt, bound in rlm.core.rlm at import).
+    Runtime patch only; aborts if the sentence is not found, so the patch cannot silently do nothing."""
+    import rlm.core.rlm as core
+
+    orig = core.build_rlm_system_prompt
+
+    def patched(*a, **k):
+        msgs = orig(*a, **k)
+        content = msgs[1]["content"]
+        if METADATA_SUBCALL_SENTENCE not in content:
+            raise RuntimeError("arm P': metadata sentence not found; the patch would be a no-op")
+        msgs[1] = {**msgs[1], "content": content.replace(METADATA_SUBCALL_SENTENCE, "", 1)}
+        return msgs
+
+    if enabled:
+        core.build_rlm_system_prompt = patched
+    try:
+        yield
+    finally:
+        core.build_rlm_system_prompt = orig
+
+
 @contextmanager
 def truncation_limit(limit: int):
     """Runtime override of the per-block REPL output cap seen by the root model (no library file edited).
@@ -1114,7 +1144,10 @@ def run_one(task: dict, depth: int, args, out: Path, limit: int = REPL_TRUNCATIO
     """One RLM run. At depth 0 the arm selects the system prompt (option H, LOG.md:529-543, 558-574):
     P = paper App. C (2) prompt adapted (DEPTH0_SYSTEM_PROMPT), orchestrator=False (as v1-v4);
     L = the library's own default prompt (RLM_SYSTEM_PROMPT + ORCHESTRATOR_ADDENDUM, orchestrator=True,
-        i.e. exactly the depth-1 prompt). In both arms all sub-LM calls are blocked by instrument_subcalls.
+        i.e. exactly the depth-1 prompt);
+    Pc = P' (2026-10-27): P with the sentence METADATA_SUBCALL_SENTENCE removed from the library's metadata user
+        message (metadata_without_subcall_sentence); system prompt identical to P.
+    In all depth-0 arms all sub-LM calls are blocked by instrument_subcalls.
     At depth 1 the arm is ignored (library default prompt, sub-calls served)."""
     from rlm import RLM
     from rlm.logger import RLMLogger
@@ -1143,7 +1176,7 @@ def run_one(task: dict, depth: int, args, out: Path, limit: int = REPL_TRUNCATIO
         sampling_args={**common_sampling, "max_tokens": args.root_max_tokens, **seed_args},
         sub_sampling_args={**common_sampling, "max_tokens": args.sub_max_tokens, **seed_args},
     )
-    if depth == 0 and arm == "P":
+    if depth == 0 and arm in ("P", "Pc"):  # Pc = P' (P without the metadata sub-LLM sentence; see below)
         kwargs.update(custom_system_prompt=DEPTH0_SYSTEM_PROMPT, orchestrator=False)
     elif depth == 0 and arm == "L":
         kwargs.update(orchestrator=True)  # library default prompt; no custom_system_prompt
@@ -1156,7 +1189,8 @@ def run_one(task: dict, depth: int, args, out: Path, limit: int = REPL_TRUNCATIO
            "trunc_limit": limit, "seed": seed, "depth1_patches": patched, "arm": arm if depth == 0 else "lib"}
     t0 = time.time()
     with instrument_subcalls(block=(depth == 0), split=patched) as calls, truncation_limit(limit) as seen, \
-            eventloop_stderr_filter(patched) as stderr_events, subcall_error_capture():
+            eventloop_stderr_filter(patched) as stderr_events, subcall_error_capture(), \
+            metadata_without_subcall_sentence(depth == 0 and arm == "Pc"):
         rlm = RLM(**kwargs)
         try:
             res = rlm.completion(task["prompt"], root_prompt=task["root_prompt"])

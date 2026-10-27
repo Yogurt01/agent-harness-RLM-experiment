@@ -10,6 +10,8 @@ Optional (environment variables; default behaviour unchanged):
   MOCK_FAIL_SUB=1      answer every sub-call request with HTTP 500 (tests the runner's error recording).
   MOCK_LOG=<path>      append one JSON line per request: kind (root/sub), seed, Connection header, and for root
                        calls the sha256 prefix and length of the system prompt.
+  MOCK_LOG_MSG1=1      with MOCK_LOG, also log the full second message of root calls (the metadata user message;
+                       may contain task text, so write the log to a scratch folder only).
 """
 
 import json
@@ -71,7 +73,9 @@ class H(BaseHTTPRequestHandler):
                 f.write(json.dumps({"kind": "root" if is_root else "sub", "seed": body.get("seed"),
                                     "connection": self.headers.get("Connection"),
                                     "system_sha": __import__("hashlib").sha256(sys_txt.encode()).hexdigest()[:16]
-                                    if is_root else None, "system_chars": len(sys_txt)}) + "\n")
+                                    if is_root else None, "system_chars": len(sys_txt),
+                                    **({"msg1": msgs[1]["content"]} if is_root and env.get("MOCK_LOG_MSG1") and len(msgs) > 1 else {})})
+                        + "\n")
         if not is_root and env.get("MOCK_FAIL_SUB"):
             data = json.dumps({"error": {"message": "mock failure for testing", "type": "server_error"}}).encode()
             self.send_response(500)
