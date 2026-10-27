@@ -25,7 +25,7 @@ Next steps: [docs/roadmap.md](docs/roadmap.md). Phase 1 (evidence for Gap 1): [d
 | `raw_papers/` | PDFs of the reviewed papers; [raw_papers/README.md](raw_papers/README.md) lists them | README only |
 | `kaggle-cli/` | `KAGGLE_GPU_GUIDE.md` (how Kaggle GPU runs are set up here) | guide only |
 | `rlm-repro/` | legacy folder with the old `.venv` (absolute paths) and caches; safe to delete by the project lead | no |
-| `rlm-repro-backup-2026-10-22.tar.gz`, `rlm-repro-backup-2026-10-27.tar.gz` | backup archives of all non-regenerable experiment files (343 entries; 679 entries incl. v5) | no |
+| `rlm-repro-backup-2026-10-22.tar.gz`, `…-2026-10-27.tar.gz`, `…-2026-10-27b.tar.gz` | backup archives of all non-regenerable experiment files (343 entries; 679 incl. v5; 879 incl. the pilot and Step A) | no |
 
 What is kept out of git and why: [docs/data-and-privacy.md](docs/data-and-privacy.md).
 

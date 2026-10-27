@@ -7,6 +7,7 @@ Optional (environment variables; default behaviour unchanged):
   MOCK_SCRIPT=batched  root script with two turns of llm_query_batched calls (batch sizes 20, 20, 45, 20,
                        then 20, 30), each turn printing attempted / errors / order check, then submit.
   MOCK_ECHO=1          sub-call reply = "sub-answer:" + the prompt (lets the script check result order).
+  MOCK_FAIL_SUB=1      answer every sub-call request with HTTP 500 (tests the runner's error recording).
   MOCK_LOG=<path>      append one JSON line per request: kind (root/sub), seed, Connection header, and for root
                        calls the sha256 prefix and length of the system prompt.
 """
@@ -71,6 +72,14 @@ class H(BaseHTTPRequestHandler):
                                     "connection": self.headers.get("Connection"),
                                     "system_sha": __import__("hashlib").sha256(sys_txt.encode()).hexdigest()[:16]
                                     if is_root else None, "system_chars": len(sys_txt)}) + "\n")
+        if not is_root and env.get("MOCK_FAIL_SUB"):
+            data = json.dumps({"error": {"message": "mock failure for testing", "type": "server_error"}}).encode()
+            self.send_response(500)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+            return
         if is_root:
             n_assistant = sum(m["role"] == "assistant" for m in msgs)
             if env.get("MOCK_SCRIPT") == "batched":

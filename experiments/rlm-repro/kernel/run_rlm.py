@@ -755,6 +755,92 @@ def _n_failed(results) -> int:
     return sum(isinstance(r, str) and r.startswith("Error:") for r in results)
 
 
+_SUBCALL_EXC: list[dict] = []  # exceptions seen on the sub-call path (socket to the handler, client calls, handler)
+
+
+def _error_summary(events: list[dict]) -> list[dict]:
+    """Aggregate error events to (where, exception type, first 200 characters of the text) with counts."""
+    from collections import Counter
+
+    c = Counter((e.get("where", ""), e.get("exc_type", ""), (e.get("text") or "")[:200]) for e in events)
+    return [{"where": w, "exc_type": x, "text": s, "count": n} for (w, x, s), n in sorted(c.items())]
+
+
+@contextmanager
+def subcall_error_capture():
+    """Since 2026-10-27: record the error of every failed sub-call (exception type and the first 200 characters of the
+    error text; never the prompt). Runtime wrappers that re-raise unchanged, so the library's behaviour is not altered:
+    rlm.core.comms_utils.socket_request (REPL -> handler socket), OpenAIClient.completion / .acompletion (handler ->
+    server), LMRequestHandler._handle_batched / _handle_single (whole-request failures inside the handler)."""
+    import rlm.core.comms_utils as cu
+    import rlm.core.lm_handler as lh
+    from rlm.clients.openai import OpenAIClient
+
+    def note(where, e):
+        with _SUBCALLS_LOCK:
+            _SUBCALL_EXC.append({"where": where, "exc_type": type(e).__name__, "text": str(e)[:200]})
+
+    orig = {"sock": cu.socket_request, "comp": OpenAIClient.completion, "acomp": OpenAIClient.acompletion,
+            "hb": lh.LMRequestHandler._handle_batched, "hs": lh.LMRequestHandler._handle_single}
+
+    def socket_request(*a, **k):
+        try:
+            return orig["sock"](*a, **k)
+        except Exception as e:
+            note("socket_request", e)
+            raise
+
+    def completion(self, *a, **k):
+        try:
+            return orig["comp"](self, *a, **k)
+        except Exception as e:
+            note("client.completion", e)
+            raise
+
+    async def acompletion(self, *a, **k):
+        try:
+            return await orig["acomp"](self, *a, **k)
+        except Exception as e:
+            note("client.acompletion", e)
+            raise
+
+    def handle_batched(self, *a, **k):
+        try:
+            return orig["hb"](self, *a, **k)
+        except Exception as e:
+            note("handler.batched", e)
+            raise
+
+    def handle_single(self, *a, **k):
+        try:
+            return orig["hs"](self, *a, **k)
+        except Exception as e:
+            note("handler.single", e)
+            raise
+
+    cu.socket_request = socket_request
+    OpenAIClient.completion, OpenAIClient.acompletion = completion, acompletion
+    lh.LMRequestHandler._handle_batched, lh.LMRequestHandler._handle_single = handle_batched, handle_single
+    _SUBCALL_EXC.clear()
+    try:
+        yield _SUBCALL_EXC
+    finally:
+        cu.socket_request = orig["sock"]
+        OpenAIClient.completion, OpenAIClient.acompletion = orig["comp"], orig["acomp"]
+        lh.LMRequestHandler._handle_batched, lh.LMRequestHandler._handle_single = orig["hb"], orig["hs"]
+
+
+def _record_errors(rec: dict, outputs: list, exc_before: int) -> None:
+    """Attach to a sub-call record: the exceptions noted during the call, and the returned "Error:" strings
+    (first 200 characters; these are library messages, not prompts)."""
+    with _SUBCALLS_LOCK:
+        new = list(_SUBCALL_EXC[exc_before:])
+    errs = [o for o in outputs if isinstance(o, str) and o.startswith("Error:")]
+    if errs or new:
+        rec["error_strings"] = _error_summary([{"where": "returned", "text": o} for o in errs])
+        rec["error_exceptions"] = _error_summary(new)
+
+
 @contextmanager
 def instrument_subcalls(block: bool, split: bool = False):
     """Runtime wrapper around LocalREPL's sub-LM entry points (no library file is edited).
@@ -777,9 +863,11 @@ def instrument_subcalls(block: bool, split: bool = False):
             _SUBCALLS.append(rec)
         if block:
             return msg
+        exc_before = len(_SUBCALL_EXC)
         out = orig_single(self, prompt, model)
         rec["failed"] = _n_failed([out])
         rec["completed"] = 1 - rec["failed"]
+        _record_errors(rec, [out], exc_before)
         return out
 
     def batched(self, prompts, model=None):
@@ -791,6 +879,7 @@ def instrument_subcalls(block: bool, split: bool = False):
             _SUBCALLS.append(rec)
         if block:
             return [msg] * len(prompts)
+        exc_before = len(_SUBCALL_EXC)
         if split and len(prompts) > SUBCALL_BATCH_MAX:
             chunks = [prompts[i:i + SUBCALL_BATCH_MAX] for i in range(0, len(prompts), SUBCALL_BATCH_MAX)]
             out = []
@@ -801,6 +890,7 @@ def instrument_subcalls(block: bool, split: bool = False):
             out = orig_batched(self, prompts, model)
         rec["failed"] = _n_failed(out)
         rec["completed"] = len(out) - rec["failed"]
+        _record_errors(rec, out, exc_before)
         return out
 
     LocalREPL._llm_query, LocalREPL._llm_query_batched = single, batched
@@ -1066,7 +1156,7 @@ def run_one(task: dict, depth: int, args, out: Path, limit: int = REPL_TRUNCATIO
            "trunc_limit": limit, "seed": seed, "depth1_patches": patched, "arm": arm if depth == 0 else "lib"}
     t0 = time.time()
     with instrument_subcalls(block=(depth == 0), split=patched) as calls, truncation_limit(limit) as seen, \
-            eventloop_stderr_filter(patched) as stderr_events:
+            eventloop_stderr_filter(patched) as stderr_events, subcall_error_capture():
         rlm = RLM(**kwargs)
         try:
             res = rlm.completion(task["prompt"], root_prompt=task["root_prompt"])
@@ -1094,6 +1184,10 @@ def run_one(task: dict, depth: int, args, out: Path, limit: int = REPL_TRUNCATIO
     row["subcalls_blocked"] = sum(c["n"] for c in row["subcall_records"] if c["blocked"])
     row["subcalls_completed"] = sum(c.get("completed", 0) for c in row["subcall_records"])
     row["subcalls_failed"] = sum(c.get("failed", 0) for c in row["subcall_records"])
+    errs = [dict(e) for c in row["subcall_records"] for e in c.get("error_strings", [])]
+    row["subcall_error_strings"] = _error_summary([{"where": "returned", "text": e["text"]} for e in errs for _ in range(e["count"])])
+    row["subcall_error_exceptions"] = _error_summary([dict(e) for c in row["subcall_records"]
+                                                      for e in c.get("error_exceptions", []) for _ in range(e["count"])])
     row.update(trajectory_stats(logger.get_trajectory(), limit))
     return row
 
