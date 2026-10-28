@@ -1,15 +1,15 @@
-# BACKUP_MANIFEST.txt — sha256 of every non-regenerable or authored file in experiments/rlm-repro/ (regenerated 2026-10-28T12:34:01+07:00; previous version: BACKUP_MANIFEST-2026-10-22.txt)
+# BACKUP_MANIFEST.txt — sha256 of every non-regenerable or authored file in experiments/rlm-repro/ (regenerated 2026-10-28T12:38:35+07:00; previous version: BACKUP_MANIFEST-2026-10-22.txt)
 # Format: sha256sum (two spaces, path relative to experiments/rlm-repro/). Verify: cd experiments/rlm-repro && sha256sum -c BACKUP_MANIFEST.txt
 # Covered: LOG.md, HANDOFF.md, compare.py, local-env-lock.txt, BACKUP_MANIFEST-2026-10-22.txt, kernel/, kernel_replay/, tools/, outputs/ (all Kaggle results, trajectories, logs, freezes, derived files).
 # Excluded (regenerable): .venv/, __pycache__/ folders, BACKUP_MANIFEST.txt itself; upstream clones live in ../../third_party/ (d04208a / 973f8d4).
 # Regenerate (from experiments/rlm-repro/): find . -type f -not -path './.venv/*' -not -path '*/__pycache__/*' -not -name BACKUP_MANIFEST.txt | sed 's|^\./||' | LC_ALL=C sort | xargs -d '\n' sha256sum  (then put these header lines back on top)
 7b1e0ae67ea07486b7289a2894b431b2bd0ed9aabd2a24448ed87b82e6f18a53  BACKUP_MANIFEST-2026-10-22.txt
-ae72d185425930b0f4447985c242f30ed4ee8d833c6b7fa64230efa03f21c062  HANDOFF.md
-3857fcc395c493183fc9e716f4373cbe7a0bf656a432e261855d0e0a97cb6031  LOG.md
+c4dab7c4e461ca401ce4fb4d08f11e5e13b9c04faa2928b2ec98f0291ed85e34  HANDOFF.md
+3b23be471a3d0bc007e8b1b4f31b1be693064d316d3c3b9f8204a3080df02aa3  LOG.md
 f2ddec6e174c89641591dfeea2d8fc293c00ee0e7f148b82deb4a7834b9c5769  compare.py
 18e651eb770ebcff53ec84c768bfb67dc3f93eca7a6ed317408f03a6e3b151af  kernel/kernel-metadata.json
 1a06e1248dcc126f5977fe82ac7682a25908fb23aba595d76e241d2578b8e77f  kernel/rlm-lock.txt
-caac362ea7d05c1d45cb059891d7727f3b989ac3239c6a700db40a5f9155d484  kernel/run_rlm.py
+efe35d197d12da7f33d439047ba9badfccf96cdcee5d2ca739b956ec406d533d  kernel/run_rlm.py
 66e116289ff944e137793f628fdbdbcd97963613cb1c7f7057c4e8feef02c5e6  kernel/vllm-lock.txt
 ba7beb02b812b1b6da2c3b43ef6ab232f6fc7c719a552a1460efcfa966d42b97  kernel_replay/kernel-metadata.json
 2152828c963fd72a0f8630619136f65913442c4527dee4394cbe0d8b9a18f3f3  kernel_replay/replay_spec.json
@@ -1375,6 +1375,7 @@ be92b4f4c47307e54217ea4395239f838ab9a58ca2d93816385d0f86d832ebfb  tools/build_re
 a3fe930f3e79a492c01d085bfc8542e8fa7bebd0b680e96690e9bc2bf363c960  tools/gap3_failure_modes.py
 89f986757634fbbbbb62c5de321907ceae1a41b0c287cf6825900f64848aef04  tools/h131k_analysis.py
 8922b9d164007d3c27ba8d5668806389e1f41a0e45e78c773252c315d02a25cc  tools/h131k_exploratory.py
+3775fd8f9bfbabc3f8556586f602e26e8621d8104116e8e4a73b8e1427bdb699  tools/h131k_fillin_runs.json
 16f84fc4b06f64e90b9fc8fd5ff3898b906f1a2a35454be8dfc409fb4f90c4e4  tools/h_analysis.py
 f9ce112d100a9620f3cd5b570f91cd5b0c41b01cf262ee884f6b53162a73493b  tools/h_exploratory.py
 136e14eb915300617529f8e940d912a9ab4836f31396c387b05f3d66b02d2e40  tools/mock_openai.py
@@ -1394,6 +1395,7 @@ cf4c8649ffb9e12939e3d1146a59c9d593842f615cb81784d84f07e144c6303c  tools/power_md
 12373ab9888858a3b462a2e7e65711a74b410d3b04cb61d27953db74d140f4ef  tools/replay_batches.py
 bef7a655ca344b7820722de932c9dbdd2727ff254bd728d3b01e68521c56d831  tools/replay_sweep.sh
 f4c2edc58d04d26e7dac0b02c47eb48bffc922d81f4ba2da4b589e5126a701cc  tools/scan_dataset_text.py
+3afe7dca32283c1902575175be7d7e79c0edeb8948d2c04e29bed64191fc93bf  tools/stepa131k_analysis.py
 8f9993b9696bb75b2d519326a267e0d8620a22d5171b5424f0269e57d5f0a487  tools/stepa_analysis.py
 1695a798570cc51cb2cf431f20ac960622dc50fd1c21ade3d71aa4022ad7d66f  tools/stepa_exploratory.py
 580ff6f4fe2359fb0893c54e5b107c335f5c85a2c0443c8bbb734372c6fab8ba  tools/test_r4_filter.py

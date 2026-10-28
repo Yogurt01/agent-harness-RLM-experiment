@@ -46,7 +46,7 @@ MODELS = [
 # prepared"); the memory check of version 6 showed that 65536 starts on T4 x2 (KV cache 112,720 tokens).
 MAX_MODEL_LEN = 65536
 PORT = 8000
-KAGGLE_BUDGET_S = 28800  # must match --timeout used for the push (v2/v3: 7200; v4: 3 h; option H: 6 h; pilot: 1.5 h; Step A: 7 h; P': 4 h; long-input pilot: 2.5 h; H-131K + depth-1 pilot: 8 h)
+KAGGLE_BUDGET_S = 26100  # must match --timeout used for the push (v2/v3: 7200; v4: 3 h; option H: 6 h; pilot: 1.5 h; Step A: 7 h; P': 4 h; long-input pilot: 2.5 h; H-131K + depth-1 pilot: 8 h; fill-in + Step A-131K: 7.25 h)
 MEMCHECK_LENGTHS: list[int] = []  # after the worker: restart vLLM at these --max-model-len values (empty = skip; pilot: [65536, 131072])
 MEMCHECK_RESERVE_S = 1200  # session time kept free for the memory check
 REPL_TRUNCATION_CHARS = 20000  # library default, rlm/utils/parsing.py:26
@@ -74,14 +74,51 @@ TASK_SET = "pilot_long"  # "v2" = the 20 tasks of v2-v4; "h40" = those 20 + OOLO
 NO_SCORE = True  # True only for the pilots
 # Worker phases of one session, run in order against the same vLLM server; "out" is relative to OUT ("" = OUT itself);
 # "reserve_s" = session time kept free for the later phases when this phase starts (a later phase gets whatever is left).
-# H-131K (pre-registered 2026-10-27, confirmatory family "long input"): depth 0, arms P' and L, the 40 trec_coarse 131K
-# tasks not used in the long-input pilot, seeds 1-4, scored. Then the depth-1 pilot at 131K (EXCLUDED from every
-# analysis, no scores): depth 1, library prompt, all patches, the 10 long-input pilot tasks at 131K, seed 96.
+# Version 10 ran H-131K (pre-registered 2026-10-27, family "long input"; depth 0, arms Pc,L, task set "h131k", seeds 1-4,
+# 5,400 s reserve) and then the depth-1 pilot at 131K (depth 1, task set "pilot_d1_131k", seed 96, no scores).
+# Version 11 (pre-registered 2026-10-28): phase 1 = the 33 H-131K runs that version 10 skipped (FILL_IN_RUNS_H131K, same
+# settings), output "h131k_fillin/"; phase 2 = Step A-131K: depth 1, library prompt, all patches, the 40 H-131K tasks,
+# seeds 1-4, scored. Reserves from measured times x 1.3 (LOG.md "Step A at 131K and fill-in runs pre-registered").
+FILL_IN_RUNS_H131K = [  # tools/h131k_fillin_runs.json
+    "oolong_17000250_d0_L20000_s4_L",
+    "oolong_17000251_d0_L20000_s1_Pc",
+    "oolong_17000251_d0_L20000_s1_L",
+    "oolong_17000251_d0_L20000_s2_Pc",
+    "oolong_17000251_d0_L20000_s2_L",
+    "oolong_17000251_d0_L20000_s3_Pc",
+    "oolong_17000251_d0_L20000_s3_L",
+    "oolong_17000251_d0_L20000_s4_Pc",
+    "oolong_17000251_d0_L20000_s4_L",
+    "oolong_17000253_d0_L20000_s1_Pc",
+    "oolong_17000253_d0_L20000_s1_L",
+    "oolong_17000253_d0_L20000_s2_Pc",
+    "oolong_17000253_d0_L20000_s2_L",
+    "oolong_17000253_d0_L20000_s3_Pc",
+    "oolong_17000253_d0_L20000_s3_L",
+    "oolong_17000253_d0_L20000_s4_Pc",
+    "oolong_17000253_d0_L20000_s4_L",
+    "oolong_17000254_d0_L20000_s1_Pc",
+    "oolong_17000254_d0_L20000_s1_L",
+    "oolong_17000254_d0_L20000_s2_Pc",
+    "oolong_17000254_d0_L20000_s2_L",
+    "oolong_17000254_d0_L20000_s3_Pc",
+    "oolong_17000254_d0_L20000_s3_L",
+    "oolong_17000254_d0_L20000_s4_Pc",
+    "oolong_17000254_d0_L20000_s4_L",
+    "oolong_17000255_d0_L20000_s1_Pc",
+    "oolong_17000255_d0_L20000_s1_L",
+    "oolong_17000255_d0_L20000_s2_Pc",
+    "oolong_17000255_d0_L20000_s2_L",
+    "oolong_17000255_d0_L20000_s3_Pc",
+    "oolong_17000255_d0_L20000_s3_L",
+    "oolong_17000255_d0_L20000_s4_Pc",
+    "oolong_17000255_d0_L20000_s4_L"
+]
 PHASES: list[dict] = [
-    {"out": "", "configs": "20000:1,20000:2,20000:3,20000:4", "depths": "0", "arms": "Pc,L", "task_set": "h131k",
-     "no_score": False, "reserve_s": 5400},
-    {"out": "pilot_d1_131k", "configs": "20000:96", "depths": "1", "arms": "P", "task_set": "pilot_d1_131k",
-     "no_score": True, "reserve_s": 0},
+    {"out": "h131k_fillin", "configs": "20000:1,20000:2,20000:3,20000:4", "depths": "0", "arms": "Pc,L",
+     "task_set": "h131k", "no_score": False, "only": FILL_IN_RUNS_H131K, "reserve_s": 20400},
+    {"out": "", "configs": "20000:1,20000:2,20000:3,20000:4", "depths": "1", "arms": "P", "task_set": "h131k",
+     "no_score": False, "reserve_s": 0},
 ]
 # Depth-1 prerequisites (2026-10-26; roadmap R5/R6/R8), runtime only, no library file edited:
 #  - every request sends "Connection: close", so no pooled keep-alive connection outlives the event
@@ -706,7 +743,8 @@ def worker_cmd(ph: dict, python: str, script: str, base_url: str, served: str, d
     return [python, script, "--worker", "--base-url", base_url, "--model", served,
             "--out", str(OUT / ph["out"]) if ph["out"] else str(OUT), "--deadline", str(deadline),
             "--configs", ph["configs"], "--depths", ph["depths"], "--arms", ph["arms"],
-            "--task-set", ph["task_set"]] + (["--no-score"] if ph["no_score"] else [])
+            "--task-set", ph["task_set"]] + (["--no-score"] if ph["no_score"] else []) + \
+        (["--only-run-ids", ",".join(ph["only"])] if ph.get("only") else [])
 
 
 def bootstrap() -> int:
@@ -1405,6 +1443,8 @@ def worker(args) -> int:
                                             for a in (args.arms if d == 0 else ["lib"])):
         tag = (f"_L{limit}_s{seed}" if args.configs else "") + (f"_{arm}" if arm_tag and depth == 0 else "")
         run_id = f"{task['task_id']}_d{depth}{tag}"
+        if args.only_run_ids and run_id not in args.only_run_ids:
+            continue
         if run_id in done:
             log(f"resume: skip {run_id} (already in the output)", wlog)
             continue
@@ -1439,6 +1479,7 @@ def main() -> int:
     p.add_argument("--task-range", default="", help='slice of the task set, e.g. "0:20" (session split)')
     p.add_argument("--arms", default="P", help='depth-0 prompt arms, e.g. "P,L" (option H)')
     p.add_argument("--no-score", action="store_true", help="do not compute task scores (depth-1 pilot)")
+    p.add_argument("--only-run-ids", default="", help="comma-separated run ids; all other runs are skipped (fill-in runs)")
     p.add_argument("--resume-glob", default="/kaggle/input/*/results.jsonl",
                    help="results.jsonl of earlier sessions; their finished runs are skipped")
     p.add_argument("--oolong-parquet", default=None, help="local shard path(s), comma-separated (dry runs)")
@@ -1454,6 +1495,7 @@ def main() -> int:
     args.tasks = args.tasks.split(",")
     args.depths = [int(d) for d in args.depths.split(",")]
     args.arms = [a for a in args.arms.split(",") if a]
+    args.only_run_ids = set(x for x in args.only_run_ids.split(",") if x)
     return worker(args) if args.worker else bootstrap()
 
 
