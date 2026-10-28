@@ -46,7 +46,7 @@ MODELS = [
 # prepared"); the memory check of version 6 showed that 65536 starts on T4 x2 (KV cache 112,720 tokens).
 MAX_MODEL_LEN = 65536
 PORT = 8000
-KAGGLE_BUDGET_S = 26100  # must match --timeout used for the push (v2/v3: 7200; v4: 3 h; option H: 6 h; pilot: 1.5 h; Step A: 7 h; P': 4 h; long-input pilot: 2.5 h; H-131K + depth-1 pilot: 8 h; fill-in + Step A-131K: 7.25 h)
+KAGGLE_BUDGET_S = 41400  # must match --timeout used for the push (v2/v3: 7200; v4: 3 h; option H: 6 h; pilot: 1.5 h; Step A: 7 h; P': 4 h; long-input pilot: 2.5 h; H-131K + depth-1 pilot: 8 h; fill-in + Step A-131K: 7.25 h; Step A-131K re-run: 11.5 h, below Kaggle's 12 h limit)
 MEMCHECK_LENGTHS: list[int] = []  # after the worker: restart vLLM at these --max-model-len values (empty = skip; pilot: [65536, 131072])
 MEMCHECK_RESERVE_S = 1200  # session time kept free for the memory check
 REPL_TRUNCATION_CHARS = 20000  # library default, rlm/utils/parsing.py:26
@@ -114,11 +114,102 @@ FILL_IN_RUNS_H131K = [  # tools/h131k_fillin_runs.json
     "oolong_17000255_d0_L20000_s4_Pc",
     "oolong_17000255_d0_L20000_s4_L"
 ]
+# Version 11 used PHASES = [
+#     {"out": "h131k_fillin", "configs": "20000:1,20000:2,20000:3,20000:4", "depths": "0", "arms": "Pc,L",
+#      "task_set": "h131k", "no_score": False, "only": FILL_IN_RUNS_H131K, "reserve_s": 20400},
+#     {"out": "", "configs": "20000:1,20000:2,20000:3,20000:4", "depths": "1", "arms": "P", "task_set": "h131k",
+#      "no_score": False, "reserve_s": 0}]
+# Step A-131K re-run (pre-registered 2026-10-28, the single re-run of the data rule): exactly the 82 depth-1 runs that
+# version 11 did not execute, with version 11's phase-2 settings. Only the start guard differs: no run starts within
+# "start_guard_s" of the deadline, the worst observed run (3,879 s in version 11; the 900 s task timeout is checked only
+# between iterations, LOG.md:150) plus a margin, rounded up (versions 1-11: task timeout + 120 s = 1,020 s).
+RERUN_RUNS_STEPA131K = [  # tools/stepa131k_rerun_runs.json
+    "oolong_17000233_d1_L20000_s3",
+    "oolong_17000233_d1_L20000_s4",
+    "oolong_17000234_d1_L20000_s1",
+    "oolong_17000234_d1_L20000_s2",
+    "oolong_17000234_d1_L20000_s3",
+    "oolong_17000234_d1_L20000_s4",
+    "oolong_17000235_d1_L20000_s1",
+    "oolong_17000235_d1_L20000_s2",
+    "oolong_17000235_d1_L20000_s3",
+    "oolong_17000235_d1_L20000_s4",
+    "oolong_17000236_d1_L20000_s1",
+    "oolong_17000236_d1_L20000_s2",
+    "oolong_17000236_d1_L20000_s3",
+    "oolong_17000236_d1_L20000_s4",
+    "oolong_17000237_d1_L20000_s1",
+    "oolong_17000237_d1_L20000_s2",
+    "oolong_17000237_d1_L20000_s3",
+    "oolong_17000237_d1_L20000_s4",
+    "oolong_17000238_d1_L20000_s1",
+    "oolong_17000238_d1_L20000_s2",
+    "oolong_17000238_d1_L20000_s3",
+    "oolong_17000238_d1_L20000_s4",
+    "oolong_17000239_d1_L20000_s1",
+    "oolong_17000239_d1_L20000_s2",
+    "oolong_17000239_d1_L20000_s3",
+    "oolong_17000239_d1_L20000_s4",
+    "oolong_17000240_d1_L20000_s1",
+    "oolong_17000240_d1_L20000_s2",
+    "oolong_17000240_d1_L20000_s3",
+    "oolong_17000240_d1_L20000_s4",
+    "oolong_17000241_d1_L20000_s1",
+    "oolong_17000241_d1_L20000_s2",
+    "oolong_17000241_d1_L20000_s3",
+    "oolong_17000241_d1_L20000_s4",
+    "oolong_17000242_d1_L20000_s1",
+    "oolong_17000242_d1_L20000_s2",
+    "oolong_17000242_d1_L20000_s3",
+    "oolong_17000242_d1_L20000_s4",
+    "oolong_17000243_d1_L20000_s1",
+    "oolong_17000243_d1_L20000_s2",
+    "oolong_17000243_d1_L20000_s3",
+    "oolong_17000243_d1_L20000_s4",
+    "oolong_17000245_d1_L20000_s1",
+    "oolong_17000245_d1_L20000_s2",
+    "oolong_17000245_d1_L20000_s3",
+    "oolong_17000245_d1_L20000_s4",
+    "oolong_17000246_d1_L20000_s1",
+    "oolong_17000246_d1_L20000_s2",
+    "oolong_17000246_d1_L20000_s3",
+    "oolong_17000246_d1_L20000_s4",
+    "oolong_17000247_d1_L20000_s1",
+    "oolong_17000247_d1_L20000_s2",
+    "oolong_17000247_d1_L20000_s3",
+    "oolong_17000247_d1_L20000_s4",
+    "oolong_17000248_d1_L20000_s1",
+    "oolong_17000248_d1_L20000_s2",
+    "oolong_17000248_d1_L20000_s3",
+    "oolong_17000248_d1_L20000_s4",
+    "oolong_17000249_d1_L20000_s1",
+    "oolong_17000249_d1_L20000_s2",
+    "oolong_17000249_d1_L20000_s3",
+    "oolong_17000249_d1_L20000_s4",
+    "oolong_17000250_d1_L20000_s1",
+    "oolong_17000250_d1_L20000_s2",
+    "oolong_17000250_d1_L20000_s3",
+    "oolong_17000250_d1_L20000_s4",
+    "oolong_17000251_d1_L20000_s1",
+    "oolong_17000251_d1_L20000_s2",
+    "oolong_17000251_d1_L20000_s3",
+    "oolong_17000251_d1_L20000_s4",
+    "oolong_17000253_d1_L20000_s1",
+    "oolong_17000253_d1_L20000_s2",
+    "oolong_17000253_d1_L20000_s3",
+    "oolong_17000253_d1_L20000_s4",
+    "oolong_17000254_d1_L20000_s1",
+    "oolong_17000254_d1_L20000_s2",
+    "oolong_17000254_d1_L20000_s3",
+    "oolong_17000254_d1_L20000_s4",
+    "oolong_17000255_d1_L20000_s1",
+    "oolong_17000255_d1_L20000_s2",
+    "oolong_17000255_d1_L20000_s3",
+    "oolong_17000255_d1_L20000_s4"
+]
 PHASES: list[dict] = [
-    {"out": "h131k_fillin", "configs": "20000:1,20000:2,20000:3,20000:4", "depths": "0", "arms": "Pc,L",
-     "task_set": "h131k", "no_score": False, "only": FILL_IN_RUNS_H131K, "reserve_s": 20400},
     {"out": "", "configs": "20000:1,20000:2,20000:3,20000:4", "depths": "1", "arms": "P", "task_set": "h131k",
-     "no_score": False, "reserve_s": 0},
+     "no_score": False, "only": RERUN_RUNS_STEPA131K, "start_guard_s": 4500, "reserve_s": 0},
 ]
 # Depth-1 prerequisites (2026-10-26; roadmap R5/R6/R8), runtime only, no library file edited:
 #  - every request sends "Connection: close", so no pooled keep-alive connection outlives the event
@@ -744,7 +835,8 @@ def worker_cmd(ph: dict, python: str, script: str, base_url: str, served: str, d
             "--out", str(OUT / ph["out"]) if ph["out"] else str(OUT), "--deadline", str(deadline),
             "--configs", ph["configs"], "--depths", ph["depths"], "--arms", ph["arms"],
             "--task-set", ph["task_set"]] + (["--no-score"] if ph["no_score"] else []) + \
-        (["--only-run-ids", ",".join(ph["only"])] if ph.get("only") else [])
+        (["--only-run-ids", ",".join(ph["only"])] if ph.get("only") else []) + \
+        (["--start-guard-s", str(ph["start_guard_s"])] if ph.get("start_guard_s") else [])
 
 
 def bootstrap() -> int:
@@ -1448,7 +1540,7 @@ def worker(args) -> int:
         if run_id in done:
             log(f"resume: skip {run_id} (already in the output)", wlog)
             continue
-        if args.deadline and time.time() + args.task_timeout + 120 > args.deadline:
+        if args.deadline and time.time() + (args.start_guard_s or args.task_timeout + 120) > args.deadline:
             row = {"run_id": run_id, "task_id": task["task_id"], "depth": depth, "trunc_limit": limit,
                    "seed": seed, "arm": arm if depth == 0 else "lib", "status": "skipped_budget"}
         else:
@@ -1480,6 +1572,8 @@ def main() -> int:
     p.add_argument("--arms", default="P", help='depth-0 prompt arms, e.g. "P,L" (option H)')
     p.add_argument("--no-score", action="store_true", help="do not compute task scores (depth-1 pilot)")
     p.add_argument("--only-run-ids", default="", help="comma-separated run ids; all other runs are skipped (fill-in runs)")
+    p.add_argument("--start-guard-s", type=float, default=0.0,
+                   help="no run starts within this many seconds of the deadline (0 = task timeout + 120 s, versions 1-11)")
     p.add_argument("--resume-glob", default="/kaggle/input/*/results.jsonl",
                    help="results.jsonl of earlier sessions; their finished runs are skipped")
     p.add_argument("--oolong-parquet", default=None, help="local shard path(s), comma-separated (dry runs)")

@@ -50,7 +50,7 @@ From `experiments/rlm-repro/tools/pilot_d1_131k_report.py` (unchanged; reads no 
 - Process numbers cover the first 20 tasks only; the remaining 20 may differ in time and sub-call use [Unv].
 
 ## Next step
-The single pre-registered re-run of the 82 missing runs (t20 seeds 3–4; t21–t40 seeds 1–4) in the next session, before any Step A-131K analysis. It does not fit this week's remaining quota (4.39 of 30 GPU-h); the push needs the project lead's approval after the quota reset of 2026-10-31.
+The single pre-registered re-run of the 82 missing runs (t20 seeds 3–4; t21–t40 seeds 1–4) in the next session, before any Step A-131K analysis. It does not fit this week's remaining quota (4.39 of 30 GPU-h); the push needs the project lead's approval after the quota reset of 2026-10-31. Prepared on 2026-10-28: ids in `experiments/rlm-repro/tools/stepa131k_rerun_runs.json`, settings identical to version 11 except an 11.5 h cap and a 4,500 s start guard; expected about 7.0 GPU-h, pessimistic (every run at the 90th percentile) the full 11.5 GPU-h with about 20 runs still missing ([docs/gap1-go-stop-rules.md](../docs/gap1-go-stop-rules.md), "Step A-131K re-run session"; LOG.md, "Step A-131K re-run session prepared").
 
 ## Pointers
 - LOG.md: "Step A at 131K and fill-in runs pre-registered", "Fill-in runs and Step A-131K = Kaggle version 11", "Partial Step A-131K and H-131K sensitivity recorded".
