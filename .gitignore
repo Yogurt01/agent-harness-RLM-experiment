@@ -13,6 +13,7 @@ __pycache__/
 
 # Backup archives stay outside git
 *.tar.gz
+*.bundle
 
 # Datasets (re-download from Hugging Face)
 *.parquet

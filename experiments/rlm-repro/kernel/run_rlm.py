@@ -207,9 +207,20 @@ RERUN_RUNS_STEPA131K = [  # tools/stepa131k_rerun_runs.json
     "oolong_17000255_d1_L20000_s3",
     "oolong_17000255_d1_L20000_s4"
 ]
+# Step A-131K re-run, session 2 (amendment of 2026-10-28, docs/gap1-go-stop-rules.md; at most two re-run sessions):
+# only if session 1 leaves runs unexecuted. `tools/stepa131k_rerun2_prepare.py --write` reads session 1's
+# results.jsonl (run_id and status only), fills RERUN2_RUNS_STEPA131K with the ids of RERUN_RUNS_STEPA131K not
+# executed there (list order kept) and sets RERUN_SESSION = 2; nothing else changes. The ids are embedded because
+# session 1's output is not mounted (kernel_sources stays empty; self-attachment not verified, LOG.md:837).
+RERUN_SESSION = 1
+RERUN2_RUNS_STEPA131K: list[str] = []
+assert RERUN_SESSION in (1, 2)
+assert RERUN_SESSION == 1 or (RERUN2_RUNS_STEPA131K and RERUN2_RUNS_STEPA131K == [
+    x for x in RERUN_RUNS_STEPA131K if x in set(RERUN2_RUNS_STEPA131K)]), "session 2 needs a prepared id list"
 PHASES: list[dict] = [
     {"out": "", "configs": "20000:1,20000:2,20000:3,20000:4", "depths": "1", "arms": "P", "task_set": "h131k",
-     "no_score": False, "only": RERUN_RUNS_STEPA131K, "start_guard_s": 4500, "reserve_s": 0},
+     "no_score": False, "only": RERUN_RUNS_STEPA131K if RERUN_SESSION == 1 else RERUN2_RUNS_STEPA131K,
+     "start_guard_s": 4500, "reserve_s": 0},
 ]
 # Depth-1 prerequisites (2026-10-26; roadmap R5/R6/R8), runtime only, no library file edited:
 #  - every request sends "Connection: close", so no pooled keep-alive connection outlives the event
@@ -845,7 +856,8 @@ def bootstrap() -> int:
     TMP.mkdir(parents=True, exist_ok=True)
     tm = Timings(OUT / "timings.json")
     env: dict = {"rlm_commit": RLM_COMMIT, "python": sys.version, "started": datetime.now().isoformat(),
-                 "max_model_len": MAX_MODEL_LEN}
+                 "max_model_len": MAX_MODEL_LEN, "rerun_session": RERUN_SESSION,
+                 "phase_runs": [len(ph.get("only") or []) for ph in worker_phases()]}
 
     with tm.stage("env"):
         smi = subprocess.run(["nvidia-smi"], capture_output=True, text=True)
