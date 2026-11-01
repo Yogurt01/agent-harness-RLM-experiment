@@ -1,0 +1,45 @@
+# Phase 1 summary (draft, 2026-11-01)
+
+Aggregates only: no dataset text, gold answers, model responses or prompts. Numbers are copied from the result files linked below. Labels: [Src], [Syn], [Hyp], [OQ], [Unv].
+
+**Reliability statements (from CLAUDE.md):** the depth-1 results of v2 and v3 are **unreliable** (batching bug; v2 also a 300 s timeout) and are not used here. v1 has only 5 tasks; v4 is depth 0 only, and its 2,000- and 5,000-character limits were "untested". The Table 1 cell GPT-5, OOLONG, depth 1 (56.5 in v1/v2, 56.0 in v3) is unexplained. Gap 1 is a hypothesis. Novelty is not claimed; the citation search of 2026-10-26 found no pre-emption in the sources searched, one PARTIAL entry (SRLM) and two unresolved entries ([docs/reading-list.md](../docs/reading-list.md)).
+
+## Question
+Recursive language models (RLMs) let a "root" model read a long input through a Python REPL and, at depth 1, call a sub-model on pieces of it. The papers report that depth 1 scores higher than depth 0 on long-input tasks such as OOLONG. Gap 1 ([docs/research-gap.md](../docs/research-gap.md) §4) asks whether part of that gain comes from how much the depth-0 root is allowed to read and how it is prompted (its "read budget"), rather than from recursion itself. Phase 1 asked two narrower questions with a small open model: does the depth-0 prompt change accuracy, and does depth 1 help once the prompts are matched?
+
+## Design
+- **Setting [Src]:** Qwen3-4B-Instruct-2507 on Kaggle T4 ×2, the unmodified `rlm` library (changes as runtime patches only), OOLONG-synth trec_coarse validation tasks, 40 tasks × 4 seeds per comparison, a 20,000-character output cut and a 12-turn cap. Two input lengths: 16,384 tokens and 131,072 tokens (different tasks).
+- **Arms [Src]:** at depth 0, **P** (the papers' prompt as adapted here), **P'** (P without one sentence about sub-call capacity) and **L** (the library's own prompt, with sub-calls blocked); at depth 1, the library prompt with sub-calls served (**d1**). d1 and L share the prompt, so d1 − L isolates depth.
+- **Pre-registration [Src]:** each test, its analysis script and its data rules were committed before the run ([docs/gap1-go-stop-rules.md](../docs/gap1-go-stop-rules.md)). Outcome: fully correct answers, averaged over seeds per task; exact two-sided paired sign-flip test. Multiplicity: Holm within two families (16K: three tests; "long input" at 131K: two tests). G3 requires that the model actually use sub-calls (≥ 5 of 40 tasks with a completed sub-call in ≥ 2 of 4 seeds) before a depth-1 result is read as a recursion effect.
+
+## Results
+Points of fully correct answers, seed-averaged. [Src] [README.md](README.md), "Phase 1 table"
+| | 16K | 131K |
+|---|---|---|
+| Base rates: paper-style depth 0 / L / d1 | P 25.0 / 41.9 / 38.1 | P' 18.8 / 28.8 / 34.4 |
+| **Prompt effect** (L − paper-style) | **+16.9**, p = 0.0003: **detected** | **+10.0**, p = 0.105 (35 tasks): **not detected** |
+| **Depth, prompts matched** (d1 − L) | **−3.8**, p = 0.373: **not detected** | **+5.6**, p = 0.222: **not detected** |
+| Paper-style depth gain (d1 − paper-style; exploratory) | +13.1, p = 0.010 | +15.6, p = 0.022 |
+| Sub-calls used (G3) | yes (31 tasks) | yes (37 tasks) |
+
+At 16K, the third test of that family showed that removing the sub-call-capacity sentence from P does not explain the prompt effect (P' − P +1.9, p = 0.788, not detected). [Src] [pclean.md](pclean.md)
+
+## What is confirmed and what is not
+- **Confirmed [Src]:** at 16K, for this model, the depth-0 prompt matters: L beats P by about 17 points ([v5-option-h.md](v5-option-h.md)).
+- **Not detected [Src]:** a depth-1 effect with matched prompts, at either length ([stepA-depth1.md](stepA-depth1.md), [stepA131k.md](stepA131k.md)); and the prompt effect at 131K ([h131k.md](h131k.md)). "Not detected" means no effect of about the minimum detectable size (about 13 points, if depth-1 noise equals 16K depth-0 noise) was found. It does not mean "no effect": the 131K estimates (+10.0 and +5.6) are positive and could be real but smaller than the test can see.
+- **Reading [Syn]:** at both lengths, most of the apparent depth-1 gain over the paper-style prompt (+13.1, +15.6) is the prompt difference. This fits the prompt part of Gap 1 at 16K. It does not show that recursion never helps, and it says nothing about larger models.
+- **Not tested [Src]:** Gap 1's read-budget part. Truncation and the turn cap were not varied at depth 1, although the cuts do bind at 131K (G4 testable).
+
+## Limits
+- One small model, one read budget, two input lengths; the papers used GPT-5 and Qwen3-Coder-480B. [Src]
+- Each length uses 40 questions over only **2 context windows**, so tasks are not fully independent and p-values may be too small [Hyp]; results differ by window.
+- Low base rates (19–42 points) and many tied tasks (26 of 40 for d1 − L at 131K) weaken the tests. [Src]/[Syn]
+- At 131K the server accepts 65,536 tokens per sub-call, while the library tells the model a sub-call handles about 100k tokens; 7 sub-calls overflowed. [Src]
+- The minimum detectable effect rests on 16K depth-0 noise; depth-1 noise and the noise at 131K are unknown. [Unv]
+
+## Open questions
+1. Which feature of the L prompt carries the 16K prompt effect (planned variants H1/H2, not run)? [OQ]
+2. Does the depth-1 effect change when the read budget changes (the core of Gap 1), now that the cuts bind at 131K? [OQ]
+3. Is the 131K prompt effect real but smaller than the test can detect, and how much do the 2 context windows drive it? [OQ]
+4. Should the sub-call window or the library's ~100k-token sentence be aligned before further depth-1 work? [OQ]
+5. Whether to continue Gap 1 (cost 36.50 GPU-h for the project so far, 31.61 for Gap 1) or move to Phase 2 is the project lead's and the mentor's decision. [OQ]

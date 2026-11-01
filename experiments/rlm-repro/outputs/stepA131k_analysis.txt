@@ -1,0 +1,363 @@
+{
+ "tasks_preregistered": 40,
+ "tasks_complete": 40,
+ "tasks_incomplete": [],
+ "runs_missing": {
+  "d1": 0,
+  "d0_L": 0,
+  "d0_Pclean": 0
+ },
+ "after_rerun": true,
+ "duplicate_runs_ignored": {
+  "d0_L": 0,
+  "d0_Pclean": 0,
+  "d1": 0
+ },
+ "fully_correct_points_seed_averaged": {
+  "d0(P')": 18.8,
+  "d0(L)": 28.8,
+  "d1": 34.4
+ },
+ "d1_fully_correct_per_seed": {
+  "1": 18,
+  "2": 13,
+  "3": 13,
+  "4": 11
+ },
+ "confirmatory_StepA131K_d1_minus_L": {
+  "effect_fc_points": 5.6,
+  "tasks_up": 9,
+  "tasks_down": 5,
+  "tasks_tied": 26,
+  "p_exact": 0.222168,
+  "effect_mean_score_points": 5.7,
+  "p_mean_score_monte_carlo": 0.144739,
+  "tasks_up_ids": [
+   "t01",
+   "t04",
+   "t06",
+   "t09",
+   "t19",
+   "t24",
+   "t31",
+   "t35",
+   "t36"
+  ],
+  "tasks_down_ids": [
+   "t07",
+   "t08",
+   "t21",
+   "t22",
+   "t23"
+  ]
+ },
+ "holm_family_long_input": {
+  "H131K": {
+   "p": 0.104832,
+   "rank": 1,
+   "alpha": 0.025,
+   "rejected": false
+  },
+  "StepA131K": {
+   "p": 0.222168,
+   "rank": 2,
+   "alpha": 0.05,
+   "rejected": false
+  }
+ },
+ "G3": {
+  "tasks_with_completed_subcall_in_>=2_of_4_seeds": 37,
+  "threshold": 5,
+  "passed": true
+ },
+ "pre_registered_reading": {
+  "detected": false,
+  "reading": "not detected (no effect >= the MDE detected), read as recursion effect"
+ },
+ "mde_note": "MDE caveat: depth-1 noise is unknown (no reliable earlier depth-1 data); if it equals depth-0 noise, the model-based MDE at 40 tasks x 4 seeds is ~13 points (results/power-mde-16k.md). A non-significant result means \"no effect >= the MDE detected\", not \"no effect\".",
+ "exploratory": {
+  "delta_Pclean = d1 - d0(P')": {
+   "effect_fc_points": 15.6,
+   "tasks_up": 19,
+   "tasks_down": 6,
+   "tasks_tied": 15,
+   "p_exact": 0.021518,
+   "effect_mean_score_points": 15.7,
+   "tasks": 40
+  },
+  "process_d0_Pclean": {
+   "runs": 160,
+   "status_not_ok": 0,
+   "mean_turns": 4.0,
+   "timeouts": 0,
+   "ran_out_of_turns": 12,
+   "mean_chars_printed_per_turn": 1218.6,
+   "mean_secs_per_run": 63.5,
+   "max_secs_per_run": 958.5,
+   "subcalls_attempted": 0,
+   "subcalls_completed": 0,
+   "subcalls_failed": 0,
+   "subcalls_blocked": 0,
+   "runs_with_completed_subcall": 0,
+   "eventloop_tracebacks_removed": 0,
+   "eventloop_tracebacks_kept": 0
+  },
+  "process_d0_L": {
+   "runs": 160,
+   "status_not_ok": 0,
+   "mean_turns": 5.85,
+   "timeouts": 0,
+   "ran_out_of_turns": 6,
+   "mean_chars_printed_per_turn": 2423.4,
+   "mean_secs_per_run": 82.0,
+   "max_secs_per_run": 370.9,
+   "subcalls_attempted": 58211,
+   "subcalls_completed": 0,
+   "subcalls_failed": 0,
+   "subcalls_blocked": 58211,
+   "runs_with_completed_subcall": 0,
+   "eventloop_tracebacks_removed": 0,
+   "eventloop_tracebacks_kept": 0
+  },
+  "process_d1": {
+   "runs": 160,
+   "status_not_ok": 11,
+   "mean_turns": 6.02,
+   "timeouts": 11,
+   "ran_out_of_turns": 8,
+   "mean_chars_printed_per_turn": 1327.7,
+   "mean_secs_per_run": 279.6,
+   "max_secs_per_run": 5016.8,
+   "subcalls_attempted": 74371,
+   "subcalls_completed": 74044,
+   "subcalls_failed": 327,
+   "subcalls_blocked": 0,
+   "runs_with_completed_subcall": 116,
+   "eventloop_tracebacks_removed": 0,
+   "eventloop_tracebacks_kept": 0
+  },
+  "subcalls_d1": {
+   "attempted": 74371,
+   "completed": 74044,
+   "failed": 327,
+   "runs_with_completed": 116,
+   "runs_with_failed": 8,
+   "attempted_per_run": {
+    "median": 8,
+    "max": 9567
+   },
+   "tasks_never_subcalling": 1,
+   "context_overflow_runs": 0,
+   "error_records": [
+    {
+     "where": "client.acompletion",
+     "exc_type": "ValueError",
+     "text": "Invalid prompt type: <class 'list'>",
+     "count": 320
+    },
+    {
+     "where": "client.completion",
+     "exc_type": "BadRequestError",
+     "text": "Error code: 400 - {'object': 'error', 'message': \"This model's maximum context length is 65536 tokens. However, you requested 113231 tokens (112207 in the messages, 1024 in the completion). Please red",
+     "count": 1
+    },
+    {
+     "where": "client.completion",
+     "exc_type": "BadRequestError",
+     "text": "Error code: 400 - {'object': 'error', 'message': \"This model's maximum context length is 65536 tokens. However, you requested 113257 tokens (112233 in the messages, 1024 in the completion). Please red",
+     "count": 1
+    },
+    {
+     "where": "client.completion",
+     "exc_type": "BadRequestError",
+     "text": "Error code: 400 - {'object': 'error', 'message': \"This model's maximum context length is 65536 tokens. However, you requested 113403 tokens (112379 in the messages, 1024 in the completion). Please red",
+     "count": 1
+    },
+    {
+     "where": "client.completion",
+     "exc_type": "BadRequestError",
+     "text": "Error code: 400 - {'object': 'error', 'message': \"This model's maximum context length is 65536 tokens. However, you requested 115255 tokens (114231 in the messages, 1024 in the completion). Please red",
+     "count": 1
+    },
+    {
+     "where": "client.completion",
+     "exc_type": "BadRequestError",
+     "text": "Error code: 400 - {'object': 'error', 'message': \"This model's maximum context length is 65536 tokens. However, you requested 115269 tokens (114245 in the messages, 1024 in the completion). Please red",
+     "count": 1
+    },
+    {
+     "where": "client.completion",
+     "exc_type": "BadRequestError",
+     "text": "Error code: 400 - {'object': 'error', 'message': \"This model's maximum context length is 65536 tokens. However, you requested 115278 tokens (114254 in the messages, 1024 in the completion). Please red",
+     "count": 1
+    },
+    {
+     "where": "client.completion",
+     "exc_type": "BadRequestError",
+     "text": "Error code: 400 - {'object': 'error', 'message': \"This model's maximum context length is 65536 tokens. However, you requested 115305 tokens (114281 in the messages, 1024 in the completion). Please red",
+     "count": 1
+    },
+    {
+     "where": "handler.batched",
+     "exc_type": "AttributeError",
+     "text": "'OpenAIClient' object has no attribute 'last_prompt_tokens'",
+     "count": 8
+    },
+    {
+     "where": "handler.single",
+     "exc_type": "BadRequestError",
+     "text": "Error code: 400 - {'object': 'error', 'message': \"This model's maximum context length is 65536 tokens. However, you requested 113231 tokens (112207 in the messages, 1024 in the completion). Please red",
+     "count": 1
+    },
+    {
+     "where": "handler.single",
+     "exc_type": "BadRequestError",
+     "text": "Error code: 400 - {'object': 'error', 'message': \"This model's maximum context length is 65536 tokens. However, you requested 113257 tokens (112233 in the messages, 1024 in the completion). Please red",
+     "count": 1
+    },
+    {
+     "where": "handler.single",
+     "exc_type": "BadRequestError",
+     "text": "Error code: 400 - {'object': 'error', 'message': \"This model's maximum context length is 65536 tokens. However, you requested 113403 tokens (112379 in the messages, 1024 in the completion). Please red",
+     "count": 1
+    },
+    {
+     "where": "handler.single",
+     "exc_type": "BadRequestError",
+     "text": "Error code: 400 - {'object': 'error', 'message': \"This model's maximum context length is 65536 tokens. However, you requested 115255 tokens (114231 in the messages, 1024 in the completion). Please red",
+     "count": 1
+    },
+    {
+     "where": "handler.single",
+     "exc_type": "BadRequestError",
+     "text": "Error code: 400 - {'object': 'error', 'message': \"This model's maximum context length is 65536 tokens. However, you requested 115269 tokens (114245 in the messages, 1024 in the completion). Please red",
+     "count": 1
+    },
+    {
+     "where": "handler.single",
+     "exc_type": "BadRequestError",
+     "text": "Error code: 400 - {'object': 'error', 'message': \"This model's maximum context length is 65536 tokens. However, you requested 115278 tokens (114254 in the messages, 1024 in the completion). Please red",
+     "count": 1
+    },
+    {
+     "where": "handler.single",
+     "exc_type": "BadRequestError",
+     "text": "Error code: 400 - {'object': 'error', 'message': \"This model's maximum context length is 65536 tokens. However, you requested 115305 tokens (114281 in the messages, 1024 in the completion). Please red",
+     "count": 1
+    },
+    {
+     "where": "returned",
+     "exc_type": "",
+     "text": "Error: 'OpenAIClient' object has no attribute 'last_prompt_tokens'",
+     "count": 160
+    },
+    {
+     "where": "returned",
+     "exc_type": "",
+     "text": "Error: Error code: 400 - {'object': 'error', 'message': \"This model's maximum context length is 65536 tokens. However, you requested 113231 tokens (112207 in the messages, 1024 in the completion). Ple",
+     "count": 1
+    },
+    {
+     "where": "returned",
+     "exc_type": "",
+     "text": "Error: Error code: 400 - {'object': 'error', 'message': \"This model's maximum context length is 65536 tokens. However, you requested 113257 tokens (112233 in the messages, 1024 in the completion). Ple",
+     "count": 1
+    },
+    {
+     "where": "returned",
+     "exc_type": "",
+     "text": "Error: Error code: 400 - {'object': 'error', 'message': \"This model's maximum context length is 65536 tokens. However, you requested 113403 tokens (112379 in the messages, 1024 in the completion). Ple",
+     "count": 1
+    },
+    {
+     "where": "returned",
+     "exc_type": "",
+     "text": "Error: Error code: 400 - {'object': 'error', 'message': \"This model's maximum context length is 65536 tokens. However, you requested 115255 tokens (114231 in the messages, 1024 in the completion). Ple",
+     "count": 1
+    },
+    {
+     "where": "returned",
+     "exc_type": "",
+     "text": "Error: Error code: 400 - {'object': 'error', 'message': \"This model's maximum context length is 65536 tokens. However, you requested 115269 tokens (114245 in the messages, 1024 in the completion). Ple",
+     "count": 1
+    },
+    {
+     "where": "returned",
+     "exc_type": "",
+     "text": "Error: Error code: 400 - {'object': 'error', 'message': \"This model's maximum context length is 65536 tokens. However, you requested 115278 tokens (114254 in the messages, 1024 in the completion). Ple",
+     "count": 1
+    },
+    {
+     "where": "returned",
+     "exc_type": "",
+     "text": "Error: Error code: 400 - {'object': 'error', 'message': \"This model's maximum context length is 65536 tokens. However, you requested 115305 tokens (114281 in the messages, 1024 in the completion). Ple",
+     "count": 1
+    },
+    {
+     "where": "returned",
+     "exc_type": "",
+     "text": "Error: llm() call failed - Invalid prompt type: <class 'list'>",
+     "count": 160
+    }
+   ]
+  },
+  "binding_removes_over_10_chars": {
+   "d0_Pclean": {
+    "2000": {
+     "tasks": 10,
+     "runs": 10
+    },
+    "5000": {
+     "tasks": 4,
+     "runs": 4
+    },
+    "8192": {
+     "tasks": 4,
+     "runs": 4
+    },
+    "20000": {
+     "tasks": 3,
+     "runs": 3
+    }
+   },
+   "d0_L": {
+    "2000": {
+     "tasks": 26,
+     "runs": 47
+    },
+    "5000": {
+     "tasks": 12,
+     "runs": 14
+    },
+    "8192": {
+     "tasks": 12,
+     "runs": 13
+    },
+    "20000": {
+     "tasks": 4,
+     "runs": 4
+    }
+   },
+   "d1": {
+    "2000": {
+     "tasks": 31,
+     "runs": 55
+    },
+    "5000": {
+     "tasks": 13,
+     "runs": 15
+    },
+    "8192": {
+     "tasks": 9,
+     "runs": 9
+    },
+    "20000": {
+     "tasks": 1,
+     "runs": 1
+    }
+   }
+  }
+ }
+}
+
+Confirmatory test Step A-131K (d1 - d0(L), 40 tasks x 4 seeds): effect +5.6 points, exact p = 0.2222, Holm rank 2 alpha 0.0500 -> NOT DETECTED; G3: 37 tasks -> recursion effect

@@ -1,0 +1,93 @@
+{
+ "note": "EXPLORATORY; the confirmatory results stay as reported by tools/stepa131k_analysis.py",
+ "tasks_complete_all_three_arms": 40,
+ "a_sensitivity_new_error_runs_missing": {
+  "excluded_runs": [
+   "t26 seed 2"
+  ],
+  "delta_L": {
+   "tasks": 40,
+   "effect_points": 5.6,
+   "up": 9,
+   "down": 5,
+   "tied": 26,
+   "p_exact": 0.2222
+  },
+  "delta_Pclean": {
+   "tasks": 40,
+   "effect_points": 15.6,
+   "up": 19,
+   "down": 6,
+   "tied": 15,
+   "p_exact": 0.0215
+  },
+  "a2_seed_matched": {
+   "delta_L": {
+    "tasks": 40,
+    "effect_points": 5.6,
+    "up": 9,
+    "down": 5,
+    "tied": 26,
+    "p_exact": 0.2222
+   },
+   "delta_Pclean": {
+    "tasks": 40,
+    "effect_points": 15.6,
+    "up": 19,
+    "down": 6,
+    "tied": 15,
+    "p_exact": 0.0215
+   }
+  }
+ },
+ "b_by_context_window": {
+  "window 1": {
+   "tasks": 22,
+   "fully_correct_points": {
+    "d0(P')": 21.6,
+    "d0(L)": 21.6,
+    "d1": 28.4
+   },
+   "delta_L": {
+    "tasks": 22,
+    "effect_points": 6.8,
+    "up": 5,
+    "down": 3,
+    "tied": 14,
+    "p_exact": 0.3828
+   },
+   "delta_Pclean": {
+    "tasks": 22,
+    "effect_points": 6.8,
+    "up": 9,
+    "down": 5,
+    "tied": 8,
+    "p_exact": 0.5383
+   }
+  },
+  "window 2": {
+   "tasks": 18,
+   "fully_correct_points": {
+    "d0(P')": 15.3,
+    "d0(L)": 37.5,
+    "d1": 41.7
+   },
+   "delta_L": {
+    "tasks": 18,
+    "effect_points": 4.2,
+    "up": 4,
+    "down": 2,
+    "tied": 12,
+    "p_exact": 0.625
+   },
+   "delta_Pclean": {
+    "tasks": 18,
+    "effect_points": 26.4,
+    "up": 10,
+    "down": 1,
+    "tied": 7,
+    "p_exact": 0.0059
+   }
+  }
+ }
+}

@@ -1,5 +1,7 @@
 # Step A at 131,072 tokens (Step A-131K): partial session, no scores (Kaggle version 11, 2026-10-28)
 
+> **Update (2026-11-01):** the 82 missing runs were re-run in one session (Kaggle version 12, 82/82 executed), and the single pre-registered analysis ran on complete data: **not detected** (Δ_L +5.6 points, exact p = 0.222; G3 passed). Results: [stepA131k.md](stepA131k.md). This file stays the record of version 11 alone.
+
 **Status: INCOMPLETE; no Step A-131K analysis was run.** Of the 160 pre-registered depth-1 runs, 78 executed and 82 were skipped when the phase deadline was reached. By the pre-registered data rule, the 82 missing runs are re-run in the next session before any Step A-131K analysis; the analysis runs once, after that single re-run ([docs/gap1-go-stop-rules.md](../docs/gap1-go-stop-rules.md), "Step A at 131K"). This file holds no Step A-131K scores. Phase 1 of the same session (the 33 H-131K fill-in runs) was complete; its use, the 40-task H-131K sensitivity analysis (exploratory), is reported in [h131k.md](h131k.md). [Src] `LOG.md`, "Fill-in runs and Step A-131K = Kaggle version 11"
 
 **Reliability statements (from CLAUDE.md):**
