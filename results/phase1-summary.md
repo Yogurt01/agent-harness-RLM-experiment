@@ -27,12 +27,12 @@ At 16K, the third test of that family showed that removing the sub-call-capacity
 ## What is confirmed and what is not
 - **Confirmed [Src]:** at 16K, for this model, the depth-0 prompt matters: L beats P by about 17 points ([v5-option-h.md](v5-option-h.md)).
 - **Not detected [Src]:** a depth-1 effect with matched prompts, at either length ([stepA-depth1.md](stepA-depth1.md), [stepA131k.md](stepA131k.md)); and the prompt effect at 131K ([h131k.md](h131k.md)). "Not detected" means no effect of about the minimum detectable size (about 13 points, if depth-1 noise equals 16K depth-0 noise) was found. It does not mean "no effect": the 131K estimates (+10.0 and +5.6) are positive and could be real but smaller than the test can see.
-- **Reading [Syn]:** at both lengths, most of the apparent depth-1 gain over the paper-style prompt (+13.1, +15.6) is the prompt difference. This fits the prompt part of Gap 1 at 16K. It does not show that recursion never helps, and it says nothing about larger models.
+- **Reading [Syn]:** at 16K, most of the apparent depth-1 gain over the paper-style prompt (+13.1) is the prompt difference. This fits the prompt part of Gap 1 at 16K. At 131K the point estimates suggest the same pattern: the prompt effect (+10.0) is about two thirds of the paper-style gain (+15.6). Neither the 131K prompt effect nor the 131K depth effect is significant, and the 131K prompt effect comes from one context window only (see Limits). None of this shows that recursion never helps, and it says nothing about larger models.
 - **Not tested [Src]:** Gap 1's read-budget part. Truncation and the turn cap were not varied at depth 1, although the cuts do bind at 131K (G4 testable).
 
 ## Limits
 - One small model, one read budget, two input lengths; the papers used GPT-5 and Qwen3-Coder-480B. [Src]
-- Each length uses 40 questions over only **2 context windows**, so tasks are not fully independent and p-values may be too small [Hyp]; results differ by window.
+- Each length uses 40 questions over only **2 context windows**, so tasks are not fully independent and p-values may be too small [Hyp]; results differ by window. At 131K the prompt effect L − P' is 0.0 points in window 1 (22 tasks) and +22.2 in window 2 (18 tasks), while Δ_L is +6.8 and +4.2 ([stepA131k.md](stepA131k.md)). At 16K the prompt effect L − P appeared in both windows (+13.8 and +20.0; [v5-option-h.md](v5-option-h.md)). [Src]
 - Low base rates (19–42 points) and many tied tasks (26 of 40 for d1 − L at 131K) weaken the tests. [Src]/[Syn]
 - At 131K the server accepts 65,536 tokens per sub-call, while the library tells the model a sub-call handles about 100k tokens; 7 sub-calls overflowed. [Src]
 - The minimum detectable effect rests on 16K depth-0 noise; depth-1 noise and the noise at 131K are unknown. [Unv]
