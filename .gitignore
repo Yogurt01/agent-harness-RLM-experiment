@@ -24,12 +24,16 @@ __pycache__/
 
 # Large outputs
 experiments/rlm-repro/outputs/*/trajectories/
+experiments/rlm-repro/outputs/*/*/trajectories/
 experiments/rlm-repro/outputs/*_live.log
 
 # Verbatim OOLONG text (experiments/rlm-repro/HANDOFF.md section 8): never commit
 experiments/rlm-repro/outputs/v1/digest.md
 experiments/rlm-repro/outputs/*/results.jsonl
 experiments/rlm-repro/outputs/*/metrics.csv
+# nested phase folders (noisy-oracle run, version 14: outputs/noisy/noisy073/, noisy090/)
+experiments/rlm-repro/outputs/*/*/results.jsonl
+experiments/rlm-repro/outputs/*/*/metrics.csv
 experiments/rlm-repro/outputs/replay_v1/vllm.log
 experiments/rlm-repro/kernel_replay/replay_spec.json
 experiments/rlm-repro/kernel_replay/replay_vllm.py

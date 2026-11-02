@@ -1,0 +1,264 @@
+{
+ "tasks_complete": 40,
+ "tasks_incomplete": [],
+ "duplicate_runs_ignored": {
+  "stepA": 0,
+  "oracle": 0,
+  "noisy073": 0,
+  "noisy090": 0
+ },
+ "runs_missing": {
+  "noisy073": 0,
+  "noisy090": 0
+ },
+ "reuse": "Step A rows for the 99 runs not listed",
+ "determinism_check": {
+  "noisy073": {
+   "sampled_runs_present": 10,
+   "results_identical": 10,
+   "trajectory_identical": 10,
+   "without_oracle_replies": 10,
+   "passed": true
+  },
+  "noisy090": {
+   "sampled_runs_present": 10,
+   "results_identical": 10,
+   "trajectory_identical": 10,
+   "without_oracle_replies": 10,
+   "passed": true
+  },
+  "passed": true
+ },
+ "fully_correct_points_seed_averaged": {
+  "d1 (Step A; sub-model, 72.0% of parsable single-question replies correct)": 38.1,
+  "noisy073 (q = 0.73)": 41.9,
+  "noisy090 (q = 0.90)": 43.1,
+  "oracle (q = 1)": 50.6
+ },
+ "primary_oracle_minus_noisy073": {
+  "effect_fc_points": 8.8,
+  "tasks_up": 12,
+  "tasks_down": 0,
+  "tasks_tied": 28,
+  "p_exact": 0.000488,
+  "effect_mean_score_points": 9.1,
+  "p_mean_score_monte_carlo": 0.000135,
+  "tasks_up_ids": [
+   "t05",
+   "t06",
+   "t08",
+   "t13",
+   "t14",
+   "t15",
+   "t16",
+   "t17",
+   "t18",
+   "t19",
+   "t35",
+   "t37"
+  ],
+  "tasks_down_ids": []
+ },
+ "oracle_test_p_recomputed": 6.1e-05,
+ "oracle_test_p_recorded": 6.1e-05,
+ "oracle_test_p_matches_record": true,
+ "holm_family_mechanism": {
+  "oracle": {
+   "p": 6.1e-05,
+   "alpha": 0.025,
+   "rejected": true
+  },
+  "noisy_primary": {
+   "p": 0.000488,
+   "alpha": 0.05,
+   "rejected": true
+  }
+ },
+ "secondary_noisy073_minus_d1": {
+  "effect_fc_points": 3.8,
+  "tasks_up": 9,
+  "tasks_down": 4,
+  "tasks_tied": 27,
+  "p_exact": 0.213135,
+  "effect_mean_score_points": 3.3,
+  "p_mean_score_monte_carlo": 0.176799,
+  "holm_over_primary_and_secondary": {
+   "primary": {
+    "p": 0.000488,
+    "alpha": 0.025,
+    "rejected": true
+   },
+   "secondary": {
+    "p": 0.213135,
+    "alpha": 0.05,
+    "rejected": false
+   }
+  },
+  "note": "secondary: not part of the family's decision; accuracy only roughly matched"
+ },
+ "use_condition": {
+  "tasks_with_oracle_reply_in_ge_2_of_4_seeds_noisy073": 18,
+  "threshold": 5,
+  "met": true
+ },
+ "reading_primary": "primary detected increase (oracle > noisy073): label accuracy matters at a fixed bare-label format; lowering accuracy from 1 to about the sub-model's level removes a detectable part of the oracle effect",
+ "reading_secondary": "secondary not detected: no format effect >= the MDE detected at roughly matched accuracy",
+ "mde_caveat": "MDE caveat: ~13 points at 40 tasks x 4 seeds if depth-1 noise equals 16K depth-0 noise (results/power-mde-16k.md); depth-1 noise is unverified. Not detected means \"no effect >= the MDE detected\", not \"no effect\".",
+ "scope": "upper-bound analysis of single-question sub-calls only, not a method",
+ "exploratory": {
+  "dose_response_fully_correct_points": {
+   "all_complete_tasks": {
+    "d1 (Step A; sub-model, 72.0% of parsable single-question replies correct)": 38.1,
+    "noisy073 (q = 0.73)": 41.9,
+    "noisy090 (q = 0.90)": 43.1,
+    "oracle (q = 1)": 50.6
+   },
+   "18_secondary_tasks": {
+    "d1 (Step A; sub-model, 72.0% of parsable single-question replies correct)": 26.4,
+    "noisy073 (q = 0.73)": 33.3,
+    "noisy090 (q = 0.90)": 36.1,
+    "oracle (q = 1)": 50.0
+   },
+   "affected_runs_pct": {
+    "d1 (Step A; sub-model, 72.0% of parsable single-question replies correct)": 31.4,
+    "noisy073 (q = 0.73)": 43.1,
+    "noisy090 (q = 0.90)": 47.1,
+    "oracle (q = 1)": 70.6
+   },
+   "affected_runs": 51
+  },
+  "noisy090_minus_noisy073": {
+   "effect_fc_points": 1.2,
+   "tasks_up": 3,
+   "tasks_down": 2,
+   "tasks_tied": 35,
+   "p_exact": 0.75,
+   "effect_mean_score_points": 2.3
+  },
+  "oracle_minus_noisy090": {
+   "effect_fc_points": 7.5,
+   "tasks_up": 11,
+   "tasks_down": 1,
+   "tasks_tied": 28,
+   "p_exact": 0.005859,
+   "effect_mean_score_points": 6.8
+  },
+  "noisy090_minus_d1": {
+   "effect_fc_points": 5.0,
+   "tasks_up": 8,
+   "tasks_down": 2,
+   "tasks_tied": 30,
+   "p_exact": 0.076172,
+   "effect_mean_score_points": 5.6
+  },
+  "18_tasks_oracle_minus_noisy073": {
+   "effect_fc_points": 16.7,
+   "tasks_up": 10,
+   "tasks_down": 0,
+   "tasks_tied": 8,
+   "p_exact": 0.001953,
+   "effect_mean_score_points": 17.0
+  },
+  "18_tasks_noisy073_minus_d1": {
+   "effect_fc_points": 6.9,
+   "tasks_up": 7,
+   "tasks_down": 3,
+   "tasks_tied": 8,
+   "p_exact": 0.273438,
+   "effect_mean_score_points": 7.2
+  },
+  "oracle_use_noisy073": {
+   "executed_runs": 61,
+   "oracle_answered": 10950,
+   "of_which_wrong": 2971,
+   "wrong_share_pct": 27.1,
+   "runs_touched": 51,
+   "affected_runs_touched": 51,
+   "tasks_with_reply_in_ge_2_of_4_seeds": 18,
+   "affected_runs_results_identical_to_stepA": 17
+  },
+  "oracle_use_noisy090": {
+   "executed_runs": 61,
+   "oracle_answered": 11084,
+   "of_which_wrong": 1085,
+   "wrong_share_pct": 9.8,
+   "runs_touched": 51,
+   "affected_runs_touched": 51,
+   "tasks_with_reply_in_ge_2_of_4_seeds": 18,
+   "affected_runs_results_identical_to_stepA": 19
+  },
+  "process": {
+   "d1": {
+    "runs": 160,
+    "status_not_ok": 0,
+    "mean_turns": 5.12,
+    "timeouts": 0,
+    "ran_out_of_turns": 9,
+    "mean_chars_printed_per_turn": 1414.9,
+    "mean_secs_per_run": 87.7,
+    "max_secs_per_run": 884.9,
+    "subcalls_attempted": 12380,
+    "subcalls_completed": 12360,
+    "subcalls_failed": 20,
+    "subcalls_blocked": 0,
+    "runs_with_completed_subcall": 87,
+    "eventloop_tracebacks_removed": 0,
+    "eventloop_tracebacks_kept": 0
+   },
+   "noisy073": {
+    "runs": 160,
+    "status_not_ok": 0,
+    "mean_turns": 5.17,
+    "timeouts": 0,
+    "ran_out_of_turns": 10,
+    "mean_chars_printed_per_turn": 937.6,
+    "mean_secs_per_run": 73.5,
+    "max_secs_per_run": 884.9,
+    "subcalls_attempted": 12873,
+    "subcalls_completed": 1903,
+    "subcalls_failed": 20,
+    "subcalls_blocked": 0,
+    "runs_with_completed_subcall": 85,
+    "eventloop_tracebacks_removed": 0,
+    "eventloop_tracebacks_kept": 0
+   },
+   "noisy090": {
+    "runs": 160,
+    "status_not_ok": 0,
+    "mean_turns": 5.1,
+    "timeouts": 0,
+    "ran_out_of_turns": 9,
+    "mean_chars_printed_per_turn": 933.8,
+    "mean_secs_per_run": 72.8,
+    "max_secs_per_run": 884.9,
+    "subcalls_attempted": 13014,
+    "subcalls_completed": 1910,
+    "subcalls_failed": 20,
+    "subcalls_blocked": 0,
+    "runs_with_completed_subcall": 85,
+    "eventloop_tracebacks_removed": 0,
+    "eventloop_tracebacks_kept": 0
+   },
+   "oracle": {
+    "runs": 160,
+    "status_not_ok": 0,
+    "mean_turns": 5.14,
+    "timeouts": 0,
+    "ran_out_of_turns": 10,
+    "mean_chars_printed_per_turn": 937.6,
+    "mean_secs_per_run": 71.3,
+    "max_secs_per_run": 894.4,
+    "subcalls_attempted": 12764,
+    "subcalls_completed": 1898,
+    "subcalls_failed": 20,
+    "subcalls_blocked": 0,
+    "runs_with_completed_subcall": 84,
+    "eventloop_tracebacks_removed": 0,
+    "eventloop_tracebacks_kept": 0
+   }
+  }
+ }
+}
+
+Primary (family mechanism): oracle − noisy073 = +8.8 points (40 tasks x 4 seeds), exact p = 0.0005, Holm alpha 0.05 -> DETECTED; primary detected increase (oracle > noisy073): label accuracy matters at a fixed bare-label format; lowering accuracy from 1 to about the sub-model's level removes a detectable part of the oracle effect
+Secondary: noisy073 − d1 = +3.8 points, exact p = 0.2131, Holm over primary and secondary: alpha 0.05 -> NOT DETECTED; secondary not detected: no format effect >= the MDE detected at roughly matched accuracy

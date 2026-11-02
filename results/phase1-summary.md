@@ -1,4 +1,4 @@
-# Phase 1 summary (draft, 2026-11-01; oracle follow-up added 2026-11-02)
+# Phase 1 summary (draft, 2026-11-01; oracle follow-up added 2026-11-02, noisy-oracle follow-up 2026-11-03)
 
 Aggregates only: no dataset text, gold answers, model responses or prompts. Numbers are copied from the result files linked below. Labels: [Src], [Syn], [Hyp], [OQ], [Unv].
 
@@ -33,6 +33,8 @@ At 16K, the third test of that family showed that removing the sub-call-capacity
 ## Follow-up: why depth 1 did not help at 16K (oracle sub-calls, 2026-11-02)
 A pre-registered follow-up (family "mechanism") repeated Step A at 16K with one change: every sub-call that asks about exactly one question was answered with the correct label instead of the sub-model's reply. Fully correct rose from 38.1 to **50.6** points (d1_oracle − d1 **+12.5**, p = 6.1e-05: **detected**; on the 18 tasks where the oracle can act, +23.6, p = 0.0005), and the oracle-use condition was met (18 tasks). All of the change sits in the 51 of 160 runs whose code asks one question per sub-call (31.4% → 70.6% fully correct); the other 109 runs were identical to Step A. [Src] [oracle.md](oracle.md) [Hyp] For this model the per-question strategy is limited by the sub-model's labels, or by the format of its replies (the oracle returns a bare label, so the two are not separated). This is an upper bound with gold labels, not a method; it was motivated post hoc by the mechanism analyses, and it covers one model, one length and 2 context windows.
 
+**Accuracy or format? (noisy oracle, 2026-11-03).** A second pre-registered follow-up kept the bare-label replies but made them wrong at a set rate: correct with probability q = 0.73 (about the sub-model's accuracy) or q = 0.90. With 27.1% wrong labels, fully correct fell from the oracle's 50.6 to **41.9** points (oracle − noisy073 **+8.8**, p = 0.0005: **detected**). The bare-label format at roughly matched accuracy did not detectably beat the sub-model's own replies (noisy073 − d1 +3.8, p = 0.21: not detected). Even at q = 0.90 the score stayed at 43.1, with most of the gain only at q = 1; exploratory checks show the same with partial credit and for both exact-count and comparison questions. [Src] [noisy-oracle.md](noisy-oracle.md) [Hyp] The per-question strategy pays off only with near-perfect labels, because the answers aggregate many labels. The simulated errors are independent per question, unlike the sub-model's structured errors; this is an upper bound, motivated post hoc, for one model, one length and 2 context windows.
+
 ## Limits
 - One small model, one read budget, two input lengths; the papers used GPT-5 and Qwen3-Coder-480B. [Src]
 - Each length uses 40 questions over only **2 context windows**, so tasks are not fully independent and p-values may be too small [Hyp]; results differ by window. At 131K the prompt effect L − P' is 0.0 points in window 1 (22 tasks) and +22.2 in window 2 (18 tasks), while Δ_L is +6.8 and +4.2 ([stepA131k.md](stepA131k.md)). At 16K the prompt effect L − P appeared in both windows (+13.8 and +20.0; [v5-option-h.md](v5-option-h.md)). [Src]
@@ -45,4 +47,4 @@ A pre-registered follow-up (family "mechanism") repeated Step A at 16K with one 
 2. Does the depth-1 effect change when the read budget changes (the core of Gap 1), now that the cuts bind at 131K? [OQ]
 3. Is the 131K prompt effect real but smaller than the test can detect, and how much do the 2 context windows drive it? [OQ]
 4. Should the sub-call window or the library's ~100k-token sentence be aligned before further depth-1 work? [OQ]
-5. Whether to continue Gap 1 (cost 39.75 GPU-h for the project so far, 34.86 for Gap 1, as of 2026-11-02) or move to Phase 2 is the project lead's and the mentor's decision. [OQ]
+5. Whether to continue Gap 1 (cost 41.66 GPU-h for the project so far, 36.77 for Gap 1, as of 2026-11-03) or move to Phase 2 is the project lead's and the mentor's decision. [OQ]

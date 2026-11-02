@@ -1,0 +1,352 @@
+{
+ "status": "EXPLORATORY (written after the pre-registered analysis was seen; no correction; no confirmatory claim)",
+ "arms": "d1 = Step A; noisy073 / noisy090 = listed noisy rows + Step A rows of the 99 unlisted runs; oracle = version 13",
+ "a_dose_response": {
+  "all_40_tasks": {
+   "d1": {
+    "fully_correct": 38.1,
+    "mean_score": 40.3
+   },
+   "noisy073": {
+    "fully_correct": 41.9,
+    "mean_score": 43.7
+   },
+   "noisy090": {
+    "fully_correct": 43.1,
+    "mean_score": 45.9
+   },
+   "oracle": {
+    "fully_correct": 50.6,
+    "mean_score": 52.7
+   }
+  },
+  "18_secondary_tasks": {
+   "d1": {
+    "fully_correct": 26.4,
+    "mean_score": 26.5
+   },
+   "noisy073": {
+    "fully_correct": 33.3,
+    "mean_score": 33.7
+   },
+   "noisy090": {
+    "fully_correct": 36.1,
+    "mean_score": 38.3
+   },
+   "oracle": {
+    "fully_correct": 50.0,
+    "mean_score": 50.7
+   }
+  },
+  "51_affected_runs": {
+   "d1": {
+    "fully_correct": 31.4,
+    "mean_score": 33.7
+   },
+   "noisy073": {
+    "fully_correct": 43.1,
+    "mean_score": 44.3
+   },
+   "noisy090": {
+    "fully_correct": 47.1,
+    "mean_score": 51.3
+   },
+   "oracle": {
+    "fully_correct": 70.6,
+    "mean_score": 72.7
+   }
+  }
+ },
+ "a_steps_40_tasks": {
+  "noisy073 - d1": {
+   "effect_fc_points": 3.8,
+   "tasks_up": 9,
+   "tasks_down": 4,
+   "tasks_tied": 27,
+   "p_exact": 0.213135,
+   "effect_mean_score_points": 3.3,
+   "p_mean_score_monte_carlo": 0.176799
+  },
+  "noisy090 - noisy073": {
+   "effect_fc_points": 1.2,
+   "tasks_up": 3,
+   "tasks_down": 2,
+   "tasks_tied": 35,
+   "p_exact": 0.75,
+   "effect_mean_score_points": 2.3,
+   "p_mean_score_monte_carlo": 0.233369
+  },
+  "oracle - noisy090": {
+   "effect_fc_points": 7.5,
+   "tasks_up": 11,
+   "tasks_down": 1,
+   "tasks_tied": 28,
+   "p_exact": 0.005859,
+   "effect_mean_score_points": 6.8,
+   "p_mean_score_monte_carlo": 0.004335
+  }
+ },
+ "a_steps_18_tasks": {
+  "noisy073 - d1": {
+   "effect_fc_points": 6.9,
+   "tasks_up": 7,
+   "tasks_down": 3,
+   "tasks_tied": 8,
+   "p_exact": 0.273438,
+   "effect_mean_score_points": 7.2,
+   "p_mean_score_monte_carlo": 0.095305
+  },
+  "noisy090 - noisy073": {
+   "effect_fc_points": 2.8,
+   "tasks_up": 3,
+   "tasks_down": 2,
+   "tasks_tied": 13,
+   "p_exact": 0.75,
+   "effect_mean_score_points": 4.6,
+   "p_mean_score_monte_carlo": 0.264904
+  },
+  "oracle - noisy090": {
+   "effect_fc_points": 13.9,
+   "tasks_up": 9,
+   "tasks_down": 1,
+   "tasks_tied": 8,
+   "p_exact": 0.019531,
+   "effect_mean_score_points": 12.4,
+   "p_mean_score_monte_carlo": 0.019345
+  }
+ },
+ "b_by_answer_type": {
+  "COMPARISON": {
+   "tasks": 21,
+   "secondary_tasks": 10,
+   "affected_runs": 29,
+   "affected_tasks": 15,
+   "all_runs": {
+    "d1": {
+     "fully_correct": 47.6,
+     "mean_score": 47.6
+    },
+    "noisy073": {
+     "fully_correct": 50.0,
+     "mean_score": 50.0
+    },
+    "noisy090": {
+     "fully_correct": 53.6,
+     "mean_score": 53.6
+    },
+    "oracle": {
+     "fully_correct": 60.7,
+     "mean_score": 60.7
+    }
+   },
+   "affected_runs_curve": {
+    "d1": {
+     "fully_correct": 48.3,
+     "mean_score": 48.3
+    },
+    "noisy073": {
+     "fully_correct": 55.2,
+     "mean_score": 55.2
+    },
+    "noisy090": {
+     "fully_correct": 65.5,
+     "mean_score": 65.5
+    },
+    "oracle": {
+     "fully_correct": 86.2,
+     "mean_score": 86.2
+    }
+   },
+   "tasks_of_type_oracle_minus_noisy090": {
+    "effect_fc_points": 7.1,
+    "tasks_up": 5,
+    "tasks_down": 1,
+    "tasks_tied": 15,
+    "p_exact": 0.1875,
+    "effect_mean_score_points": 7.1
+   },
+   "tasks_of_type_oracle_minus_noisy073": {
+    "effect_fc_points": 10.7,
+    "tasks_up": 7,
+    "tasks_down": 0,
+    "tasks_tied": 14,
+    "p_exact": 0.015625,
+    "effect_mean_score_points": 10.7
+   },
+   "tasks_up_ids_oracle_minus_noisy090": [
+    "t13",
+    "t14",
+    "t15",
+    "t17",
+    "t19"
+   ]
+  },
+  "LABEL": {
+   "tasks": 4,
+   "secondary_tasks": 2,
+   "affected_runs": 6,
+   "affected_tasks": 4,
+   "all_runs": {
+    "d1": {
+     "fully_correct": 62.5,
+     "mean_score": 62.5
+    },
+    "noisy073": {
+     "fully_correct": 81.2,
+     "mean_score": 81.2
+    },
+    "noisy090": {
+     "fully_correct": 75.0,
+     "mean_score": 75.0
+    },
+    "oracle": {
+     "fully_correct": 81.2,
+     "mean_score": 81.2
+    }
+   },
+   "affected_runs_curve": {
+    "d1": {
+     "fully_correct": 33.3,
+     "mean_score": 33.3
+    },
+    "noisy073": {
+     "fully_correct": 83.3,
+     "mean_score": 83.3
+    },
+    "noisy090": {
+     "fully_correct": 66.7,
+     "mean_score": 66.7
+    },
+    "oracle": {
+     "fully_correct": 83.3,
+     "mean_score": 83.3
+    }
+   },
+   "tasks_of_type_oracle_minus_noisy090": {
+    "effect_fc_points": 6.2,
+    "tasks_up": 1,
+    "tasks_down": 0,
+    "tasks_tied": 3,
+    "p_exact": 1.0,
+    "effect_mean_score_points": 6.2
+   },
+   "tasks_of_type_oracle_minus_noisy073": {
+    "effect_fc_points": 0.0,
+    "tasks_up": 0,
+    "tasks_down": 0,
+    "tasks_tied": 4,
+    "p_exact": 1.0,
+    "effect_mean_score_points": 0.0
+   },
+   "tasks_up_ids_oracle_minus_noisy090": [
+    "t01"
+   ]
+  },
+  "NUMERIC": {
+   "tasks": 12,
+   "secondary_tasks": 6,
+   "affected_runs": 16,
+   "affected_tasks": 10,
+   "all_runs": {
+    "d1": {
+     "fully_correct": 0.0,
+     "mean_score": 7.4
+    },
+    "noisy073": {
+     "fully_correct": 2.1,
+     "mean_score": 8.1
+    },
+    "noisy090": {
+     "fully_correct": 2.1,
+     "mean_score": 11.4
+    },
+    "oracle": {
+     "fully_correct": 12.5,
+     "mean_score": 19.5
+    }
+   },
+   "affected_runs_curve": {
+    "d1": {
+     "fully_correct": 0.0,
+     "mean_score": 7.6
+    },
+    "noisy073": {
+     "fully_correct": 6.2,
+     "mean_score": 9.8
+    },
+    "noisy090": {
+     "fully_correct": 6.2,
+     "mean_score": 19.9
+    },
+    "oracle": {
+     "fully_correct": 37.5,
+     "mean_score": 44.1
+    }
+   },
+   "tasks_of_type_oracle_minus_noisy090": {
+    "effect_fc_points": 10.4,
+    "tasks_up": 5,
+    "tasks_down": 0,
+    "tasks_tied": 7,
+    "p_exact": 0.0625,
+    "effect_mean_score_points": 8.1
+   },
+   "tasks_of_type_oracle_minus_noisy073": {
+    "effect_fc_points": 10.4,
+    "tasks_up": 5,
+    "tasks_down": 0,
+    "tasks_tied": 7,
+    "p_exact": 0.0625,
+    "effect_mean_score_points": 11.4
+   },
+   "tasks_up_ids_oracle_minus_noisy090": [
+    "t05",
+    "t06",
+    "t08",
+    "t35",
+    "t37"
+   ]
+  },
+  "USER": {
+   "tasks": 3,
+   "secondary_tasks": 0,
+   "affected_runs": 0,
+   "affected_tasks": 0,
+   "all_runs": {
+    "d1": {
+     "fully_correct": 91.7,
+     "mean_score": 91.7
+    },
+    "noisy073": {
+     "fully_correct": 91.7,
+     "mean_score": 91.7
+    },
+    "noisy090": {
+     "fully_correct": 91.7,
+     "mean_score": 91.7
+    },
+    "oracle": {
+     "fully_correct": 91.7,
+     "mean_score": 91.7
+    }
+   },
+   "tasks_of_type_oracle_minus_noisy090": {
+    "effect_fc_points": 0.0,
+    "tasks_up": 0,
+    "tasks_down": 0,
+    "tasks_tied": 3,
+    "p_exact": 1.0,
+    "effect_mean_score_points": 0.0
+   },
+   "tasks_of_type_oracle_minus_noisy073": {
+    "effect_fc_points": 0.0,
+    "tasks_up": 0,
+    "tasks_down": 0,
+    "tasks_tied": 3,
+    "p_exact": 1.0,
+    "effect_mean_score_points": 0.0
+   },
+   "tasks_up_ids_oracle_minus_noisy090": []
+  }
+ }
+}
