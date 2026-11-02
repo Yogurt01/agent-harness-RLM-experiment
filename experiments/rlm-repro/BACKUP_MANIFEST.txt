@@ -1,15 +1,15 @@
-# BACKUP_MANIFEST.txt — sha256 of every non-regenerable or authored file in experiments/rlm-repro/ (regenerated 2026-11-02T18:41:37+07:00; previous version: BACKUP_MANIFEST-2026-10-22.txt)
+# BACKUP_MANIFEST.txt — sha256 of every non-regenerable or authored file in experiments/rlm-repro/ (regenerated 2026-11-02T18:55:45+07:00; previous version: BACKUP_MANIFEST-2026-10-22.txt)
 # Format: sha256sum (two spaces, path relative to experiments/rlm-repro/). Verify: cd experiments/rlm-repro && sha256sum -c BACKUP_MANIFEST.txt
 # Covered: LOG.md, HANDOFF.md, compare.py, local-env-lock.txt, BACKUP_MANIFEST-2026-10-22.txt, kernel/, kernel_replay/, tools/, outputs/ (all Kaggle results, trajectories, logs, freezes, derived files).
 # Excluded (regenerable): .venv/, __pycache__/ folders, BACKUP_MANIFEST.txt itself; upstream clones live in ../../third_party/ (d04208a / 973f8d4).
 # Regenerate (from experiments/rlm-repro/): find . -type f -not -path './.venv/*' -not -path '*/__pycache__/*' -not -name BACKUP_MANIFEST.txt | sed 's|^\./||' | LC_ALL=C sort | xargs -d '\n' sha256sum  (then put these header lines back on top)
 7b1e0ae67ea07486b7289a2894b431b2bd0ed9aabd2a24448ed87b82e6f18a53  BACKUP_MANIFEST-2026-10-22.txt
-23e8614cca298db9c8fbfd32de4c8ee10044090f5558ac2aecb0fec4e23ac23e  HANDOFF.md
-628397ecc69752a57a4779b8098212490e98b898899165709b4b7723b7504076  LOG.md
+a53c133f701c9b5b2b145ee23220bfbbc4b0c732912f5a285e8fc439452f41d0  HANDOFF.md
+f5113a767b70adf1fc0def0cc68a73d408be709094cc172dbdca7e6f7d10f0bd  LOG.md
 f2ddec6e174c89641591dfeea2d8fc293c00ee0e7f148b82deb4a7834b9c5769  compare.py
 18e651eb770ebcff53ec84c768bfb67dc3f93eca7a6ed317408f03a6e3b151af  kernel/kernel-metadata.json
 1a06e1248dcc126f5977fe82ac7682a25908fb23aba595d76e241d2578b8e77f  kernel/rlm-lock.txt
-6841cdd0a024267fa1f21eea0fbcc922299efc1341290fb9e948e16cf94048f1  kernel/run_rlm.py
+d388b16940b522c20eaa1a53dc7706ba9a9833f5ecb53da4de808424ce6225da  kernel/run_rlm.py
 66e116289ff944e137793f628fdbdbcd97963613cb1c7f7057c4e8feef02c5e6  kernel/vllm-lock.txt
 ba7beb02b812b1b6da2c3b43ef6ab232f6fc7c719a552a1460efcfa966d42b97  kernel_replay/kernel-metadata.json
 2152828c963fd72a0f8630619136f65913442c4527dee4394cbe0d8b9a18f3f3  kernel_replay/replay_spec.json
@@ -1772,6 +1772,11 @@ a3fe930f3e79a492c01d085bfc8542e8fa7bebd0b680e96690e9bc2bf363c960  tools/gap3_fai
 f9ce112d100a9620f3cd5b570f91cd5b0c41b01cf262ee884f6b53162a73493b  tools/h_exploratory.py
 57586397f11a8ddac6361feb37794274b664c3843a39db1308b3bb20102df86c  tools/mock_list_prompts.py
 76fdf53ab0eca4d841b330089bafcb912f2c99cbe53504fdc913b76db4187f44  tools/mock_openai.py
+211b7b1cf4660af57b9439bea24bdba245431347453347769bb2f2c921f59c3c  tools/noisy_analysis.py
+8c07e9fcf8e8c05802db47a749592b81273e8409084e95cbab3b582866eeea6a  tools/noisy_confusion.json
+7e72fe128f83894ff00fbbe57d5fd47d7c7c2e08073027492393298a76a6fae1  tools/noisy_mock_check.py
+d96b8672f6372a566e9cd94fcdfbeb8f4caf3ddf801550b98e152b4da98c3e10  tools/noisy_prepare.py
+38a0c17f20f9ff6d9618eb0436b966646e75490decefb360ec5a2c6e380841f4  tools/noisy_runs.json
 c43d87319c75c912db88702ce4039074730ae2bfa3a26081e5d5fbf6947a67ba  tools/oolong_meta.py
 42bef03fa7610a8872a16a46c8472f4d9989920482cc52c0cd0a7c3d850c66a2  tools/oolong_pick.json
 8a8307d7255bf432adf27ff53b413d1edee8e3c7e3b013576b3dee0dae5b7db3  tools/oolong_pick_h131k.json
@@ -1798,6 +1803,7 @@ f4c2edc58d04d26e7dac0b02c47eb48bffc922d81f4ba2da4b589e5126a701cc  tools/scan_dat
 8f9993b9696bb75b2d519326a267e0d8620a22d5171b5424f0269e57d5f0a487  tools/stepa_analysis.py
 1695a798570cc51cb2cf431f20ac960622dc50fd1c21ade3d71aa4022ad7d66f  tools/stepa_exploratory.py
 aef765f4dde34702f7d1d489ae19703e44e8ea1d1c511ac0a5bc9825317f274e  tools/strategy_analysis.py
+d87049a0b3231dfed3d7f7bde5d6b3359213d7e4d641419f7b37004c027320d0  tools/test_noisy_oracle.py
 f84aa0184da3544a874dcef6b47cb5a82638f2c79c2fa687517816a69800fa63  tools/test_oracle.py
 580ff6f4fe2359fb0893c54e5b107c335f5c85a2c0443c8bbb734372c6fab8ba  tools/test_r4_filter.py
 29e50a63e408c0d8766a9df9d40f7cb2ffd908d896182858fa7da7bbe09609fb  tools/test_subcall_errors.py

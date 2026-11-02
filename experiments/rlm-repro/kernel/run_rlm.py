@@ -46,7 +46,7 @@ MODELS = [
 # prepared"); the memory check of version 6 showed that 65536 starts on T4 x2 (KV cache 112,720 tokens).
 MAX_MODEL_LEN = 32768
 PORT = 8000
-KAGGLE_BUDGET_S = 25200  # must match --timeout used for the push (v2/v3: 7200; v4: 3 h; option H: 6 h; pilot: 1.5 h; Step A: 7 h; P': 4 h; long-input pilot: 2.5 h; H-131K + depth-1 pilot: 8 h; fill-in + Step A-131K: 7.25 h; Step A-131K re-run: 11.5 h, below Kaggle's 12 h limit; oracle sub-call experiment: 7 h, as Step A)
+KAGGLE_BUDGET_S = 18000  # must match --timeout used for the push (v2/v3: 7200; v4: 3 h; option H: 6 h; pilot: 1.5 h; Step A: 7 h; P': 4 h; long-input pilot: 2.5 h; H-131K + depth-1 pilot: 8 h; fill-in + Step A-131K: 7.25 h; Step A-131K re-run: 11.5 h, below Kaggle's 12 h limit; oracle sub-call experiment: 7 h, as Step A; noisy-oracle experiment: 5 h)
 MEMCHECK_LENGTHS: list[int] = []  # after the worker: restart vLLM at these --max-model-len values (empty = skip; pilot: [65536, 131072])
 MEMCHECK_RESERVE_S = 1200  # session time kept free for the memory check
 REPL_TRUNCATION_CHARS = 20000  # library default, rlm/utils/parsing.py:26
@@ -222,13 +222,97 @@ assert RERUN_SESSION == 1 or (RERUN2_RUNS_STEPA131K and RERUN2_RUNS_STEPA131K ==
 #      "no_score": False, "only": RERUN_RUNS_STEPA131K if RERUN_SESSION == 1 else RERUN2_RUNS_STEPA131K,
 #      "start_guard_s": 4500, "reserve_s": 0}]
 # with MAX_MODEL_LEN 65536 and KAGGLE_BUDGET_S 41400.
-# Oracle sub-call experiment (PROPOSED 2026-11-02, docs/gap1-go-stop-rules.md, family "mechanism"; not approved): Step A
+# Oracle sub-call experiment (APPROVED 2026-11-02, docs/gap1-go-stop-rules.md, family "mechanism"; version 13): Step A
 # repeated (depth 1, library prompt, all patches, the 40 option-H tasks x seeds 1-4, scored, MAX_MODEL_LEN 32768, 7 h cap,
 # default start guard) with ONE runtime change, the "oracle" key: a sub-call prompt that contains exactly one context
-# question is answered with that line's gold label instead of calling the sub-model (oracle_subcalls below).
+# question is answered with that line's gold label instead of calling the sub-model (oracle_subcalls below). Version 13 used
+# PHASES = [
+#     {"out": "", "configs": "20000:1,20000:2,20000:3,20000:4", "depths": "1", "arms": "P", "task_set": "h40",
+#      "no_score": False, "oracle": True, "reserve_s": 0}]
+# with KAGGLE_BUDGET_S 25200.
+# Noisy-oracle experiment (PROPOSED 2026-11-02, docs/gap1-go-stop-rules.md, family "mechanism"; not approved): as version 13,
+# but the "oracle_q" key makes the oracle answer a single-question sub-call with the gold label with probability q and
+# otherwise with a wrong label (NoisyOracle below; bare label in all conditions). Two phases, q = 0.73 then q = 0.90, each
+# with only the 51 Step A runs that had >= 1 completed single-question sub-call with gold (NOISY_RUNS_AFFECTED) and a
+# determinism sample of 10 of the other 109 (NOISY_RUNS_SAMPLE); both lists from tools/noisy_runs.json (Step A run ids;
+# the condition suffix is added here). 5 h cap; phase 1 keeps NOISY_RESERVE_S free for phase 2.
+NOISY_RUNS_AFFECTED: list[str] = [
+    "oolong_14000012_d1_L20000_s3",
+    "oolong_14000012_d1_L20000_s4",
+    "oolong_14000013_d1_L20000_s2",
+    "oolong_14000013_d1_L20000_s3",
+    "oolong_14000014_d1_L20000_s3",
+    "oolong_14000014_d1_L20000_s4",
+    "oolong_14000017_d1_L20000_s2",
+    "oolong_14000017_d1_L20000_s3",
+    "oolong_14000018_d1_L20000_s1",
+    "oolong_14000018_d1_L20000_s2",
+    "oolong_14000019_d1_L20000_s2",
+    "oolong_14000019_d1_L20000_s4",
+    "oolong_14000020_d1_L20000_s1",
+    "oolong_14000020_d1_L20000_s2",
+    "oolong_14000021_d1_L20000_s3",
+    "oolong_14000023_d1_L20000_s1",
+    "oolong_14000023_d1_L20000_s3",
+    "oolong_14000025_d1_L20000_s4",
+    "oolong_14000027_d1_L20000_s1",
+    "oolong_14000027_d1_L20000_s4",
+    "oolong_14000028_d1_L20000_s1",
+    "oolong_14000028_d1_L20000_s2",
+    "oolong_14000028_d1_L20000_s3",
+    "oolong_14000029_d1_L20000_s1",
+    "oolong_14000029_d1_L20000_s2",
+    "oolong_14000029_d1_L20000_s3",
+    "oolong_14000029_d1_L20000_s4",
+    "oolong_14000031_d1_L20000_s3",
+    "oolong_14000031_d1_L20000_s4",
+    "oolong_14000032_d1_L20000_s1",
+    "oolong_14000032_d1_L20000_s4",
+    "oolong_14000033_d1_L20000_s2",
+    "oolong_14000033_d1_L20000_s3",
+    "oolong_14000033_d1_L20000_s4",
+    "oolong_14000034_d1_L20000_s4",
+    "oolong_14000035_d1_L20000_s4",
+    "oolong_14000038_d1_L20000_s1",
+    "oolong_14000040_d1_L20000_s2",
+    "oolong_14000040_d1_L20000_s3",
+    "oolong_14000045_d1_L20000_s2",
+    "oolong_14000046_d1_L20000_s2",
+    "oolong_14000046_d1_L20000_s3",
+    "oolong_14000050_d1_L20000_s2",
+    "oolong_14000052_d1_L20000_s2",
+    "oolong_14000053_d1_L20000_s2",
+    "oolong_14000055_d1_L20000_s2",
+    "oolong_14000055_d1_L20000_s4",
+    "oolong_14000056_d1_L20000_s1",
+    "oolong_14000056_d1_L20000_s2",
+    "oolong_14000058_d1_L20000_s3",
+    "oolong_14000061_d1_L20000_s4"
+]
+NOISY_RUNS_SAMPLE: list[str] = [
+    "oolong_14000014_d1_L20000_s2",
+    "oolong_14000016_d1_L20000_s3",
+    "oolong_14000019_d1_L20000_s3",
+    "oolong_14000021_d1_L20000_s4",
+    "oolong_14000039_d1_L20000_s2",
+    "oolong_14000041_d1_L20000_s1",
+    "oolong_14000049_d1_L20000_s3",
+    "oolong_14000051_d1_L20000_s4",
+    "oolong_14000052_d1_L20000_s3",
+    "oolong_14000058_d1_L20000_s4"
+]
+NOISY_RESERVE_S = 7200
+
+
+def noisy_suffix(q: float) -> str:
+    return f"_noisy{round(100 * q):03d}"
+
+
 PHASES: list[dict] = [
-    {"out": "", "configs": "20000:1,20000:2,20000:3,20000:4", "depths": "1", "arms": "P", "task_set": "h40",
-     "no_score": False, "oracle": True, "reserve_s": 0},
+    {"out": out, "configs": "20000:1,20000:2,20000:3,20000:4", "depths": "1", "arms": "P", "task_set": "h40",
+     "no_score": False, "oracle": True, "oracle_q": q, "reserve_s": reserve,
+     "only": [x + noisy_suffix(q) for x in NOISY_RUNS_SAMPLE + NOISY_RUNS_AFFECTED]}
+    for out, q, reserve in (("noisy073", 0.73, NOISY_RESERVE_S), ("noisy090", 0.90, 0))
 ]
 # Depth-1 prerequisites (2026-10-26; roadmap R5/R6/R8), runtime only, no library file edited:
 #  - every request sends "Connection: close", so no pooled keep-alive connection outlives the event
@@ -248,6 +332,11 @@ SUBCALL_BATCH_MAX = 20
 # (a question with two different labels has no gold and is not answered by the oracle).
 ORACLE_MARKER = "|| Instance:"
 ORACLE_MIN_Q, ORACLE_KEY = 20, 16
+# Noisy oracle (PROPOSED 2026-11-02): wrong-label weights by label index, rows = gold label, positions in the sorted label set
+# of the shard's trec_coarse rows (oracle_label_set; no label names here). From tools/noisy_confusion.json (written by
+# tools/noisy_prepare.py from Step A's parsed single-question replies: robust by its pre-set rule, so empirical counts with
+# add-one smoothing; tools/test_noisy_oracle.py checks that the two agree).
+NOISY_CONFUSION: list[list[int]] = [[0, 192, 10, 9, 1, 1], [27, 0, 66, 9, 3, 45], [34, 637, 0, 16, 4, 14], [16, 51, 713, 0, 1, 3], [10, 257, 549, 5, 0, 9], [21, 106, 6, 10, 2, 0]]
 VLLM_LOG_REQUESTS = True
 EVENT_LOOP_TRACEBACK = "RuntimeError: Event loop is closed"
 
@@ -863,7 +952,8 @@ def worker_cmd(ph: dict, python: str, script: str, base_url: str, served: str, d
             "--task-set", ph["task_set"]] + (["--no-score"] if ph["no_score"] else []) + \
         (["--only-run-ids", ",".join(ph["only"])] if ph.get("only") else []) + \
         (["--start-guard-s", str(ph["start_guard_s"])] if ph.get("start_guard_s") else []) + \
-        (["--oracle"] if ph.get("oracle") else [])
+        (["--oracle"] if ph.get("oracle") else []) + \
+        (["--oracle-q", str(ph["oracle_q"])] if ph.get("oracle_q") is not None else [])
 
 
 def bootstrap() -> int:
@@ -874,7 +964,8 @@ def bootstrap() -> int:
     env: dict = {"rlm_commit": RLM_COMMIT, "python": sys.version, "started": datetime.now().isoformat(),
                  "max_model_len": MAX_MODEL_LEN, "rerun_session": RERUN_SESSION,
                  "phase_runs": [len(ph.get("only") or []) for ph in worker_phases()],
-                 "phase_oracle": [bool(ph.get("oracle")) for ph in worker_phases()]}
+                 "phase_oracle": [bool(ph.get("oracle")) for ph in worker_phases()],
+                 "phase_oracle_q": [ph.get("oracle_q") for ph in worker_phases()]}
 
     with tm.stage("env"):
         smi = subprocess.run(["nvidia-smi"], capture_output=True, text=True)
@@ -1113,6 +1204,49 @@ class OracleTable:
         return (lab, "oracle") if lab is not None else (None, "no_gold")
 
 
+class NoisyOracle:
+    """OracleTable answers made noisy for one run (noisy-oracle experiment). For a prompt the table answers with a gold
+    label, the reply is that label with probability q and otherwise a wrong label drawn with the gold label's row of
+    NOISY_CONFUSION. Both draws come from sha256(task id, seed, question), so they are fixed per (task, question, seed): a
+    repeated question gets the same answer within a run, and the correct questions at q = 0.73 are a subset of those at
+    q = 0.90 (same draws). The reply is a bare label in every case. In memory only; nothing is written."""
+    noisy = True
+
+    def __init__(self, table: "OracleTable", task_id: str, seed, q: float, labels: list[str], weights: list[list[int]]):
+        if not 0.0 < q < 1.0:
+            raise ValueError("NoisyOracle needs 0 < q < 1")
+        if len(labels) != len(weights) or any(len(w) != len(labels) or w[i] != 0 for i, w in enumerate(weights)):
+            raise ValueError("NOISY_CONFUSION does not fit the label set")
+        self.table, self.task_id, self.seed, self.q = table, task_id, seed, q
+        self.labels, self.weights, self.li = labels, weights, {lab: i for i, lab in enumerate(labels)}
+
+    def draws(self, question: str) -> tuple[float, float]:
+        import hashlib
+        d = hashlib.sha256(f"{self.task_id}\x1f{self.seed}\x1f{question}".encode()).digest()
+        return int.from_bytes(d[:8], "big") / 2 ** 64, int.from_bytes(d[8:16], "big") / 2 ** 64
+
+    def answer(self, prompt) -> tuple[str | None, str]:
+        """(gold label, "oracle"), (wrong label, "oracle_wrong"), (None, "no_gold") or (None, "")."""
+        t = self.table
+        h = t.hits(t.prompt_text(prompt))
+        if len(h) != 1:
+            return None, ""
+        q_text = t.questions[h[0]]
+        gold = t.gold.get(q_text)
+        if gold is None:
+            return None, "no_gold"
+        u1, u2 = self.draws(q_text)
+        if u1 < self.q:
+            return gold, "oracle"
+        w = self.weights[self.li[gold]]
+        x, acc = u2 * sum(w), 0
+        for j, wj in enumerate(w):
+            acc += wj
+            if wj and x < acc:
+                return self.labels[j], "oracle_wrong"
+        return self.labels[max(j for j, wj in enumerate(w) if wj)], "oracle_wrong"
+
+
 @contextmanager
 def instrument_subcalls(block: bool, split: bool = False, oracle: "OracleTable | None" = None):
     """Runtime wrapper around LocalREPL's sub-LM entry points (no library file is edited).
@@ -1124,7 +1258,8 @@ def instrument_subcalls(block: bool, split: bool = False, oracle: "OracleTable |
     oracle      (depth 1, oracle sub-call experiment): a prompt with exactly one context question is answered with its
                 gold label (plain label string) without calling the sub-model; the other prompts of a batch go to the
                 sub-model as usual (split as above) and the results keep the input order. Records hold counts only
-                ("oracle": answered by the oracle, "oracle_no_gold": one question without a gold label, sent on).
+                ("oracle": answered by the oracle, "oracle_no_gold": one question without a gold label, sent on; with a
+                NoisyOracle also "oracle_wrong": answered with a wrong label, included in "oracle").
                 Oracle replies are not in the library's rlm_calls (they never reach the handler).
     rlm_query/rlm_query_batched fall back to these at max_depth=1, so they are covered too.
     """
@@ -1142,7 +1277,9 @@ def instrument_subcalls(block: bool, split: bool = False, oracle: "OracleTable |
             return msg
         if oracle is not None:
             lab, how = oracle.answer(prompt)
-            rec["oracle"], rec["oracle_no_gold"] = int(how == "oracle"), int(how == "no_gold")
+            rec["oracle"], rec["oracle_no_gold"] = int(how in ("oracle", "oracle_wrong")), int(how == "no_gold")
+            if getattr(oracle, "noisy", False):
+                rec["oracle_wrong"] = int(how == "oracle_wrong")
             if lab is not None:
                 rec["failed"] = rec["completed"] = 0
                 return lab
@@ -1171,6 +1308,8 @@ def instrument_subcalls(block: bool, split: bool = False, oracle: "OracleTable |
                 if lab is not None:
                     answers[i] = lab
             rec["oracle"], rec["oracle_no_gold"] = len(answers), how.count("no_gold")
+            if getattr(oracle, "noisy", False):
+                rec["oracle_wrong"] = how.count("oracle_wrong")
         rest = [p for i, p in enumerate(prompts) if i not in answers]
         exc_before = len(_SUBCALL_EXC)
         if not rest and answers:  # every prompt answered by the oracle (without the oracle: unchanged path)
@@ -1406,7 +1545,21 @@ def _shard_path(shard: str, local_parquet: str | None) -> str:
                            revision=OOLONG_REVISION, local_dir=str(TMP / "oolong"))
 
 
-def load_oolong_tasks(local_parquet: str | None, ids: list[int] = OOLONG_IDS, oracle: bool = False) -> list[dict]:
+def oracle_label_set(path: str) -> list[str]:
+    """Sorted distinct labels of the labelled context of every trec_coarse row of a shard (noisy oracle; in memory only)."""
+    import pyarrow.parquet as pq
+
+    labs = set()
+    for r in pq.read_table(path, columns=["dataset", "context_window_text_with_labels"]).to_pylist():
+        if r["dataset"] == "trec_coarse":
+            for l in (r["context_window_text_with_labels"] or "").splitlines():
+                if ORACLE_MARKER in l and "|| Label:" in l:
+                    labs.add(l.rsplit("|| Label:", 1)[1].strip())
+    return sorted(labs)
+
+
+def load_oolong_tasks(local_parquet: str | None, ids: list[int] = OOLONG_IDS, oracle: bool = False,
+                      noisy: bool = False) -> list[dict]:
     import hashlib
     import pyarrow.parquet as pq
 
@@ -1429,6 +1582,8 @@ def load_oolong_tasks(local_parquet: str | None, ids: list[int] = OOLONG_IDS, or
         if info["sha256_matches"] is False:  # fatal since 2026-10-27: abort before any run
             raise RuntimeError(f"OOLONG shard {shard} sha256 {h.hexdigest()} != expected {expected}; aborting")
         rows.update({r["id"]: r for r in pq.read_table(path, filters=[("id", "in", shard_ids)]).to_pylist()})
+        if noisy:
+            labels = oracle_label_set(path)
     if len(DATA_INFO["shards"]) == 1:  # single-shard runs keep the earlier top-level keys
         DATA_INFO.update(DATA_INFO["shards"][0])
     tasks = []
@@ -1445,6 +1600,8 @@ def load_oolong_tasks(local_parquet: str | None, ids: list[int] = OOLONG_IDS, or
         })
         if oracle:  # in memory only; run_one never copies it into a row
             tasks[-1]["oracle_table"] = OracleTable(context, s["context_window_text_with_labels"])
+        if noisy:
+            tasks[-1]["oracle_labels"] = labels
     return tasks
 
 
@@ -1542,10 +1699,13 @@ def run_one(task: dict, depth: int, args, out: Path, limit: int = REPL_TRUNCATIO
            "model": args.model, "gold": task["gold"], "context_chars": task["context_chars"],
            "answer_type": task.get("answer_type"), "status": "ok", "response": None, "score": 0.0,
            "trunc_limit": limit, "seed": seed, "depth1_patches": patched,
-           "arm": arm if depth == 0 else ("oracle" if args.oracle else "lib"),
+           "arm": arm if depth == 0 else oracle_arm(args),
            "context_len_tokens": task.get("context_len_tokens")}
     t0 = time.time()
     oracle = task.get("oracle_table") if args.oracle and depth == 1 else None
+    if oracle is not None and args.oracle_q < 1.0:
+        oracle = NoisyOracle(oracle, task["task_id"], seed, args.oracle_q, task["oracle_labels"], NOISY_CONFUSION)
+        row["oracle_q"] = args.oracle_q
     with instrument_subcalls(block=(depth == 0), split=patched, oracle=oracle) as calls, truncation_limit(limit) as seen, \
             eventloop_stderr_filter(patched) as stderr_events, subcall_error_capture(), \
             metadata_without_subcall_sentence(depth == 0 and arm == "Pc"), root_call_log(depth == 0) as root_calls:
@@ -1584,12 +1744,21 @@ def run_one(task: dict, depth: int, args, out: Path, limit: int = REPL_TRUNCATIO
     if args.oracle:  # attempted = oracle + completed + failed; counts only, never prompts or labels
         row["subcalls_oracle"] = sum(c.get("oracle", 0) for c in row["subcall_records"])
         row["subcalls_oracle_no_gold"] = sum(c.get("oracle_no_gold", 0) for c in row["subcall_records"])
+        if args.oracle_q < 1.0:
+            row["subcalls_oracle_wrong"] = sum(c.get("oracle_wrong", 0) for c in row["subcall_records"])
     errs = [dict(e) for c in row["subcall_records"] for e in c.get("error_strings", [])]
     row["subcall_error_strings"] = _error_summary([{"where": "returned", "text": e["text"]} for e in errs for _ in range(e["count"])])
     row["subcall_error_exceptions"] = _error_summary([dict(e) for c in row["subcall_records"]
                                                       for e in c.get("error_exceptions", []) for _ in range(e["count"])])
     row.update(trajectory_stats(logger.get_trajectory(), limit))
     return row
+
+
+def oracle_arm(args) -> str:
+    """Depth-1 arm label: "lib", "oracle" (q = 1) or "noisy073" etc. (noisy oracle)."""
+    if not args.oracle:
+        return "lib"
+    return "oracle" if args.oracle_q >= 1.0 else noisy_suffix(args.oracle_q)[1:]
 
 
 def resume_state(results_path: Path, resume_glob: str, wlog: Path) -> set[str]:
@@ -1634,7 +1803,7 @@ def worker(args) -> int:
         ids = TASK_SETS[args.task_set]
         lo, _, hi = args.task_range.partition(":")
         ids = ids[int(lo or 0): int(hi) if hi else len(ids)]
-        tasks += load_oolong_tasks(args.oolong_parquet, ids, oracle=args.oracle)[: args.n_oolong]
+        tasks += load_oolong_tasks(args.oolong_parquet, ids, oracle=args.oracle, noisy=args.oracle and args.oracle_q < 1.0)[: args.n_oolong]
         (out / "data_versions.json").write_text(json.dumps({**DATA_INFO, "models": MODELS}, indent=2))
         for sh in DATA_INFO["shards"]:
             log(f"data: {sh['shard']} revision={DATA_INFO['revision']} sha256={sh['shard_sha256']} "
@@ -1642,6 +1811,8 @@ def worker(args) -> int:
     log(f"{len(tasks)} tasks x depths {args.depths} x arms {args.arms}" + (" (oracle sub-calls)" if args.oracle else ""), wlog)
     if args.oracle and args.depths != [1]:
         raise ValueError("--oracle runs at depth 1 only")
+    if not 0.0 < args.oracle_q <= 1.0 or (args.oracle_q < 1.0 and not args.oracle):
+        raise ValueError("--oracle-q needs --oracle and 0 < q <= 1")
 
     configs = [(int(c.split(":")[0]), int(c.split(":")[1])) for c in args.configs.split(",") if c] \
         or [(REPL_TRUNCATION_CHARS, None)]
@@ -1652,7 +1823,7 @@ def worker(args) -> int:
     for task, (limit, seed), depth, arm in ((t, c, d, a) for t in tasks for c in configs for d in args.depths
                                             for a in (args.arms if d == 0 else ["lib"])):
         tag = (f"_L{limit}_s{seed}" if args.configs else "") + (f"_{arm}" if arm_tag and depth == 0 else "") + \
-            ("_oracle" if args.oracle else "")
+            (("_oracle" if args.oracle_q >= 1.0 else noisy_suffix(args.oracle_q)) if args.oracle else "")
         run_id = f"{task['task_id']}_d{depth}{tag}"
         if args.only_run_ids and run_id not in args.only_run_ids:
             continue
@@ -1661,7 +1832,7 @@ def worker(args) -> int:
             continue
         if args.deadline and time.time() + (args.start_guard_s or args.task_timeout + 120) > args.deadline:
             row = {"run_id": run_id, "task_id": task["task_id"], "depth": depth, "trunc_limit": limit,
-                   "seed": seed, "arm": arm if depth == 0 else ("oracle" if args.oracle else "lib"), "status": "skipped_budget"}
+                   "seed": seed, "arm": arm if depth == 0 else oracle_arm(args), "status": "skipped_budget"}
         else:
             log(f"run {task['task_id']} depth={depth} limit={limit} seed={seed} arm={arm}", wlog)
             row = run_one(task, depth, args, out, limit, seed, tag, arm)
@@ -1671,6 +1842,7 @@ def worker(args) -> int:
             f"secs={row.get('wall_secs')} iters={row.get('iterations')} "
             f"subcalls={row.get('subcalls_attempted')} failed={row.get('subcalls_failed')} "
             + (f"oracle={row.get('subcalls_oracle')} " if args.oracle else "") +
+            (f"oracle_wrong={row.get('subcalls_oracle_wrong')} " if args.oracle and args.oracle_q < 1.0 else "") +
             f"trunc_blocks={row.get('blocks_over_trunc')} "
             f"ended_by={row.get('ended_by')} overflow={row.get('context_overflow')} "
             f"max_root_prompt_tokens={row.get('max_root_prompt_tokens')}", wlog)
@@ -1704,6 +1876,8 @@ def main() -> int:
     p.add_argument("--configs", default="", help='truncation sweep, e.g. "2000:1,20000:2" (limit:seed)')
     p.add_argument("--oracle", action="store_true",
                    help="oracle sub-call experiment (depth 1): single-question sub-calls answered with the gold label")
+    p.add_argument("--oracle-q", type=float, default=1.0,
+                   help="noisy oracle (with --oracle): gold label with probability q, else a wrong label (1 = version 13)")
     p.add_argument("--unpatched", action="store_true",
                    help="positive control: no Connection: close, no batch splitting (v1-v4 behaviour)")
     args, _ = p.parse_known_args()  # Kaggle may append its own argv
