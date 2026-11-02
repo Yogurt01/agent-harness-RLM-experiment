@@ -26,6 +26,8 @@ Summaries of the thirteen Kaggle runs of this project: four feasibility runs (v1
 | [stepA131k-partial.md](stepA131k-partial.md) | Step A-131K, partial: 78 of 160 depth-1 runs at 131K executed (version 11); completeness, process and cost only (no scores) |
 | [stepA131k.md](stepA131k.md) | Step A-131K, complete (versions 11 and 12): depth 1 vs. depth 0 (L) at 131K, 40 tasks × 4 seeds (pre-registered); error-cause analysis, sensitivity and window-level results (exploratory) |
 | [phase1-summary.md](phase1-summary.md) | one-page plain-language summary of Phase 1 (16K and 131K) |
+| [coverage-analysis.md](coverage-analysis.md) | exploratory: how much of each task's context the root and its sub-calls saw (coverage per arm at 16K and 131K), its association with correctness, and arm differences at matched coverage (no confirmatory claim) |
+| [mechanism-analysis.md](mechanism-analysis.md) | exploratory: rule-based code strategies per arm (16K and 131K) and label accuracy of single-question depth-1 sub-calls against the shards' gold labels (no confirmatory claim) |
 | [power-mde-16k.md](power-mde-16k.md) | offline power / minimum-detectable-effect analysis at 16K (no run, 0 GPU-h) |
 | [tables/runs_summary.csv](tables/runs_summary.csv) | the summary table below, as CSV |
 | [tables/configurations_v1_v4.csv](tables/configurations_v1_v4.csv) | aggregates per run × depth × truncation limit × seed (fully correct, mean score, turns, sub-calls, failure-mode counts, tokens) |
