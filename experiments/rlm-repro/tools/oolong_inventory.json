@@ -1,0 +1,6617 @@
+{
+ "note": "oolong-synth inventory: counts and ids only (metadata columns; no text read); tools/oolong_inventory.py",
+ "repo": "oolongbench/oolong-synth",
+ "revision": "81d2f8d9349f6ff329d695f9be494051e9f05cb9",
+ "main_head": "81d2f8d9349f6ff329d695f9be494051e9f05cb9",
+ "commits_on_main": 13,
+ "newer_revision_exists": false,
+ "rows": 6500,
+ "shards": {
+  "data/test-00000-of-00041.parquet": {
+   "size": 115431,
+   "lfs_sha256": "8f01b155bcba4b83cac10367ba853aab531d3d8ac4ac2b12f70aa026cbd20769"
+  },
+  "data/test-00001-of-00041.parquet": {
+   "size": 268929,
+   "lfs_sha256": "fe741b6fe149eab954ef95ef92b51015bd77cb047bbd77270538944e373fd0e3"
+  },
+  "data/test-00002-of-00041.parquet": {
+   "size": 131282,
+   "lfs_sha256": "746f087ffa91524f136377982bcf52b307f70fb20f3a3fe65db92bd0719828be"
+  },
+  "data/test-00003-of-00041.parquet": {
+   "size": 472753,
+   "lfs_sha256": "0c97fc0cf2b5a485b6db95b55aa586e067c9be07a36dbdf71a548c74f38a53b3"
+  },
+  "data/test-00004-of-00041.parquet": {
+   "size": 2340270,
+   "lfs_sha256": "20bbd743d5b8a9b5b83d5c5bd2fd4d63b917a365b950e75a7ac94c7b494445f6"
+  },
+  "data/test-00005-of-00041.parquet": {
+   "size": 116589712,
+   "lfs_sha256": "ba085c6385e86213ce6865a11306077a7ed3f41d01c4f64c0da161ac0629bdb5"
+  },
+  "data/test-00006-of-00041.parquet": {
+   "size": 383304530,
+   "lfs_sha256": "9cfdea2a7b9e0f1a7e13345cbf9afed6fc7db5b0f87d70b69d1a6f7eb19f0d2d"
+  },
+  "data/test-00007-of-00041.parquet": {
+   "size": 160430,
+   "lfs_sha256": "3b3b8165839e275a10ced9ee3e0c4bdbce37826df89a2519c2ce445f6d3bc069"
+  },
+  "data/test-00008-of-00041.parquet": {
+   "size": 651963,
+   "lfs_sha256": "eb730c82d4df219a50c3e60a204fae6678702a6a74cc809cc89c889424c78f0d"
+  },
+  "data/test-00009-of-00041.parquet": {
+   "size": 10328747,
+   "lfs_sha256": "063afbe3fd321c4eec4da0d740203cc98e4a007d51a81e8b71d3ae78b9a7fb30"
+  },
+  "data/test-00010-of-00041.parquet": {
+   "size": 980271,
+   "lfs_sha256": "d1f1fb3c589795555e9470fd4487397c1fba612b92676ca9911110f69b8c7d22"
+  },
+  "data/test-00011-of-00041.parquet": {
+   "size": 1021558,
+   "lfs_sha256": "478fb239a8233a0e85a9c8bad5ae3c99046f9557f1a2d4a006df8ca59e6decba"
+  },
+  "data/test-00012-of-00041.parquet": {
+   "size": 32847376,
+   "lfs_sha256": "135dcc1e69d28b21c6e47dac8afe8e902a7b3759d2e48428ef50edb43e04edc0"
+  },
+  "data/test-00013-of-00041.parquet": {
+   "size": 371246023,
+   "lfs_sha256": "e330a7d356e6bdab7131ab563e16f4cdee8573c4a366806c1f368f2b3cbb525b"
+  },
+  "data/test-00014-of-00041.parquet": {
+   "size": 1355801767,
+   "lfs_sha256": "f0f3ab454a1fd8e19cd82d96d96d574859ed392ccf2e93008f00461f0fb0295e"
+  },
+  "data/test-00015-of-00041.parquet": {
+   "size": 165353,
+   "lfs_sha256": "e0dc604ca7d21c6876642636d89bedb34e76a008cd7dc0cd7417f337a4d2ec69"
+  },
+  "data/test-00016-of-00041.parquet": {
+   "size": 679269,
+   "lfs_sha256": "05bd9ef4c89fd8cd4cf68e30bdfe231c82f2d51b60d5d5fd6ef519363b1f2cc9"
+  },
+  "data/test-00017-of-00041.parquet": {
+   "size": 10141721,
+   "lfs_sha256": "33b1b563d84244f25ec511699da257218e32a4ffb9fb7152b7e83d3162c7cef9"
+  },
+  "data/test-00018-of-00041.parquet": {
+   "size": 211628596,
+   "lfs_sha256": "fe987aa753c225f0b555166352915b009fb419312e524a30a2e55cd26fa3c913"
+  },
+  "data/test-00019-of-00041.parquet": {
+   "size": 37910683,
+   "lfs_sha256": "af0f12258372c26b08cb9acb739bc6e1b63b319a76a47693144624c74371276f"
+  },
+  "data/test-00020-of-00041.parquet": {
+   "size": 463746,
+   "lfs_sha256": "2ba85a5b45605576a1c3130a65acacfb3ea917f8d931841b7816a624b4e0ec78"
+  },
+  "data/test-00021-of-00041.parquet": {
+   "size": 2282508,
+   "lfs_sha256": "d7d93e8a281ff3996a819d8292aff9cd18d64e479684771439b0841ffcdd9003"
+  },
+  "data/test-00022-of-00041.parquet": {
+   "size": 85867771,
+   "lfs_sha256": "ae9300ad4656ef73902a3f2133c9044e2d8123552cc18e83722f21cb07d885f6"
+  },
+  "data/test-00023-of-00041.parquet": {
+   "size": 154996,
+   "lfs_sha256": "404e32f92c19a0867a402b23712237ca174a76e4d9c2160f7a971e7f4a5657b8"
+  },
+  "data/test-00024-of-00041.parquet": {
+   "size": 609791,
+   "lfs_sha256": "582c630afc2b64f3f48d84925eaf6948c6fe9f035b089e4bdfe10b57f7dd13f8"
+  },
+  "data/test-00025-of-00041.parquet": {
+   "size": 2440364,
+   "lfs_sha256": "11a1a709ca89fc0510e006b03b6d85d40655d4637aae08eb88b66b29ec7cde08"
+  },
+  "data/test-00026-of-00041.parquet": {
+   "size": 200901138,
+   "lfs_sha256": "50556e69a799e5d20606ce0d382f679173bb3baf72d892febd4322174a54616a"
+  },
+  "data/test-00027-of-00041.parquet": {
+   "size": 442498564,
+   "lfs_sha256": "dc100e2fb47c17b614dcdb7bd393518f32f463715e78a8f175e745f73ac2f514"
+  },
+  "data/test-00028-of-00041.parquet": {
+   "size": 430061,
+   "lfs_sha256": "411a77639e719988ccaa25811494fe5ca8e2d102964da0938e8cc106c67a6a4d"
+  },
+  "data/test-00029-of-00041.parquet": {
+   "size": 2524294,
+   "lfs_sha256": "2215126d6730a81cea9ec36b9a67e884574a8f8918dad641b68c445e538aecb3"
+  },
+  "data/test-00030-of-00041.parquet": {
+   "size": 93452615,
+   "lfs_sha256": "1e75baa55f5952d5388f96876aa609d91c76408a6c17ecc1b7e84a4dedb12537"
+  },
+  "data/test-00031-of-00041.parquet": {
+   "size": 835155491,
+   "lfs_sha256": "1ff92b7c027c20c8d4adaa79bae311748dfa6e5eccc426a92cfb550b217d99df"
+  },
+  "data/test-00032-of-00041.parquet": {
+   "size": 567393455,
+   "lfs_sha256": "dd5ca8647cfd7830c492e401b1e5905c0be3cd9455be8c52652df752172dd260"
+  },
+  "data/test-00033-of-00041.parquet": {
+   "size": 17886968,
+   "lfs_sha256": "ec4c86e266520c74321654cd1eea9fee2debb1a3ae7b076491ccc2457d949b5a"
+  },
+  "data/test-00034-of-00041.parquet": {
+   "size": 53180386,
+   "lfs_sha256": "6e92c878ee945693e9a34fd0140ac6220911a8309c29c6e0af304c4ca4a424a6"
+  },
+  "data/test-00035-of-00041.parquet": {
+   "size": 448257342,
+   "lfs_sha256": "4392067af683c5460606064aee1dc82e53ee286c54766fd25c505c4bd8da6aed"
+  },
+  "data/test-00036-of-00041.parquet": {
+   "size": 814562864,
+   "lfs_sha256": "e77d62eec570049c1a4c97fb5f8bac7dabd8fdf0d03a0670bbb4d2ee30fc3c84"
+  },
+  "data/test-00037-of-00041.parquet": {
+   "size": 910409879,
+   "lfs_sha256": "5d4983578d1583ccc70287067650a23e142e61432080026e9bcab55ce8b53182"
+  },
+  "data/test-00038-of-00041.parquet": {
+   "size": 927207065,
+   "lfs_sha256": "436226729d9cadfe3c3044c6d7e2e40bc6c3fb611490506d804f58c5440fbc00"
+  },
+  "data/test-00039-of-00041.parquet": {
+   "size": 620966852,
+   "lfs_sha256": "8fadb6221034fbfe748be93d6ca90876d042c4b05b663c7a13a75ebf487e1170"
+  },
+  "data/test-00040-of-00041.parquet": {
+   "size": 1438493028,
+   "lfs_sha256": "6d9cbc3a5fa35502517b289571d47859fd7ae0fb6e20d38bdec68eedd1b94bd6"
+  },
+  "data/validation-00000-of-00009.parquet": {
+   "size": 118580,
+   "lfs_sha256": "a0420298223aaca11c702ffe6e9fdf773f27a99066a84e5e05c06d843214aca6"
+  },
+  "data/validation-00001-of-00009.parquet": {
+   "size": 580654,
+   "lfs_sha256": "f2d41b20db2f5c05dde74fe0a64d54f49d7288ebb131a46f7d7bb55f99a46954"
+  },
+  "data/validation-00002-of-00009.parquet": {
+   "size": 201037,
+   "lfs_sha256": "50baebacc54e46add67d8fddf5e882e2ab051f64b74860b0cc49603fe875ba71"
+  },
+  "data/validation-00003-of-00009.parquet": {
+   "size": 773810,
+   "lfs_sha256": "ad294595113adc6c2bb7bbe5ef696ebddc8f32c045d7b7e4f7fd595a7f424a67"
+  },
+  "data/validation-00004-of-00009.parquet": {
+   "size": 163201730,
+   "lfs_sha256": "bb2bf3762372c125074463b235af1a107e34b367bceb91b15022bfec63fe2fb6"
+  },
+  "data/validation-00005-of-00009.parquet": {
+   "size": 579893261,
+   "lfs_sha256": "9cd18ba92d5d1e3783bd2f9512daa3c86b904a41cf9374c45d8eac71952723e2"
+  },
+  "data/validation-00006-of-00009.parquet": {
+   "size": 379914185,
+   "lfs_sha256": "5a7464d45c5ea30aa11817412c0e0d1415b217e2f5b8a5dc495f853df6ce9f28"
+  },
+  "data/validation-00007-of-00009.parquet": {
+   "size": 72444811,
+   "lfs_sha256": "9dc9f46b624bc977bef1cd250dd2bb7efa7ec27c75aac4d18b71c31665484f1b"
+  },
+  "data/validation-00008-of-00009.parquet": {
+   "size": 791374854,
+   "lfs_sha256": "801873d969223283379bf345d1da6b4fcf3d8d366379e5de5dc78aee3bc779c5"
+  }
+ },
+ "groups": [
+  {
+   "split": "test",
+   "dataset": "agnews",
+   "context_len": 1024,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 20,
+    "LABEL": 10,
+    "MONTH_YEAR": 2,
+    "NUMERIC": 15,
+    "USER": 3
+   },
+   "windows_detail": [
+    {
+     "window_id": 30000,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 10,
+      "LABEL": 5,
+      "MONTH_YEAR": 2,
+      "NUMERIC": 7,
+      "USER": 1
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 30001,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 10,
+      "LABEL": 5,
+      "NUMERIC": 8,
+      "USER": 2
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/test-00032-of-00041.parquet",
+     "size": 567393455,
+     "lfs_sha256": "dd5ca8647cfd7830c492e401b1e5905c0be3cd9455be8c52652df752172dd260",
+     "rows_of_group": 41
+    },
+    {
+     "path": "data/test-00033-of-00041.parquet",
+     "size": 17886968,
+     "lfs_sha256": "ec4c86e266520c74321654cd1eea9fee2debb1a3ae7b076491ccc2457d949b5a",
+     "rows_of_group": 9
+    }
+   ]
+  },
+  {
+   "split": "test",
+   "dataset": "agnews",
+   "context_len": 2048,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 21,
+    "LABEL": 7,
+    "NUMERIC": 14,
+    "USER": 8
+   },
+   "windows_detail": [
+    {
+     "window_id": 30003,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 12,
+      "LABEL": 2,
+      "NUMERIC": 8,
+      "USER": 3
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 30004,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 9,
+      "LABEL": 5,
+      "NUMERIC": 6,
+      "USER": 5
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/test-00027-of-00041.parquet",
+     "size": 442498564,
+     "lfs_sha256": "dc100e2fb47c17b614dcdb7bd393518f32f463715e78a8f175e745f73ac2f514",
+     "rows_of_group": 50
+    }
+   ]
+  },
+  {
+   "split": "test",
+   "dataset": "agnews",
+   "context_len": 4096,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 16,
+    "LABEL": 8,
+    "NUMERIC": 12,
+    "USER": 14
+   },
+   "windows_detail": [
+    {
+     "window_id": 30006,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 8,
+      "LABEL": 4,
+      "NUMERIC": 6,
+      "USER": 7
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 30008,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 8,
+      "LABEL": 4,
+      "NUMERIC": 6,
+      "USER": 7
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/test-00027-of-00041.parquet",
+     "size": 442498564,
+     "lfs_sha256": "dc100e2fb47c17b614dcdb7bd393518f32f463715e78a8f175e745f73ac2f514",
+     "rows_of_group": 6
+    },
+    {
+     "path": "data/test-00028-of-00041.parquet",
+     "size": 430061,
+     "lfs_sha256": "411a77639e719988ccaa25811494fe5ca8e2d102964da0938e8cc106c67a6a4d",
+     "rows_of_group": 44
+    }
+   ]
+  },
+  {
+   "split": "test",
+   "dataset": "agnews",
+   "context_len": 8192,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 13,
+    "DATE": 2,
+    "LABEL": 8,
+    "NUMERIC": 11,
+    "USER": 16
+   },
+   "windows_detail": [
+    {
+     "window_id": 30009,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 7,
+      "DATE": 1,
+      "LABEL": 4,
+      "NUMERIC": 6,
+      "USER": 7
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 30010,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 6,
+      "DATE": 1,
+      "LABEL": 4,
+      "NUMERIC": 5,
+      "USER": 9
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/test-00028-of-00041.parquet",
+     "size": 430061,
+     "lfs_sha256": "411a77639e719988ccaa25811494fe5ca8e2d102964da0938e8cc106c67a6a4d",
+     "rows_of_group": 50
+    }
+   ]
+  },
+  {
+   "split": "test",
+   "dataset": "agnews",
+   "context_len": 16384,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 14,
+    "DATE": 1,
+    "LABEL": 7,
+    "NUMERIC": 12,
+    "USER": 16
+   },
+   "windows_detail": [
+    {
+     "window_id": 30012,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 6,
+      "DATE": 1,
+      "LABEL": 4,
+      "NUMERIC": 5,
+      "USER": 9
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 30013,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 8,
+      "LABEL": 3,
+      "NUMERIC": 7,
+      "USER": 7
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/test-00028-of-00041.parquet",
+     "size": 430061,
+     "lfs_sha256": "411a77639e719988ccaa25811494fe5ca8e2d102964da0938e8cc106c67a6a4d",
+     "rows_of_group": 33
+    },
+    {
+     "path": "data/test-00029-of-00041.parquet",
+     "size": 2524294,
+     "lfs_sha256": "2215126d6730a81cea9ec36b9a67e884574a8f8918dad641b68c445e538aecb3",
+     "rows_of_group": 17
+    }
+   ]
+  },
+  {
+   "split": "test",
+   "dataset": "agnews",
+   "context_len": 32768,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 19,
+    "LABEL": 8,
+    "NUMERIC": 13,
+    "USER": 10
+   },
+   "windows_detail": [
+    {
+     "window_id": 30016,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 9,
+      "LABEL": 4,
+      "NUMERIC": 7,
+      "USER": 5
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 30017,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 10,
+      "LABEL": 4,
+      "NUMERIC": 6,
+      "USER": 5
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/test-00029-of-00041.parquet",
+     "size": 2524294,
+     "lfs_sha256": "2215126d6730a81cea9ec36b9a67e884574a8f8918dad641b68c445e538aecb3",
+     "rows_of_group": 50
+    }
+   ]
+  },
+  {
+   "split": "test",
+   "dataset": "agnews",
+   "context_len": 65536,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 19,
+    "LABEL": 6,
+    "NUMERIC": 16,
+    "USER": 9
+   },
+   "windows_detail": [
+    {
+     "window_id": 30018,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 8,
+      "LABEL": 3,
+      "NUMERIC": 8,
+      "USER": 6
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 30019,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 11,
+      "LABEL": 3,
+      "NUMERIC": 8,
+      "USER": 3
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/test-00029-of-00041.parquet",
+     "size": 2524294,
+     "lfs_sha256": "2215126d6730a81cea9ec36b9a67e884574a8f8918dad641b68c445e538aecb3",
+     "rows_of_group": 50
+    }
+   ]
+  },
+  {
+   "split": "test",
+   "dataset": "agnews",
+   "context_len": 131072,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 18,
+    "DATE": 1,
+    "LABEL": 7,
+    "NUMERIC": 15,
+    "USER": 9
+   },
+   "windows_detail": [
+    {
+     "window_id": 30021,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 9,
+      "LABEL": 4,
+      "NUMERIC": 7,
+      "USER": 5
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 30022,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 9,
+      "DATE": 1,
+      "LABEL": 3,
+      "NUMERIC": 8,
+      "USER": 4
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/test-00029-of-00041.parquet",
+     "size": 2524294,
+     "lfs_sha256": "2215126d6730a81cea9ec36b9a67e884574a8f8918dad641b68c445e538aecb3",
+     "rows_of_group": 10
+    },
+    {
+     "path": "data/test-00030-of-00041.parquet",
+     "size": 93452615,
+     "lfs_sha256": "1e75baa55f5952d5388f96876aa609d91c76408a6c17ecc1b7e84a4dedb12537",
+     "rows_of_group": 40
+    }
+   ]
+  },
+  {
+   "split": "test",
+   "dataset": "agnews",
+   "context_len": 262144,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 20,
+    "LABEL": 8,
+    "NUMERIC": 16,
+    "USER": 6
+   },
+   "windows_detail": [
+    {
+     "window_id": 30024,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 9,
+      "LABEL": 4,
+      "NUMERIC": 8,
+      "USER": 4
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 30025,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 11,
+      "LABEL": 4,
+      "NUMERIC": 8,
+      "USER": 2
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/test-00030-of-00041.parquet",
+     "size": 93452615,
+     "lfs_sha256": "1e75baa55f5952d5388f96876aa609d91c76408a6c17ecc1b7e84a4dedb12537",
+     "rows_of_group": 50
+    }
+   ]
+  },
+  {
+   "split": "test",
+   "dataset": "agnews",
+   "context_len": 524288,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 24,
+    "LABEL": 7,
+    "NUMERIC": 16,
+    "USER": 3
+   },
+   "windows_detail": [
+    {
+     "window_id": 30027,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 12,
+      "LABEL": 3,
+      "NUMERIC": 8,
+      "USER": 2
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 30028,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 12,
+      "LABEL": 4,
+      "NUMERIC": 8,
+      "USER": 1
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/test-00030-of-00041.parquet",
+     "size": 93452615,
+     "lfs_sha256": "1e75baa55f5952d5388f96876aa609d91c76408a6c17ecc1b7e84a4dedb12537",
+     "rows_of_group": 37
+    },
+    {
+     "path": "data/test-00031-of-00041.parquet",
+     "size": 835155491,
+     "lfs_sha256": "1ff92b7c027c20c8d4adaa79bae311748dfa6e5eccc426a92cfb550b217d99df",
+     "rows_of_group": 13
+    }
+   ]
+  },
+  {
+   "split": "test",
+   "dataset": "agnews",
+   "context_len": 1048576,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 23,
+    "LABEL": 8,
+    "NUMERIC": 16,
+    "USER": 3
+   },
+   "windows_detail": [
+    {
+     "window_id": 30030,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 11,
+      "LABEL": 4,
+      "NUMERIC": 8,
+      "USER": 2
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 30032,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 12,
+      "LABEL": 4,
+      "NUMERIC": 8,
+      "USER": 1
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/test-00031-of-00041.parquet",
+     "size": 835155491,
+     "lfs_sha256": "1ff92b7c027c20c8d4adaa79bae311748dfa6e5eccc426a92cfb550b217d99df",
+     "rows_of_group": 50
+    }
+   ]
+  },
+  {
+   "split": "test",
+   "dataset": "agnews",
+   "context_len": 2097152,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 24,
+    "LABEL": 7,
+    "NUMERIC": 16,
+    "USER": 3
+   },
+   "windows_detail": [
+    {
+     "window_id": 30033,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 12,
+      "LABEL": 3,
+      "NUMERIC": 8,
+      "USER": 2
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 30034,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 12,
+      "LABEL": 4,
+      "NUMERIC": 8,
+      "USER": 1
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/test-00031-of-00041.parquet",
+     "size": 835155491,
+     "lfs_sha256": "1ff92b7c027c20c8d4adaa79bae311748dfa6e5eccc426a92cfb550b217d99df",
+     "rows_of_group": 50
+    }
+   ]
+  },
+  {
+   "split": "test",
+   "dataset": "agnews",
+   "context_len": 4194304,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 21,
+    "LABEL": 8,
+    "NUMERIC": 16,
+    "USER": 5
+   },
+   "windows_detail": [
+    {
+     "window_id": 30036,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 11,
+      "LABEL": 4,
+      "NUMERIC": 8,
+      "USER": 2
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 30037,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 10,
+      "LABEL": 4,
+      "NUMERIC": 8,
+      "USER": 3
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/test-00031-of-00041.parquet",
+     "size": 835155491,
+     "lfs_sha256": "1ff92b7c027c20c8d4adaa79bae311748dfa6e5eccc426a92cfb550b217d99df",
+     "rows_of_group": 14
+    },
+    {
+     "path": "data/test-00032-of-00041.parquet",
+     "size": 567393455,
+     "lfs_sha256": "dd5ca8647cfd7830c492e401b1e5905c0be3cd9455be8c52652df752172dd260",
+     "rows_of_group": 36
+    }
+   ]
+  },
+  {
+   "split": "test",
+   "dataset": "app_reviews",
+   "context_len": 1024,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 7,
+    "LABEL": 16,
+    "MONTH_YEAR": 1,
+    "NUMERIC": 17,
+    "USER": 9
+   },
+   "windows_detail": [
+    {
+     "window_id": 90000,
+     "tasks": 28,
+     "answer_types": {
+      "COMPARISON": 4,
+      "LABEL": 8,
+      "MONTH_YEAR": 1,
+      "NUMERIC": 11,
+      "USER": 4
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 90001,
+     "tasks": 22,
+     "answer_types": {
+      "COMPARISON": 3,
+      "LABEL": 8,
+      "NUMERIC": 6,
+      "USER": 5
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/test-00014-of-00041.parquet",
+     "size": 1355801767,
+     "lfs_sha256": "f0f3ab454a1fd8e19cd82d96d96d574859ed392ccf2e93008f00461f0fb0295e",
+     "rows_of_group": 30
+    },
+    {
+     "path": "data/test-00015-of-00041.parquet",
+     "size": 165353,
+     "lfs_sha256": "e0dc604ca7d21c6876642636d89bedb34e76a008cd7dc0cd7417f337a4d2ec69",
+     "rows_of_group": 20
+    }
+   ]
+  },
+  {
+   "split": "test",
+   "dataset": "app_reviews",
+   "context_len": 2048,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 10,
+    "DATE": 1,
+    "LABEL": 15,
+    "NUMERIC": 14,
+    "USER": 10
+   },
+   "windows_detail": [
+    {
+     "window_id": 90003,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 5,
+      "LABEL": 7,
+      "NUMERIC": 8,
+      "USER": 5
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 90004,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 5,
+      "DATE": 1,
+      "LABEL": 8,
+      "NUMERIC": 6,
+      "USER": 5
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/test-00015-of-00041.parquet",
+     "size": 165353,
+     "lfs_sha256": "e0dc604ca7d21c6876642636d89bedb34e76a008cd7dc0cd7417f337a4d2ec69",
+     "rows_of_group": 50
+    }
+   ]
+  },
+  {
+   "split": "test",
+   "dataset": "app_reviews",
+   "context_len": 4096,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 10,
+    "LABEL": 15,
+    "NUMERIC": 15,
+    "USER": 10
+   },
+   "windows_detail": [
+    {
+     "window_id": 90006,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 5,
+      "LABEL": 7,
+      "NUMERIC": 7,
+      "USER": 6
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 90008,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 5,
+      "LABEL": 8,
+      "NUMERIC": 8,
+      "USER": 4
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/test-00015-of-00041.parquet",
+     "size": 165353,
+     "lfs_sha256": "e0dc604ca7d21c6876642636d89bedb34e76a008cd7dc0cd7417f337a4d2ec69",
+     "rows_of_group": 50
+    }
+   ]
+  },
+  {
+   "split": "test",
+   "dataset": "app_reviews",
+   "context_len": 8192,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 11,
+    "LABEL": 15,
+    "NUMERIC": 15,
+    "USER": 9
+   },
+   "windows_detail": [
+    {
+     "window_id": 90009,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 6,
+      "LABEL": 7,
+      "NUMERIC": 8,
+      "USER": 4
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 90010,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 5,
+      "LABEL": 8,
+      "NUMERIC": 7,
+      "USER": 5
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/test-00015-of-00041.parquet",
+     "size": 165353,
+     "lfs_sha256": "e0dc604ca7d21c6876642636d89bedb34e76a008cd7dc0cd7417f337a4d2ec69",
+     "rows_of_group": 7
+    },
+    {
+     "path": "data/test-00016-of-00041.parquet",
+     "size": 679269,
+     "lfs_sha256": "05bd9ef4c89fd8cd4cf68e30bdfe231c82f2d51b60d5d5fd6ef519363b1f2cc9",
+     "rows_of_group": 43
+    }
+   ]
+  },
+  {
+   "split": "test",
+   "dataset": "app_reviews",
+   "context_len": 16384,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 12,
+    "DATE": 2,
+    "LABEL": 15,
+    "NUMERIC": 15,
+    "USER": 6
+   },
+   "windows_detail": [
+    {
+     "window_id": 90012,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 6,
+      "DATE": 1,
+      "LABEL": 8,
+      "NUMERIC": 7,
+      "USER": 3
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 90013,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 6,
+      "DATE": 1,
+      "LABEL": 7,
+      "NUMERIC": 8,
+      "USER": 3
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/test-00016-of-00041.parquet",
+     "size": 679269,
+     "lfs_sha256": "05bd9ef4c89fd8cd4cf68e30bdfe231c82f2d51b60d5d5fd6ef519363b1f2cc9",
+     "rows_of_group": 50
+    }
+   ]
+  },
+  {
+   "split": "test",
+   "dataset": "app_reviews",
+   "context_len": 32768,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 11,
+    "DATE": 1,
+    "LABEL": 14,
+    "NUMERIC": 14,
+    "USER": 10
+   },
+   "windows_detail": [
+    {
+     "window_id": 90016,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 6,
+      "LABEL": 8,
+      "NUMERIC": 7,
+      "USER": 4
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 90017,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 5,
+      "DATE": 1,
+      "LABEL": 6,
+      "NUMERIC": 7,
+      "USER": 6
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/test-00016-of-00041.parquet",
+     "size": 679269,
+     "lfs_sha256": "05bd9ef4c89fd8cd4cf68e30bdfe231c82f2d51b60d5d5fd6ef519363b1f2cc9",
+     "rows_of_group": 34
+    },
+    {
+     "path": "data/test-00017-of-00041.parquet",
+     "size": 10141721,
+     "lfs_sha256": "33b1b563d84244f25ec511699da257218e32a4ffb9fb7152b7e83d3162c7cef9",
+     "rows_of_group": 16
+    }
+   ]
+  },
+  {
+   "split": "test",
+   "dataset": "app_reviews",
+   "context_len": 65536,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 9,
+    "DATE": 1,
+    "LABEL": 14,
+    "NUMERIC": 18,
+    "USER": 8
+   },
+   "windows_detail": [
+    {
+     "window_id": 90018,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 5,
+      "LABEL": 6,
+      "NUMERIC": 9,
+      "USER": 5
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 90019,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 4,
+      "DATE": 1,
+      "LABEL": 8,
+      "NUMERIC": 9,
+      "USER": 3
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/test-00017-of-00041.parquet",
+     "size": 10141721,
+     "lfs_sha256": "33b1b563d84244f25ec511699da257218e32a4ffb9fb7152b7e83d3162c7cef9",
+     "rows_of_group": 50
+    }
+   ]
+  },
+  {
+   "split": "test",
+   "dataset": "app_reviews",
+   "context_len": 131072,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 10,
+    "DATE": 2,
+    "LABEL": 14,
+    "NUMERIC": 14,
+    "USER": 10
+   },
+   "windows_detail": [
+    {
+     "window_id": 90021,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 5,
+      "DATE": 1,
+      "LABEL": 6,
+      "NUMERIC": 7,
+      "USER": 6
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 90022,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 5,
+      "DATE": 1,
+      "LABEL": 8,
+      "NUMERIC": 7,
+      "USER": 4
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/test-00017-of-00041.parquet",
+     "size": 10141721,
+     "lfs_sha256": "33b1b563d84244f25ec511699da257218e32a4ffb9fb7152b7e83d3162c7cef9",
+     "rows_of_group": 50
+    }
+   ]
+  },
+  {
+   "split": "test",
+   "dataset": "app_reviews",
+   "context_len": 262144,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 7,
+    "DATE": 1,
+    "LABEL": 14,
+    "MONTH_YEAR": 1,
+    "NUMERIC": 16,
+    "USER": 11
+   },
+   "windows_detail": [
+    {
+     "window_id": 90024,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 4,
+      "LABEL": 8,
+      "NUMERIC": 7,
+      "USER": 6
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 90025,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 3,
+      "DATE": 1,
+      "LABEL": 6,
+      "MONTH_YEAR": 1,
+      "NUMERIC": 9,
+      "USER": 5
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/test-00017-of-00041.parquet",
+     "size": 10141721,
+     "lfs_sha256": "33b1b563d84244f25ec511699da257218e32a4ffb9fb7152b7e83d3162c7cef9",
+     "rows_of_group": 11
+    },
+    {
+     "path": "data/test-00018-of-00041.parquet",
+     "size": 211628596,
+     "lfs_sha256": "fe987aa753c225f0b555166352915b009fb419312e524a30a2e55cd26fa3c913",
+     "rows_of_group": 39
+    }
+   ]
+  },
+  {
+   "split": "test",
+   "dataset": "app_reviews",
+   "context_len": 524288,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 8,
+    "DATE": 2,
+    "LABEL": 15,
+    "NUMERIC": 16,
+    "USER": 9
+   },
+   "windows_detail": [
+    {
+     "window_id": 90027,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 4,
+      "DATE": 1,
+      "LABEL": 8,
+      "NUMERIC": 9,
+      "USER": 3
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 90028,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 4,
+      "DATE": 1,
+      "LABEL": 7,
+      "NUMERIC": 7,
+      "USER": 6
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/test-00018-of-00041.parquet",
+     "size": 211628596,
+     "lfs_sha256": "fe987aa753c225f0b555166352915b009fb419312e524a30a2e55cd26fa3c913",
+     "rows_of_group": 50
+    }
+   ]
+  },
+  {
+   "split": "test",
+   "dataset": "app_reviews",
+   "context_len": 1048576,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 9,
+    "DATE": 4,
+    "LABEL": 15,
+    "NUMERIC": 16,
+    "USER": 6
+   },
+   "windows_detail": [
+    {
+     "window_id": 90030,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 5,
+      "DATE": 2,
+      "LABEL": 7,
+      "NUMERIC": 7,
+      "USER": 4
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 90032,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 4,
+      "DATE": 2,
+      "LABEL": 8,
+      "NUMERIC": 9,
+      "USER": 2
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/test-00018-of-00041.parquet",
+     "size": 211628596,
+     "lfs_sha256": "fe987aa753c225f0b555166352915b009fb419312e524a30a2e55cd26fa3c913",
+     "rows_of_group": 38
+    },
+    {
+     "path": "data/test-00019-of-00041.parquet",
+     "size": 37910683,
+     "lfs_sha256": "af0f12258372c26b08cb9acb739bc6e1b63b319a76a47693144624c74371276f",
+     "rows_of_group": 12
+    }
+   ]
+  },
+  {
+   "split": "test",
+   "dataset": "app_reviews",
+   "context_len": 2097152,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 8,
+    "DATE": 1,
+    "LABEL": 15,
+    "MONTH_YEAR": 1,
+    "NUMERIC": 18,
+    "USER": 7
+   },
+   "windows_detail": [
+    {
+     "window_id": 90000,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 4,
+      "LABEL": 7,
+      "MONTH_YEAR": 1,
+      "NUMERIC": 9,
+      "USER": 4
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 90001,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 4,
+      "DATE": 1,
+      "LABEL": 8,
+      "NUMERIC": 9,
+      "USER": 3
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/test-00038-of-00041.parquet",
+     "size": 927207065,
+     "lfs_sha256": "436226729d9cadfe3c3044c6d7e2e40bc6c3fb611490506d804f58c5440fbc00",
+     "rows_of_group": 50
+    }
+   ]
+  },
+  {
+   "split": "test",
+   "dataset": "app_reviews",
+   "context_len": 4194304,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 8,
+    "DATE": 3,
+    "LABEL": 15,
+    "NUMERIC": 16,
+    "USER": 8
+   },
+   "windows_detail": [
+    {
+     "window_id": 90003,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 4,
+      "DATE": 2,
+      "LABEL": 8,
+      "NUMERIC": 8,
+      "USER": 3
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 90004,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 4,
+      "DATE": 1,
+      "LABEL": 7,
+      "NUMERIC": 8,
+      "USER": 5
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/test-00038-of-00041.parquet",
+     "size": 927207065,
+     "lfs_sha256": "436226729d9cadfe3c3044c6d7e2e40bc6c3fb611490506d804f58c5440fbc00",
+     "rows_of_group": 23
+    },
+    {
+     "path": "data/test-00039-of-00041.parquet",
+     "size": 620966852,
+     "lfs_sha256": "8fadb6221034fbfe748be93d6ca90876d042c4b05b663c7a13a75ebf487e1170",
+     "rows_of_group": 27
+    }
+   ]
+  },
+  {
+   "split": "test",
+   "dataset": "formality",
+   "context_len": 1024,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 9,
+    "LABEL": 15,
+    "MONTH_YEAR": 1,
+    "NUMERIC": 18,
+    "USER": 7
+   },
+   "windows_detail": [
+    {
+     "window_id": 60000,
+     "tasks": 29,
+     "answer_types": {
+      "COMPARISON": 5,
+      "LABEL": 8,
+      "MONTH_YEAR": 1,
+      "NUMERIC": 12,
+      "USER": 3
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 60001,
+     "tasks": 21,
+     "answer_types": {
+      "COMPARISON": 4,
+      "LABEL": 7,
+      "NUMERIC": 6,
+      "USER": 4
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/test-00006-of-00041.parquet",
+     "size": 383304530,
+     "lfs_sha256": "9cfdea2a7b9e0f1a7e13345cbf9afed6fc7db5b0f87d70b69d1a6f7eb19f0d2d",
+     "rows_of_group": 39
+    },
+    {
+     "path": "data/test-00007-of-00041.parquet",
+     "size": 160430,
+     "lfs_sha256": "3b3b8165839e275a10ced9ee3e0c4bdbce37826df89a2519c2ce445f6d3bc069",
+     "rows_of_group": 11
+    }
+   ]
+  },
+  {
+   "split": "test",
+   "dataset": "formality",
+   "context_len": 2048,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 8,
+    "DATE": 1,
+    "LABEL": 16,
+    "MONTH_YEAR": 1,
+    "NUMERIC": 14,
+    "USER": 10
+   },
+   "windows_detail": [
+    {
+     "window_id": 60003,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 4,
+      "DATE": 1,
+      "LABEL": 8,
+      "NUMERIC": 7,
+      "USER": 5
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 60004,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 4,
+      "LABEL": 8,
+      "MONTH_YEAR": 1,
+      "NUMERIC": 7,
+      "USER": 5
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/test-00007-of-00041.parquet",
+     "size": 160430,
+     "lfs_sha256": "3b3b8165839e275a10ced9ee3e0c4bdbce37826df89a2519c2ce445f6d3bc069",
+     "rows_of_group": 50
+    }
+   ]
+  },
+  {
+   "split": "test",
+   "dataset": "formality",
+   "context_len": 4096,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 8,
+    "LABEL": 16,
+    "MONTH_YEAR": 2,
+    "NUMERIC": 14,
+    "USER": 10
+   },
+   "windows_detail": [
+    {
+     "window_id": 60006,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 4,
+      "LABEL": 8,
+      "MONTH_YEAR": 1,
+      "NUMERIC": 7,
+      "USER": 5
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 60008,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 4,
+      "LABEL": 8,
+      "MONTH_YEAR": 1,
+      "NUMERIC": 7,
+      "USER": 5
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/test-00007-of-00041.parquet",
+     "size": 160430,
+     "lfs_sha256": "3b3b8165839e275a10ced9ee3e0c4bdbce37826df89a2519c2ce445f6d3bc069",
+     "rows_of_group": 50
+    }
+   ]
+  },
+  {
+   "split": "test",
+   "dataset": "formality",
+   "context_len": 8192,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 11,
+    "DATE": 1,
+    "LABEL": 16,
+    "NUMERIC": 13,
+    "USER": 9
+   },
+   "windows_detail": [
+    {
+     "window_id": 60009,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 5,
+      "DATE": 1,
+      "LABEL": 8,
+      "NUMERIC": 6,
+      "USER": 5
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 60010,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 6,
+      "LABEL": 8,
+      "NUMERIC": 7,
+      "USER": 4
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/test-00007-of-00041.parquet",
+     "size": 160430,
+     "lfs_sha256": "3b3b8165839e275a10ced9ee3e0c4bdbce37826df89a2519c2ce445f6d3bc069",
+     "rows_of_group": 16
+    },
+    {
+     "path": "data/test-00008-of-00041.parquet",
+     "size": 651963,
+     "lfs_sha256": "eb730c82d4df219a50c3e60a204fae6678702a6a74cc809cc89c889424c78f0d",
+     "rows_of_group": 34
+    }
+   ]
+  },
+  {
+   "split": "test",
+   "dataset": "formality",
+   "context_len": 16384,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 11,
+    "DATE": 1,
+    "LABEL": 15,
+    "NUMERIC": 14,
+    "USER": 9
+   },
+   "windows_detail": [
+    {
+     "window_id": 60012,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 5,
+      "DATE": 1,
+      "LABEL": 7,
+      "NUMERIC": 7,
+      "USER": 5
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 60013,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 6,
+      "LABEL": 8,
+      "NUMERIC": 7,
+      "USER": 4
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/test-00008-of-00041.parquet",
+     "size": 651963,
+     "lfs_sha256": "eb730c82d4df219a50c3e60a204fae6678702a6a74cc809cc89c889424c78f0d",
+     "rows_of_group": 50
+    }
+   ]
+  },
+  {
+   "split": "test",
+   "dataset": "formality",
+   "context_len": 32768,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 12,
+    "LABEL": 15,
+    "NUMERIC": 16,
+    "USER": 7
+   },
+   "windows_detail": [
+    {
+     "window_id": 60016,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 6,
+      "LABEL": 7,
+      "NUMERIC": 8,
+      "USER": 4
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 60017,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 6,
+      "LABEL": 8,
+      "NUMERIC": 8,
+      "USER": 3
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/test-00008-of-00041.parquet",
+     "size": 651963,
+     "lfs_sha256": "eb730c82d4df219a50c3e60a204fae6678702a6a74cc809cc89c889424c78f0d",
+     "rows_of_group": 43
+    },
+    {
+     "path": "data/test-00009-of-00041.parquet",
+     "size": 10328747,
+     "lfs_sha256": "063afbe3fd321c4eec4da0d740203cc98e4a007d51a81e8b71d3ae78b9a7fb30",
+     "rows_of_group": 7
+    }
+   ]
+  },
+  {
+   "split": "test",
+   "dataset": "formality",
+   "context_len": 65536,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 12,
+    "LABEL": 16,
+    "NUMERIC": 15,
+    "USER": 7
+   },
+   "windows_detail": [
+    {
+     "window_id": 60018,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 6,
+      "LABEL": 8,
+      "NUMERIC": 8,
+      "USER": 3
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 60019,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 6,
+      "LABEL": 8,
+      "NUMERIC": 7,
+      "USER": 4
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/test-00009-of-00041.parquet",
+     "size": 10328747,
+     "lfs_sha256": "063afbe3fd321c4eec4da0d740203cc98e4a007d51a81e8b71d3ae78b9a7fb30",
+     "rows_of_group": 50
+    }
+   ]
+  },
+  {
+   "split": "test",
+   "dataset": "formality",
+   "context_len": 131072,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 10,
+    "DATE": 1,
+    "LABEL": 14,
+    "MONTH_YEAR": 1,
+    "NUMERIC": 17,
+    "USER": 7
+   },
+   "windows_detail": [
+    {
+     "window_id": 60021,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 5,
+      "DATE": 1,
+      "LABEL": 8,
+      "NUMERIC": 7,
+      "USER": 4
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 60022,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 5,
+      "LABEL": 6,
+      "MONTH_YEAR": 1,
+      "NUMERIC": 10,
+      "USER": 3
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/test-00009-of-00041.parquet",
+     "size": 10328747,
+     "lfs_sha256": "063afbe3fd321c4eec4da0d740203cc98e4a007d51a81e8b71d3ae78b9a7fb30",
+     "rows_of_group": 50
+    }
+   ]
+  },
+  {
+   "split": "test",
+   "dataset": "formality",
+   "context_len": 262144,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 8,
+    "DATE": 2,
+    "LABEL": 15,
+    "NUMERIC": 15,
+    "USER": 10
+   },
+   "windows_detail": [
+    {
+     "window_id": 60001,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 5,
+      "DATE": 1,
+      "LABEL": 8,
+      "NUMERIC": 7,
+      "USER": 4
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 60025,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 3,
+      "DATE": 1,
+      "LABEL": 7,
+      "NUMERIC": 8,
+      "USER": 6
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/test-00009-of-00041.parquet",
+     "size": 10328747,
+     "lfs_sha256": "063afbe3fd321c4eec4da0d740203cc98e4a007d51a81e8b71d3ae78b9a7fb30",
+     "rows_of_group": 20
+    },
+    {
+     "path": "data/test-00010-of-00041.parquet",
+     "size": 980271,
+     "lfs_sha256": "d1f1fb3c589795555e9470fd4487397c1fba612b92676ca9911110f69b8c7d22",
+     "rows_of_group": 5
+    },
+    {
+     "path": "data/test-00036-of-00041.parquet",
+     "size": 814562864,
+     "lfs_sha256": "e77d62eec570049c1a4c97fb5f8bac7dabd8fdf0d03a0670bbb4d2ee30fc3c84",
+     "rows_of_group": 25
+    }
+   ]
+  },
+  {
+   "split": "test",
+   "dataset": "formality",
+   "context_len": 524288,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 8,
+    "DATE": 1,
+    "LABEL": 16,
+    "NUMERIC": 17,
+    "USER": 8
+   },
+   "windows_detail": [
+    {
+     "window_id": 60003,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 4,
+      "DATE": 1,
+      "LABEL": 8,
+      "NUMERIC": 8,
+      "USER": 4
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 60004,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 4,
+      "LABEL": 8,
+      "NUMERIC": 9,
+      "USER": 4
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/test-00036-of-00041.parquet",
+     "size": 814562864,
+     "lfs_sha256": "e77d62eec570049c1a4c97fb5f8bac7dabd8fdf0d03a0670bbb4d2ee30fc3c84",
+     "rows_of_group": 21
+    },
+    {
+     "path": "data/test-00037-of-00041.parquet",
+     "size": 910409879,
+     "lfs_sha256": "5d4983578d1583ccc70287067650a23e142e61432080026e9bcab55ce8b53182",
+     "rows_of_group": 29
+    }
+   ]
+  },
+  {
+   "split": "test",
+   "dataset": "formality",
+   "context_len": 1048576,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 8,
+    "DATE": 2,
+    "LABEL": 16,
+    "MONTH_YEAR": 1,
+    "NUMERIC": 18,
+    "USER": 5
+   },
+   "windows_detail": [
+    {
+     "window_id": 60006,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 4,
+      "DATE": 2,
+      "LABEL": 8,
+      "NUMERIC": 7,
+      "USER": 4
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 60008,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 4,
+      "LABEL": 8,
+      "MONTH_YEAR": 1,
+      "NUMERIC": 11,
+      "USER": 1
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/test-00037-of-00041.parquet",
+     "size": 910409879,
+     "lfs_sha256": "5d4983578d1583ccc70287067650a23e142e61432080026e9bcab55ce8b53182",
+     "rows_of_group": 47
+    },
+    {
+     "path": "data/test-00038-of-00041.parquet",
+     "size": 927207065,
+     "lfs_sha256": "436226729d9cadfe3c3044c6d7e2e40bc6c3fb611490506d804f58c5440fbc00",
+     "rows_of_group": 3
+    }
+   ]
+  },
+  {
+   "split": "test",
+   "dataset": "formality",
+   "context_len": 2097152,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 8,
+    "DATE": 3,
+    "LABEL": 15,
+    "MONTH_YEAR": 1,
+    "NUMERIC": 17,
+    "USER": 6
+   },
+   "windows_detail": [
+    {
+     "window_id": 60009,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 4,
+      "DATE": 2,
+      "LABEL": 7,
+      "MONTH_YEAR": 1,
+      "NUMERIC": 9,
+      "USER": 2
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 60010,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 4,
+      "DATE": 1,
+      "LABEL": 8,
+      "NUMERIC": 8,
+      "USER": 4
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/test-00038-of-00041.parquet",
+     "size": 927207065,
+     "lfs_sha256": "436226729d9cadfe3c3044c6d7e2e40bc6c3fb611490506d804f58c5440fbc00",
+     "rows_of_group": 50
+    }
+   ]
+  },
+  {
+   "split": "test",
+   "dataset": "formality",
+   "context_len": 4194304,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 7,
+    "DATE": 4,
+    "LABEL": 16,
+    "MONTH_YEAR": 1,
+    "NUMERIC": 17,
+    "USER": 5
+   },
+   "windows_detail": [
+    {
+     "window_id": 60012,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 3,
+      "DATE": 2,
+      "LABEL": 8,
+      "NUMERIC": 8,
+      "USER": 4
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 60013,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 4,
+      "DATE": 2,
+      "LABEL": 8,
+      "MONTH_YEAR": 1,
+      "NUMERIC": 9,
+      "USER": 1
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/test-00037-of-00041.parquet",
+     "size": 910409879,
+     "lfs_sha256": "5d4983578d1583ccc70287067650a23e142e61432080026e9bcab55ce8b53182",
+     "rows_of_group": 50
+    }
+   ]
+  },
+  {
+   "split": "test",
+   "dataset": "imdb",
+   "context_len": 1024,
+   "tasks": 50,
+   "windows": 9,
+   "answer_types": {
+    "COMPARISON": 8,
+    "DATE": 8,
+    "LABEL": 18,
+    "NUMERIC": 16
+   },
+   "windows_detail": [
+    {
+     "window_id": 20000,
+     "tasks": 6,
+     "answer_types": {
+      "COMPARISON": 1,
+      "DATE": 1,
+      "LABEL": 2,
+      "NUMERIC": 2
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 20001,
+     "tasks": 6,
+     "answer_types": {
+      "COMPARISON": 1,
+      "DATE": 1,
+      "LABEL": 2,
+      "NUMERIC": 2
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 20002,
+     "tasks": 6,
+     "answer_types": {
+      "COMPARISON": 1,
+      "DATE": 1,
+      "LABEL": 2,
+      "NUMERIC": 2
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 20003,
+     "tasks": 6,
+     "answer_types": {
+      "COMPARISON": 1,
+      "DATE": 1,
+      "LABEL": 2,
+      "NUMERIC": 2
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 20004,
+     "tasks": 6,
+     "answer_types": {
+      "COMPARISON": 1,
+      "DATE": 1,
+      "LABEL": 2,
+      "NUMERIC": 2
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 20005,
+     "tasks": 6,
+     "answer_types": {
+      "COMPARISON": 1,
+      "DATE": 1,
+      "LABEL": 2,
+      "NUMERIC": 2
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 20006,
+     "tasks": 6,
+     "answer_types": {
+      "COMPARISON": 1,
+      "DATE": 1,
+      "LABEL": 2,
+      "NUMERIC": 2
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 20007,
+     "tasks": 6,
+     "answer_types": {
+      "COMPARISON": 1,
+      "DATE": 1,
+      "LABEL": 2,
+      "NUMERIC": 2
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 20008,
+     "tasks": 2,
+     "answer_types": {
+      "LABEL": 2
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/test-00032-of-00041.parquet",
+     "size": 567393455,
+     "lfs_sha256": "dd5ca8647cfd7830c492e401b1e5905c0be3cd9455be8c52652df752172dd260",
+     "rows_of_group": 50
+    }
+   ]
+  },
+  {
+   "split": "test",
+   "dataset": "imdb",
+   "context_len": 2048,
+   "tasks": 50,
+   "windows": 3,
+   "answer_types": {
+    "COMPARISON": 8,
+    "LABEL": 13,
+    "MONTH_YEAR": 2,
+    "NUMERIC": 23,
+    "USER": 4
+   },
+   "windows_detail": [
+    {
+     "window_id": 20003,
+     "tasks": 16,
+     "answer_types": {
+      "COMPARISON": 3,
+      "LABEL": 3,
+      "MONTH_YEAR": 1,
+      "NUMERIC": 9
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 20004,
+     "tasks": 19,
+     "answer_types": {
+      "COMPARISON": 2,
+      "LABEL": 5,
+      "MONTH_YEAR": 1,
+      "NUMERIC": 9,
+      "USER": 2
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 20005,
+     "tasks": 15,
+     "answer_types": {
+      "COMPARISON": 3,
+      "LABEL": 5,
+      "NUMERIC": 5,
+      "USER": 2
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/test-00010-of-00041.parquet",
+     "size": 980271,
+     "lfs_sha256": "d1f1fb3c589795555e9470fd4487397c1fba612b92676ca9911110f69b8c7d22",
+     "rows_of_group": 50
+    }
+   ]
+  },
+  {
+   "split": "test",
+   "dataset": "imdb",
+   "context_len": 4096,
+   "tasks": 50,
+   "windows": 3,
+   "answer_types": {
+    "COMPARISON": 7,
+    "LABEL": 15,
+    "MONTH_YEAR": 2,
+    "NUMERIC": 23,
+    "USER": 3
+   },
+   "windows_detail": [
+    {
+     "window_id": 20006,
+     "tasks": 19,
+     "answer_types": {
+      "COMPARISON": 3,
+      "LABEL": 5,
+      "MONTH_YEAR": 1,
+      "NUMERIC": 10
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 20007,
+     "tasks": 5,
+     "answer_types": {
+      "COMPARISON": 1,
+      "LABEL": 2,
+      "NUMERIC": 2
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 20008,
+     "tasks": 26,
+     "answer_types": {
+      "COMPARISON": 3,
+      "LABEL": 8,
+      "MONTH_YEAR": 1,
+      "NUMERIC": 11,
+      "USER": 3
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/test-00010-of-00041.parquet",
+     "size": 980271,
+     "lfs_sha256": "d1f1fb3c589795555e9470fd4487397c1fba612b92676ca9911110f69b8c7d22",
+     "rows_of_group": 50
+    }
+   ]
+  },
+  {
+   "split": "test",
+   "dataset": "imdb",
+   "context_len": 8192,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 9,
+    "DATE": 1,
+    "LABEL": 15,
+    "MONTH_YEAR": 1,
+    "NUMERIC": 16,
+    "USER": 8
+   },
+   "windows_detail": [
+    {
+     "window_id": 20009,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 5,
+      "DATE": 1,
+      "LABEL": 7,
+      "NUMERIC": 9,
+      "USER": 3
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 20010,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 4,
+      "LABEL": 8,
+      "MONTH_YEAR": 1,
+      "NUMERIC": 7,
+      "USER": 5
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/test-00010-of-00041.parquet",
+     "size": 980271,
+     "lfs_sha256": "d1f1fb3c589795555e9470fd4487397c1fba612b92676ca9911110f69b8c7d22",
+     "rows_of_group": 22
+    },
+    {
+     "path": "data/test-00011-of-00041.parquet",
+     "size": 1021558,
+     "lfs_sha256": "478fb239a8233a0e85a9c8bad5ae3c99046f9557f1a2d4a006df8ca59e6decba",
+     "rows_of_group": 28
+    }
+   ]
+  },
+  {
+   "split": "test",
+   "dataset": "imdb",
+   "context_len": 16384,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 10,
+    "LABEL": 15,
+    "NUMERIC": 15,
+    "USER": 10
+   },
+   "windows_detail": [
+    {
+     "window_id": 20012,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 5,
+      "LABEL": 8,
+      "NUMERIC": 7,
+      "USER": 5
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 20013,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 5,
+      "LABEL": 7,
+      "NUMERIC": 8,
+      "USER": 5
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/test-00011-of-00041.parquet",
+     "size": 1021558,
+     "lfs_sha256": "478fb239a8233a0e85a9c8bad5ae3c99046f9557f1a2d4a006df8ca59e6decba",
+     "rows_of_group": 50
+    }
+   ]
+  },
+  {
+   "split": "test",
+   "dataset": "imdb",
+   "context_len": 32768,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 8,
+    "LABEL": 15,
+    "MONTH_YEAR": 1,
+    "NUMERIC": 18,
+    "USER": 8
+   },
+   "windows_detail": [
+    {
+     "window_id": 20016,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 4,
+      "LABEL": 8,
+      "NUMERIC": 7,
+      "USER": 6
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 20017,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 4,
+      "LABEL": 7,
+      "MONTH_YEAR": 1,
+      "NUMERIC": 11,
+      "USER": 2
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/test-00011-of-00041.parquet",
+     "size": 1021558,
+     "lfs_sha256": "478fb239a8233a0e85a9c8bad5ae3c99046f9557f1a2d4a006df8ca59e6decba",
+     "rows_of_group": 49
+    },
+    {
+     "path": "data/test-00012-of-00041.parquet",
+     "size": 32847376,
+     "lfs_sha256": "135dcc1e69d28b21c6e47dac8afe8e902a7b3759d2e48428ef50edb43e04edc0",
+     "rows_of_group": 1
+    }
+   ]
+  },
+  {
+   "split": "test",
+   "dataset": "imdb",
+   "context_len": 65536,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 10,
+    "LABEL": 15,
+    "NUMERIC": 15,
+    "USER": 10
+   },
+   "windows_detail": [
+    {
+     "window_id": 20018,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 5,
+      "LABEL": 8,
+      "NUMERIC": 8,
+      "USER": 4
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 20019,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 5,
+      "LABEL": 7,
+      "NUMERIC": 7,
+      "USER": 6
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/test-00012-of-00041.parquet",
+     "size": 32847376,
+     "lfs_sha256": "135dcc1e69d28b21c6e47dac8afe8e902a7b3759d2e48428ef50edb43e04edc0",
+     "rows_of_group": 50
+    }
+   ]
+  },
+  {
+   "split": "test",
+   "dataset": "imdb",
+   "context_len": 131072,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 10,
+    "LABEL": 13,
+    "MONTH_YEAR": 1,
+    "NUMERIC": 17,
+    "USER": 9
+   },
+   "windows_detail": [
+    {
+     "window_id": 20021,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 5,
+      "LABEL": 5,
+      "MONTH_YEAR": 1,
+      "NUMERIC": 11,
+      "USER": 3
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 20022,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 5,
+      "LABEL": 8,
+      "NUMERIC": 6,
+      "USER": 6
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/test-00012-of-00041.parquet",
+     "size": 32847376,
+     "lfs_sha256": "135dcc1e69d28b21c6e47dac8afe8e902a7b3759d2e48428ef50edb43e04edc0",
+     "rows_of_group": 50
+    }
+   ]
+  },
+  {
+   "split": "test",
+   "dataset": "imdb",
+   "context_len": 262144,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 10,
+    "DATE": 2,
+    "LABEL": 14,
+    "NUMERIC": 14,
+    "USER": 10
+   },
+   "windows_detail": [
+    {
+     "window_id": 20024,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 5,
+      "DATE": 1,
+      "LABEL": 7,
+      "NUMERIC": 7,
+      "USER": 5
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 20025,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 5,
+      "DATE": 1,
+      "LABEL": 7,
+      "NUMERIC": 7,
+      "USER": 5
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/test-00012-of-00041.parquet",
+     "size": 32847376,
+     "lfs_sha256": "135dcc1e69d28b21c6e47dac8afe8e902a7b3759d2e48428ef50edb43e04edc0",
+     "rows_of_group": 26
+    },
+    {
+     "path": "data/test-00013-of-00041.parquet",
+     "size": 371246023,
+     "lfs_sha256": "e330a7d356e6bdab7131ab563e16f4cdee8573c4a366806c1f368f2b3cbb525b",
+     "rows_of_group": 24
+    }
+   ]
+  },
+  {
+   "split": "test",
+   "dataset": "imdb",
+   "context_len": 524288,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 9,
+    "DATE": 1,
+    "LABEL": 16,
+    "NUMERIC": 15,
+    "USER": 9
+   },
+   "windows_detail": [
+    {
+     "window_id": 20027,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 4,
+      "LABEL": 8,
+      "NUMERIC": 8,
+      "USER": 5
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 20028,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 5,
+      "DATE": 1,
+      "LABEL": 8,
+      "NUMERIC": 7,
+      "USER": 4
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/test-00013-of-00041.parquet",
+     "size": 371246023,
+     "lfs_sha256": "e330a7d356e6bdab7131ab563e16f4cdee8573c4a366806c1f368f2b3cbb525b",
+     "rows_of_group": 50
+    }
+   ]
+  },
+  {
+   "split": "test",
+   "dataset": "imdb",
+   "context_len": 1048576,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 11,
+    "LABEL": 16,
+    "NUMERIC": 14,
+    "USER": 9
+   },
+   "windows_detail": [
+    {
+     "window_id": 20030,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 5,
+      "LABEL": 8,
+      "NUMERIC": 7,
+      "USER": 5
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 20032,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 6,
+      "LABEL": 8,
+      "NUMERIC": 7,
+      "USER": 4
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/test-00013-of-00041.parquet",
+     "size": 371246023,
+     "lfs_sha256": "e330a7d356e6bdab7131ab563e16f4cdee8573c4a366806c1f368f2b3cbb525b",
+     "rows_of_group": 50
+    }
+   ]
+  },
+  {
+   "split": "test",
+   "dataset": "imdb",
+   "context_len": 2097152,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 9,
+    "DATE": 1,
+    "LABEL": 16,
+    "NUMERIC": 15,
+    "USER": 9
+   },
+   "windows_detail": [
+    {
+     "window_id": 20033,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 5,
+      "LABEL": 8,
+      "NUMERIC": 7,
+      "USER": 5
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 20034,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 4,
+      "DATE": 1,
+      "LABEL": 8,
+      "NUMERIC": 8,
+      "USER": 4
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/test-00013-of-00041.parquet",
+     "size": 371246023,
+     "lfs_sha256": "e330a7d356e6bdab7131ab563e16f4cdee8573c4a366806c1f368f2b3cbb525b",
+     "rows_of_group": 3
+    },
+    {
+     "path": "data/test-00014-of-00041.parquet",
+     "size": 1355801767,
+     "lfs_sha256": "f0f3ab454a1fd8e19cd82d96d96d574859ed392ccf2e93008f00461f0fb0295e",
+     "rows_of_group": 47
+    }
+   ]
+  },
+  {
+   "split": "test",
+   "dataset": "imdb",
+   "context_len": 4194304,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 8,
+    "LABEL": 15,
+    "NUMERIC": 18,
+    "USER": 9
+   },
+   "windows_detail": [
+    {
+     "window_id": 20036,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 4,
+      "LABEL": 8,
+      "NUMERIC": 9,
+      "USER": 4
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 20037,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 4,
+      "LABEL": 7,
+      "NUMERIC": 9,
+      "USER": 5
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/test-00014-of-00041.parquet",
+     "size": 1355801767,
+     "lfs_sha256": "f0f3ab454a1fd8e19cd82d96d96d574859ed392ccf2e93008f00461f0fb0295e",
+     "rows_of_group": 50
+    }
+   ]
+  },
+  {
+   "split": "test",
+   "dataset": "metaphors",
+   "context_len": 1024,
+   "tasks": 50,
+   "windows": 3,
+   "answer_types": {
+    "COMPARISON": 8,
+    "LABEL": 13,
+    "MONTH_YEAR": 2,
+    "NUMERIC": 20,
+    "USER": 7
+   },
+   "windows_detail": [
+    {
+     "window_id": 80000,
+     "tasks": 24,
+     "answer_types": {
+      "COMPARISON": 5,
+      "LABEL": 6,
+      "MONTH_YEAR": 1,
+      "NUMERIC": 9,
+      "USER": 3
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 80001,
+     "tasks": 22,
+     "answer_types": {
+      "COMPARISON": 2,
+      "LABEL": 6,
+      "MONTH_YEAR": 1,
+      "NUMERIC": 9,
+      "USER": 4
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 80002,
+     "tasks": 4,
+     "answer_types": {
+      "COMPARISON": 1,
+      "LABEL": 1,
+      "NUMERIC": 2
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/test-00000-of-00041.parquet",
+     "size": 115431,
+     "lfs_sha256": "8f01b155bcba4b83cac10367ba853aab531d3d8ac4ac2b12f70aa026cbd20769",
+     "rows_of_group": 50
+    }
+   ]
+  },
+  {
+   "split": "test",
+   "dataset": "metaphors",
+   "context_len": 2048,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 8,
+    "DATE": 1,
+    "LABEL": 16,
+    "NUMERIC": 13,
+    "USER": 12
+   },
+   "windows_detail": [
+    {
+     "window_id": 80003,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 4,
+      "LABEL": 8,
+      "NUMERIC": 7,
+      "USER": 6
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 80004,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 4,
+      "DATE": 1,
+      "LABEL": 8,
+      "NUMERIC": 6,
+      "USER": 6
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/test-00000-of-00041.parquet",
+     "size": 115431,
+     "lfs_sha256": "8f01b155bcba4b83cac10367ba853aab531d3d8ac4ac2b12f70aa026cbd20769",
+     "rows_of_group": 50
+    }
+   ]
+  },
+  {
+   "split": "test",
+   "dataset": "metaphors",
+   "context_len": 4096,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 9,
+    "DATE": 2,
+    "LABEL": 16,
+    "MONTH_YEAR": 2,
+    "NUMERIC": 15,
+    "USER": 6
+   },
+   "windows_detail": [
+    {
+     "window_id": 80006,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 4,
+      "DATE": 1,
+      "LABEL": 8,
+      "MONTH_YEAR": 1,
+      "NUMERIC": 7,
+      "USER": 4
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 80008,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 5,
+      "DATE": 1,
+      "LABEL": 8,
+      "MONTH_YEAR": 1,
+      "NUMERIC": 8,
+      "USER": 2
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/test-00000-of-00041.parquet",
+     "size": 115431,
+     "lfs_sha256": "8f01b155bcba4b83cac10367ba853aab531d3d8ac4ac2b12f70aa026cbd20769",
+     "rows_of_group": 27
+    },
+    {
+     "path": "data/test-00001-of-00041.parquet",
+     "size": 268929,
+     "lfs_sha256": "fe741b6fe149eab954ef95ef92b51015bd77cb047bbd77270538944e373fd0e3",
+     "rows_of_group": 23
+    }
+   ]
+  },
+  {
+   "split": "test",
+   "dataset": "metaphors",
+   "context_len": 8192,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 12,
+    "LABEL": 14,
+    "NUMERIC": 14,
+    "USER": 10
+   },
+   "windows_detail": [
+    {
+     "window_id": 80009,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 6,
+      "LABEL": 8,
+      "NUMERIC": 7,
+      "USER": 4
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 80010,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 6,
+      "LABEL": 6,
+      "NUMERIC": 7,
+      "USER": 6
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/test-00001-of-00041.parquet",
+     "size": 268929,
+     "lfs_sha256": "fe741b6fe149eab954ef95ef92b51015bd77cb047bbd77270538944e373fd0e3",
+     "rows_of_group": 50
+    }
+   ]
+  },
+  {
+   "split": "test",
+   "dataset": "metaphors",
+   "context_len": 16384,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 10,
+    "DATE": 2,
+    "LABEL": 15,
+    "NUMERIC": 15,
+    "USER": 8
+   },
+   "windows_detail": [
+    {
+     "window_id": 80012,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 5,
+      "DATE": 1,
+      "LABEL": 8,
+      "NUMERIC": 7,
+      "USER": 4
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 80013,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 5,
+      "DATE": 1,
+      "LABEL": 7,
+      "NUMERIC": 8,
+      "USER": 4
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/test-00001-of-00041.parquet",
+     "size": 268929,
+     "lfs_sha256": "fe741b6fe149eab954ef95ef92b51015bd77cb047bbd77270538944e373fd0e3",
+     "rows_of_group": 50
+    }
+   ]
+  },
+  {
+   "split": "test",
+   "dataset": "metaphors",
+   "context_len": 32768,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 11,
+    "DATE": 1,
+    "LABEL": 14,
+    "NUMERIC": 15,
+    "USER": 9
+   },
+   "windows_detail": [
+    {
+     "window_id": 80000,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 6,
+      "LABEL": 7,
+      "NUMERIC": 8,
+      "USER": 4
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 80001,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 5,
+      "DATE": 1,
+      "LABEL": 7,
+      "NUMERIC": 7,
+      "USER": 5
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/test-00033-of-00041.parquet",
+     "size": 17886968,
+     "lfs_sha256": "ec4c86e266520c74321654cd1eea9fee2debb1a3ae7b076491ccc2457d949b5a",
+     "rows_of_group": 50
+    }
+   ]
+  },
+  {
+   "split": "test",
+   "dataset": "metaphors",
+   "context_len": 65536,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 10,
+    "DATE": 3,
+    "LABEL": 13,
+    "NUMERIC": 16,
+    "USER": 8
+   },
+   "windows_detail": [
+    {
+     "window_id": 80003,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 5,
+      "DATE": 2,
+      "LABEL": 7,
+      "NUMERIC": 7,
+      "USER": 4
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 80004,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 5,
+      "DATE": 1,
+      "LABEL": 6,
+      "NUMERIC": 9,
+      "USER": 4
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/test-00033-of-00041.parquet",
+     "size": 17886968,
+     "lfs_sha256": "ec4c86e266520c74321654cd1eea9fee2debb1a3ae7b076491ccc2457d949b5a",
+     "rows_of_group": 50
+    }
+   ]
+  },
+  {
+   "split": "test",
+   "dataset": "metaphors",
+   "context_len": 131072,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 10,
+    "DATE": 1,
+    "LABEL": 15,
+    "NUMERIC": 14,
+    "USER": 10
+   },
+   "windows_detail": [
+    {
+     "window_id": 80006,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 5,
+      "LABEL": 8,
+      "NUMERIC": 7,
+      "USER": 5
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 80008,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 5,
+      "DATE": 1,
+      "LABEL": 7,
+      "NUMERIC": 7,
+      "USER": 5
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/test-00034-of-00041.parquet",
+     "size": 53180386,
+     "lfs_sha256": "6e92c878ee945693e9a34fd0140ac6220911a8309c29c6e0af304c4ca4a424a6",
+     "rows_of_group": 50
+    }
+   ]
+  },
+  {
+   "split": "test",
+   "dataset": "metaphors",
+   "context_len": 262144,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 7,
+    "DATE": 3,
+    "LABEL": 16,
+    "MONTH_YEAR": 1,
+    "NUMERIC": 18,
+    "USER": 5
+   },
+   "windows_detail": [
+    {
+     "window_id": 80009,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 3,
+      "DATE": 1,
+      "LABEL": 8,
+      "MONTH_YEAR": 1,
+      "NUMERIC": 9,
+      "USER": 3
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 80010,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 4,
+      "DATE": 2,
+      "LABEL": 8,
+      "NUMERIC": 9,
+      "USER": 2
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/test-00034-of-00041.parquet",
+     "size": 53180386,
+     "lfs_sha256": "6e92c878ee945693e9a34fd0140ac6220911a8309c29c6e0af304c4ca4a424a6",
+     "rows_of_group": 44
+    },
+    {
+     "path": "data/test-00035-of-00041.parquet",
+     "size": 448257342,
+     "lfs_sha256": "4392067af683c5460606064aee1dc82e53ee286c54766fd25c505c4bd8da6aed",
+     "rows_of_group": 6
+    }
+   ]
+  },
+  {
+   "split": "test",
+   "dataset": "metaphors",
+   "context_len": 524288,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 10,
+    "LABEL": 16,
+    "NUMERIC": 15,
+    "USER": 9
+   },
+   "windows_detail": [
+    {
+     "window_id": 80012,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 4,
+      "LABEL": 8,
+      "NUMERIC": 8,
+      "USER": 5
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 80013,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 6,
+      "LABEL": 8,
+      "NUMERIC": 7,
+      "USER": 4
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/test-00033-of-00041.parquet",
+     "size": 17886968,
+     "lfs_sha256": "ec4c86e266520c74321654cd1eea9fee2debb1a3ae7b076491ccc2457d949b5a",
+     "rows_of_group": 18
+    },
+    {
+     "path": "data/test-00034-of-00041.parquet",
+     "size": 53180386,
+     "lfs_sha256": "6e92c878ee945693e9a34fd0140ac6220911a8309c29c6e0af304c4ca4a424a6",
+     "rows_of_group": 32
+    }
+   ]
+  },
+  {
+   "split": "test",
+   "dataset": "metaphors",
+   "context_len": 1048576,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 7,
+    "DATE": 2,
+    "LABEL": 14,
+    "MONTH_YEAR": 2,
+    "NUMERIC": 20,
+    "USER": 5
+   },
+   "windows_detail": [
+    {
+     "window_id": 80016,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 3,
+      "DATE": 2,
+      "LABEL": 7,
+      "MONTH_YEAR": 1,
+      "NUMERIC": 10,
+      "USER": 2
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 80017,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 4,
+      "LABEL": 7,
+      "MONTH_YEAR": 1,
+      "NUMERIC": 10,
+      "USER": 3
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/test-00035-of-00041.parquet",
+     "size": 448257342,
+     "lfs_sha256": "4392067af683c5460606064aee1dc82e53ee286c54766fd25c505c4bd8da6aed",
+     "rows_of_group": 50
+    }
+   ]
+  },
+  {
+   "split": "test",
+   "dataset": "metaphors",
+   "context_len": 2097152,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 5,
+    "DATE": 4,
+    "LABEL": 13,
+    "MONTH_YEAR": 1,
+    "NUMERIC": 20,
+    "USER": 7
+   },
+   "windows_detail": [
+    {
+     "window_id": 80018,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 4,
+      "DATE": 2,
+      "LABEL": 8,
+      "NUMERIC": 9,
+      "USER": 2
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 80019,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 1,
+      "DATE": 2,
+      "LABEL": 5,
+      "MONTH_YEAR": 1,
+      "NUMERIC": 11,
+      "USER": 5
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/test-00035-of-00041.parquet",
+     "size": 448257342,
+     "lfs_sha256": "4392067af683c5460606064aee1dc82e53ee286c54766fd25c505c4bd8da6aed",
+     "rows_of_group": 50
+    }
+   ]
+  },
+  {
+   "split": "test",
+   "dataset": "metaphors",
+   "context_len": 4194304,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 8,
+    "DATE": 1,
+    "LABEL": 16,
+    "NUMERIC": 15,
+    "USER": 10
+   },
+   "windows_detail": [
+    {
+     "window_id": 80021,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 4,
+      "DATE": 1,
+      "LABEL": 8,
+      "NUMERIC": 8,
+      "USER": 4
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 80022,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 4,
+      "LABEL": 8,
+      "NUMERIC": 7,
+      "USER": 6
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/test-00035-of-00041.parquet",
+     "size": 448257342,
+     "lfs_sha256": "4392067af683c5460606064aee1dc82e53ee286c54766fd25c505c4bd8da6aed",
+     "rows_of_group": 20
+    },
+    {
+     "path": "data/test-00036-of-00041.parquet",
+     "size": 814562864,
+     "lfs_sha256": "e77d62eec570049c1a4c97fb5f8bac7dabd8fdf0d03a0670bbb4d2ee30fc3c84",
+     "rows_of_group": 30
+    }
+   ]
+  },
+  {
+   "split": "test",
+   "dataset": "multinli",
+   "context_len": 1024,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 14,
+    "LABEL": 13,
+    "MONTH_YEAR": 2,
+    "NUMERIC": 17,
+    "USER": 4
+   },
+   "windows_detail": [
+    {
+     "window_id": 70000,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 7,
+      "LABEL": 5,
+      "MONTH_YEAR": 2,
+      "NUMERIC": 8,
+      "USER": 3
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 70001,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 7,
+      "LABEL": 8,
+      "NUMERIC": 9,
+      "USER": 1
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/test-00022-of-00041.parquet",
+     "size": 85867771,
+     "lfs_sha256": "ae9300ad4656ef73902a3f2133c9044e2d8123552cc18e83722f21cb07d885f6",
+     "rows_of_group": 21
+    },
+    {
+     "path": "data/test-00023-of-00041.parquet",
+     "size": 154996,
+     "lfs_sha256": "404e32f92c19a0867a402b23712237ca174a76e4d9c2160f7a971e7f4a5657b8",
+     "rows_of_group": 29
+    }
+   ]
+  },
+  {
+   "split": "test",
+   "dataset": "multinli",
+   "context_len": 2048,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 15,
+    "LABEL": 9,
+    "NUMERIC": 13,
+    "USER": 13
+   },
+   "windows_detail": [
+    {
+     "window_id": 70003,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 6,
+      "LABEL": 6,
+      "NUMERIC": 6,
+      "USER": 7
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 70004,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 9,
+      "LABEL": 3,
+      "NUMERIC": 7,
+      "USER": 6
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/test-00023-of-00041.parquet",
+     "size": 154996,
+     "lfs_sha256": "404e32f92c19a0867a402b23712237ca174a76e4d9c2160f7a971e7f4a5657b8",
+     "rows_of_group": 50
+    }
+   ]
+  },
+  {
+   "split": "test",
+   "dataset": "multinli",
+   "context_len": 4096,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 14,
+    "LABEL": 11,
+    "NUMERIC": 11,
+    "USER": 14
+   },
+   "windows_detail": [
+    {
+     "window_id": 70006,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 7,
+      "LABEL": 5,
+      "NUMERIC": 5,
+      "USER": 8
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 70008,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 7,
+      "LABEL": 6,
+      "NUMERIC": 6,
+      "USER": 6
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/test-00023-of-00041.parquet",
+     "size": 154996,
+     "lfs_sha256": "404e32f92c19a0867a402b23712237ca174a76e4d9c2160f7a971e7f4a5657b8",
+     "rows_of_group": 48
+    },
+    {
+     "path": "data/test-00024-of-00041.parquet",
+     "size": 609791,
+     "lfs_sha256": "582c630afc2b64f3f48d84925eaf6948c6fe9f035b089e4bdfe10b57f7dd13f8",
+     "rows_of_group": 2
+    }
+   ]
+  },
+  {
+   "split": "test",
+   "dataset": "multinli",
+   "context_len": 8192,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 16,
+    "DATE": 2,
+    "LABEL": 11,
+    "NUMERIC": 10,
+    "USER": 11
+   },
+   "windows_detail": [
+    {
+     "window_id": 70009,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 9,
+      "DATE": 2,
+      "LABEL": 5,
+      "NUMERIC": 5,
+      "USER": 4
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 70010,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 7,
+      "LABEL": 6,
+      "NUMERIC": 5,
+      "USER": 7
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/test-00024-of-00041.parquet",
+     "size": 609791,
+     "lfs_sha256": "582c630afc2b64f3f48d84925eaf6948c6fe9f035b089e4bdfe10b57f7dd13f8",
+     "rows_of_group": 50
+    }
+   ]
+  },
+  {
+   "split": "test",
+   "dataset": "multinli",
+   "context_len": 16384,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 16,
+    "LABEL": 12,
+    "NUMERIC": 10,
+    "USER": 12
+   },
+   "windows_detail": [
+    {
+     "window_id": 70012,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 8,
+      "LABEL": 6,
+      "NUMERIC": 5,
+      "USER": 6
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 70013,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 8,
+      "LABEL": 6,
+      "NUMERIC": 5,
+      "USER": 6
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/test-00024-of-00041.parquet",
+     "size": 609791,
+     "lfs_sha256": "582c630afc2b64f3f48d84925eaf6948c6fe9f035b089e4bdfe10b57f7dd13f8",
+     "rows_of_group": 50
+    }
+   ]
+  },
+  {
+   "split": "test",
+   "dataset": "multinli",
+   "context_len": 32768,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 16,
+    "LABEL": 10,
+    "NUMERIC": 12,
+    "USER": 12
+   },
+   "windows_detail": [
+    {
+     "window_id": 70016,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 8,
+      "LABEL": 4,
+      "NUMERIC": 7,
+      "USER": 6
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 70017,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 8,
+      "LABEL": 6,
+      "NUMERIC": 5,
+      "USER": 6
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/test-00024-of-00041.parquet",
+     "size": 609791,
+     "lfs_sha256": "582c630afc2b64f3f48d84925eaf6948c6fe9f035b089e4bdfe10b57f7dd13f8",
+     "rows_of_group": 25
+    },
+    {
+     "path": "data/test-00025-of-00041.parquet",
+     "size": 2440364,
+     "lfs_sha256": "11a1a709ca89fc0510e006b03b6d85d40655d4637aae08eb88b66b29ec7cde08",
+     "rows_of_group": 25
+    }
+   ]
+  },
+  {
+   "split": "test",
+   "dataset": "multinli",
+   "context_len": 65536,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 16,
+    "DATE": 1,
+    "LABEL": 8,
+    "NUMERIC": 14,
+    "USER": 11
+   },
+   "windows_detail": [
+    {
+     "window_id": 70018,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 8,
+      "LABEL": 4,
+      "NUMERIC": 7,
+      "USER": 6
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 70019,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 8,
+      "DATE": 1,
+      "LABEL": 4,
+      "NUMERIC": 7,
+      "USER": 5
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/test-00025-of-00041.parquet",
+     "size": 2440364,
+     "lfs_sha256": "11a1a709ca89fc0510e006b03b6d85d40655d4637aae08eb88b66b29ec7cde08",
+     "rows_of_group": 50
+    }
+   ]
+  },
+  {
+   "split": "test",
+   "dataset": "multinli",
+   "context_len": 131072,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 19,
+    "DATE": 1,
+    "LABEL": 8,
+    "NUMERIC": 14,
+    "USER": 8
+   },
+   "windows_detail": [
+    {
+     "window_id": 70021,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 10,
+      "DATE": 1,
+      "LABEL": 5,
+      "NUMERIC": 7,
+      "USER": 2
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 70022,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 9,
+      "LABEL": 3,
+      "NUMERIC": 7,
+      "USER": 6
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/test-00025-of-00041.parquet",
+     "size": 2440364,
+     "lfs_sha256": "11a1a709ca89fc0510e006b03b6d85d40655d4637aae08eb88b66b29ec7cde08",
+     "rows_of_group": 50
+    }
+   ]
+  },
+  {
+   "split": "test",
+   "dataset": "multinli",
+   "context_len": 262144,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 17,
+    "DATE": 2,
+    "LABEL": 10,
+    "NUMERIC": 14,
+    "USER": 7
+   },
+   "windows_detail": [
+    {
+     "window_id": 70024,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 9,
+      "LABEL": 6,
+      "NUMERIC": 7,
+      "USER": 3
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 70025,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 8,
+      "DATE": 2,
+      "LABEL": 4,
+      "NUMERIC": 7,
+      "USER": 4
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/test-00025-of-00041.parquet",
+     "size": 2440364,
+     "lfs_sha256": "11a1a709ca89fc0510e006b03b6d85d40655d4637aae08eb88b66b29ec7cde08",
+     "rows_of_group": 2
+    },
+    {
+     "path": "data/test-00026-of-00041.parquet",
+     "size": 200901138,
+     "lfs_sha256": "50556e69a799e5d20606ce0d382f679173bb3baf72d892febd4322174a54616a",
+     "rows_of_group": 48
+    }
+   ]
+  },
+  {
+   "split": "test",
+   "dataset": "multinli",
+   "context_len": 524288,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 14,
+    "DATE": 3,
+    "LABEL": 10,
+    "NUMERIC": 15,
+    "USER": 8
+   },
+   "windows_detail": [
+    {
+     "window_id": 70027,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 6,
+      "DATE": 1,
+      "LABEL": 5,
+      "NUMERIC": 7,
+      "USER": 6
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 70028,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 8,
+      "DATE": 2,
+      "LABEL": 5,
+      "NUMERIC": 8,
+      "USER": 2
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/test-00026-of-00041.parquet",
+     "size": 200901138,
+     "lfs_sha256": "50556e69a799e5d20606ce0d382f679173bb3baf72d892febd4322174a54616a",
+     "rows_of_group": 50
+    }
+   ]
+  },
+  {
+   "split": "test",
+   "dataset": "multinli",
+   "context_len": 1048576,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 13,
+    "DATE": 1,
+    "LABEL": 11,
+    "NUMERIC": 16,
+    "USER": 9
+   },
+   "windows_detail": [
+    {
+     "window_id": 70030,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 7,
+      "LABEL": 5,
+      "NUMERIC": 9,
+      "USER": 4
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 70032,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 6,
+      "DATE": 1,
+      "LABEL": 6,
+      "NUMERIC": 7,
+      "USER": 5
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/test-00026-of-00041.parquet",
+     "size": 200901138,
+     "lfs_sha256": "50556e69a799e5d20606ce0d382f679173bb3baf72d892febd4322174a54616a",
+     "rows_of_group": 29
+    },
+    {
+     "path": "data/test-00027-of-00041.parquet",
+     "size": 442498564,
+     "lfs_sha256": "dc100e2fb47c17b614dcdb7bd393518f32f463715e78a8f175e745f73ac2f514",
+     "rows_of_group": 21
+    }
+   ]
+  },
+  {
+   "split": "test",
+   "dataset": "multinli",
+   "context_len": 2097152,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 17,
+    "DATE": 2,
+    "LABEL": 11,
+    "NUMERIC": 14,
+    "USER": 6
+   },
+   "windows_detail": [
+    {
+     "window_id": 70033,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 8,
+      "DATE": 2,
+      "LABEL": 5,
+      "NUMERIC": 7,
+      "USER": 3
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 70034,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 9,
+      "LABEL": 6,
+      "NUMERIC": 7,
+      "USER": 3
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/test-00027-of-00041.parquet",
+     "size": 442498564,
+     "lfs_sha256": "dc100e2fb47c17b614dcdb7bd393518f32f463715e78a8f175e745f73ac2f514",
+     "rows_of_group": 50
+    }
+   ]
+  },
+  {
+   "split": "test",
+   "dataset": "multinli",
+   "context_len": 4194304,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 15,
+    "DATE": 3,
+    "LABEL": 10,
+    "NUMERIC": 17,
+    "USER": 5
+   },
+   "windows_detail": [
+    {
+     "window_id": 70000,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 8,
+      "DATE": 2,
+      "LABEL": 6,
+      "NUMERIC": 7,
+      "USER": 2
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 70001,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 7,
+      "DATE": 1,
+      "LABEL": 4,
+      "NUMERIC": 10,
+      "USER": 3
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/test-00040-of-00041.parquet",
+     "size": 1438493028,
+     "lfs_sha256": "6d9cbc3a5fa35502517b289571d47859fd7ae0fb6e20d38bdec68eedd1b94bd6",
+     "rows_of_group": 50
+    }
+   ]
+  },
+  {
+   "split": "test",
+   "dataset": "negation",
+   "context_len": 1024,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 8,
+    "LABEL": 15,
+    "MONTH_YEAR": 1,
+    "NUMERIC": 18,
+    "USER": 8
+   },
+   "windows_detail": [
+    {
+     "window_id": 40000,
+     "tasks": 27,
+     "answer_types": {
+      "COMPARISON": 4,
+      "LABEL": 8,
+      "MONTH_YEAR": 1,
+      "NUMERIC": 11,
+      "USER": 3
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 40001,
+     "tasks": 23,
+     "answer_types": {
+      "COMPARISON": 4,
+      "LABEL": 7,
+      "NUMERIC": 7,
+      "USER": 5
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/test-00001-of-00041.parquet",
+     "size": 268929,
+     "lfs_sha256": "fe741b6fe149eab954ef95ef92b51015bd77cb047bbd77270538944e373fd0e3",
+     "rows_of_group": 4
+    },
+    {
+     "path": "data/test-00002-of-00041.parquet",
+     "size": 131282,
+     "lfs_sha256": "746f087ffa91524f136377982bcf52b307f70fb20f3a3fe65db92bd0719828be",
+     "rows_of_group": 46
+    }
+   ]
+  },
+  {
+   "split": "test",
+   "dataset": "negation",
+   "context_len": 2048,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 9,
+    "LABEL": 16,
+    "NUMERIC": 14,
+    "USER": 11
+   },
+   "windows_detail": [
+    {
+     "window_id": 40003,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 4,
+      "LABEL": 8,
+      "NUMERIC": 7,
+      "USER": 6
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 40004,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 5,
+      "LABEL": 8,
+      "NUMERIC": 7,
+      "USER": 5
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/test-00002-of-00041.parquet",
+     "size": 131282,
+     "lfs_sha256": "746f087ffa91524f136377982bcf52b307f70fb20f3a3fe65db92bd0719828be",
+     "rows_of_group": 50
+    }
+   ]
+  },
+  {
+   "split": "test",
+   "dataset": "negation",
+   "context_len": 4096,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 9,
+    "DATE": 1,
+    "LABEL": 15,
+    "NUMERIC": 13,
+    "USER": 12
+   },
+   "windows_detail": [
+    {
+     "window_id": 40006,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 4,
+      "DATE": 1,
+      "LABEL": 7,
+      "NUMERIC": 7,
+      "USER": 6
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 40008,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 5,
+      "LABEL": 8,
+      "NUMERIC": 6,
+      "USER": 6
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/test-00002-of-00041.parquet",
+     "size": 131282,
+     "lfs_sha256": "746f087ffa91524f136377982bcf52b307f70fb20f3a3fe65db92bd0719828be",
+     "rows_of_group": 31
+    },
+    {
+     "path": "data/test-00003-of-00041.parquet",
+     "size": 472753,
+     "lfs_sha256": "0c97fc0cf2b5a485b6db95b55aa586e067c9be07a36dbdf71a548c74f38a53b3",
+     "rows_of_group": 19
+    }
+   ]
+  },
+  {
+   "split": "test",
+   "dataset": "negation",
+   "context_len": 8192,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 10,
+    "LABEL": 16,
+    "NUMERIC": 14,
+    "USER": 10
+   },
+   "windows_detail": [
+    {
+     "window_id": 40009,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 5,
+      "LABEL": 8,
+      "NUMERIC": 7,
+      "USER": 5
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 40010,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 5,
+      "LABEL": 8,
+      "NUMERIC": 7,
+      "USER": 5
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/test-00003-of-00041.parquet",
+     "size": 472753,
+     "lfs_sha256": "0c97fc0cf2b5a485b6db95b55aa586e067c9be07a36dbdf71a548c74f38a53b3",
+     "rows_of_group": 50
+    }
+   ]
+  },
+  {
+   "split": "test",
+   "dataset": "negation",
+   "context_len": 16384,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 7,
+    "DATE": 1,
+    "LABEL": 13,
+    "MONTH_YEAR": 2,
+    "NUMERIC": 20,
+    "USER": 7
+   },
+   "windows_detail": [
+    {
+     "window_id": 40012,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 4,
+      "LABEL": 7,
+      "MONTH_YEAR": 1,
+      "NUMERIC": 10,
+      "USER": 3
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 40013,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 3,
+      "DATE": 1,
+      "LABEL": 6,
+      "MONTH_YEAR": 1,
+      "NUMERIC": 10,
+      "USER": 4
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/test-00003-of-00041.parquet",
+     "size": 472753,
+     "lfs_sha256": "0c97fc0cf2b5a485b6db95b55aa586e067c9be07a36dbdf71a548c74f38a53b3",
+     "rows_of_group": 50
+    }
+   ]
+  },
+  {
+   "split": "test",
+   "dataset": "negation",
+   "context_len": 32768,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 10,
+    "DATE": 1,
+    "LABEL": 16,
+    "NUMERIC": 14,
+    "USER": 9
+   },
+   "windows_detail": [
+    {
+     "window_id": 40016,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 5,
+      "DATE": 1,
+      "LABEL": 8,
+      "NUMERIC": 7,
+      "USER": 4
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 40017,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 5,
+      "LABEL": 8,
+      "NUMERIC": 7,
+      "USER": 5
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/test-00003-of-00041.parquet",
+     "size": 472753,
+     "lfs_sha256": "0c97fc0cf2b5a485b6db95b55aa586e067c9be07a36dbdf71a548c74f38a53b3",
+     "rows_of_group": 8
+    },
+    {
+     "path": "data/test-00004-of-00041.parquet",
+     "size": 2340270,
+     "lfs_sha256": "20bbd743d5b8a9b5b83d5c5bd2fd4d63b917a365b950e75a7ac94c7b494445f6",
+     "rows_of_group": 42
+    }
+   ]
+  },
+  {
+   "split": "test",
+   "dataset": "negation",
+   "context_len": 65536,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 12,
+    "DATE": 1,
+    "LABEL": 16,
+    "NUMERIC": 14,
+    "USER": 7
+   },
+   "windows_detail": [
+    {
+     "window_id": 40018,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 6,
+      "LABEL": 8,
+      "NUMERIC": 7,
+      "USER": 4
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 40019,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 6,
+      "DATE": 1,
+      "LABEL": 8,
+      "NUMERIC": 7,
+      "USER": 3
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/test-00004-of-00041.parquet",
+     "size": 2340270,
+     "lfs_sha256": "20bbd743d5b8a9b5b83d5c5bd2fd4d63b917a365b950e75a7ac94c7b494445f6",
+     "rows_of_group": 50
+    }
+   ]
+  },
+  {
+   "split": "test",
+   "dataset": "negation",
+   "context_len": 131072,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 7,
+    "LABEL": 13,
+    "MONTH_YEAR": 1,
+    "NUMERIC": 19,
+    "USER": 10
+   },
+   "windows_detail": [
+    {
+     "window_id": 40021,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 3,
+      "LABEL": 5,
+      "MONTH_YEAR": 1,
+      "NUMERIC": 10,
+      "USER": 6
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 40022,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 4,
+      "LABEL": 8,
+      "NUMERIC": 9,
+      "USER": 4
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/test-00004-of-00041.parquet",
+     "size": 2340270,
+     "lfs_sha256": "20bbd743d5b8a9b5b83d5c5bd2fd4d63b917a365b950e75a7ac94c7b494445f6",
+     "rows_of_group": 35
+    },
+    {
+     "path": "data/test-00005-of-00041.parquet",
+     "size": 116589712,
+     "lfs_sha256": "ba085c6385e86213ce6865a11306077a7ed3f41d01c4f64c0da161ac0629bdb5",
+     "rows_of_group": 15
+    }
+   ]
+  },
+  {
+   "split": "test",
+   "dataset": "negation",
+   "context_len": 262144,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 8,
+    "DATE": 1,
+    "LABEL": 16,
+    "MONTH_YEAR": 1,
+    "NUMERIC": 17,
+    "USER": 7
+   },
+   "windows_detail": [
+    {
+     "window_id": 40024,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 4,
+      "DATE": 1,
+      "LABEL": 8,
+      "NUMERIC": 8,
+      "USER": 4
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 40025,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 4,
+      "LABEL": 8,
+      "MONTH_YEAR": 1,
+      "NUMERIC": 9,
+      "USER": 3
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/test-00005-of-00041.parquet",
+     "size": 116589712,
+     "lfs_sha256": "ba085c6385e86213ce6865a11306077a7ed3f41d01c4f64c0da161ac0629bdb5",
+     "rows_of_group": 50
+    }
+   ]
+  },
+  {
+   "split": "test",
+   "dataset": "negation",
+   "context_len": 524288,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 9,
+    "DATE": 1,
+    "LABEL": 15,
+    "MONTH_YEAR": 1,
+    "NUMERIC": 16,
+    "USER": 8
+   },
+   "windows_detail": [
+    {
+     "window_id": 40027,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 4,
+      "LABEL": 8,
+      "MONTH_YEAR": 1,
+      "NUMERIC": 9,
+      "USER": 3
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 40028,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 5,
+      "DATE": 1,
+      "LABEL": 7,
+      "NUMERIC": 7,
+      "USER": 5
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/test-00005-of-00041.parquet",
+     "size": 116589712,
+     "lfs_sha256": "ba085c6385e86213ce6865a11306077a7ed3f41d01c4f64c0da161ac0629bdb5",
+     "rows_of_group": 50
+    }
+   ]
+  },
+  {
+   "split": "test",
+   "dataset": "negation",
+   "context_len": 1048576,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 8,
+    "DATE": 1,
+    "LABEL": 16,
+    "MONTH_YEAR": 1,
+    "NUMERIC": 17,
+    "USER": 7
+   },
+   "windows_detail": [
+    {
+     "window_id": 40030,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 4,
+      "DATE": 1,
+      "LABEL": 8,
+      "MONTH_YEAR": 1,
+      "NUMERIC": 10,
+      "USER": 1
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 40032,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 4,
+      "LABEL": 8,
+      "NUMERIC": 7,
+      "USER": 6
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/test-00005-of-00041.parquet",
+     "size": 116589712,
+     "lfs_sha256": "ba085c6385e86213ce6865a11306077a7ed3f41d01c4f64c0da161ac0629bdb5",
+     "rows_of_group": 12
+    },
+    {
+     "path": "data/test-00006-of-00041.parquet",
+     "size": 383304530,
+     "lfs_sha256": "9cfdea2a7b9e0f1a7e13345cbf9afed6fc7db5b0f87d70b69d1a6f7eb19f0d2d",
+     "rows_of_group": 38
+    }
+   ]
+  },
+  {
+   "split": "test",
+   "dataset": "negation",
+   "context_len": 2097152,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 8,
+    "DATE": 3,
+    "LABEL": 16,
+    "MONTH_YEAR": 1,
+    "NUMERIC": 18,
+    "USER": 4
+   },
+   "windows_detail": [
+    {
+     "window_id": 40033,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 4,
+      "DATE": 2,
+      "LABEL": 8,
+      "MONTH_YEAR": 1,
+      "NUMERIC": 9,
+      "USER": 1
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 40034,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 4,
+      "DATE": 1,
+      "LABEL": 8,
+      "NUMERIC": 9,
+      "USER": 3
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/test-00006-of-00041.parquet",
+     "size": 383304530,
+     "lfs_sha256": "9cfdea2a7b9e0f1a7e13345cbf9afed6fc7db5b0f87d70b69d1a6f7eb19f0d2d",
+     "rows_of_group": 50
+    }
+   ]
+  },
+  {
+   "split": "test",
+   "dataset": "negation",
+   "context_len": 4194304,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 8,
+    "DATE": 2,
+    "LABEL": 16,
+    "MONTH_YEAR": 1,
+    "NUMERIC": 16,
+    "USER": 7
+   },
+   "windows_detail": [
+    {
+     "window_id": 40000,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 4,
+      "DATE": 2,
+      "LABEL": 8,
+      "NUMERIC": 7,
+      "USER": 4
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 40001,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 4,
+      "LABEL": 8,
+      "MONTH_YEAR": 1,
+      "NUMERIC": 9,
+      "USER": 3
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/test-00036-of-00041.parquet",
+     "size": 814562864,
+     "lfs_sha256": "e77d62eec570049c1a4c97fb5f8bac7dabd8fdf0d03a0670bbb4d2ee30fc3c84",
+     "rows_of_group": 50
+    }
+   ]
+  },
+  {
+   "split": "test",
+   "dataset": "yahoo",
+   "context_len": 1024,
+   "tasks": 50,
+   "windows": 1,
+   "answer_types": {
+    "COMPARISON": 48,
+    "LABEL": 2
+   },
+   "windows_detail": [
+    {
+     "window_id": 50001,
+     "tasks": 50,
+     "answer_types": {
+      "COMPARISON": 48,
+      "LABEL": 2
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/test-00019-of-00041.parquet",
+     "size": 37910683,
+     "lfs_sha256": "af0f12258372c26b08cb9acb739bc6e1b63b319a76a47693144624c74371276f",
+     "rows_of_group": 25
+    },
+    {
+     "path": "data/test-00039-of-00041.parquet",
+     "size": 620966852,
+     "lfs_sha256": "8fadb6221034fbfe748be93d6ca90876d042c4b05b663c7a13a75ebf487e1170",
+     "rows_of_group": 25
+    }
+   ]
+  },
+  {
+   "split": "test",
+   "dataset": "yahoo",
+   "context_len": 2048,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 47,
+    "LABEL": 3
+   },
+   "windows_detail": [
+    {
+     "window_id": 50003,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 23,
+      "LABEL": 2
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 50004,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 24,
+      "LABEL": 1
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/test-00019-of-00041.parquet",
+     "size": 37910683,
+     "lfs_sha256": "af0f12258372c26b08cb9acb739bc6e1b63b319a76a47693144624c74371276f",
+     "rows_of_group": 50
+    }
+   ]
+  },
+  {
+   "split": "test",
+   "dataset": "yahoo",
+   "context_len": 4096,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 46,
+    "LABEL": 4
+   },
+   "windows_detail": [
+    {
+     "window_id": 50006,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 23,
+      "LABEL": 2
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 50008,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 23,
+      "LABEL": 2
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/test-00019-of-00041.parquet",
+     "size": 37910683,
+     "lfs_sha256": "af0f12258372c26b08cb9acb739bc6e1b63b319a76a47693144624c74371276f",
+     "rows_of_group": 40
+    },
+    {
+     "path": "data/test-00020-of-00041.parquet",
+     "size": 463746,
+     "lfs_sha256": "2ba85a5b45605576a1c3130a65acacfb3ea917f8d931841b7816a624b4e0ec78",
+     "rows_of_group": 10
+    }
+   ]
+  },
+  {
+   "split": "test",
+   "dataset": "yahoo",
+   "context_len": 8192,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 47,
+    "LABEL": 3
+   },
+   "windows_detail": [
+    {
+     "window_id": 50009,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 24,
+      "LABEL": 1
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 50010,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 23,
+      "LABEL": 2
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/test-00020-of-00041.parquet",
+     "size": 463746,
+     "lfs_sha256": "2ba85a5b45605576a1c3130a65acacfb3ea917f8d931841b7816a624b4e0ec78",
+     "rows_of_group": 50
+    }
+   ]
+  },
+  {
+   "split": "test",
+   "dataset": "yahoo",
+   "context_len": 16384,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 42,
+    "LABEL": 3,
+    "NUMERIC": 5
+   },
+   "windows_detail": [
+    {
+     "window_id": 50012,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 19,
+      "LABEL": 1,
+      "NUMERIC": 5
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 50013,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 23,
+      "LABEL": 2
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/test-00020-of-00041.parquet",
+     "size": 463746,
+     "lfs_sha256": "2ba85a5b45605576a1c3130a65acacfb3ea917f8d931841b7816a624b4e0ec78",
+     "rows_of_group": 50
+    }
+   ]
+  },
+  {
+   "split": "test",
+   "dataset": "yahoo",
+   "context_len": 32768,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 47,
+    "LABEL": 3
+   },
+   "windows_detail": [
+    {
+     "window_id": 50016,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 23,
+      "LABEL": 2
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 50017,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 24,
+      "LABEL": 1
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/test-00020-of-00041.parquet",
+     "size": 463746,
+     "lfs_sha256": "2ba85a5b45605576a1c3130a65acacfb3ea917f8d931841b7816a624b4e0ec78",
+     "rows_of_group": 17
+    },
+    {
+     "path": "data/test-00021-of-00041.parquet",
+     "size": 2282508,
+     "lfs_sha256": "d7d93e8a281ff3996a819d8292aff9cd18d64e479684771439b0841ffcdd9003",
+     "rows_of_group": 33
+    }
+   ]
+  },
+  {
+   "split": "test",
+   "dataset": "yahoo",
+   "context_len": 65536,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 46,
+    "LABEL": 4
+   },
+   "windows_detail": [
+    {
+     "window_id": 50018,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 23,
+      "LABEL": 2
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 50019,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 23,
+      "LABEL": 2
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/test-00021-of-00041.parquet",
+     "size": 2282508,
+     "lfs_sha256": "d7d93e8a281ff3996a819d8292aff9cd18d64e479684771439b0841ffcdd9003",
+     "rows_of_group": 50
+    }
+   ]
+  },
+  {
+   "split": "test",
+   "dataset": "yahoo",
+   "context_len": 131072,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 47,
+    "LABEL": 3
+   },
+   "windows_detail": [
+    {
+     "window_id": 50021,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 23,
+      "LABEL": 2
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 50022,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 24,
+      "LABEL": 1
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/test-00021-of-00041.parquet",
+     "size": 2282508,
+     "lfs_sha256": "d7d93e8a281ff3996a819d8292aff9cd18d64e479684771439b0841ffcdd9003",
+     "rows_of_group": 44
+    },
+    {
+     "path": "data/test-00022-of-00041.parquet",
+     "size": 85867771,
+     "lfs_sha256": "ae9300ad4656ef73902a3f2133c9044e2d8123552cc18e83722f21cb07d885f6",
+     "rows_of_group": 6
+    }
+   ]
+  },
+  {
+   "split": "test",
+   "dataset": "yahoo",
+   "context_len": 262144,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 47,
+    "LABEL": 3
+   },
+   "windows_detail": [
+    {
+     "window_id": 50024,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 24,
+      "LABEL": 1
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 50025,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 23,
+      "LABEL": 2
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/test-00022-of-00041.parquet",
+     "size": 85867771,
+     "lfs_sha256": "ae9300ad4656ef73902a3f2133c9044e2d8123552cc18e83722f21cb07d885f6",
+     "rows_of_group": 50
+    }
+   ]
+  },
+  {
+   "split": "test",
+   "dataset": "yahoo",
+   "context_len": 524288,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 45,
+    "LABEL": 2,
+    "NUMERIC": 3
+   },
+   "windows_detail": [
+    {
+     "window_id": 50027,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 21,
+      "LABEL": 1,
+      "NUMERIC": 3
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 50028,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 24,
+      "LABEL": 1
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/test-00022-of-00041.parquet",
+     "size": 85867771,
+     "lfs_sha256": "ae9300ad4656ef73902a3f2133c9044e2d8123552cc18e83722f21cb07d885f6",
+     "rows_of_group": 50
+    }
+   ]
+  },
+  {
+   "split": "test",
+   "dataset": "yahoo",
+   "context_len": 1048576,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 43,
+    "LABEL": 2,
+    "NUMERIC": 5
+   },
+   "windows_detail": [
+    {
+     "window_id": 50003,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 24,
+      "LABEL": 1
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 50004,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 19,
+      "LABEL": 1,
+      "NUMERIC": 5
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/test-00039-of-00041.parquet",
+     "size": 620966852,
+     "lfs_sha256": "8fadb6221034fbfe748be93d6ca90876d042c4b05b663c7a13a75ebf487e1170",
+     "rows_of_group": 50
+    }
+   ]
+  },
+  {
+   "split": "test",
+   "dataset": "yahoo",
+   "context_len": 2097152,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 48,
+    "LABEL": 2
+   },
+   "windows_detail": [
+    {
+     "window_id": 50006,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 24,
+      "LABEL": 1
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 50008,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 24,
+      "LABEL": 1
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/test-00039-of-00041.parquet",
+     "size": 620966852,
+     "lfs_sha256": "8fadb6221034fbfe748be93d6ca90876d042c4b05b663c7a13a75ebf487e1170",
+     "rows_of_group": 24
+    },
+    {
+     "path": "data/test-00040-of-00041.parquet",
+     "size": 1438493028,
+     "lfs_sha256": "6d9cbc3a5fa35502517b289571d47859fd7ae0fb6e20d38bdec68eedd1b94bd6",
+     "rows_of_group": 26
+    }
+   ]
+  },
+  {
+   "split": "test",
+   "dataset": "yahoo",
+   "context_len": 4194304,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 46,
+    "LABEL": 4
+   },
+   "windows_detail": [
+    {
+     "window_id": 50009,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 23,
+      "LABEL": 2
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 50010,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 23,
+      "LABEL": 2
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/test-00040-of-00041.parquet",
+     "size": 1438493028,
+     "lfs_sha256": "6d9cbc3a5fa35502517b289571d47859fd7ae0fb6e20d38bdec68eedd1b94bd6",
+     "rows_of_group": 50
+    }
+   ]
+  },
+  {
+   "split": "validation",
+   "dataset": "spam",
+   "context_len": 1024,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 7,
+    "LABEL": 14,
+    "MONTH_YEAR": 2,
+    "NUMERIC": 19,
+    "USER": 8
+   },
+   "windows_detail": [
+    {
+     "window_id": 10000,
+     "tasks": 31,
+     "answer_types": {
+      "COMPARISON": 5,
+      "LABEL": 8,
+      "MONTH_YEAR": 1,
+      "NUMERIC": 12,
+      "USER": 5
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 10001,
+     "tasks": 19,
+     "answer_types": {
+      "COMPARISON": 2,
+      "LABEL": 6,
+      "MONTH_YEAR": 1,
+      "NUMERIC": 7,
+      "USER": 3
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/validation-00000-of-00009.parquet",
+     "size": 118580,
+     "lfs_sha256": "a0420298223aaca11c702ffe6e9fdf773f27a99066a84e5e05c06d843214aca6",
+     "rows_of_group": 50
+    }
+   ]
+  },
+  {
+   "split": "validation",
+   "dataset": "spam",
+   "context_len": 2048,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 10,
+    "LABEL": 15,
+    "NUMERIC": 13,
+    "USER": 12
+   },
+   "windows_detail": [
+    {
+     "window_id": 10003,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 5,
+      "LABEL": 8,
+      "NUMERIC": 6,
+      "USER": 6
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 10004,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 5,
+      "LABEL": 7,
+      "NUMERIC": 7,
+      "USER": 6
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/validation-00000-of-00009.parquet",
+     "size": 118580,
+     "lfs_sha256": "a0420298223aaca11c702ffe6e9fdf773f27a99066a84e5e05c06d843214aca6",
+     "rows_of_group": 50
+    }
+   ]
+  },
+  {
+   "split": "validation",
+   "dataset": "spam",
+   "context_len": 4096,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 10,
+    "DATE": 1,
+    "LABEL": 15,
+    "NUMERIC": 15,
+    "USER": 9
+   },
+   "windows_detail": [
+    {
+     "window_id": 10006,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 5,
+      "LABEL": 8,
+      "NUMERIC": 7,
+      "USER": 5
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 10008,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 5,
+      "DATE": 1,
+      "LABEL": 7,
+      "NUMERIC": 8,
+      "USER": 4
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/validation-00000-of-00009.parquet",
+     "size": 118580,
+     "lfs_sha256": "a0420298223aaca11c702ffe6e9fdf773f27a99066a84e5e05c06d843214aca6",
+     "rows_of_group": 45
+    },
+    {
+     "path": "data/validation-00001-of-00009.parquet",
+     "size": 580654,
+     "lfs_sha256": "f2d41b20db2f5c05dde74fe0a64d54f49d7288ebb131a46f7d7bb55f99a46954",
+     "rows_of_group": 5
+    }
+   ]
+  },
+  {
+   "split": "validation",
+   "dataset": "spam",
+   "context_len": 8192,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 10,
+    "DATE": 1,
+    "LABEL": 15,
+    "NUMERIC": 14,
+    "USER": 10
+   },
+   "windows_detail": [
+    {
+     "window_id": 10009,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 5,
+      "LABEL": 7,
+      "NUMERIC": 7,
+      "USER": 6
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 10010,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 5,
+      "DATE": 1,
+      "LABEL": 8,
+      "NUMERIC": 7,
+      "USER": 4
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/validation-00001-of-00009.parquet",
+     "size": 580654,
+     "lfs_sha256": "f2d41b20db2f5c05dde74fe0a64d54f49d7288ebb131a46f7d7bb55f99a46954",
+     "rows_of_group": 50
+    }
+   ]
+  },
+  {
+   "split": "validation",
+   "dataset": "spam",
+   "context_len": 16384,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 10,
+    "LABEL": 15,
+    "NUMERIC": 14,
+    "USER": 11
+   },
+   "windows_detail": [
+    {
+     "window_id": 10012,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 5,
+      "LABEL": 7,
+      "NUMERIC": 8,
+      "USER": 5
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 10013,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 5,
+      "LABEL": 8,
+      "NUMERIC": 6,
+      "USER": 6
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/validation-00001-of-00009.parquet",
+     "size": 580654,
+     "lfs_sha256": "f2d41b20db2f5c05dde74fe0a64d54f49d7288ebb131a46f7d7bb55f99a46954",
+     "rows_of_group": 50
+    }
+   ]
+  },
+  {
+   "split": "validation",
+   "dataset": "spam",
+   "context_len": 32768,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 11,
+    "DATE": 2,
+    "LABEL": 15,
+    "NUMERIC": 14,
+    "USER": 8
+   },
+   "windows_detail": [
+    {
+     "window_id": 10016,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 6,
+      "LABEL": 8,
+      "NUMERIC": 7,
+      "USER": 4
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 10017,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 5,
+      "DATE": 2,
+      "LABEL": 7,
+      "NUMERIC": 7,
+      "USER": 4
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/validation-00001-of-00009.parquet",
+     "size": 580654,
+     "lfs_sha256": "f2d41b20db2f5c05dde74fe0a64d54f49d7288ebb131a46f7d7bb55f99a46954",
+     "rows_of_group": 40
+    },
+    {
+     "path": "data/validation-00002-of-00009.parquet",
+     "size": 201037,
+     "lfs_sha256": "50baebacc54e46add67d8fddf5e882e2ab051f64b74860b0cc49603fe875ba71",
+     "rows_of_group": 10
+    }
+   ]
+  },
+  {
+   "split": "validation",
+   "dataset": "spam",
+   "context_len": 65536,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 12,
+    "DATE": 1,
+    "LABEL": 15,
+    "NUMERIC": 16,
+    "USER": 6
+   },
+   "windows_detail": [
+    {
+     "window_id": 10000,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 6,
+      "LABEL": 7,
+      "NUMERIC": 8,
+      "USER": 4
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 10001,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 6,
+      "DATE": 1,
+      "LABEL": 8,
+      "NUMERIC": 8,
+      "USER": 2
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/validation-00003-of-00009.parquet",
+     "size": 773810,
+     "lfs_sha256": "ad294595113adc6c2bb7bbe5ef696ebddc8f32c045d7b7e4f7fd595a7f424a67",
+     "rows_of_group": 30
+    },
+    {
+     "path": "data/validation-00004-of-00009.parquet",
+     "size": 163201730,
+     "lfs_sha256": "bb2bf3762372c125074463b235af1a107e34b367bceb91b15022bfec63fe2fb6",
+     "rows_of_group": 20
+    }
+   ]
+  },
+  {
+   "split": "validation",
+   "dataset": "spam",
+   "context_len": 131072,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 12,
+    "LABEL": 16,
+    "NUMERIC": 15,
+    "USER": 7
+   },
+   "windows_detail": [
+    {
+     "window_id": 10003,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 6,
+      "LABEL": 8,
+      "NUMERIC": 7,
+      "USER": 4
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 10004,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 6,
+      "LABEL": 8,
+      "NUMERIC": 8,
+      "USER": 3
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/validation-00004-of-00009.parquet",
+     "size": 163201730,
+     "lfs_sha256": "bb2bf3762372c125074463b235af1a107e34b367bceb91b15022bfec63fe2fb6",
+     "rows_of_group": 50
+    }
+   ]
+  },
+  {
+   "split": "validation",
+   "dataset": "spam",
+   "context_len": 262144,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 9,
+    "DATE": 1,
+    "LABEL": 16,
+    "NUMERIC": 14,
+    "USER": 10
+   },
+   "windows_detail": [
+    {
+     "window_id": 10006,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 5,
+      "DATE": 1,
+      "LABEL": 8,
+      "NUMERIC": 7,
+      "USER": 4
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 10008,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 4,
+      "LABEL": 8,
+      "NUMERIC": 7,
+      "USER": 6
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/validation-00004-of-00009.parquet",
+     "size": 163201730,
+     "lfs_sha256": "bb2bf3762372c125074463b235af1a107e34b367bceb91b15022bfec63fe2fb6",
+     "rows_of_group": 24
+    },
+    {
+     "path": "data/validation-00005-of-00009.parquet",
+     "size": 579893261,
+     "lfs_sha256": "9cd18ba92d5d1e3783bd2f9512daa3c86b904a41cf9374c45d8eac71952723e2",
+     "rows_of_group": 26
+    }
+   ]
+  },
+  {
+   "split": "validation",
+   "dataset": "spam",
+   "context_len": 524288,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 10,
+    "DATE": 1,
+    "LABEL": 16,
+    "MONTH_YEAR": 1,
+    "NUMERIC": 17,
+    "USER": 5
+   },
+   "windows_detail": [
+    {
+     "window_id": 10009,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 6,
+      "DATE": 1,
+      "LABEL": 8,
+      "NUMERIC": 7,
+      "USER": 3
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 10010,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 4,
+      "LABEL": 8,
+      "MONTH_YEAR": 1,
+      "NUMERIC": 10,
+      "USER": 2
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/validation-00005-of-00009.parquet",
+     "size": 579893261,
+     "lfs_sha256": "9cd18ba92d5d1e3783bd2f9512daa3c86b904a41cf9374c45d8eac71952723e2",
+     "rows_of_group": 50
+    }
+   ]
+  },
+  {
+   "split": "validation",
+   "dataset": "spam",
+   "context_len": 1048576,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 5,
+    "DATE": 1,
+    "LABEL": 14,
+    "MONTH_YEAR": 1,
+    "NUMERIC": 20,
+    "USER": 9
+   },
+   "windows_detail": [
+    {
+     "window_id": 10012,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 2,
+      "LABEL": 6,
+      "MONTH_YEAR": 1,
+      "NUMERIC": 13,
+      "USER": 3
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 10013,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 3,
+      "DATE": 1,
+      "LABEL": 8,
+      "NUMERIC": 7,
+      "USER": 6
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/validation-00004-of-00009.parquet",
+     "size": 163201730,
+     "lfs_sha256": "bb2bf3762372c125074463b235af1a107e34b367bceb91b15022bfec63fe2fb6",
+     "rows_of_group": 50
+    }
+   ]
+  },
+  {
+   "split": "validation",
+   "dataset": "spam",
+   "context_len": 2097152,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 6,
+    "DATE": 3,
+    "LABEL": 14,
+    "MONTH_YEAR": 1,
+    "NUMERIC": 20,
+    "USER": 6
+   },
+   "windows_detail": [
+    {
+     "window_id": 10016,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 2,
+      "DATE": 2,
+      "LABEL": 6,
+      "MONTH_YEAR": 1,
+      "NUMERIC": 11,
+      "USER": 3
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 10017,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 4,
+      "DATE": 1,
+      "LABEL": 8,
+      "NUMERIC": 9,
+      "USER": 3
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/validation-00005-of-00009.parquet",
+     "size": 579893261,
+     "lfs_sha256": "9cd18ba92d5d1e3783bd2f9512daa3c86b904a41cf9374c45d8eac71952723e2",
+     "rows_of_group": 50
+    }
+   ]
+  },
+  {
+   "split": "validation",
+   "dataset": "spam",
+   "context_len": 4194304,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 7,
+    "DATE": 3,
+    "LABEL": 16,
+    "NUMERIC": 14,
+    "USER": 10
+   },
+   "windows_detail": [
+    {
+     "window_id": 10018,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 4,
+      "DATE": 2,
+      "LABEL": 8,
+      "NUMERIC": 7,
+      "USER": 4
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 10019,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 3,
+      "DATE": 1,
+      "LABEL": 8,
+      "NUMERIC": 7,
+      "USER": 6
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/validation-00005-of-00009.parquet",
+     "size": 579893261,
+     "lfs_sha256": "9cd18ba92d5d1e3783bd2f9512daa3c86b904a41cf9374c45d8eac71952723e2",
+     "rows_of_group": 18
+    },
+    {
+     "path": "data/validation-00006-of-00009.parquet",
+     "size": 379914185,
+     "lfs_sha256": "5a7464d45c5ea30aa11817412c0e0d1415b217e2f5b8a5dc495f853df6ce9f28",
+     "rows_of_group": 32
+    }
+   ]
+  },
+  {
+   "split": "validation",
+   "dataset": "trec_coarse",
+   "context_len": 1024,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 30,
+    "LABEL": 6,
+    "NUMERIC": 12,
+    "USER": 2
+   },
+   "windows_detail": [
+    {
+     "window_id": 0,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 15,
+      "LABEL": 3,
+      "NUMERIC": 6,
+      "USER": 1
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 1,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 15,
+      "LABEL": 3,
+      "NUMERIC": 6,
+      "USER": 1
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/validation-00002-of-00009.parquet",
+     "size": 201037,
+     "lfs_sha256": "50baebacc54e46add67d8fddf5e882e2ab051f64b74860b0cc49603fe875ba71",
+     "rows_of_group": 50
+    }
+   ]
+  },
+  {
+   "split": "validation",
+   "dataset": "trec_coarse",
+   "context_len": 2048,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 30,
+    "LABEL": 5,
+    "NUMERIC": 12,
+    "USER": 3
+   },
+   "windows_detail": [
+    {
+     "window_id": 3,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 15,
+      "LABEL": 3,
+      "NUMERIC": 6,
+      "USER": 1
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 4,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 15,
+      "LABEL": 2,
+      "NUMERIC": 6,
+      "USER": 2
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/validation-00002-of-00009.parquet",
+     "size": 201037,
+     "lfs_sha256": "50baebacc54e46add67d8fddf5e882e2ab051f64b74860b0cc49603fe875ba71",
+     "rows_of_group": 50
+    }
+   ]
+  },
+  {
+   "split": "validation",
+   "dataset": "trec_coarse",
+   "context_len": 4096,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 26,
+    "LABEL": 6,
+    "NUMERIC": 14,
+    "USER": 4
+   },
+   "windows_detail": [
+    {
+     "window_id": 6,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 12,
+      "LABEL": 3,
+      "NUMERIC": 7,
+      "USER": 3
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 8,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 14,
+      "LABEL": 3,
+      "NUMERIC": 7,
+      "USER": 1
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/validation-00002-of-00009.parquet",
+     "size": 201037,
+     "lfs_sha256": "50baebacc54e46add67d8fddf5e882e2ab051f64b74860b0cc49603fe875ba71",
+     "rows_of_group": 35
+    },
+    {
+     "path": "data/validation-00003-of-00009.parquet",
+     "size": 773810,
+     "lfs_sha256": "ad294595113adc6c2bb7bbe5ef696ebddc8f32c045d7b7e4f7fd595a7f424a67",
+     "rows_of_group": 15
+    }
+   ]
+  },
+  {
+   "split": "validation",
+   "dataset": "trec_coarse",
+   "context_len": 8192,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 27,
+    "LABEL": 6,
+    "NUMERIC": 13,
+    "USER": 4
+   },
+   "windows_detail": [
+    {
+     "window_id": 9,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 13,
+      "LABEL": 3,
+      "NUMERIC": 7,
+      "USER": 2
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 10,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 14,
+      "LABEL": 3,
+      "NUMERIC": 6,
+      "USER": 2
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/validation-00003-of-00009.parquet",
+     "size": 773810,
+     "lfs_sha256": "ad294595113adc6c2bb7bbe5ef696ebddc8f32c045d7b7e4f7fd595a7f424a67",
+     "rows_of_group": 50
+    }
+   ]
+  },
+  {
+   "split": "validation",
+   "dataset": "trec_coarse",
+   "context_len": 16384,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 27,
+    "LABEL": 6,
+    "NUMERIC": 14,
+    "USER": 3
+   },
+   "windows_detail": [
+    {
+     "window_id": 12,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 13,
+      "LABEL": 3,
+      "NUMERIC": 8,
+      "USER": 1
+     },
+     "used_by_task_sets": [
+      "h40",
+      "pilot_d1",
+      "v2"
+     ]
+    },
+    {
+     "window_id": 13,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 14,
+      "LABEL": 3,
+      "NUMERIC": 6,
+      "USER": 2
+     },
+     "used_by_task_sets": [
+      "h40",
+      "pilot_d1",
+      "v2"
+     ]
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/validation-00003-of-00009.parquet",
+     "size": 773810,
+     "lfs_sha256": "ad294595113adc6c2bb7bbe5ef696ebddc8f32c045d7b7e4f7fd595a7f424a67",
+     "rows_of_group": 50
+    }
+   ]
+  },
+  {
+   "split": "validation",
+   "dataset": "trec_coarse",
+   "context_len": 32768,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 30,
+    "LABEL": 7,
+    "NUMERIC": 12,
+    "USER": 1
+   },
+   "windows_detail": [
+    {
+     "window_id": 0,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 15,
+      "LABEL": 4,
+      "NUMERIC": 6
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 1,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 15,
+      "LABEL": 3,
+      "NUMERIC": 6,
+      "USER": 1
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/validation-00006-of-00009.parquet",
+     "size": 379914185,
+     "lfs_sha256": "5a7464d45c5ea30aa11817412c0e0d1415b217e2f5b8a5dc495f853df6ce9f28",
+     "rows_of_group": 50
+    }
+   ]
+  },
+  {
+   "split": "validation",
+   "dataset": "trec_coarse",
+   "context_len": 65536,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 32,
+    "LABEL": 4,
+    "NUMERIC": 12,
+    "USER": 2
+   },
+   "windows_detail": [
+    {
+     "window_id": 3,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 15,
+      "LABEL": 2,
+      "NUMERIC": 6,
+      "USER": 2
+     },
+     "used_by_task_sets": [
+      "pilot_long"
+     ]
+    },
+    {
+     "window_id": 4,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 17,
+      "LABEL": 2,
+      "NUMERIC": 6
+     },
+     "used_by_task_sets": [
+      "pilot_long"
+     ]
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/validation-00006-of-00009.parquet",
+     "size": 379914185,
+     "lfs_sha256": "5a7464d45c5ea30aa11817412c0e0d1415b217e2f5b8a5dc495f853df6ce9f28",
+     "rows_of_group": 50
+    }
+   ]
+  },
+  {
+   "split": "validation",
+   "dataset": "trec_coarse",
+   "context_len": 131072,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 29,
+    "LABEL": 7,
+    "NUMERIC": 12,
+    "USER": 2
+   },
+   "windows_detail": [
+    {
+     "window_id": 6,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 15,
+      "LABEL": 3,
+      "NUMERIC": 6,
+      "USER": 1
+     },
+     "used_by_task_sets": [
+      "h131k",
+      "pilot_d1_131k",
+      "pilot_long"
+     ]
+    },
+    {
+     "window_id": 8,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 14,
+      "LABEL": 4,
+      "NUMERIC": 6,
+      "USER": 1
+     },
+     "used_by_task_sets": [
+      "h131k",
+      "pilot_d1_131k",
+      "pilot_long"
+     ]
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/validation-00007-of-00009.parquet",
+     "size": 72444811,
+     "lfs_sha256": "9dc9f46b624bc977bef1cd250dd2bb7efa7ec27c75aac4d18b71c31665484f1b",
+     "rows_of_group": 50
+    }
+   ]
+  },
+  {
+   "split": "validation",
+   "dataset": "trec_coarse",
+   "context_len": 262144,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 30,
+    "LABEL": 8,
+    "NUMERIC": 12
+   },
+   "windows_detail": [
+    {
+     "window_id": 9,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 15,
+      "LABEL": 4,
+      "NUMERIC": 6
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 10,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 15,
+      "LABEL": 4,
+      "NUMERIC": 6
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/validation-00007-of-00009.parquet",
+     "size": 72444811,
+     "lfs_sha256": "9dc9f46b624bc977bef1cd250dd2bb7efa7ec27c75aac4d18b71c31665484f1b",
+     "rows_of_group": 50
+    }
+   ]
+  },
+  {
+   "split": "validation",
+   "dataset": "trec_coarse",
+   "context_len": 524288,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 30,
+    "LABEL": 7,
+    "NUMERIC": 12,
+    "USER": 1
+   },
+   "windows_detail": [
+    {
+     "window_id": 12,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 14,
+      "LABEL": 4,
+      "NUMERIC": 6,
+      "USER": 1
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 13,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 16,
+      "LABEL": 3,
+      "NUMERIC": 6
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/validation-00006-of-00009.parquet",
+     "size": 379914185,
+     "lfs_sha256": "5a7464d45c5ea30aa11817412c0e0d1415b217e2f5b8a5dc495f853df6ce9f28",
+     "rows_of_group": 12
+    },
+    {
+     "path": "data/validation-00007-of-00009.parquet",
+     "size": 72444811,
+     "lfs_sha256": "9dc9f46b624bc977bef1cd250dd2bb7efa7ec27c75aac4d18b71c31665484f1b",
+     "rows_of_group": 38
+    }
+   ]
+  },
+  {
+   "split": "validation",
+   "dataset": "trec_coarse",
+   "context_len": 1048576,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 28,
+    "LABEL": 6,
+    "NUMERIC": 12,
+    "USER": 4
+   },
+   "windows_detail": [
+    {
+     "window_id": 16,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 13,
+      "LABEL": 4,
+      "NUMERIC": 6,
+      "USER": 2
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 17,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 15,
+      "LABEL": 2,
+      "NUMERIC": 6,
+      "USER": 2
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/validation-00007-of-00009.parquet",
+     "size": 72444811,
+     "lfs_sha256": "9dc9f46b624bc977bef1cd250dd2bb7efa7ec27c75aac4d18b71c31665484f1b",
+     "rows_of_group": 6
+    },
+    {
+     "path": "data/validation-00008-of-00009.parquet",
+     "size": 791374854,
+     "lfs_sha256": "801873d969223283379bf345d1da6b4fcf3d8d366379e5de5dc78aee3bc779c5",
+     "rows_of_group": 44
+    }
+   ]
+  },
+  {
+   "split": "validation",
+   "dataset": "trec_coarse",
+   "context_len": 2097152,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 31,
+    "LABEL": 6,
+    "NUMERIC": 12,
+    "USER": 1
+   },
+   "windows_detail": [
+    {
+     "window_id": 18,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 15,
+      "LABEL": 3,
+      "NUMERIC": 6,
+      "USER": 1
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 19,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 16,
+      "LABEL": 3,
+      "NUMERIC": 6
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/validation-00008-of-00009.parquet",
+     "size": 791374854,
+     "lfs_sha256": "801873d969223283379bf345d1da6b4fcf3d8d366379e5de5dc78aee3bc779c5",
+     "rows_of_group": 50
+    }
+   ]
+  },
+  {
+   "split": "validation",
+   "dataset": "trec_coarse",
+   "context_len": 4194304,
+   "tasks": 50,
+   "windows": 2,
+   "answer_types": {
+    "COMPARISON": 29,
+    "LABEL": 7,
+    "NUMERIC": 12,
+    "USER": 2
+   },
+   "windows_detail": [
+    {
+     "window_id": 21,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 16,
+      "LABEL": 3,
+      "NUMERIC": 6
+     },
+     "used_by_task_sets": []
+    },
+    {
+     "window_id": 22,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 13,
+      "LABEL": 4,
+      "NUMERIC": 6,
+      "USER": 2
+     },
+     "used_by_task_sets": []
+    }
+   ],
+   "shards": [
+    {
+     "path": "data/validation-00008-of-00009.parquet",
+     "size": 791374854,
+     "lfs_sha256": "801873d969223283379bf345d1da6b4fcf3d8d366379e5de5dc78aee3bc779c5",
+     "rows_of_group": 50
+    }
+   ]
+  }
+ ]
+}
