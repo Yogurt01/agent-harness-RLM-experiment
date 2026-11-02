@@ -1,0 +1,24 @@
+{
+ "rule": "Step A (outputs/stepA/results.jsonl, Kaggle version 7) tasks with >= 1 completed single-question sub-call (runner OracleTable rule on the trajectories' rlm_calls) in >= 2 of 4 seeds; fixed 2026-11-02 before any oracle run",
+ "n": 18,
+ "task_ids": [
+  14000012,
+  14000013,
+  14000014,
+  14000017,
+  14000018,
+  14000019,
+  14000020,
+  14000023,
+  14000027,
+  14000028,
+  14000029,
+  14000031,
+  14000032,
+  14000033,
+  14000040,
+  14000046,
+  14000055,
+  14000056
+ ]
+}

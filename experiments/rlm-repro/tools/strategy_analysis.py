@@ -60,7 +60,7 @@ SEARCH_ATTRS = {"count", "find", "rfind", "index", "rindex", "startswith", "ends
 RE_FUNCS = {"findall", "search", "match", "finditer", "fullmatch", "sub", "subn"}
 LLM = {"llm_query", "llm_query_batched", "rlm_query", "rlm_query_batched"}
 SCALAR = {"len", "sum", "int", "float", "bool", "round"}
-CODE_ANSWER = re.compile(r"\banswer\[\bprint\(|\bimport\s+\w|\bdef\s+\w+\(|llm_query\(|context\[")
+CODE_ANSWER = re.compile(r"\banswer\[|\bprint\(|\bimport\s+\w|\bdef\s+\w+\(|llm_query\(|context\[")
 CATS = ["prints_context_text", "parses_structure", "keyword_regex_search", "absent_string_search", "counts_subcall_replies",
         "subcall_per_question", "subcall_per_chunk", "subcall_whole_context", "subcall_no_context_question",
         "code_as_final_answer", "no_code_block"]

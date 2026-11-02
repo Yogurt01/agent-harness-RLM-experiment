@@ -8,6 +8,8 @@
 - The Table 1 cell GPT-5, OOLONG, depth 1 (56.5 in v1/v2, 56.0 in v3) is unexplained.
 - Gap 1 is a hypothesis. Novelty is not claimed. Citation search (2026-10-26): no pre-emption found in the sources searched; one PARTIAL entry (SRLM, the paper that motivated Gap 1) and two unresolved entries ([docs/reading-list.md](../docs/reading-list.md)).
 
+**Correction (2026-11-02) [Src].** The regex of the category "code submitted as final answer" (`CODE_ANSWER` in `tools/strategy_analysis.py`) lacked the `|` between `answer[` and `print(`, so neither token matched on its own, against the tool's own definition. The regex is fixed and the tool re-run; only this category changed (`outputs/strategy_analysis.txt` replaced). Runs per arm, old → new: 16K P 0 → 5, P' 0 → 3, L 0 → 1, d1 2 → 3; 131K P' 0 → 2, L 0 → 2, d1 9 → 15. All 20 newly flagged answers were checked with letters masked: each holds fenced code, either an `answer["content"] = …` assignment (13) or `print(` code (7). The table and text below show the corrected values. `LOG.md`, "Oracle sub-call experiment prepared and proposed" (the finding) and "Oracle pre-registration amended and approved; strategy regex fixed" (the fix).
+
 Labels: [Src], [Syn], [Hyp], [OQ], [Unv]. Aggregates only: no context lines, questions, labels or label names, answers, prompts or model text appear here or in the tool's output.
 
 ## Data [Src]
@@ -45,7 +47,7 @@ The question-text coverage variant is now reported for every arm next to the str
 | sub-call per chunk (2 questions to < 90%) | – | – | 11.9 (47.4 vs. 41.1) | 11.9 (31.6 vs. 39.0) | – | 44.0 (27.1 vs. 30.3) | 48.8 (29.5 vs. 39.0) |
 | sub-call with the whole context (≥ 90%) | – | – | 6.2 (30.0 vs. 42.7) | 7.5 (33.3 vs. 38.5) | – | 4.4 (28.6 vs. 28.9) | 0.6 (0.0 vs. 34.6) |
 | sub-call without a context question | – | – | 36.2 (39.7 vs. 43.1) | 38.1 (32.8 vs. 41.4) | – | 37.7 (26.7 vs. 30.3) | 37.5 (35.0 vs. 34.0) |
-| code submitted as final answer | – | – | – | 1.2 (50.0 vs. 38.0) | – | – | 5.6 (33.3 vs. 34.4) |
+| code submitted as final answer (corrected 2026-11-02) | 3.1 (40.0 vs. 24.5) | 1.9 (33.3 vs. 26.9) | 0.6 (0.0 vs. 42.1) | 1.9 (33.3 vs. 38.2) | 1.2 (0.0 vs. 19.0) | 1.3 (0.0 vs. 29.3) | 9.4 (26.7 vs. 35.2) |
 | no code block | – | – | – | – | – | – | – |
 
 **Sub-call prompts by kind [Src]:**
@@ -57,7 +59,7 @@ The question-text coverage variant is now reported for every arm next to the str
 | 131K L | attempted (blocked) | 51,671 | 3,684 | 7 | 2,845 |
 | 131K d1 | completed | 67,943 | 2,813 | 1 | 3,287 |
 
-[Syn] **What the roots do.** Nearly every L and d1 run prints part of the context; P and P' do so in 62–71% of runs. Keyword or regex search over the context is the most common way to compute an answer at depth 0 under P and P' (63–73% of runs) and is also frequent under L (51–60%). Searches that can never match a data line occur in 7.5–15% of runs in every arm. The L prompt leads the root to plan sub-calls even when they are blocked: at depth 0 about a third of L runs attempt per-question sub-calls, and the attempted and the completed sub-call mix (L vs. d1) are very similar, mostly per question; at 131K, per-chunk prompts become common (44–49% of runs). **Associations with correctness are small and mixed** (exploratory, run-level, not adjusted for tasks): keyword search goes with a higher fully-correct rate in most arms (e.g. 131K d1 41.0% with vs. 28.0% without), absent-string search with a lower one in 6 of 7 arms (e.g. 131K d1 7.7% vs. 36.7%), and sub-call per question with a lower one at depth 1 (16K 31.4% vs. 41.3%; 131K 30.4% vs. 36.0%). Code submitted as final answer is rare (2 and 9 depth-1 runs).
+[Syn] **What the roots do.** Nearly every L and d1 run prints part of the context; P and P' do so in 62–71% of runs. Keyword or regex search over the context is the most common way to compute an answer at depth 0 under P and P' (63–73% of runs) and is also frequent under L (51–60%). Searches that can never match a data line occur in 7.5–15% of runs in every arm. The L prompt leads the root to plan sub-calls even when they are blocked: at depth 0 about a third of L runs attempt per-question sub-calls, and the attempted and the completed sub-call mix (L vs. d1) are very similar, mostly per question; at 131K, per-chunk prompts become common (44–49% of runs). **Associations with correctness are small and mixed** (exploratory, run-level, not adjusted for tasks): keyword search goes with a higher fully-correct rate in most arms (e.g. 131K d1 41.0% with vs. 28.0% without), absent-string search with a lower one in 6 of 7 arms (e.g. 131K d1 7.7% vs. 36.7%), and sub-call per question with a lower one at depth 1 (16K 31.4% vs. 41.3%; 131K 30.4% vs. 36.0%). Code submitted as final answer is rare (1–15 runs per arm; 3 and 15 depth-1 runs; corrected 2026-11-02, see the correction note above).
 
 ## 3. Sub-call label accuracy (depth 1)
 For every completed sub-call whose prompt contains exactly one context question, the label in the reply was compared with that question's gold label. [Src]
