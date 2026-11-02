@@ -1,0 +1,210 @@
+{
+ "tasks_complete": 40,
+ "tasks_incomplete": [],
+ "duplicate_runs_ignored": {
+  "stepA": 0,
+  "oracle": 0,
+  "v5_L": 0
+ },
+ "fully_correct_points_seed_averaged": {
+  "d0_L (v5)": 41.9,
+  "d1 (Step A)": 38.1,
+  "d1_oracle": 50.6
+ },
+ "fully_correct_per_seed_d1_oracle": {
+  "1": 20,
+  "2": 20,
+  "3": 18,
+  "4": 23
+ },
+ "confirmatory_d1_oracle_minus_d1": {
+  "effect_fc_points": 12.5,
+  "tasks_up": 15,
+  "tasks_down": 0,
+  "tasks_tied": 25,
+  "p_exact": 6.1e-05,
+  "effect_mean_score_points": 12.4,
+  "p_mean_score_monte_carlo": 1.5e-05,
+  "tasks_up_ids": [
+   "t01",
+   "t02",
+   "t05",
+   "t06",
+   "t08",
+   "t11",
+   "t12",
+   "t13",
+   "t14",
+   "t16",
+   "t17",
+   "t20",
+   "t23",
+   "t35",
+   "t37"
+  ],
+  "tasks_down_ids": []
+ },
+ "holm_family_mechanism": {
+  "oracle": {
+   "p": 6.1e-05,
+   "alpha": 0.05,
+   "rejected": true
+  }
+ },
+ "secondary_18_tasks": {
+  "effect_fc_points": 23.6,
+  "tasks_up": 12,
+  "tasks_down": 0,
+  "tasks_tied": 6,
+  "p_exact": 0.000488,
+  "effect_mean_score_points": 24.2,
+  "p_mean_score_monte_carlo": 0.00015,
+  "tasks_listed": 18,
+  "tasks_complete": 18,
+  "fully_correct_points": {
+   "d1 (Step A)": 26.4,
+   "d1_oracle": 50.0
+  },
+  "holm_over_confirmatory_and_secondary": {
+   "confirmatory": {
+    "p": 6.1e-05,
+    "alpha": 0.025,
+    "rejected": true
+   },
+   "secondary": {
+    "p": 0.000488,
+    "alpha": 0.05,
+    "rejected": true
+   }
+  },
+  "note": "secondary: not part of the family's confirmatory decision"
+ },
+ "oracle_use_condition": {
+  "tasks_with_oracle_reply_in_ge_2_of_4_seeds": 18,
+  "threshold": 5,
+  "met": true
+ },
+ "reading": "detected increase: single-question label accuracy of the sub-model limits recursion's contribution on this task",
+ "mde_caveat": "MDE caveat: ~13 points at 40 tasks x 4 seeds if depth-1 noise equals 16K depth-0 noise (results/power-mde-16k.md); depth-1 noise is unverified. Not detected means \"no effect >= the MDE detected\", not \"no effect\".",
+ "scope": "upper-bound analysis of single-question sub-calls only, not a method",
+ "exploratory": {
+  "d1_oracle_minus_d0_L (v5 arm L)": {
+   "effect_fc_points": 8.8,
+   "tasks_up": 15,
+   "tasks_down": 4,
+   "tasks_tied": 21,
+   "p_exact": 0.011181,
+   "effect_mean_score_points": 9.6
+  },
+  "oracle_use": {
+   "subcalls_attempted": 12764,
+   "subcalls_oracle_answered": 10846,
+   "share_of_subcalls_pct": 85.0,
+   "subcalls_to_sub_model_completed": 1898,
+   "subcalls_to_sub_model_failed": 20,
+   "single_question_without_gold_sent_on": 0,
+   "runs_touched": 51,
+   "runs": 160,
+   "share_of_runs_pct": 31.9,
+   "tasks_touched_in_any_seed": 29,
+   "oracle_replies_per_touched_run_median_max": [
+    78,
+    748
+   ]
+  },
+  "fully_correct_oracle_runs_with_oracle_replies": {
+   "runs": 51,
+   "fully_correct_pct": 70.6
+  },
+  "fully_correct_oracle_runs_without": {
+   "runs": 109,
+   "fully_correct_pct": 41.3
+  },
+  "process_d1_stepA": {
+   "runs": 160,
+   "status_not_ok": 0,
+   "mean_turns": 5.12,
+   "timeouts": 0,
+   "ran_out_of_turns": 9,
+   "mean_chars_printed_per_turn": 1414.9,
+   "mean_secs_per_run": 87.7,
+   "max_secs_per_run": 884.9,
+   "subcalls_attempted": 12380,
+   "subcalls_completed": 12360,
+   "subcalls_failed": 20,
+   "subcalls_blocked": 0,
+   "runs_with_completed_subcall": 87,
+   "eventloop_tracebacks_removed": 0,
+   "eventloop_tracebacks_kept": 0
+  },
+  "process_d1_oracle": {
+   "runs": 160,
+   "status_not_ok": 0,
+   "mean_turns": 5.14,
+   "timeouts": 0,
+   "ran_out_of_turns": 10,
+   "mean_chars_printed_per_turn": 937.6,
+   "mean_secs_per_run": 71.3,
+   "max_secs_per_run": 894.4,
+   "subcalls_attempted": 12764,
+   "subcalls_completed": 1898,
+   "subcalls_failed": 20,
+   "subcalls_blocked": 0,
+   "runs_with_completed_subcall": 84,
+   "eventloop_tracebacks_removed": 0,
+   "eventloop_tracebacks_kept": 0
+  },
+  "determinism_vs_stepA": {
+   "with_oracle_replies": {
+    "runs": 51,
+    "results_identical": 20,
+    "results_identical_pct": 39.2,
+    "trajectory_comparable": 51,
+    "trajectory_identical": 16,
+    "trajectory_identical_pct": 31.4
+   },
+   "without_oracle_replies": {
+    "runs": 109,
+    "results_identical": 109,
+    "results_identical_pct": 100.0,
+    "trajectory_comparable": 109,
+    "trajectory_identical": 109,
+    "trajectory_identical_pct": 100.0
+   }
+  },
+  "subcall_replies_never_referenced": {
+   "stepA": {
+    "runs_with_trajectory": 160,
+    "runs_with_subcalls_in_code": 87,
+    "replies_never_referenced": 7,
+    "pct": 8.0
+   },
+   "oracle": {
+    "runs_with_trajectory": 160,
+    "runs_with_subcalls_in_code": 87,
+    "replies_never_referenced": 7,
+    "pct": 8.0
+   }
+  },
+  "stepA_single_question_reply_chars": {
+   "subcalls": 10476,
+   "median": 32.0,
+   "p10": 6.0,
+   "p90": 561.0,
+   "note": "the oracle reply is the bare label"
+  },
+  "stepA_runs_with_single_question_subcalls": {
+   "runs": 51,
+   "fully_correct_pct": 31.4,
+   "runs_without_trajectory_skipped": 0
+  },
+  "stepA_runs_without": {
+   "runs": 109,
+   "fully_correct_pct": 41.3
+  },
+  "runs_touched_in_both_arms_(same_task_and_seed)": 51
+ }
+}
+
+Confirmatory (family mechanism): d1_oracle − d1 = +12.5 points (40 tasks x 4 seeds), exact p = 0.0001, Holm alpha 0.05 -> DETECTED; oracle use: 18 tasks -> detected increase: single-question label accuracy of the sub-model limits recursion's contribution on this task
+Secondary (18 listed tasks, 18 complete): d1_oracle − d1 = +23.6 points, exact p = 0.0005, Holm over confirmatory and secondary: alpha 0.05 -> DETECTED
