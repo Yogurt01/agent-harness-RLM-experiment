@@ -1,15 +1,15 @@
-# BACKUP_MANIFEST.txt — sha256 of every non-regenerable or authored file in experiments/rlm-repro/ (regenerated 2026-11-02T13:08:26+07:00; previous version: BACKUP_MANIFEST-2026-10-22.txt)
+# BACKUP_MANIFEST.txt — sha256 of every non-regenerable or authored file in experiments/rlm-repro/ (regenerated 2026-11-02T13:24:25+07:00; previous version: BACKUP_MANIFEST-2026-10-22.txt)
 # Format: sha256sum (two spaces, path relative to experiments/rlm-repro/). Verify: cd experiments/rlm-repro && sha256sum -c BACKUP_MANIFEST.txt
 # Covered: LOG.md, HANDOFF.md, compare.py, local-env-lock.txt, BACKUP_MANIFEST-2026-10-22.txt, kernel/, kernel_replay/, tools/, outputs/ (all Kaggle results, trajectories, logs, freezes, derived files).
 # Excluded (regenerable): .venv/, __pycache__/ folders, BACKUP_MANIFEST.txt itself; upstream clones live in ../../third_party/ (d04208a / 973f8d4).
 # Regenerate (from experiments/rlm-repro/): find . -type f -not -path './.venv/*' -not -path '*/__pycache__/*' -not -name BACKUP_MANIFEST.txt | sed 's|^\./||' | LC_ALL=C sort | xargs -d '\n' sha256sum  (then put these header lines back on top)
 7b1e0ae67ea07486b7289a2894b431b2bd0ed9aabd2a24448ed87b82e6f18a53  BACKUP_MANIFEST-2026-10-22.txt
-e68c6efb02fd342c3e38dee3909baf79e30fbfd18fd9350aff2dd44704b743dc  HANDOFF.md
-d5c2805fd5eb46d1b20ead1bc7162652a9d2bfb79190a57c5731445496e42bf9  LOG.md
+40e07107199e05c3348e76b6f88ee0b1f2238894e94c4395dc038b63c9b82c41  HANDOFF.md
+a460f53d931ec83b93ab0437b18895db9a044405882d9aa552547aa1751b44e6  LOG.md
 f2ddec6e174c89641591dfeea2d8fc293c00ee0e7f148b82deb4a7834b9c5769  compare.py
 18e651eb770ebcff53ec84c768bfb67dc3f93eca7a6ed317408f03a6e3b151af  kernel/kernel-metadata.json
 1a06e1248dcc126f5977fe82ac7682a25908fb23aba595d76e241d2578b8e77f  kernel/rlm-lock.txt
-669227371d28618f49aa03d416fd044dc7dc00cda0e45873d470c8c51d428816  kernel/run_rlm.py
+6841cdd0a024267fa1f21eea0fbcc922299efc1341290fb9e948e16cf94048f1  kernel/run_rlm.py
 66e116289ff944e137793f628fdbdbcd97963613cb1c7f7057c4e8feef02c5e6  kernel/vllm-lock.txt
 ba7beb02b812b1b6da2c3b43ef6ab232f6fc7c719a552a1460efcfa966d42b97  kernel_replay/kernel-metadata.json
 2152828c963fd72a0f8630619136f65913442c4527dee4394cbe0d8b9a18f3f3  kernel_replay/replay_spec.json
@@ -1600,7 +1600,7 @@ a3fe930f3e79a492c01d085bfc8542e8fa7bebd0b680e96690e9bc2bf363c960  tools/gap3_fai
 16f84fc4b06f64e90b9fc8fd5ff3898b906f1a2a35454be8dfc409fb4f90c4e4  tools/h_analysis.py
 f9ce112d100a9620f3cd5b570f91cd5b0c41b01cf262ee884f6b53162a73493b  tools/h_exploratory.py
 57586397f11a8ddac6361feb37794274b664c3843a39db1308b3bb20102df86c  tools/mock_list_prompts.py
-136e14eb915300617529f8e940d912a9ab4836f31396c387b05f3d66b02d2e40  tools/mock_openai.py
+76fdf53ab0eca4d841b330089bafcb912f2c99cbe53504fdc913b76db4187f44  tools/mock_openai.py
 c43d87319c75c912db88702ce4039074730ae2bfa3a26081e5d5fbf6947a67ba  tools/oolong_meta.py
 42bef03fa7610a8872a16a46c8472f4d9989920482cc52c0cd0a7c3d850c66a2  tools/oolong_pick.json
 8a8307d7255bf432adf27ff53b413d1edee8e3c7e3b013576b3dee0dae5b7db3  tools/oolong_pick_h131k.json
@@ -1609,6 +1609,8 @@ cc50e85a55a85f1836d6883290925dca1511e130d1dd60ba311216c364f00be6  tools/oolong_p
 2f74b9d6ba655be24248f066139b81eb76b8da57eb1f96046e7811a65583bacc  tools/oolong_pick_v2.json
 92a16b1904574215f658ee8f96714d127152868b8d2c3eeb533a5c1da7053733  tools/oolong_pick_v5.json
 99298d3866a29c31df572f1c07a92aa36a6fc5b751cf77783031c4b4cc302a59  tools/oolong_val_meta.json
+3c10ee4b08b908e838d7f787a0f31d02a5646870da990d5f090280316da92953  tools/oracle_analysis.py
+005ac51101f3d83c3eab323b8f63f121ecfebaf2683005d86f47b914842b43d1  tools/oracle_mock_check.py
 d654673edd8308f5a3c0f6aaf1e0202e42a7bcbc211a3f09ac5627d567edb67b  tools/pclean_analysis.py
 b476b28b3c9041b911432578966fb340dbe293acf12b07601132c97afbec0fd5  tools/pclean_exploratory.py
 bdf6ed65f6366e359da1842a2a74abe07b7740df49f465b67c0749d7e408f59a  tools/pilot_d1_131k_report.py
@@ -1624,6 +1626,7 @@ f4c2edc58d04d26e7dac0b02c47eb48bffc922d81f4ba2da4b589e5126a701cc  tools/scan_dat
 8f9993b9696bb75b2d519326a267e0d8620a22d5171b5424f0269e57d5f0a487  tools/stepa_analysis.py
 1695a798570cc51cb2cf431f20ac960622dc50fd1c21ade3d71aa4022ad7d66f  tools/stepa_exploratory.py
 8c8ebcb19601e99b0aefcc1608e402a92c94455a01510f96b62d087fb5fdac68  tools/strategy_analysis.py
+f84aa0184da3544a874dcef6b47cb5a82638f2c79c2fa687517816a69800fa63  tools/test_oracle.py
 580ff6f4fe2359fb0893c54e5b107c335f5c85a2c0443c8bbb734372c6fab8ba  tools/test_r4_filter.py
 29e50a63e408c0d8766a9df9d40f7cb2ffd908d896182858fa7da7bbe09609fb  tools/test_subcall_errors.py
 23dc483357caab276365a6746bd30f326ba14e783c38c9142fbfb93d7da89325  tools/v4_decision.py

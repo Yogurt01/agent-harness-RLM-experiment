@@ -41,12 +41,12 @@ RLM_COMMIT = "d04208afbad29ca675ab13478c40ee8bebc84bfe"
 MODELS = [
     ("Qwen/Qwen3-4B-Instruct-2507", "qwen3-4b-instruct-2507", "cdbee75f17c01a7cc42f958dc650907174af0554"),
 ]
-# v1 to P': 32768. Long-input pilot: 65536, because the root history may exceed 32768 (12 turns x up to 20,000
+# v1 to P' and the oracle sub-call experiment (as Step A): 32768. Long-input pilot to the Step A-131K re-run: 65536, because the root history may exceed 32768 (12 turns x up to 20,000
 # characters of REPL output at about 2.35 characters per token of OOLONG text; LOG.md "Long-input depth-0 pilot
 # prepared"); the memory check of version 6 showed that 65536 starts on T4 x2 (KV cache 112,720 tokens).
-MAX_MODEL_LEN = 65536
+MAX_MODEL_LEN = 32768
 PORT = 8000
-KAGGLE_BUDGET_S = 41400  # must match --timeout used for the push (v2/v3: 7200; v4: 3 h; option H: 6 h; pilot: 1.5 h; Step A: 7 h; P': 4 h; long-input pilot: 2.5 h; H-131K + depth-1 pilot: 8 h; fill-in + Step A-131K: 7.25 h; Step A-131K re-run: 11.5 h, below Kaggle's 12 h limit)
+KAGGLE_BUDGET_S = 25200  # must match --timeout used for the push (v2/v3: 7200; v4: 3 h; option H: 6 h; pilot: 1.5 h; Step A: 7 h; P': 4 h; long-input pilot: 2.5 h; H-131K + depth-1 pilot: 8 h; fill-in + Step A-131K: 7.25 h; Step A-131K re-run: 11.5 h, below Kaggle's 12 h limit; oracle sub-call experiment: 7 h, as Step A)
 MEMCHECK_LENGTHS: list[int] = []  # after the worker: restart vLLM at these --max-model-len values (empty = skip; pilot: [65536, 131072])
 MEMCHECK_RESERVE_S = 1200  # session time kept free for the memory check
 REPL_TRUNCATION_CHARS = 20000  # library default, rlm/utils/parsing.py:26
@@ -217,10 +217,18 @@ RERUN2_RUNS_STEPA131K: list[str] = []
 assert RERUN_SESSION in (1, 2)
 assert RERUN_SESSION == 1 or (RERUN2_RUNS_STEPA131K and RERUN2_RUNS_STEPA131K == [
     x for x in RERUN_RUNS_STEPA131K if x in set(RERUN2_RUNS_STEPA131K)]), "session 2 needs a prepared id list"
+# Version 12 (Step A-131K re-run session 1) used PHASES = [
+#     {"out": "", "configs": "20000:1,20000:2,20000:3,20000:4", "depths": "1", "arms": "P", "task_set": "h131k",
+#      "no_score": False, "only": RERUN_RUNS_STEPA131K if RERUN_SESSION == 1 else RERUN2_RUNS_STEPA131K,
+#      "start_guard_s": 4500, "reserve_s": 0}]
+# with MAX_MODEL_LEN 65536 and KAGGLE_BUDGET_S 41400.
+# Oracle sub-call experiment (PROPOSED 2026-11-02, docs/gap1-go-stop-rules.md, family "mechanism"; not approved): Step A
+# repeated (depth 1, library prompt, all patches, the 40 option-H tasks x seeds 1-4, scored, MAX_MODEL_LEN 32768, 7 h cap,
+# default start guard) with ONE runtime change, the "oracle" key: a sub-call prompt that contains exactly one context
+# question is answered with that line's gold label instead of calling the sub-model (oracle_subcalls below).
 PHASES: list[dict] = [
-    {"out": "", "configs": "20000:1,20000:2,20000:3,20000:4", "depths": "1", "arms": "P", "task_set": "h131k",
-     "no_score": False, "only": RERUN_RUNS_STEPA131K if RERUN_SESSION == 1 else RERUN2_RUNS_STEPA131K,
-     "start_guard_s": 4500, "reserve_s": 0},
+    {"out": "", "configs": "20000:1,20000:2,20000:3,20000:4", "depths": "1", "arms": "P", "task_set": "h40",
+     "no_score": False, "oracle": True, "reserve_s": 0},
 ]
 # Depth-1 prerequisites (2026-10-26; roadmap R5/R6/R8), runtime only, no library file edited:
 #  - every request sends "Connection: close", so no pooled keep-alive connection outlives the event
@@ -233,6 +241,13 @@ PHASES: list[dict] = [
 # first two items (positive control); seeds, counting and request logging stay on.
 DEPTH1_PATCHES = os.environ.get("RLM_DEPTH1_PATCHES", "1") != "0"
 SUBCALL_BATCH_MAX = 20
+# Oracle sub-calls (PROPOSED 2026-11-02): the detection rule of tools/strategy_analysis.py (q_index / questions_in). The
+# context questions of a task are the distinct texts after ORACLE_MARKER on the lines of context_window_text that contain
+# it, stripped, at least ORACLE_MIN_Q characters long; a prompt contains a question if the question occurs in it as an
+# exact substring (found via its first ORACLE_KEY characters). Gold = that line's label in context_window_text_with_labels
+# (a question with two different labels has no gold and is not answered by the oracle).
+ORACLE_MARKER = "|| Instance:"
+ORACLE_MIN_Q, ORACLE_KEY = 20, 16
 VLLM_LOG_REQUESTS = True
 EVENT_LOOP_TRACEBACK = "RuntimeError: Event loop is closed"
 
@@ -847,7 +862,8 @@ def worker_cmd(ph: dict, python: str, script: str, base_url: str, served: str, d
             "--configs", ph["configs"], "--depths", ph["depths"], "--arms", ph["arms"],
             "--task-set", ph["task_set"]] + (["--no-score"] if ph["no_score"] else []) + \
         (["--only-run-ids", ",".join(ph["only"])] if ph.get("only") else []) + \
-        (["--start-guard-s", str(ph["start_guard_s"])] if ph.get("start_guard_s") else [])
+        (["--start-guard-s", str(ph["start_guard_s"])] if ph.get("start_guard_s") else []) + \
+        (["--oracle"] if ph.get("oracle") else [])
 
 
 def bootstrap() -> int:
@@ -857,7 +873,8 @@ def bootstrap() -> int:
     tm = Timings(OUT / "timings.json")
     env: dict = {"rlm_commit": RLM_COMMIT, "python": sys.version, "started": datetime.now().isoformat(),
                  "max_model_len": MAX_MODEL_LEN, "rerun_session": RERUN_SESSION,
-                 "phase_runs": [len(ph.get("only") or []) for ph in worker_phases()]}
+                 "phase_runs": [len(ph.get("only") or []) for ph in worker_phases()],
+                 "phase_oracle": [bool(ph.get("oracle")) for ph in worker_phases()]}
 
     with tm.stage("env"):
         smi = subprocess.run(["nvidia-smi"], capture_output=True, text=True)
@@ -1043,14 +1060,72 @@ def _record_errors(rec: dict, outputs: list, exc_before: int) -> None:
         rec["error_exceptions"] = _error_summary(new)
 
 
+class OracleTable:
+    """Context questions and gold labels of one task, for the oracle sub-call experiment (detection rule as in
+    tools/strategy_analysis.py). Holds dataset text in memory only; nothing of it is written to any output."""
+
+    def __init__(self, context: str, labelled: str):
+        qs = sorted({l.split(ORACLE_MARKER, 1)[1].strip() for l in context.splitlines() if ORACLE_MARKER in l} - {""})
+        self.questions = [q for q in qs if len(q) >= ORACLE_MIN_Q]
+        self.idx: dict[str, list[int]] = {}
+        for i, q in enumerate(self.questions):
+            self.idx.setdefault(q[:ORACLE_KEY], []).append(i)
+        self.gold: dict[str, str | None] = {}
+        seen: dict[str, str] = {}
+        for l in labelled.splitlines():
+            if ORACLE_MARKER in l and "|| Label:" in l:
+                q = l.split(ORACLE_MARKER, 1)[1].rsplit("|| Label:", 1)[0].strip()
+                lab = l.rsplit("|| Label:", 1)[1].strip()
+                if q in seen and seen[q] != lab:
+                    self.gold[q] = None
+                else:
+                    seen[q] = lab
+                    self.gold.setdefault(q, lab)
+
+    @staticmethod
+    def prompt_text(prompt) -> str:
+        """Prompt as text, as tools/strategy_analysis.py reads it from a trajectory (message lists joined by lines)."""
+        def msg_text(m):
+            c = m.get("content") if isinstance(m, dict) else m
+            if isinstance(c, str):
+                return c
+            try:
+                return json.dumps(c)
+            except (TypeError, ValueError):
+                return str(c)
+        return "\n".join(msg_text(x) for x in prompt) if isinstance(prompt, list) else msg_text({"content": prompt})
+
+    def hits(self, text: str) -> list[int]:
+        hit = set()
+        for p in range(len(text) - ORACLE_KEY + 1):
+            for i in self.idx.get(text[p:p + ORACLE_KEY], ()):
+                if i not in hit and text.startswith(self.questions[i], p):
+                    hit.add(i)
+        return sorted(hit)
+
+    def answer(self, prompt) -> tuple[str | None, str]:
+        """(gold label, "oracle") if the prompt contains exactly one context question with a gold label;
+        (None, "no_gold") if it contains exactly one without one; (None, "") otherwise."""
+        h = self.hits(self.prompt_text(prompt))
+        if len(h) != 1:
+            return None, ""
+        lab = self.gold.get(self.questions[h[0]])
+        return (lab, "oracle") if lab is not None else (None, "no_gold")
+
+
 @contextmanager
-def instrument_subcalls(block: bool, split: bool = False):
+def instrument_subcalls(block: bool, split: bool = False, oracle: "OracleTable | None" = None):
     """Runtime wrapper around LocalREPL's sub-LM entry points (no library file is edited).
 
     block=True  (depth 0): the call is refused with an error string and recorded.
     block=False (depth 1): the call goes through and is recorded with completed / failed counts.
     split=True  (depth 1, DEPTH1_PATCHES): llm_query_batched calls above SUBCALL_BATCH_MAX prompts are
                 sent as consecutive chunks of at most SUBCALL_BATCH_MAX; results keep the input order.
+    oracle      (depth 1, oracle sub-call experiment): a prompt with exactly one context question is answered with its
+                gold label (plain label string) without calling the sub-model; the other prompts of a batch go to the
+                sub-model as usual (split as above) and the results keep the input order. Records hold counts only
+                ("oracle": answered by the oracle, "oracle_no_gold": one question without a gold label, sent on).
+                Oracle replies are not in the library's rlm_calls (they never reach the handler).
     rlm_query/rlm_query_batched fall back to these at max_depth=1, so they are covered too.
     """
     from rlm.environments.local_repl import LocalREPL
@@ -1065,6 +1140,12 @@ def instrument_subcalls(block: bool, split: bool = False):
             _SUBCALLS.append(rec)
         if block:
             return msg
+        if oracle is not None:
+            lab, how = oracle.answer(prompt)
+            rec["oracle"], rec["oracle_no_gold"] = int(how == "oracle"), int(how == "no_gold")
+            if lab is not None:
+                rec["failed"] = rec["completed"] = 0
+                return lab
         exc_before = len(_SUBCALL_EXC)
         out = orig_single(self, prompt, model)
         rec["failed"] = _n_failed([out])
@@ -1081,19 +1162,34 @@ def instrument_subcalls(block: bool, split: bool = False):
             _SUBCALLS.append(rec)
         if block:
             return [msg] * len(prompts)
+        answers: dict[int, str] = {}
+        if oracle is not None:
+            how = []
+            for i, p in enumerate(prompts):
+                lab, h = oracle.answer(p)
+                how.append(h)
+                if lab is not None:
+                    answers[i] = lab
+            rec["oracle"], rec["oracle_no_gold"] = len(answers), how.count("no_gold")
+        rest = [p for i, p in enumerate(prompts) if i not in answers]
         exc_before = len(_SUBCALL_EXC)
-        if split and len(prompts) > SUBCALL_BATCH_MAX:
-            chunks = [prompts[i:i + SUBCALL_BATCH_MAX] for i in range(0, len(prompts), SUBCALL_BATCH_MAX)]
-            out = []
+        if not rest and answers:  # every prompt answered by the oracle (without the oracle: unchanged path)
+            sub = []
+        elif split and len(rest) > SUBCALL_BATCH_MAX:
+            chunks = [rest[i:i + SUBCALL_BATCH_MAX] for i in range(0, len(rest), SUBCALL_BATCH_MAX)]
+            sub = []
             for ch in chunks:
-                out += orig_batched(self, ch, model)
+                sub += orig_batched(self, ch, model)
             rec["chunks"] = [len(ch) for ch in chunks]
         else:
-            out = orig_batched(self, prompts, model)
-        rec["failed"] = _n_failed(out)
-        rec["completed"] = len(out) - rec["failed"]
-        _record_errors(rec, out, exc_before)
-        return out
+            sub = orig_batched(self, rest, model)
+        rec["failed"] = _n_failed(sub)
+        rec["completed"] = len(sub) - rec["failed"]
+        _record_errors(rec, sub, exc_before)
+        if not answers:
+            return sub
+        it = iter(sub)
+        return [answers[i] if i in answers else next(it) for i in range(len(prompts))]
 
     LocalREPL._llm_query, LocalREPL._llm_query_batched = single, batched
     _SUBCALLS.clear()
@@ -1310,7 +1406,7 @@ def _shard_path(shard: str, local_parquet: str | None) -> str:
                            revision=OOLONG_REVISION, local_dir=str(TMP / "oolong"))
 
 
-def load_oolong_tasks(local_parquet: str | None, ids: list[int] = OOLONG_IDS) -> list[dict]:
+def load_oolong_tasks(local_parquet: str | None, ids: list[int] = OOLONG_IDS, oracle: bool = False) -> list[dict]:
     import hashlib
     import pyarrow.parquet as pq
 
@@ -1347,6 +1443,8 @@ def load_oolong_tasks(local_parquet: str | None, ids: list[int] = OOLONG_IDS) ->
             "gold": str(s["answer"]), "answer_type": s["answer_type"], "task": s["task"],
             "context_len_tokens": s["context_len"], "context_chars": len(context),
         })
+        if oracle:  # in memory only; run_one never copies it into a row
+            tasks[-1]["oracle_table"] = OracleTable(context, s["context_window_text_with_labels"])
     return tasks
 
 
@@ -1404,7 +1502,8 @@ def run_one(task: dict, depth: int, args, out: Path, limit: int = REPL_TRUNCATIO
     Pc = P' (2026-10-27): P with the sentence METADATA_SUBCALL_SENTENCE removed from the library's metadata user
         message (metadata_without_subcall_sentence); system prompt identical to P.
     In all depth-0 arms all sub-LM calls are blocked by instrument_subcalls.
-    At depth 1 the arm is ignored (library default prompt, sub-calls served)."""
+    At depth 1 the arm is ignored (library default prompt, sub-calls served); with --oracle the row's arm is "oracle"
+    and single-question sub-calls are answered by the task's OracleTable (instrument_subcalls)."""
     from rlm import RLM
     from rlm.logger import RLMLogger
 
@@ -1442,10 +1541,12 @@ def run_one(task: dict, depth: int, args, out: Path, limit: int = REPL_TRUNCATIO
     row = {"run_id": run_id, "task_id": task["task_id"], "kind": task["kind"], "depth": depth,
            "model": args.model, "gold": task["gold"], "context_chars": task["context_chars"],
            "answer_type": task.get("answer_type"), "status": "ok", "response": None, "score": 0.0,
-           "trunc_limit": limit, "seed": seed, "depth1_patches": patched, "arm": arm if depth == 0 else "lib",
+           "trunc_limit": limit, "seed": seed, "depth1_patches": patched,
+           "arm": arm if depth == 0 else ("oracle" if args.oracle else "lib"),
            "context_len_tokens": task.get("context_len_tokens")}
     t0 = time.time()
-    with instrument_subcalls(block=(depth == 0), split=patched) as calls, truncation_limit(limit) as seen, \
+    oracle = task.get("oracle_table") if args.oracle and depth == 1 else None
+    with instrument_subcalls(block=(depth == 0), split=patched, oracle=oracle) as calls, truncation_limit(limit) as seen, \
             eventloop_stderr_filter(patched) as stderr_events, subcall_error_capture(), \
             metadata_without_subcall_sentence(depth == 0 and arm == "Pc"), root_call_log(depth == 0) as root_calls:
         rlm = RLM(**kwargs)
@@ -1480,6 +1581,9 @@ def run_one(task: dict, depth: int, args, out: Path, limit: int = REPL_TRUNCATIO
     row["subcalls_blocked"] = sum(c["n"] for c in row["subcall_records"] if c["blocked"])
     row["subcalls_completed"] = sum(c.get("completed", 0) for c in row["subcall_records"])
     row["subcalls_failed"] = sum(c.get("failed", 0) for c in row["subcall_records"])
+    if args.oracle:  # attempted = oracle + completed + failed; counts only, never prompts or labels
+        row["subcalls_oracle"] = sum(c.get("oracle", 0) for c in row["subcall_records"])
+        row["subcalls_oracle_no_gold"] = sum(c.get("oracle_no_gold", 0) for c in row["subcall_records"])
     errs = [dict(e) for c in row["subcall_records"] for e in c.get("error_strings", [])]
     row["subcall_error_strings"] = _error_summary([{"where": "returned", "text": e["text"]} for e in errs for _ in range(e["count"])])
     row["subcall_error_exceptions"] = _error_summary([dict(e) for c in row["subcall_records"]
@@ -1530,12 +1634,14 @@ def worker(args) -> int:
         ids = TASK_SETS[args.task_set]
         lo, _, hi = args.task_range.partition(":")
         ids = ids[int(lo or 0): int(hi) if hi else len(ids)]
-        tasks += load_oolong_tasks(args.oolong_parquet, ids)[: args.n_oolong]
+        tasks += load_oolong_tasks(args.oolong_parquet, ids, oracle=args.oracle)[: args.n_oolong]
         (out / "data_versions.json").write_text(json.dumps({**DATA_INFO, "models": MODELS}, indent=2))
         for sh in DATA_INFO["shards"]:
             log(f"data: {sh['shard']} revision={DATA_INFO['revision']} sha256={sh['shard_sha256']} "
                 f"matches_expected={sh['sha256_matches']} bytes={sh['bytes']}", wlog)
-    log(f"{len(tasks)} tasks x depths {args.depths} x arms {args.arms}", wlog)
+    log(f"{len(tasks)} tasks x depths {args.depths} x arms {args.arms}" + (" (oracle sub-calls)" if args.oracle else ""), wlog)
+    if args.oracle and args.depths != [1]:
+        raise ValueError("--oracle runs at depth 1 only")
 
     configs = [(int(c.split(":")[0]), int(c.split(":")[1])) for c in args.configs.split(",") if c] \
         or [(REPL_TRUNCATION_CHARS, None)]
@@ -1545,7 +1651,8 @@ def worker(args) -> int:
     # Task-major; per task: configs (limit, seed), then depths, then arms back to back.
     for task, (limit, seed), depth, arm in ((t, c, d, a) for t in tasks for c in configs for d in args.depths
                                             for a in (args.arms if d == 0 else ["lib"])):
-        tag = (f"_L{limit}_s{seed}" if args.configs else "") + (f"_{arm}" if arm_tag and depth == 0 else "")
+        tag = (f"_L{limit}_s{seed}" if args.configs else "") + (f"_{arm}" if arm_tag and depth == 0 else "") + \
+            ("_oracle" if args.oracle else "")
         run_id = f"{task['task_id']}_d{depth}{tag}"
         if args.only_run_ids and run_id not in args.only_run_ids:
             continue
@@ -1554,7 +1661,7 @@ def worker(args) -> int:
             continue
         if args.deadline and time.time() + (args.start_guard_s or args.task_timeout + 120) > args.deadline:
             row = {"run_id": run_id, "task_id": task["task_id"], "depth": depth, "trunc_limit": limit,
-                   "seed": seed, "arm": arm if depth == 0 else "lib", "status": "skipped_budget"}
+                   "seed": seed, "arm": arm if depth == 0 else ("oracle" if args.oracle else "lib"), "status": "skipped_budget"}
         else:
             log(f"run {task['task_id']} depth={depth} limit={limit} seed={seed} arm={arm}", wlog)
             row = run_one(task, depth, args, out, limit, seed, tag, arm)
@@ -1563,6 +1670,7 @@ def worker(args) -> int:
         log(f"done {row['run_id']}: status={row['status']} score={row.get('score')} "
             f"secs={row.get('wall_secs')} iters={row.get('iterations')} "
             f"subcalls={row.get('subcalls_attempted')} failed={row.get('subcalls_failed')} "
+            + (f"oracle={row.get('subcalls_oracle')} " if args.oracle else "") +
             f"trunc_blocks={row.get('blocks_over_trunc')} "
             f"ended_by={row.get('ended_by')} overflow={row.get('context_overflow')} "
             f"max_root_prompt_tokens={row.get('max_root_prompt_tokens')}", wlog)
@@ -1594,6 +1702,8 @@ def main() -> int:
     p.add_argument("--root-max-tokens", type=int, default=2048)
     p.add_argument("--sub-max-tokens", type=int, default=1024)
     p.add_argument("--configs", default="", help='truncation sweep, e.g. "2000:1,20000:2" (limit:seed)')
+    p.add_argument("--oracle", action="store_true",
+                   help="oracle sub-call experiment (depth 1): single-question sub-calls answered with the gold label")
     p.add_argument("--unpatched", action="store_true",
                    help="positive control: no Connection: close, no batch splitting (v1-v4 behaviour)")
     args, _ = p.parse_known_args()  # Kaggle may append its own argv

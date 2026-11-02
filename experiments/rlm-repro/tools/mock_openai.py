@@ -14,6 +14,10 @@ Optional (environment variables; default behaviour unchanged):
                        may contain task text, so write the log to a scratch folder only).
   MOCK_SCRIPT=long     root script printing 1,500 / 4,000 / 30,000 characters of the context in turns 2-4 (after a
                        short probe), then submit (tests the per-turn stdout records of the long-input pilot).
+  MOCK_SCRIPT=oracle   root script for the oracle sub-call experiment (2026-11-02): 5 llm_query calls with one context
+                       question each, one llm_query_batched call of 45 prompts (one context line each, every third
+                       prompt two lines), one llm_query without a context question; prints only counts and an order
+                       check (with MOCK_ECHO=1), never a reply; then submit.
   MOCK_MAX_MODEL_LEN=N report prompt_tokens = message characters // 3 and, like vLLM, answer HTTP 400 "maximum
                        context length" when prompt_tokens + max_tokens > N (tests the overflow records).
 """
@@ -51,6 +55,32 @@ for n in {sizes}:
 errs = sum(o.startswith("Error") for o in res)
 order_ok = all(o == "sub-answer:" + q for o, q in zip(res, qs) if not o.startswith("Error"))
 print("BATCHTURN attempted", len(res), "errors", errs, "order_ok", order_ok, "per_batch", per_batch)
+```"""
+ORACLE_TURN = """Oracle test.
+```repl
+import re
+lines = [l for l in context.splitlines() if "|| Instance:" in l]
+single = []
+for i in range(5):
+    single.append(llm_query("Classify this question into one category. Question: " + lines[i].split("|| Instance:", 1)[1].strip()))
+mixed = []
+for i in range(5, 50):
+    if i % 3 == 0:
+        mixed.append("Classify these two lines:\\n" + lines[i] + "\\n" + lines[i + 100])
+    else:
+        mixed.append("Classify this line: " + lines[i])
+out = llm_query_batched(mixed)
+other = llm_query("Summarize: no context question in this prompt")
+order_ok = True
+n_sub = 0
+for o, p in zip(out, mixed):
+    if o.startswith("sub-answer"):
+        n_sub += 1
+        order_ok = order_ok and o == "sub-answer:" + p
+for o in single:
+    n_sub += o.startswith("sub-answer")
+print("ORACLETURN single", len(single), "batched", len(out), "sub_model_replies", n_sub, "order_ok", order_ok,
+      "other_from_sub_model", other.startswith("sub-answer"))
 ```"""
 LONG_TURNS = ["Probe.\n```repl\nimport re\nprint(len(context))\n```"] + [
     f"Read.\n```repl\nprint(context[:{n}])\n```" for n in (1500, 4000, 30000)]
@@ -110,6 +140,8 @@ class H(BaseHTTPRequestHandler):
             n_assistant = sum(m["role"] == "assistant" for m in msgs)
             if env.get("MOCK_SCRIPT") == "long":
                 text = LONG_TURNS[n_assistant] if n_assistant < len(LONG_TURNS) else TURN2
+            elif env.get("MOCK_SCRIPT") == "oracle":
+                text = ORACLE_TURN if n_assistant == 0 else TURN2
             elif env.get("MOCK_SCRIPT") == "batched":
                 text = BATCH_TURNS[n_assistant] if n_assistant < len(BATCH_TURNS) else TURN2
             else:
