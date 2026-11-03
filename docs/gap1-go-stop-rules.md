@@ -1,6 +1,6 @@
 # Gap 1: go/stop rules (draft)
 
-**Status: DRAFT, not approved; thresholds marked PROPOSED need the mentor's approval before any GPU run.** **Exception: G1 and G2 are APPROVED for option H** (project lead, 2026-10-26; mentor, 2026-10-30: G1's test, the 40 tasks × 4 seeds and Holm accepted, see "Mentor review" below; the rest of G2 not yet reviewed by the mentor); the pre-registration is the commit that adds this line, and no option H run precedes it. G3 is APPROVED since 2026-10-27 (project lead; mentor review pending); G4 and the STOP RULE stay PROPOSED and are to be frozen before Step A. Outcomes recorded (2026-10-27): G2 detected; Step A not detected with G3 passed; arm P' not detected (below); G4 (corrected criterion, after the long-input pilot) testable at 65,536 and 131,072 tokens, with a caveat on the 5,000-character cut (G4 section). Recorded 2026-10-28: H-131K not detected (35 tasks). Recorded 2026-11-01: Step A-131K not detected with G3 passed (below). **APPROVED 2026-11-02 (project lead; design approved by the mentor in the review of Report 03, recorded 2026-11-03), with the amendment of 2026-11-02:** the oracle sub-call experiment (new family "mechanism", below); one Kaggle push approved after the amendment is committed. Recorded 2026-11-02: the oracle test detected (below). **APPROVED 2026-11-02 (project lead; mentor review pending), without changes:** the noisy-oracle dose-response experiment (family "mechanism", below); one Kaggle push approved. Recorded 2026-11-03: the noisy-oracle primary detected, its secondary not detected (below).
+**Status: DRAFT, not approved; thresholds marked PROPOSED need the mentor's approval before any GPU run.** **Exception: G1 and G2 are APPROVED for option H** (project lead, 2026-10-26; mentor, 2026-10-30: G1's test, the 40 tasks × 4 seeds and Holm accepted, see "Mentor review" below; the rest of G2 not yet reviewed by the mentor); the pre-registration is the commit that adds this line, and no option H run precedes it. G3 is APPROVED since 2026-10-27 (project lead; mentor review pending); G4 and the STOP RULE stay PROPOSED and are to be frozen before Step A. Outcomes recorded (2026-10-27): G2 detected; Step A not detected with G3 passed; arm P' not detected (below); G4 (corrected criterion, after the long-input pilot) testable at 65,536 and 131,072 tokens, with a caveat on the 5,000-character cut (G4 section). Recorded 2026-10-28: H-131K not detected (35 tasks). Recorded 2026-11-01: Step A-131K not detected with G3 passed (below). **APPROVED 2026-11-02 (project lead; design approved by the mentor in the review of Report 03, recorded 2026-11-03), with the amendment of 2026-11-02:** the oracle sub-call experiment (new family "mechanism", below); one Kaggle push approved after the amendment is committed. Recorded 2026-11-02: the oracle test detected (below). **APPROVED 2026-11-02 (project lead; mentor review pending), without changes:** the noisy-oracle dose-response experiment (family "mechanism", below); one Kaggle push approved. Recorded 2026-11-03: the noisy-oracle primary detected, its secondary not detected (below). **PROPOSED 2026-11-03 (not approved):** the window-replication experiment (new family "window replication", option C with 8 windows, below); no Kaggle push before the project lead's approval.
 
 **Mentor review (recorded 2026-11-03) [Src] project lead.**
 - **Earlier feedback (2026-10-30):** 40 tasks × 4 seeds is accepted; the task-level exact paired permutation test (G1) is accepted; Holm is accepted. "Mentor review pending" is replaced below where these items apply (G1, its decision and multiplicity notes, the size and test of G2 and Step A). It stays wherever other parts were not reviewed: G2's other parts, arm P', the R4 rule, G3, Step A's other parts, H-131K, Step A-131K, the noisy oracle, G4 and the STOP RULE.
@@ -325,6 +325,115 @@ G4 needs no depth-1 run and may run in parallel with G2; the STOP RULE is applie
 
 **Outcome of the noisy-oracle experiment (Kaggle version 14, 2026-11-02/03; analysis run once): primary DETECTED, secondary NOT DETECTED [Src].** Version 14 (runner `d388b16940b522c2`, 1.91 GPU-h) executed 61 / 61 listed runs per condition (all `ok`, 0 `skipped_budget`), so no re-run session was needed. **Determinism check passed** (10 / 10 sampled runs per condition identical to Step A at the results and trajectory level, without oracle replies), so the 99 unlisted runs per condition reuse the Step A rows and no full 160-run session is needed. `tools/noisy_analysis.py` unchanged (`211b7b1cf4660af5`), output `experiments/rlm-repro/outputs/noisy_analysis.txt`. **Primary:** oracle − noisy073 = **+8.8 points** of fully correct answers (oracle 50.6, noisy073 41.9, seed-averaged; 12 tasks up, 0 down, 28 tied), exact two-sided p = **0.000488**; mean score +9.1, p = 0.000135; **Holm in "mechanism" over {oracle test (p 6.1e-05, recomputed and equal to the record), noisy primary}: both rejected.** **Secondary** (not part of the family's decision): noisy073 − d1 = +3.8 points (d1 38.1), 9 / 4 / 27, p = 0.213135; Holm over {primary, secondary}: not rejected. **Use condition** met (18 tasks). Delivered wrong share 27.1% (q 0.73) and 9.8% (q 0.90). Pre-registered readings: label accuracy matters at a fixed bare-label format (primary); no format effect ≥ the MDE detected at roughly matched accuracy (secondary). Exploratory: dose-response 38.1 / 41.9 / 43.1 / 50.6 points (d1 / 0.73 / 0.90 / 1); oracle − noisy090 +7.5, p = 0.0059. Post hoc checks (EXPLORATORY, `tools/noisy_exploratory.py`): the same shape with mean score, and the steepest step between 0.90 and 1 for NUMERIC and COMPARISON tasks. Details and limits (independent simulated vs. structured real errors; upper bound; post hoc motivation; Qwen3-4B, 16K, 2 context windows): [results/noisy-oracle.md](../results/noisy-oracle.md).
 - **Budget [Src]/[Syn]:** 1.91 GPU-h (cap 5.0). Gap 1 GPU-h since 2026-10-26: 34.86 + 1.91 = **36.77**; project total 41.66. STOP RULE criterion 2 still does not apply (G2 detected).
+
+### Window replication (family "window replication") — PROPOSED 2026-11-03, not approved
+**Status.** Proposed by the agent on the project lead's request; **not approved**. The project lead chose option C of [results/window-inventory.md](../results/window-inventory.md) with 8 windows (other datasets at 16K), after the mentor chose "add more context windows" (review of Report 03, "Mentor review" above) [Src] project lead, 2026-11-03. No Kaggle push before the project lead has reviewed this text and approved the push; the mentor's review is pending. The commit that adds this section is the pre-registration time; no window-replication run precedes it. The two contrasts are those of G2 and Step A, whose 16K results are known; the purpose is to test whether they hold on other context windows, so the expected directions are known in advance. [Src]
+
+**Question.** At 16K, Phase 1 rests on 2 trec_coarse context windows: L − P = +16.9 points (G2, detected) and d1 − L = −3.8 points (Step A, not detected). Do the two contrasts hold on 8 new context windows of 4 other OOLONG-synth datasets at the same length? [Syn]
+
+**Task selection (rule fixed before the draw).** The rule is in the docstring of `experiments/rlm-repro/tools/window_pick.py` (sha256 prefix `f570a7dc37ff56b6`, recorded before the draw and unchanged after it). Inputs: the metadata of `tools/oolong_inventory.json` and the metadata columns of the local, sha256-checked shards.
+- **Eligibility.** Context length 16,384 tokens. Eligible answer types: COMPARISON, LABEL, NUMERIC, USER (DATE and MONTH_YEAR are excluded because the scorer's handling of them is unverified). A dataset is eligible iff it has exactly 2 windows at 16K, neither used by an earlier task set, each with ≥ 5 eligible tasks. **Eligible: 9 datasets** (agnews, app_reviews, formality, imdb, metaphors, multinli, negation, spam, yahoo). trec_coarse is not eligible, because both its 16K windows are used. Eligible tasks per window: 23–25 of 25.
+- **Draw.** `random.Random(20261103)`: 4 datasets with `rng.sample(sorted eligible, 4)`. Then, with the same RNG, for each drawn dataset in name order and each window in id order: `rng.sample(sorted eligible ids, 5)`. **Drawn: app_reviews, formality, yahoo, negation** (draw order), all in the **test split**, 2 windows each (ids 90012/90013, 60012/60013, 50012/50013, 40012/40013), 5 tasks per window = **40 tasks**. Ids only: `experiments/rlm-repro/tools/window_pick.json` (sha256 prefix `6340a30eee3f1c7f`).
+- **Answer types of the 40 tasks:** COMPARISON 14, LABEL 9, NUMERIC 11, USER 6 (trec_coarse h40: 21, 4, 12, 3). Per window:
+
+| Window | COMPARISON | LABEL | NUMERIC | USER |
+|---|---|---|---|---|
+| app_reviews 90012 | 0 | 3 | 2 | 0 |
+| app_reviews 90013 | 1 | 2 | 2 | 0 |
+| formality 60012 | 1 | 1 | 1 | 2 |
+| formality 60013 | 1 | 0 | 3 | 1 |
+| negation 40012 | 2 | 0 | 1 | 2 |
+| negation 40013 | 0 | 2 | 2 | 1 |
+| yahoo 50012 | 5 | 0 | 0 | 0 |
+| yahoo 50013 | 4 | 1 | 0 | 0 |
+
+- **Run order.** Round robin over the 8 windows (position 1 of every window, then position 2, …), so a budget cut leaves the windows balanced.
+
+**Design (as option H and Step A except the data).**
+- **Same as v5 and Step A [Src]:** Qwen3-4B-Instruct-2507 at revision `cdbee75…`. Arms: **P** (depth 0, paper App. C (2) prompt as in v5, `orchestrator=False`, sub-calls blocked), **L** (depth 0, library prompt with the orchestrator addendum, sub-calls blocked) and **d1** (depth 1, library prompt, sub-calls served by the same model, all patches: R5 `Connection: close`, R6 batch splitting into chunks of ≤ 20, R8 seeds and sub-call counts, R4 traceback filter, sub-call error recording). Seeds 1–4: 40 tasks × 4 seeds × 3 arms = **480 runs**, scored. 20,000-character cut, 12 iterations, root `max_tokens` 2048, sub-call `max_tokens` 1024, 900 s per task, temperature 0.7 / top_p 0.8 / top_k 20, `--max-model-len 32768`. Same vLLM and client locks. Dataset revision `81d2f8d9…` pinned; shard sha256 check fatal. Per task and seed the three arms run back to back (P, L, d1), in task-major order.
+- **Different from 16K, by design:** the datasets (4 labelling tasks with 2 or 10 labels, instead of trec_coarse with 6), the split (test instead of validation), 204–337 instances per window (trec_coarse 16K: 388), the answer-type mix (above) and the root prompt's instruction (below). Each of these may change base rates and effects; this experiment cannot separate them. [Syn]
+- **Root-prompt instruction.** The upstream instruction (`training/environments/oolong/oolong/env.py:82-88`) names trec_coarse's 6 categories and calls the lines "general-knowledge questions", which is wrong for the other datasets. Tasks of other datasets therefore get a dataset-neutral counterpart with the same structure (`_INSTANCE_INSTRUCTION` in the runner): the context holds a short task description and one instance per line, with a date, a User ID and an instance per line, and each label is one of the categories named in the description. Checked by counts: every line of the 8 windows has these fields, and each window's 4-line header names every label of its dataset. trec_coarse tasks keep the upstream text. The instruction is identical across the three arms, so it does not enter L − P or d1 − L by construction, but it differs from the 16K runs. [Src] `tools/test_wrep_runner.py`; [Syn]
+
+**Runner** `experiments/rlm-repro/kernel/run_rlm.py`, sha256 prefix **`b306e293f7301e47`** (replaces `d388b16940b522c2`, the version-14 state). Changes:
+- Shards keyed by (split, dataset, length): `OOLONG_GROUP_SHARDS`, reference LFS sha256 of every shard in `OOLONG_SHARD_SHA256S` (4 new test shards, from the inventory). A mismatch stays fatal. A new fatal check requires each loaded row to have its group's dataset and length. The trec_coarse groups are unchanged.
+- Task set `wrep40` (`OOLONG_IDS_WREP`, `WREP_DATASETS`, `TASK_GROUPS`) and the root-prompt instruction above.
+- **Per-dataset label sets** (`oracle_label_set(path, dataset)`), built at load time in memory. Only their sizes are written (`data_versions.json`: app_reviews 2, formality 2, negation 2, yahoo 10). They serve a later oracle arm and the sub-call accuracy below. **No oracle arm runs now**; `NOISY_CONFUSION` fits only trec_coarse's 6 labels and is refused for other label sets.
+- `PHASES`: one phase, output `wrep/`, depths 0 and 1, arms P and L, seeds 1–4, task set `wrep40`, default start guard (900 + 120 s). Cap **11.5 h** (`KAGGLE_BUDGET_S 41400`, push with `--timeout 41400`). Output downloaded to `outputs/wrep/` (rows in `outputs/wrep/wrep/results.jsonl`, git-ignored). Version 14's phases are kept as a comment.
+
+**Checks before any GPU run [Src].**
+- `tools/test_wrep_runner.py` (new, sha256 prefix `fe6af39225b10c03`): **all pass**.
+  - **Constants:** the task set equals the draw; groups, shards and sha256 equal the inventory; trec_coarse groups unchanged; phase, worker command and cap as above.
+  - **Loading** (local shards): 40 tasks in order; 4 shard hashes matched; the neutral instruction on every root prompt; label-set sizes as above; every label named in each window's header; 200–337 OracleTable questions with gold per task. The 40 h40 tasks load identically with the version-14 runner (context, root prompt, datapoint, oracle table and label set).
+  - **Scorer** on the 40 tasks (synthetic replies built from gold values in memory):
+    - every gold value parses, and the bare gold value and "Answer: gold" score 1;
+    - NUMERIC ±1 scores 0.75 and +2 scores 0.5625;
+    - COMPARISON: the other phrases score 0. 3 of the 14 COMPARISON golds are the two-word forms "more common" / "less common" of a RELATIVE_FREQ question (absent in trec_coarse h40); they score 1 with or without "than", and the other forms score 0;
+    - USER: 0 of 556 other user ids of the windows score 1;
+    - **LABEL: in 1 of the 9 tasks a wrong label scores 1**, because one label name of that dataset is a substring of the other and the upstream scorer accepts the gold value anywhere in the output. The confirmatory analysis keeps the upstream scorer unchanged, as at 16K. Both arms of each contrast are exposed equally, but that task's scores are inflated. An exploratory sensitivity analysis drops such tasks (below).
+- `tools/test_oracle.py` 17/17, `tools/test_subcall_errors.py` 13/13 and `tools/test_r4_filter.py` 13/13 pass. `tools/test_noisy_oracle.py`: 15/18; the 3 failures are its checks of version 14's session constants (phases, worker commands, 5 h cap), which no longer apply.
+
+**Confirmatory tests (family "window replication").** **T1 = L − P** and **T2 = d1 − L**, on the same 40 tasks and seeds. Per task, fully correct averaged over the 4 seeds; exact two-sided paired sign-flip permutation test with the **task** as the unit (G1); mean score secondary (Monte Carlo, 200,000 flips, RNG seed 20261026). **Holm over {T1, T2}:** the smaller p is tested at 0.025, the other at 0.05 only if the first is rejected. The family is separate from the 16K family (G2, Step A, P' − P), "long input" and "mechanism".
+
+**Pre-registered secondary (not part of the family's decision).**
+- **Window level:** the same two contrasts with the **window** as the unit: per window, the mean over its complete tasks of the seed-averaged fully-correct difference. Exact two-sided sign-flip test over the 8 window means (256 patterns; the smallest possible p is 2/256 = 0.0078, so p < 0.025 needs nearly all windows to agree). Reported with Holm over the two window-level tests.
+- **Sign agreement:** the number of windows with the sign of the 16K result (T1: positive; T2: negative), with the numbers of opposite-sign and zero windows. Descriptive; for reference, with no zero windows and a symmetric null, ≥ 7 of 8 windows of one given sign has probability 9/256 = 0.035. [Syn]
+
+**G3 for d1 (as for Step A).** T2 is read as a recursion effect only if ≥ 5 of the 40 tasks have ≥ 1 completed sub-call in ≥ 2 of 4 seeds; otherwise "availability, not use", with no recursion reading.
+
+**Pre-registered readings.**
+- T1 **detected increase** (L > P): the depth-0 prompt effect of G2 replicates on new windows of other datasets at 16K (this model and setting). **Not detected:** no prompt effect ≥ the MDE detected on these windows. G2 is not replicated at this power, and an effect below the MDE may exist. **Detected decrease:** the prompt effect reverses on these windows, so it depends on the dataset; reported as such.
+- T2 with G3 passed: **not detected** → as in Step A, no recursion effect ≥ the MDE detected on these windows. **Detected increase** → depth 1 beats the prompt-matched depth 0 on these windows, unlike trec_coarse at 16K: a dataset-dependent recursion effect. **Detected decrease** → depth 1 is worse than depth 0 on these windows. With G3 failed: "availability, not use", whatever the p.
+- **Task level vs. window level:** a task-level detection without a window-level rejection and with few windows of the same sign means the effect is concentrated in a few windows (tasks within a window are not independent). Both levels agreeing supports a window-robust effect. [Syn]
+- **MDE caveat:** about 13 points at 40 × 4 if the noise equals trec_coarse 16K depth-0 noise ([results/power-mde-16k.md](../results/power-mde-16k.md)); the noise and base rates on these datasets are unknown, and depth-1 noise is unverified. Not detected ≠ no effect.
+
+**Data rules (as for Step A-131K and the oracle).** A run counts with its recorded score whatever its status; the first executed copy of a run id is used. A task is complete if all 12 of its runs were executed. If any of the 480 runs is not executed (missing or `skipped_budget`), the missing runs are re-run in **one** further session (ids embedded, `--only-run-ids`), which needs the project lead's approval; the analysis then uses `--after-rerun`. Without that flag the script refuses incomplete data (exit 2). There is no second re-run. Tasks still incomplete are excluded and reported; a window without complete tasks drops out of the window level. **The analysis runs once.**
+
+**Exploratory (no confirmatory claim).**
+- Per-dataset effects: T1 and T2 on each dataset's 10 tasks, with uncorrected exact p. Per-window base rates and effects; d1 − P; process measures per arm.
+- **Scorer sensitivity:** T1 and T2 without the LABEL tasks whose gold label is a substring of another label of the dataset (1 task; computed in memory, count only).
+- **Per-dataset and per-window sub-call accuracy** of depth 1, scored against gold labels as in [results/mechanism-analysis.md](../results/mechanism-analysis.md):
+  - completed sub-calls whose prompt contains exactly one context question with a gold label (the runner's OracleTable rule, identical to `tools/strategy_analysis.py`);
+  - the reply is parsed with `strategy_analysis.parse_label` to the dataset's label set (lower-cased);
+  - accuracy is computed among parsable replies, together with the share parsable.
+- **Its association with d1 − L** across the windows: Spearman rank correlation over the windows with ≥ 1 parsable reply, exact two-sided permutation p over all orderings. With 8 windows this is descriptive.
+
+**Analysis script** `experiments/rlm-repro/tools/wrep_analysis.py` (sha256 prefix `fc9376a78ac9870c`), written before any run. It reuses `stepa_analysis.py` (`8f9993b9696bb75b`), `strategy_analysis.py` (`aef765f4dde34702`) and `coverage_analysis.py` (`9782f597dddf13bf`), all unchanged. Command after the run: `python -I tools/wrep_analysis.py --results outputs/wrep/wrep/results.jsonl --shards <the four test shards>` (re-run rows appended as a second comma-separated file, with `--after-rerun`). Dry runs, meaningless as results by construction:
+- **(i) Stand-ins:** v5 arms P and L plus Step A as d1 on the 40 trec_coarse h40 tasks, split into 8 pseudo-windows of 5 by sorted id (scratch pick file), shard 00003, Step A trajectories. The dry run reproduced:
+  - T1 = **+16.9 points, p = 0.000328** (= G2) and T2 = **−3.8, p = 0.373169** (= Step A), Holm T1 rejected at 0.025;
+  - G3 31 tasks;
+  - sub-call accuracy over 10,476 single-question sub-calls with gold: 9,992 parsable (95.4%), **72.0%** correct (= the mechanism analysis);
+  - window level, meaningless here: +16.9 (p 0.0156) and −3.8 (p 0.375).
+
+  The same result came from the two files given separately.
+- **(ii) Incomplete data:** with 3 rows removed (2 P, 1 d1) the script refused (exit 2). With `--after-rerun` it used 38 tasks (+16.4, p = 0.000857; −3.9, p = 0.373169) and listed the 2 excluded tasks.
+- **(iii) The mock output** (below): it refused (128 runs missing per arm, exit 2). With `--after-rerun` it ran on the 8 complete tasks (one per window); every effect was 0. The sub-call accuracy path ran: 1,076 single-question sub-calls with gold, echo replies, 20 parsable.
+
+**Mock dry run.** Setup: the bootstrap's own worker command with `--task-range 0:8` (the first task of each window), the four local test shards, `tools/mock_openai.py` with `MOCK_SCRIPT=oracle MOCK_ECHO=1` and a request log.
+- **Runs:** 96/96 `ok`, in the expected run-id order (per task and seed: `…_d0_L20000_s<k>_P`, `…_s<k>_L`, `…_d1_L20000_s<k>`); 32 runs per arm, seeds 1–4, all scored.
+- **Prompts:** system-prompt sha256 prefixes `25241076648a8d40` (P, 64 root calls) and `64ba1c0e5543f4f4` (L and d1, 128), as in v5 and Step A. The neutral instruction appears in all 96 trajectories and the trec_coarse one in none.
+- **Sub-calls:** `Connection: close` on all 1,824 requests; seeds in every request. At depth 0, 3,264 sub-call attempts were blocked. At depth 1, 1,632 were attempted and 1,632 completed, 0 failed.
+- **Data:** 4 shard hashes matched; label-set sizes as above; no oracle fields.
+
+**Cost (measured times) [Src]/[Hyp].**
+- **Measured [Src]:** at 16K the mean per run was 46.2 s (v5 P), 61.5 s (v5 L) and 87.7 s (Step A d1), 31,262 s for 480 runs; setup was 459 s (v5) and 219 s (Step A).
+- **Model** (`tools/wrep_cost.py`, sha256 prefix `f4c6fa75300bbf54`; overhead 600 s, the model calibrated earlier against measured sessions): **8.85 GPU-h** at the measured times.
+- **Resampling [Hyp]:** 160 task-seed blocks of (P, L, d1) drawn with replacement, 100,000 repetitions, seed 20261103, with the cap and the start guard.
+
+| Times relative to 16K trec_coarse | Point estimate | Resampled p50 / p90 / p99 GPU-h | All 480 runs start | Runs left for the re-run (p50 / p90) |
+|---|---|---|---|---|
+| × 1.0 | 8.85 | 8.81 / 9.78 / 10.67 | 99.8% | 0 / 0 |
+| × 1.5 | 13.19 | 11.19 / 11.28 / 11.50 (cap) | 1.9% | 72 / 118 |
+| × 2.0 | 17.53 | 11.20 / 11.31 / 11.50 (cap) | 0.0% | 173 / 213 |
+
+- **Run times on these datasets are unknown [Unv].** They have fewer instances per window than trec_coarse (204–337 vs 388), but yahoo has 10 labels.
+- **Session plan:** one session, cap 11.5 h (**at most 11.5 GPU-h**), then at most one re-run session for missing runs (separate approval).
+- **Quota [Src]/[Hyp]:** about 18.8 GPU-h left in the week ending 2026-11-07 (11.17 of 30 used; figure from the project lead, not re-checked with `kaggle quota`).
+  - **It fits:** expected 8.85 GPU-h; worst case for the session 11.5, leaving 7.3.
+  - At 1.5× slower, a re-run of about 72 runs takes about 2.1 GPU-h (72 × 1.5 × 65.1 s + 600 s), about 13.3 in total, which fits.
+  - At 2× slower, the re-run takes about 6.4 GPU-h at the p50 (173 runs; about 17.6 in total, which fits) or about 7.9 at the p90 (213 runs; about 19.2 in total, which **does not fit this week**). The re-run would then wait for the quota reset.
+- **Budget:** Gap 1 GPU-h since 2026-10-26: 36.77, about 45.6 expected and at most 48.3 after the session (plus any re-run). STOP RULE criterion 2 does not apply (G2 detected).
+
+**Limits.** One model (Qwen3-4B), one length (16K), one read budget, 4 datasets from one benchmark, all from the test split. The datasets differ from trec_coarse in label count, instance count, answer-type mix and root-prompt wording, so a difference from the 16K result cannot be attributed to any one of them. Tasks within a window share one context, so the task-level test treats correlated tasks as independent; the window-level secondary addresses this with only 8 units. The scorer issues found (1 LABEL task with a substring collision; 3 two-word COMPARISON golds) are reported, not fixed. [Syn]
 
 ### STOP RULE (PROPOSED)
 **A stop means "Gap 1 not pursued further on current resources". It is not a disconfirmation of Gap 1.** Every part of Gap 1 (prompt, truncation, iteration cap) is recorded with one of two outcomes:

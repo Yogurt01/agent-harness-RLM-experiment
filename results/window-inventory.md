@@ -1,6 +1,6 @@
 # Context-window inventory of OOLONG-synth and options for more windows (2026-11-03)
 
-**Status: inventory and PROPOSAL only; nothing is pre-registered and nothing was run on a GPU (0 GPU-h).** The mentor chose "add more context windows" as the next robustness step (review of Report 03; [docs/decision-log.md](../docs/decision-log.md)). This file lists what `oolongbench/oolong-synth` offers and which sources could add at least 4 new context windows at or near 16K tokens. The choice of option is the project lead's and the mentor's.
+**Status: inventory and PROPOSAL only; nothing is pre-registered and nothing was run on a GPU (0 GPU-h).** The mentor chose "add more context windows" as the next robustness step (review of Report 03; [docs/decision-log.md](../docs/decision-log.md)). This file lists what `oolongbench/oolong-synth` offers and which sources could add at least 4 new context windows at or near 16K tokens. The choice of option is the project lead's and the mentor's. **Update 2026-11-03:** the project lead chose option C with 8 windows; the selection, design and analysis are pre-registered as PROPOSED (not approved, not run) in [docs/gap1-go-stop-rules.md](../docs/gap1-go-stop-rules.md), "Window replication". The inventory below is unchanged.
 
 **Main findings [Src].**
 - No new trec_coarse window exists at 16K. trec_coarse is only in the validation split, with 2 windows at each of the 13 lengths, and both 16K windows are already used.

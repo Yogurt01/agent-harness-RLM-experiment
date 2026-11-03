@@ -46,7 +46,7 @@ MODELS = [
 # prepared"); the memory check of version 6 showed that 65536 starts on T4 x2 (KV cache 112,720 tokens).
 MAX_MODEL_LEN = 32768
 PORT = 8000
-KAGGLE_BUDGET_S = 18000  # must match --timeout used for the push (v2/v3: 7200; v4: 3 h; option H: 6 h; pilot: 1.5 h; Step A: 7 h; P': 4 h; long-input pilot: 2.5 h; H-131K + depth-1 pilot: 8 h; fill-in + Step A-131K: 7.25 h; Step A-131K re-run: 11.5 h, below Kaggle's 12 h limit; oracle sub-call experiment: 7 h, as Step A; noisy-oracle experiment: 5 h)
+KAGGLE_BUDGET_S = 41400  # must match --timeout used for the push (v2/v3: 7200; v4: 3 h; option H: 6 h; pilot: 1.5 h; Step A: 7 h; P': 4 h; long-input pilot: 2.5 h; H-131K + depth-1 pilot: 8 h; fill-in + Step A-131K: 7.25 h; Step A-131K re-run: 11.5 h, below Kaggle's 12 h limit; oracle sub-call experiment: 7 h, as Step A; noisy-oracle experiment: 5 h; window replication: 11.5 h)
 MEMCHECK_LENGTHS: list[int] = []  # after the worker: restart vLLM at these --max-model-len values (empty = skip; pilot: [65536, 131072])
 MEMCHECK_RESERVE_S = 1200  # session time kept free for the memory check
 REPL_TRUNCATION_CHARS = 20000  # library default, rlm/utils/parsing.py:26
@@ -308,11 +308,19 @@ def noisy_suffix(q: float) -> str:
     return f"_noisy{round(100 * q):03d}"
 
 
+# Version 14 (noisy-oracle experiment) used PHASES = [
+#     {"out": out, "configs": "20000:1,20000:2,20000:3,20000:4", "depths": "1", "arms": "P", "task_set": "h40",
+#      "no_score": False, "oracle": True, "oracle_q": q, "reserve_s": reserve,
+#      "only": [x + noisy_suffix(q) for x in NOISY_RUNS_SAMPLE + NOISY_RUNS_AFFECTED]}
+#     for out, q, reserve in (("noisy073", 0.73, NOISY_RESERVE_S), ("noisy090", 0.90, 0))]
+# with KAGGLE_BUDGET_S 18000.
+# Window replication (PROPOSED 2026-11-03, docs/gap1-go-stop-rules.md, family "window replication"; not approved): the
+# arms of option H and Step A on 8 new 16K context windows (4 datasets x 2 windows x 5 tasks, task set "wrep40",
+# tools/window_pick.json): per task and seed, depth 0 arm P, depth 0 arm L, then depth 1 (library prompt, all patches and
+# error recording), seeds 1-4 = 480 runs, scored; MAX_MODEL_LEN 32768, default start guard (900 + 120 s), 11.5 h cap.
 PHASES: list[dict] = [
-    {"out": out, "configs": "20000:1,20000:2,20000:3,20000:4", "depths": "1", "arms": "P", "task_set": "h40",
-     "no_score": False, "oracle": True, "oracle_q": q, "reserve_s": reserve,
-     "only": [x + noisy_suffix(q) for x in NOISY_RUNS_SAMPLE + NOISY_RUNS_AFFECTED]}
-    for out, q, reserve in (("noisy073", 0.73, NOISY_RESERVE_S), ("noisy090", 0.90, 0))
+    {"out": "wrep", "configs": "20000:1,20000:2,20000:3,20000:4", "depths": "0,1", "arms": "P,L", "task_set": "wrep40",
+     "no_score": False, "reserve_s": 0},
 ]
 # Depth-1 prerequisites (2026-10-26; roadmap R5/R6/R8), runtime only, no library file edited:
 #  - every request sends "Connection: close", so no pooled keep-alive connection outlives the event
@@ -355,6 +363,24 @@ OOLONG_SHARDS = {
     65536: ("data/validation-00006-of-00009.parquet", "5a7464d45c5ea30aa11817412c0e0d1415b217e2f5b8a5dc495f853df6ce9f28"),
     131072: ("data/validation-00007-of-00009.parquet", "9dc9f46b624bc977bef1cd250dd2bb7efa7ec27c75aac4d18b71c31665484f1b"),
 }
+# Since 2026-11-03 (window replication): shards per (split, dataset, context length), with the reference LFS sha256 of
+# every shard (HF API tree at OOLONG_REVISION, tools/oolong_inventory.json; it matched the local downloads). A group may
+# span several shards; load_oolong_tasks reads the task's rows from the shards of its group and checks that each row has
+# the group's dataset and length. The trec_coarse groups are the OOLONG_SHARDS entries above (unchanged).
+OOLONG_SHARD_SHA256S = {name: ref for name, ref in OOLONG_SHARDS.values()}
+OOLONG_SHARD_SHA256S.update({
+    "data/test-00003-of-00041.parquet": "0c97fc0cf2b5a485b6db95b55aa586e067c9be07a36dbdf71a548c74f38a53b3",
+    "data/test-00008-of-00041.parquet": "eb730c82d4df219a50c3e60a204fae6678702a6a74cc809cc89c889424c78f0d",
+    "data/test-00016-of-00041.parquet": "05bd9ef4c89fd8cd4cf68e30bdfe231c82f2d51b60d5d5fd6ef519363b1f2cc9",
+    "data/test-00020-of-00041.parquet": "2ba85a5b45605576a1c3130a65acacfb3ea917f8d931841b7816a624b4e0ec78",
+})
+OOLONG_GROUP_SHARDS = {("validation", "trec_coarse", n): [name] for n, (name, _) in OOLONG_SHARDS.items()}
+OOLONG_GROUP_SHARDS.update({
+    ("test", "negation", 16384): ["data/test-00003-of-00041.parquet"],
+    ("test", "formality", 16384): ["data/test-00008-of-00041.parquet"],
+    ("test", "app_reviews", 16384): ["data/test-00016-of-00041.parquet"],
+    ("test", "yahoo", 16384): ["data/test-00020-of-00041.parquet"],
+})
 DATA_INFO: dict = {}
 OOLONG_IDS = [14000046, 14000025, 14000016, 14000061, 14000059,
               14000055, 14000020, 14000013, 14000031, 14000029, 14000028, 14000021, 14000019,
@@ -374,13 +400,39 @@ OOLONG_IDS_PILOT_LONG = {
 }
 # H-131K: the 40 trec_coarse 131,072-token tasks not used in the long-input pilot, sorted (tools/oolong_pick_h131k.json).
 OOLONG_IDS_H131K = [i for i in range(17000206, 17000256) if i not in OOLONG_IDS_PILOT_LONG[131072]]
+# Window replication (PROPOSED 2026-11-03): 40 tasks of 8 new 16K windows (test split; 4 datasets x 2 windows x 5
+# tasks), drawn by tools/window_pick.py (rule in its docstring, seed 20261103; ids, windows and answer types in
+# tools/window_pick.json), in its run order (round robin over the 8 windows, so a budget cut leaves them balanced).
+OOLONG_IDS_WREP = [
+    914090018, 914090045, 614060029, 614060047, 414040036, 414040054, 514050018, 514050049,
+    914090032, 914090054, 614060015, 614060057, 414040022, 414040040, 514050028, 514050048,
+    914090016, 914090061, 614060017, 614060053, 414040026, 414040037, 514050027, 514050038,
+    914090013, 914090059, 614060026, 614060042, 414040018, 414040039, 514050019, 514050039,
+    914090029, 914090060, 614060018, 614060051, 414040019, 414040046, 514050015, 514050052,
+]
+WREP_DATASETS = {  # dataset -> its 10 task ids (two windows of 5)
+    "app_reviews": [914090013, 914090016, 914090018, 914090029, 914090032,
+                    914090045, 914090054, 914090059, 914090060, 914090061],
+    "formality": [614060015, 614060017, 614060018, 614060026, 614060029,
+                  614060042, 614060047, 614060051, 614060053, 614060057],
+    "negation": [414040018, 414040019, 414040022, 414040026, 414040036,
+                 414040037, 414040039, 414040040, 414040046, 414040054],
+    "yahoo": [514050015, 514050018, 514050019, 514050027, 514050028,
+              514050038, 514050039, 514050048, 514050049, 514050052],
+}
 TASK_SETS = {"v2": OOLONG_IDS, "h40": OOLONG_IDS + OOLONG_IDS_V5_NEW, "pilot_d1": OOLONG_IDS_PILOT_D1,
              # lengths interleaved, so a budget cut leaves both lengths with about the same number of tasks
              "pilot_long": [i for pair in zip(*OOLONG_IDS_PILOT_LONG.values()) for i in pair],
-             "h131k": OOLONG_IDS_H131K, "pilot_d1_131k": OOLONG_IDS_PILOT_LONG[131072]}
+             "h131k": OOLONG_IDS_H131K, "pilot_d1_131k": OOLONG_IDS_PILOT_LONG[131072], "wrep40": OOLONG_IDS_WREP}
 TASK_LENGTHS = {i: 16384 for i in OOLONG_IDS + OOLONG_IDS_V5_NEW + OOLONG_IDS_PILOT_D1}
 TASK_LENGTHS.update({i: n for n, ids in OOLONG_IDS_PILOT_LONG.items() for i in ids})
 TASK_LENGTHS.update({i: 131072 for i in OOLONG_IDS_H131K})
+TASK_LENGTHS.update({i: 16384 for i in OOLONG_IDS_WREP})
+# (split, dataset, context length) of every task id
+TASK_GROUPS = {i: ("validation", "trec_coarse", n) for i, n in TASK_LENGTHS.items() if i not in OOLONG_IDS_WREP}
+TASK_GROUPS.update({i: ("test", ds, 16384) for ds, ids in WREP_DATASETS.items() for i in ids})
+assert sorted(TASK_GROUPS) == sorted(TASK_LENGTHS) and sorted(OOLONG_IDS_WREP) == sorted(i for v in WREP_DATASETS.values() for i in v)
+assert all(TASK_GROUPS[i] in OOLONG_GROUP_SHARDS for i in TASK_GROUPS)
 
 OUT = Path(os.environ.get("RLM_OUT", "/kaggle/working"))
 TMP = Path(os.environ.get("RLM_TMP", "/kaggle/temp" if Path("/kaggle").exists() else "/tmp/rlm-tmp"))
@@ -462,6 +514,20 @@ _QUESTION_INSTRUCTION = (  # training/environments/oolong/oolong/env.py:82-88
     "'description and abstract concept', 'abbreviation', 'human being'. "
     "Answer the following aggregate question."
 )
+
+
+# Window replication (2026-11-03): the instruction above names trec_coarse's 6 categories and question type, so tasks of
+# other datasets get this dataset-neutral counterpart (same structure; the context's own 4-line header names the task's
+# label set: checked by counts for every window of the task set, LOG.md 2026-11-03). trec_coarse tasks keep the upstream text.
+_INSTANCE_INSTRUCTION = (
+    "The context contains a short description of a labelling task followed by many data instances, one per line. "
+    "Each line has a date, a User ID and an instance, and each instance's label falls into one of the categories "
+    "named in the description. Answer the following aggregate question."
+)
+
+
+def question_instruction(dataset: str) -> str:
+    return _QUESTION_INSTRUCTION if dataset == "trec_coarse" else _INSTANCE_INSTRUCTION
 
 
 def _find_comparison_phrase(output: str) -> str | None:
@@ -1545,13 +1611,14 @@ def _shard_path(shard: str, local_parquet: str | None) -> str:
                            revision=OOLONG_REVISION, local_dir=str(TMP / "oolong"))
 
 
-def oracle_label_set(path: str) -> list[str]:
-    """Sorted distinct labels of the labelled context of every trec_coarse row of a shard (noisy oracle; in memory only)."""
+def oracle_label_set(path: str, dataset: str = "trec_coarse") -> list[str]:
+    """Sorted distinct labels of the labelled context of every row of `dataset` in a shard (noisy oracle; window
+    replication: per-dataset label sets for a later oracle arm and for sub-call accuracy). In memory only."""
     import pyarrow.parquet as pq
 
     labs = set()
     for r in pq.read_table(path, columns=["dataset", "context_window_text_with_labels"]).to_pylist():
-        if r["dataset"] == "trec_coarse":
+        if r["dataset"] == dataset:
             for l in (r["context_window_text_with_labels"] or "").splitlines():
                 if ORACLE_MARKER in l and "|| Label:" in l:
                     labs.add(l.rsplit("|| Label:", 1)[1].strip())
@@ -1566,12 +1633,14 @@ def load_oolong_tasks(local_parquet: str | None, ids: list[int] = OOLONG_IDS, or
     rows: dict = {}
     by_shard: dict[str, list[int]] = {}
     for oid in ids:
-        by_shard.setdefault(OOLONG_SHARDS[TASK_LENGTHS[oid]][0], []).append(oid)
+        for shard in OOLONG_GROUP_SHARDS[TASK_GROUPS[oid]]:
+            by_shard.setdefault(shard, []).append(oid)
     DATA_INFO.update({"dataset": "oolongbench/oolong-synth", "revision": None if local_parquet else OOLONG_REVISION,
                       "local_file": bool(local_parquet), "shards": []})
+    labels_by_dataset: dict[str, set] = {}
     for shard, shard_ids in by_shard.items():
         path = _shard_path(shard, local_parquet)
-        expected = next(ref for name, ref in OOLONG_SHARDS.values() if name == shard)
+        expected = OOLONG_SHARD_SHA256S[shard]
         h = hashlib.sha256()
         with open(path, "rb") as fh:
             for block in iter(lambda: fh.read(1 << 20), b""):
@@ -1582,18 +1651,23 @@ def load_oolong_tasks(local_parquet: str | None, ids: list[int] = OOLONG_IDS, or
         if info["sha256_matches"] is False:  # fatal since 2026-10-27: abort before any run
             raise RuntimeError(f"OOLONG shard {shard} sha256 {h.hexdigest()} != expected {expected}; aborting")
         rows.update({r["id"]: r for r in pq.read_table(path, filters=[("id", "in", shard_ids)]).to_pylist()})
-        if noisy:
-            labels = oracle_label_set(path)
+        for ds in sorted({TASK_GROUPS[i][1] for i in shard_ids}):
+            labels_by_dataset.setdefault(ds, set()).update(oracle_label_set(path, ds))
     if len(DATA_INFO["shards"]) == 1:  # single-shard runs keep the earlier top-level keys
         DATA_INFO.update(DATA_INFO["shards"][0])
+    # per-dataset label sets: sizes only in the outputs (never the names)
+    DATA_INFO["label_set_sizes"] = {ds: len(v) for ds, v in sorted(labels_by_dataset.items())}
     tasks = []
     for oid in ids:
         s = rows[oid]
+        split, ds, length = TASK_GROUPS[oid]
+        if s["dataset"] != ds or int(s["context_len"]) != length:  # fatal: the shard map must match the rows
+            raise RuntimeError(f"task {oid}: row is {s['dataset']}/{s['context_len']}, expected {ds}/{length}")
         context = s.get("context_window_text") or s.get("context", "")
         tasks.append({
             "task_id": f"oolong_{oid}", "kind": "oolong", "prompt": context,
-            # Same root prompt as the repo's OOLONG env (env.py:136).
-            "root_prompt": f"{_QUESTION_INSTRUCTION}\n\nQuestion: {s['question']}",
+            # Same root prompt as the repo's OOLONG env (env.py:136); other datasets: question_instruction.
+            "root_prompt": f"{question_instruction(ds)}\n\nQuestion: {s['question']}",
             "datapoint": {"answer": str(s["answer"]), "answer_type": s["answer_type"]},
             "gold": str(s["answer"]), "answer_type": s["answer_type"], "task": s["task"],
             "context_len_tokens": s["context_len"], "context_chars": len(context),
@@ -1601,7 +1675,7 @@ def load_oolong_tasks(local_parquet: str | None, ids: list[int] = OOLONG_IDS, or
         if oracle:  # in memory only; run_one never copies it into a row
             tasks[-1]["oracle_table"] = OracleTable(context, s["context_window_text_with_labels"])
         if noisy:
-            tasks[-1]["oracle_labels"] = labels
+            tasks[-1]["oracle_labels"] = sorted(labels_by_dataset[ds])
     return tasks
 
 
