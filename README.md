@@ -30,9 +30,9 @@ Next steps: [docs/roadmap.md](docs/roadmap.md). Phase 1 (evidence for Gap 1): [d
 What is kept out of git and why: [docs/data-and-privacy.md](docs/data-and-privacy.md).
 
 ## How to resume
-0. Clone the private GitHub repository (URL: `HANDOFF.md` §4, to be added when created) and work from its root. The remote holds committed files only, so the git-ignored outputs (trajectories, `results.jsonl`, files with dataset text) are restored from the newest backup archive, without overwriting the clone's tracked files:
+0. Clone the private GitHub repository (`https://github.com/Yogurt01/agent-harness-RLM-experiment.git`; also in `HANDOFF.md` §4) and work from its root. The remote holds committed files only, so the git-ignored outputs (trajectories, `results.jsonl`, files with dataset text) are restored from the newest backup archive, without overwriting the clone's tracked files:
    ```bash
-   git clone <private GitHub URL> agent-harness-RLM-experiment && cd agent-harness-RLM-experiment
+   git clone https://github.com/Yogurt01/agent-harness-RLM-experiment.git agent-harness-RLM-experiment && cd agent-harness-RLM-experiment
    mkdir ../restore-archive && tar -xzf <path>/rlm-repro-backup-<date>.tar.gz -C ../restore-archive
    cp -rn ../restore-archive/. experiments/rlm-repro/    # -n keeps the clone's tracked files
    ```
