@@ -1,0 +1,27 @@
+{
+ "purpose": "second-model pilot (Qwen3-8B, 2026-11-06): EXCLUDED from every analysis; no scores computed or read",
+ "rule": "tools/m8b_prepare.py docstring, item 1",
+ "seed": 20261106,
+ "candidates": 40,
+ "eligible": 9,
+ "task_ids": [
+  414040039,
+  414040054,
+  914090018
+ ],
+ "seed_per_run": 1,
+ "run_ids": [
+  "oolong_414040039_d0_L20000_s1_P",
+  "oolong_414040039_d0_L20000_s1_L",
+  "oolong_414040039_d1_L20000_s1",
+  "oolong_414040054_d1_L20000_s1",
+  "oolong_914090018_d1_L20000_s1"
+ ],
+ "qwen3_4b_wall_secs_version15": {
+  "oolong_414040039_d0_L20000_s1_P": 90.6,
+  "oolong_414040039_d0_L20000_s1_L": 79.6,
+  "oolong_414040039_d1_L20000_s1": 220.2,
+  "oolong_414040054_d1_L20000_s1": 84.6,
+  "oolong_914090018_d1_L20000_s1": 45.3
+ }
+}

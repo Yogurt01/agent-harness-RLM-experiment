@@ -37,16 +37,21 @@ RLM_COMMIT = "d04208afbad29ca675ab13478c40ee8bebc84bfe"
 # (HF repo, served name, revision). v1/v2: Qwen3-8B with Qwen3-4B-Instruct-2507 as fallback.
 # v3: Qwen3-4B-Instruct-2507 only (no fallback, so a failure is not silently replaced by 8B).
 # v1-v5 downloaded without a revision; from 2026-10-27 the revision is pinned (the one inferred for v3-v5,
-# HANDOFF.md section 4).
+# HANDOFF.md section 4). Versions 3-16 used
+#     ("Qwen/Qwen3-4B-Instruct-2507", "qwen3-4b-instruct-2507", "cdbee75f17c01a7cc42f958dc650907174af0554").
+# Second model (PROPOSED 2026-11-06, docs/gap1-go-stop-rules.md, family "second model"): Qwen3-8B only, at the revision
+# inferred for v1/v2 (HANDOFF.md section 4; still the head of main on 2026-11-05, read-only HF API), non-thinking
+# (chat_template_kwargs enable_thinking false on every request, as in v1-v16; checked in sanity_check), and no
+# fallback: a failure stops the session instead of serving the 4B under the 8B's label.
 MODELS = [
-    ("Qwen/Qwen3-4B-Instruct-2507", "qwen3-4b-instruct-2507", "cdbee75f17c01a7cc42f958dc650907174af0554"),
+    ("Qwen/Qwen3-8B", "qwen3-8b", "b968826d9c46dd6066d109eabc6255188de91218"),
 ]
 # v1 to P' and the oracle sub-call experiment (as Step A): 32768. Long-input pilot to the Step A-131K re-run: 65536, because the root history may exceed 32768 (12 turns x up to 20,000
 # characters of REPL output at about 2.35 characters per token of OOLONG text; LOG.md "Long-input depth-0 pilot
 # prepared"); the memory check of version 6 showed that 65536 starts on T4 x2 (KV cache 112,720 tokens).
 MAX_MODEL_LEN = 32768
 PORT = 8000
-KAGGLE_BUDGET_S = 37800  # must match --timeout used for the push (v2/v3: 7200; v4: 3 h; option H: 6 h; pilot: 1.5 h; Step A: 7 h; P': 4 h; long-input pilot: 2.5 h; H-131K + depth-1 pilot: 8 h; fill-in + Step A-131K: 7.25 h; Step A-131K re-run: 11.5 h, below Kaggle's 12 h limit; oracle sub-call experiment: 7 h, as Step A; noisy-oracle experiment: 5 h; window replication: 11.5 h; H1/H2: 10.5 h)
+KAGGLE_BUDGET_S = 37800  # must match --timeout used for the push (v2/v3: 7200; v4: 3 h; option H: 6 h; pilot: 1.5 h; Step A: 7 h; P': 4 h; long-input pilot: 2.5 h; H-131K + depth-1 pilot: 8 h; fill-in + Step A-131K: 7.25 h; Step A-131K re-run: 11.5 h, below Kaggle's 12 h limit; oracle sub-call experiment: 7 h, as Step A; noisy-oracle experiment: 5 h; window replication: 11.5 h; H1/H2: 10.5 h; second model: set from M8B_SESSION below, pilot 1.5 h, main sessions 11.5 h)
 MEMCHECK_LENGTHS: list[int] = []  # after the worker: restart vLLM at these --max-model-len values (empty = skip; pilot: [65536, 131072])
 MEMCHECK_RESERVE_S = 1200  # session time kept free for the memory check
 REPL_TRUNCATION_CHARS = 20000  # library default, rlm/utils/parsing.py:26
@@ -363,6 +368,32 @@ ATTR_RUNS_SAMPLE: list[str] = [
 # first two items (positive control); seeds, counting and request logging stay on.
 DEPTH1_PATCHES = os.environ.get("RLM_DEPTH1_PATCHES", "1") != "0"
 SUBCALL_BATCH_MAX = 20
+# R9 (PROPOSED 2026-11-06, second-model experiment): sub-call timeouts, runtime only (no library file edited). The
+# library's socket timeout between the REPL and the LM handler is 300 s (rlm/core/comms_utils.py:179, 205, 231; LocalREPL
+# calls send_lm_request and send_lm_request_batched without a timeout, local_repl.py:272, 297); it applies to every
+# chunk of a split batch (R6). The runner's OpenAI client timeout was 600 s (backend_kwargs "timeout", versions 1-16).
+# Both are raised to the 900 s per-task timeout (subcall_timeouts, CLIENT_TIMEOUT_S), for every arm. A timeout acts only
+# when a request takes longer, so a run in which no sub-call chunk reached 300 s and no client request reached 600 s
+# behaves exactly as before; at depth 0 sub-calls are blocked before the socket, so only the client timeout applies.
+SUBCALL_SOCKET_TIMEOUT_S = 900
+CLIENT_TIMEOUT_S = 900.0
+# Thinking checks (second model): Qwen3-8B is a hybrid-thinking model. Its tokenizer marks <think> (151667) and </think>
+# (151668) as non-special and vLLM runs without a reasoning parser, so a generated tag would appear in the text. Counts
+# only, never the text: sanity_check (the reply and a positive control with enable_thinking true), every run
+# (think_tag_counts: root responses and logged sub-call responses) and the stress batch.
+THINK_TAGS = ("<think>", "</think>")
+THINK_CONTROL = True
+# Stress batch (second-model pilot; stress_batch): one llm_query_batched-sized chunk of 20 sub-call prompts of generated
+# filler text (never dataset text), sent through the library's own handler path (LMHandler + send_lm_request_batched,
+# with R9), every reply forced to the sub-call cap (min_tokens = max_tokens = 1,024: the degenerate worst case).
+# Sizes in tokens: one prompt of about a whole 16K context (Step A's largest sub-call prompt: 39,346 characters, about
+# 16,700 tokens) and 19 at the largest mean prompt size of a Step A batched call (6,379 characters, about 2,715 tokens);
+# 67,300 prompt tokens plus 20,480 reply tokens against the 8B's 43,120-token KV cache (v1/v2 logs), so requests must wait.
+STRESS_PROMPT_TOKENS = [16000] + [2700] * 19
+STRESS_MIN_TOKENS = 1024
+STRESS_SEED = 1
+STRESS_POLL_S = 1.0
+STRESS_RESERVE_S = 1200  # session time kept free for the stress phase (socket timeout 900 s + calibration and margin)
 # Oracle sub-calls (PROPOSED 2026-11-02): the detection rule of tools/strategy_analysis.py (q_index / questions_in). The
 # context questions of a task are the distinct texts after ORACLE_MARKER on the lines of context_window_text that contain
 # it, stripped, at least ORACLE_MIN_Q characters long; a prompt contains a question if the question occurs in it as an
@@ -453,7 +484,9 @@ WREP_DATASETS = {  # dataset -> its 10 task ids (two windows of 5)
 TASK_SETS = {"v2": OOLONG_IDS, "h40": OOLONG_IDS + OOLONG_IDS_V5_NEW, "pilot_d1": OOLONG_IDS_PILOT_D1,
              # lengths interleaved, so a budget cut leaves both lengths with about the same number of tasks
              "pilot_long": [i for pair in zip(*OOLONG_IDS_PILOT_LONG.values()) for i in pair],
-             "h131k": OOLONG_IDS_H131K, "pilot_d1_131k": OOLONG_IDS_PILOT_LONG[131072], "wrep40": OOLONG_IDS_WREP}
+             "h131k": OOLONG_IDS_H131K, "pilot_d1_131k": OOLONG_IDS_PILOT_LONG[131072], "wrep40": OOLONG_IDS_WREP,
+             # second-model pilot (EXCLUDED, no scores): 3 wrep40 tasks drawn by tools/m8b_prepare.py (tools/m8b_pilot.json)
+             "pilot8b": [414040039, 414040054, 914090018]}
 TASK_LENGTHS = {i: 16384 for i in OOLONG_IDS + OOLONG_IDS_V5_NEW + OOLONG_IDS_PILOT_D1}
 TASK_LENGTHS.update({i: n for n, ids in OOLONG_IDS_PILOT_LONG.items() for i in ids})
 TASK_LENGTHS.update({i: 131072 for i in OOLONG_IDS_H131K})
@@ -467,10 +500,54 @@ assert all(TASK_GROUPS[i] in OOLONG_GROUP_SHARDS for i in TASK_GROUPS)
 # H1/H2 session (PROPOSED 2026-11-05; see the comment above ATTR_RUNS_SAMPLE): the 320 new run ids (= tools/attr_runs.json
 # "new_runs") plus the determinism sample; the worker keeps its task-major order (per task and seed: P, L, H1, H2).
 ATTR_RUNS_NEW = [f"oolong_{t}_d0_L20000_s{s}_{a}" for t in TASK_SETS["h40"] for s in (1, 2, 3, 4) for a in ("H1", "H2")]
-PHASES: list[dict] = [
-    {"out": "attr", "configs": "20000:1,20000:2,20000:3,20000:4", "depths": "0", "arms": "P,L,H1,H2", "task_set": "h40",
-     "no_score": False, "only": ATTR_RUNS_SAMPLE + ATTR_RUNS_NEW, "reserve_s": 0},
+# Version 16 (H1/H2; APPROVED 2026-11-05) used PHASES = [
+#     {"out": "attr", "configs": "20000:1,20000:2,20000:3,20000:4", "depths": "0", "arms": "P,L,H1,H2", "task_set": "h40",
+#      "no_score": False, "only": ATTR_RUNS_SAMPLE + ATTR_RUNS_NEW, "reserve_s": 0},
+# ]
+# with KAGGLE_BUDGET_S 37800 and Qwen3-4B-Instruct-2507 (MODELS above).
+# Second model, Qwen3-8B at 16K (PROPOSED 2026-11-06, docs/gap1-go-stop-rules.md, family "second model"; not approved).
+# One runner file serves every session of the experiment. The sessions differ ONLY in the line M8B_SESSION = "..."
+# (the committed file has "pilot"; the pre-registration lists the sha256 of every variant):
+#   "pilot"        EXCLUDED from every analysis, no scores. Phase 1: the 5 pilot runs of tools/m8b_pilot.json (depth 1
+#                  on the 3 drawn wrep40 tasks, P and L on the first; seed 1), output "pilot8b/", keeps STRESS_RESERVE_S
+#                  free; phase 2: the stress batch (stress_batch), output "pilot8b_stress/". Cap 5,400 s.
+#   "main-i-of-k"  main session i of k (k = 2 or 3, set by the pre-registered pilot -> main rule): depth 0 arms P and L
+#                  and depth 1, seeds 1-4, scored, on the i-th of k contiguous ranges of task set h40 (m8b_task_ranges),
+#                  output "m8b/", default start guard (900 + 120 s). Cap 41,400 s.
+M8B_SESSION = "pilot"
+M8B_PILOT_RUNS = [  # tools/m8b_pilot.json "run_ids"
+    "oolong_414040039_d0_L20000_s1_P", "oolong_414040039_d0_L20000_s1_L", "oolong_414040039_d1_L20000_s1",
+    "oolong_414040054_d1_L20000_s1", "oolong_914090018_d1_L20000_s1",
 ]
+M8B_SESSIONS = ("pilot", "main-1-of-2", "main-2-of-2", "main-1-of-3", "main-2-of-3", "main-3-of-3")
+
+
+def m8b_task_ranges(k: int) -> list[tuple[int, int]]:
+    """k contiguous ranges of the 40 h40 tasks (sizes as equal as possible, larger first): 20/20 or 14/13/13."""
+    n, out, lo = len(TASK_SETS["h40"]), [], 0
+    for i in range(k):
+        hi = lo + n // k + (i < n % k)
+        out.append((lo, hi))
+        lo = hi
+    return out
+
+
+def m8b_session_phases(session: str) -> tuple[list[dict], int]:
+    """(PHASES, KAGGLE_BUDGET_S) of a second-model session."""
+    if session == "pilot":
+        return [{"out": "pilot8b", "configs": "20000:1", "depths": "0,1", "arms": "P,L", "task_set": "pilot8b",
+                 "no_score": True, "only": list(M8B_PILOT_RUNS), "reserve_s": STRESS_RESERVE_S},
+                {"out": "pilot8b_stress", "stress": True, "configs": "", "depths": "1", "arms": "P", "task_set": "pilot8b",
+                 "no_score": True, "reserve_s": 0}], 5400
+    m = re.fullmatch(r"main-([1-3])-of-([23])", session)
+    if not m or int(m[1]) > int(m[2]):
+        raise ValueError(f"unknown M8B_SESSION {session!r}")
+    lo, hi = m8b_task_ranges(int(m[2]))[int(m[1]) - 1]
+    return [{"out": "m8b", "configs": "20000:1,20000:2,20000:3,20000:4", "depths": "0,1", "arms": "P,L", "task_set": "h40",
+             "task_range": f"{lo}:{hi}", "no_score": False, "reserve_s": 0}], 41400
+
+
+PHASES, KAGGLE_BUDGET_S = m8b_session_phases(M8B_SESSION)
 
 OUT = Path(os.environ.get("RLM_OUT", "/kaggle/working"))
 TMP = Path(os.environ.get("RLM_TMP", "/kaggle/temp" if Path("/kaggle").exists() else "/tmp/rlm-tmp"))
@@ -1014,22 +1091,30 @@ def memory_check(vllm_py: Path, mdir: Path, served: str, tp: int, lengths: list[
     return results
 
 
-def sanity_check(served: str) -> dict:
-    """Detect broken fp16 numerics (NaN -> empty/garbage output) before spending time on tasks."""
-    resp = http_json(
-        f"http://127.0.0.1:{PORT}/v1/chat/completions",
-        {
-            "model": served,
-            "messages": [{"role": "user", "content": "What is 17 + 25? Reply with only the number."}],
-            "temperature": 0, "max_tokens": 32,
-            "chat_template_kwargs": {"enable_thinking": False},
-        },
-        timeout=300,
-    )
+def think_tag_count(text) -> int:
+    return sum(str(text or "").count(t) for t in THINK_TAGS)
+
+
+def sanity_check(served: str, port: int = PORT) -> dict:
+    """Detect broken fp16 numerics (NaN -> empty/garbage output) before spending time on tasks. Second model: the reply
+    must hold no think tag (fatal), and with THINK_CONTROL one more request with enable_thinking true must show a tag
+    (positive control: tags would be visible; fatal if not). Only tag counts and usage of the control are kept."""
+    url = f"http://127.0.0.1:{port}/v1/chat/completions"
+    msgs = [{"role": "user", "content": "What is 17 + 25? Reply with only the number."}]
+    resp = http_json(url, {"model": served, "messages": msgs, "temperature": 0, "max_tokens": 32,
+                           "chat_template_kwargs": {"enable_thinking": False}}, timeout=300)
     text = resp["choices"][0]["message"]["content"] or ""
-    out = {"reply": text, "usage": resp.get("usage")}
+    out = {"reply": text, "usage": resp.get("usage"), "think_tags_reply": think_tag_count(text)}
     if "42" not in text:
         raise RuntimeError(f"sanity check failed (possible fp16 NaN/garbage): {text!r}")
+    if out["think_tags_reply"]:
+        raise RuntimeError(f"sanity check failed: {out['think_tags_reply']} think tag(s) in a non-thinking reply")
+    if THINK_CONTROL:
+        c = http_json(url, {"model": served, "messages": msgs, "temperature": 0, "max_tokens": 16,
+                            "chat_template_kwargs": {"enable_thinking": True}}, timeout=300)
+        out["think_control"] = {"think_tags": think_tag_count(c["choices"][0]["message"]["content"]), "usage": c.get("usage")}
+        if not out["think_control"]["think_tags"]:
+            raise RuntimeError("positive control failed: no think tag with enable_thinking true (a tag would not be visible)")
     return out
 
 
@@ -1057,7 +1142,9 @@ def worker_cmd(ph: dict, python: str, script: str, base_url: str, served: str, d
         (["--only-run-ids", ",".join(ph["only"])] if ph.get("only") else []) + \
         (["--start-guard-s", str(ph["start_guard_s"])] if ph.get("start_guard_s") else []) + \
         (["--oracle"] if ph.get("oracle") else []) + \
-        (["--oracle-q", str(ph["oracle_q"])] if ph.get("oracle_q") is not None else [])
+        (["--oracle-q", str(ph["oracle_q"])] if ph.get("oracle_q") is not None else []) + \
+        (["--task-range", ph["task_range"]] if ph.get("task_range") else []) + \
+        (["--stress"] if ph.get("stress") else [])
 
 
 def bootstrap() -> int:
@@ -1069,7 +1156,9 @@ def bootstrap() -> int:
                  "max_model_len": MAX_MODEL_LEN, "rerun_session": RERUN_SESSION,
                  "phase_runs": [len(ph.get("only") or []) for ph in worker_phases()],
                  "phase_oracle": [bool(ph.get("oracle")) for ph in worker_phases()],
-                 "phase_oracle_q": [ph.get("oracle_q") for ph in worker_phases()]}
+                 "phase_oracle_q": [ph.get("oracle_q") for ph in worker_phases()],
+                 "m8b_session": M8B_SESSION, "kaggle_budget_s": KAGGLE_BUDGET_S,
+                 "r9": {"subcall_socket_timeout_s": SUBCALL_SOCKET_TIMEOUT_S, "client_timeout_s": CLIENT_TIMEOUT_S}}
 
     with tm.stage("env"):
         smi = subprocess.run(["nvidia-smi"], capture_output=True, text=True)
@@ -1780,6 +1869,157 @@ def trajectory_stats(traj: dict | None, limit: int = REPL_TRUNCATION_CHARS) -> d
     return st
 
 
+@contextmanager
+def subcall_timeouts(seconds: float = SUBCALL_SOCKET_TIMEOUT_S):
+    """R9: the socket timeout of every sub-call request from LocalREPL to the LM handler (library default 300 s) is
+    `seconds` unless the caller passes one. Rebinds the two names in rlm.environments.local_repl, which LocalREPL looks up
+    at call time (local_repl.py:16, 272, 297); the library functions themselves are unchanged and restored on exit."""
+    import rlm.environments.local_repl as lr
+
+    orig_single, orig_batched = lr.send_lm_request, lr.send_lm_request_batched
+
+    def single(address, request, timeout=None, depth=None):
+        return orig_single(address, request, timeout=seconds if timeout is None else timeout, depth=depth)
+
+    def batched(address, prompts, model=None, timeout=None, depth=0):
+        return orig_batched(address, prompts, model=model, timeout=seconds if timeout is None else timeout, depth=depth)
+
+    lr.send_lm_request, lr.send_lm_request_batched = single, batched
+    try:
+        yield
+    finally:
+        lr.send_lm_request, lr.send_lm_request_batched = orig_single, orig_batched
+
+
+def think_tag_counts(traj: dict | None) -> dict:
+    """Second model: root responses and logged sub-call responses (rlm_calls) that contain a think tag. Counts only."""
+    st = {"root_responses_checked": 0, "root_responses_with_think_tag": 0,
+          "subcall_responses_checked": 0, "subcall_responses_with_think_tag": 0}
+    for it in (traj or {}).get("iterations", []):
+        if isinstance(it.get("response"), str):
+            st["root_responses_checked"] += 1
+            st["root_responses_with_think_tag"] += think_tag_count(it["response"]) > 0
+        for cb in it.get("code_blocks") or []:
+            for c in (cb.get("result") or {}).get("rlm_calls") or []:
+                r = c.get("response") if isinstance(c, dict) else None
+                if isinstance(r, str):
+                    st["subcall_responses_checked"] += 1
+                    st["subcall_responses_with_think_tag"] += think_tag_count(r) > 0
+    return st
+
+
+METRIC_NAMES = {"running": "vllm:num_requests_running", "waiting": "vllm:num_requests_waiting",
+                "swapped": "vllm:num_requests_swapped", "kv_usage": "vllm:gpu_cache_usage_perc",
+                "preemptions": "vllm:num_preemptions_total", "prompt_tokens": "vllm:prompt_tokens_total",
+                "generation_tokens": "vllm:generation_tokens_total"}
+
+
+def parse_metrics(text: str | None) -> dict:
+    """Selected vLLM Prometheus values (summed over label sets); missing names are left out."""
+    vals: dict = {}
+    for line in (text or "").splitlines():
+        if not line or line.startswith("#"):
+            continue
+        name_part, _, value = line.rpartition(" ")
+        name = name_part.split("{", 1)[0].strip()
+        try:
+            vals[name] = vals.get(name, 0.0) + float(value)
+        except ValueError:
+            continue
+    return {k: vals[n] for k, n in METRIC_NAMES.items() if n in vals}
+
+
+def _metrics_text(base_url: str) -> str | None:
+    try:
+        with urllib.request.urlopen(base_url.rsplit("/v1", 1)[0] + "/metrics", timeout=5) as r:
+            return r.read().decode(errors="ignore")
+    except Exception:
+        return None
+
+
+def stress_batch(args, out: Path) -> int:
+    """Second-model pilot: one chunk of len(STRESS_PROMPT_TOKENS) sub-call prompts of generated filler text (never
+    dataset text), through the library's handler path (LMHandler + local_repl.send_lm_request_batched, as an
+    llm_query_batched call of 20 prompts), with R9 and the sub-call sampling settings plus min_tokens = max_tokens.
+    Records (stress.json): the filler calibration, target and sent sizes, the chunk latency, completed / failed counts
+    with error texts (<= 200 characters), think-tag counts and reply lengths of the replies (never their text), and
+    vLLM's /metrics polled every STRESS_POLL_S seconds (running, waiting, swapped, KV-cache use, preemptions, tokens)."""
+    import openai
+    from rlm.clients import get_client
+    from rlm.core.lm_handler import LMHandler
+    import rlm.environments.local_repl as lr
+
+    out.mkdir(parents=True, exist_ok=True)
+    wlog = out / "worker.log"
+    rep: dict = {"prompt_tokens_target": STRESS_PROMPT_TOKENS, "min_tokens": STRESS_MIN_TOKENS,
+                 "max_tokens": args.sub_max_tokens, "seed": STRESS_SEED, "batch_max_concurrent": None,
+                 "subcall_socket_timeout_s": SUBCALL_SOCKET_TIMEOUT_S, "client_timeout_s": CLIENT_TIMEOUT_S}
+    headers = {"Connection": "close"}
+    sync = openai.OpenAI(base_url=args.base_url, api_key="EMPTY", timeout=CLIENT_TIMEOUT_S, default_headers=headers)
+    cal = _filler(20000, seed=1)
+    try:
+        c = sync.chat.completions.create(model=args.model, messages=[{"role": "user", "content": cal}], max_tokens=1,
+                                         temperature=0, extra_body={"chat_template_kwargs": {"enable_thinking": False}})
+        ratio = len(cal) / max(1, c.usage.prompt_tokens)
+        rep["calibration"] = {"chars": len(cal), "prompt_tokens": c.usage.prompt_tokens, "chars_per_token": round(ratio, 4)}
+    except Exception as e:  # recorded; the batch is still sent, with a fixed ratio
+        ratio = 3.0
+        rep["calibration"] = {"chars": len(cal), "error": f"{type(e).__name__}: {e}"[:200], "chars_per_token": ratio,
+                              "fallback": True}
+    rep["prompt_chars_target"] = [int(n * ratio) for n in STRESS_PROMPT_TOKENS]
+    prompts = [_filler(n, seed=100 + i) for i, n in enumerate(rep["prompt_chars_target"])]
+    rep["prompt_chars_sent"] = [len(p) for p in prompts]
+    sampling = {"temperature": 0.7, "top_p": 0.8, "max_tokens": args.sub_max_tokens, "seed": STRESS_SEED,
+                "extra_body": {"top_k": 20, "chat_template_kwargs": {"enable_thinking": False},
+                               "min_tokens": STRESS_MIN_TOKENS}}
+    client = get_client("vllm", {"model_name": args.model, "base_url": args.base_url, "api_key": "EMPTY",
+                                 "timeout": CLIENT_TIMEOUT_S, "default_headers": headers, "sampling_args": sampling})
+    handler = LMHandler(client)
+    rep["batch_max_concurrent"] = handler.batch_max_concurrent
+    handler.start()
+    samples: list[dict] = []
+    done = threading.Event()
+    t0 = time.time()
+
+    def poll():
+        while not done.is_set():
+            samples.append({"t": round(time.time() - t0, 2), **parse_metrics(_metrics_text(args.base_url))})
+            done.wait(STRESS_POLL_S)
+
+    before = parse_metrics(_metrics_text(args.base_url))
+    rep["start_utc"] = time.strftime("%m-%d %H:%M:%S", time.gmtime())
+    t0 = time.time()
+    th = threading.Thread(target=poll, daemon=True)
+    th.start()
+    try:
+        with subcall_timeouts():
+            resp = lr.send_lm_request_batched(handler.address, prompts, model=None, depth=1)
+    finally:
+        rep["chunk_latency_s"] = round(time.time() - t0, 2)
+        rep["end_utc"] = time.strftime("%m-%d %H:%M:%S", time.gmtime())
+        done.set()
+        th.join(timeout=10)
+        handler.stop()
+    after = parse_metrics(_metrics_text(args.base_url))
+    ok = [r for r in resp if r.success]
+    replies = [r.chat_completion.response if r.chat_completion else "" for r in ok]
+    rep.update(prompts=len(prompts), completed=len(ok), failed=len(resp) - len(ok),
+               errors=_error_summary([{"where": "returned", "text": (r.error or "")[:200]} for r in resp if not r.success]),
+               reply_chars=[len(x or "") for x in replies],
+               replies_with_think_tag=sum(think_tag_count(x) > 0 for x in replies),
+               metrics_available=bool(before) and bool(samples) and any(len(s) > 1 for s in samples),
+               metrics_before=before, metrics_after=after,
+               metrics_delta={k: round(after[k] - before[k], 3) for k in ("preemptions", "prompt_tokens", "generation_tokens")
+                              if k in after and k in before},
+               metrics_max={k: max((s[k] for s in samples if k in s), default=None)
+                            for k in ("running", "waiting", "swapped", "kv_usage")},
+               samples_with_waiting=sum((s.get("waiting") or 0) > 0 for s in samples), samples=len(samples))
+    (out / "stress.json").write_text(json.dumps(rep, indent=1))
+    log(f"stress: {rep['completed']}/{rep['prompts']} completed, failed {rep['failed']}, chunk {rep['chunk_latency_s']} s, "
+        f"metrics max {rep['metrics_max']}, delta {rep['metrics_delta']}", wlog)
+    return 0
+
+
 def run_one(task: dict, depth: int, args, out: Path, limit: int = REPL_TRUNCATION_CHARS,
             seed: int | None = None, tag: str = "", arm: str = "P") -> dict:
     """One RLM run. At depth 0 the arm selects the system prompt (option H, LOG.md:529-543, 558-574):
@@ -1802,7 +2042,7 @@ def run_one(task: dict, depth: int, args, out: Path, limit: int = REPL_TRUNCATIO
     common_sampling = {"temperature": 0.7, "top_p": 0.8,
                        "extra_body": {"top_k": 20, "chat_template_kwargs": {"enable_thinking": False}}}
     patched = args.depth1_patches
-    backend_kwargs = {"model_name": args.model, "base_url": args.base_url, "api_key": "EMPTY", "timeout": 600.0}
+    backend_kwargs = {"model_name": args.model, "base_url": args.base_url, "api_key": "EMPTY", "timeout": CLIENT_TIMEOUT_S}
     if patched:
         # OpenAIClient forwards extra kwargs to openai.OpenAI and openai.AsyncOpenAI (rlm/clients/openai.py:72-82);
         # RLM copies backend_kwargs into the mirrored sub-call client when only sub_sampling_args is given
@@ -1836,7 +2076,8 @@ def run_one(task: dict, depth: int, args, out: Path, limit: int = REPL_TRUNCATIO
            "answer_type": task.get("answer_type"), "status": "ok", "response": None, "score": 0.0,
            "trunc_limit": limit, "seed": seed, "depth1_patches": patched,
            "arm": arm if depth == 0 else oracle_arm(args),
-           "context_len_tokens": task.get("context_len_tokens")}
+           "context_len_tokens": task.get("context_len_tokens"),
+           "subcall_socket_timeout_s": SUBCALL_SOCKET_TIMEOUT_S, "client_timeout_s": CLIENT_TIMEOUT_S}
     t0 = time.time()
     oracle = task.get("oracle_table") if args.oracle and depth == 1 else None
     if oracle is not None and args.oracle_q < 1.0:
@@ -1844,7 +2085,8 @@ def run_one(task: dict, depth: int, args, out: Path, limit: int = REPL_TRUNCATIO
         row["oracle_q"] = args.oracle_q
     with instrument_subcalls(block=(depth == 0), split=patched, oracle=oracle) as calls, truncation_limit(limit) as seen, \
             eventloop_stderr_filter(patched) as stderr_events, subcall_error_capture(), \
-            metadata_without_subcall_sentence(depth == 0 and arm == "Pc"), root_call_log(depth == 0) as root_calls:
+            metadata_without_subcall_sentence(depth == 0 and arm == "Pc"), root_call_log(depth == 0) as root_calls, \
+            subcall_timeouts():
         rlm = RLM(**kwargs)
         try:
             res = rlm.completion(task["prompt"], root_prompt=task["root_prompt"])
@@ -1866,6 +2108,7 @@ def run_one(task: dict, depth: int, args, out: Path, limit: int = REPL_TRUNCATIO
         is_context_overflow(row.get("error") or "")
     prompt_tokens = [c["prompt_tokens"] for c in row["root_calls"] if c.get("prompt_tokens")]
     row["max_root_prompt_tokens"] = max(prompt_tokens) if prompt_tokens else None
+    row["root_calls_at_max_tokens"] = sum(c.get("completion_tokens") == args.root_max_tokens for c in row["root_calls"])
     resp = row["response"] or ""
     if args.no_score:
         row["score"] = None  # depth-1 pilot: scores are not computed
@@ -1887,6 +2130,7 @@ def run_one(task: dict, depth: int, args, out: Path, limit: int = REPL_TRUNCATIO
     row["subcall_error_exceptions"] = _error_summary([dict(e) for c in row["subcall_records"]
                                                       for e in c.get("error_exceptions", []) for _ in range(e["count"])])
     row.update(trajectory_stats(logger.get_trajectory(), limit))
+    row.update(think_tag_counts(logger.get_trajectory()))
     return row
 
 
@@ -1931,6 +2175,9 @@ def worker(args) -> int:
     out.mkdir(parents=True, exist_ok=True)
     wlog = out / "worker.log"
     import rlm  # noqa: F401  (fail fast if the install is broken)
+
+    if args.stress:
+        return stress_batch(args, out)
 
     tasks: list[dict] = []
     if "needle" in args.tasks:
@@ -2014,6 +2261,8 @@ def main() -> int:
                    help="oracle sub-call experiment (depth 1): single-question sub-calls answered with the gold label")
     p.add_argument("--oracle-q", type=float, default=1.0,
                    help="noisy oracle (with --oracle): gold label with probability q, else a wrong label (1 = version 13)")
+    p.add_argument("--stress", action="store_true",
+                   help="second-model pilot: the synthetic stress batch instead of tasks (stress_batch)")
     p.add_argument("--unpatched", action="store_true",
                    help="positive control: no Connection: close, no batch splitting (v1-v4 behaviour)")
     args, _ = p.parse_known_args()  # Kaggle may append its own argv

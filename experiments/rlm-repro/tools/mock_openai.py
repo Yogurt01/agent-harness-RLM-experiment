@@ -20,6 +20,15 @@ Optional (environment variables; default behaviour unchanged):
                        check (with MOCK_ECHO=1), never a reply; then submit.
   MOCK_MAX_MODEL_LEN=N report prompt_tokens = message characters // 3 and, like vLLM, answer HTTP 400 "maximum
                        context length" when prompt_tokens + max_tokens > N (tests the overflow records).
+Second-model checks (2026-11-06; each off by default):
+  MOCK_SANITY=1        the runner's sanity prompt (17 + 25) gets "42"; with chat_template_kwargs.enable_thinking true
+                       the reply is "<think>" + "\nmock\n" + "</think>" + "\n\n42" (the positive control).
+  MOCK_NO_THINK_CONTROL=1  with MOCK_SANITY, the enable_thinking-true reply carries no tag (control failure).
+  MOCK_THINK=1         every chat reply starts with an empty think block (tests the think-tag counters).
+  MOCK_METRICS=1       GET /metrics answers a small Prometheus text (requests running = in flight, waiting 0, swapped 0,
+                       KV-cache use 0.05 per request in flight, preemptions 0, prompt and generation token totals), GET
+                       /health answers 200, and completion_tokens = the request's min_tokens if given (else 5).
+  MOCK_LOG_EXTRA=1     with MOCK_LOG, also log enable_thinking, min_tokens, max_tokens and top_k of every request.
 """
 
 import json
@@ -87,13 +96,50 @@ LONG_TURNS = ["Probe.\n```repl\nimport re\nprint(len(context))\n```"] + [
 BATCH_TURNS = [_BATCH_TURN.format(total=105, sizes=[20, 20, 45, 20]), _BATCH_TURN.format(total=50, sizes=[20, 30])]
 
 SEEN = []
+import threading as _threading
+_STATE = {"in_flight": 0, "prompt_tokens": 0, "generation_tokens": 0}
+_LOCK = _threading.Lock()
+THINK_OPEN, THINK_CLOSE = "<" + "think>", "</" + "think>"
 
 
 class H(BaseHTTPRequestHandler):
     def log_message(self, *a):
         pass
 
+    def do_GET(self):
+        env = __import__("os").environ
+        if not env.get("MOCK_METRICS") or self.path not in ("/metrics", "/health"):
+            self.send_response(404)
+            self.end_headers()
+            return
+        with _LOCK:
+            st = dict(_STATE)
+        text = "" if self.path == "/health" else (
+            "# HELP mock metrics\n"
+            f'vllm:num_requests_running{{model_name="m"}} {float(st["in_flight"])}\n'
+            f'vllm:num_requests_waiting{{model_name="m"}} 0.0\n'
+            f'vllm:num_requests_swapped{{model_name="m"}} 0.0\n'
+            f'vllm:gpu_cache_usage_perc{{model_name="m"}} {min(1.0, 0.05 * st["in_flight"])}\n'
+            f'vllm:num_preemptions_total{{model_name="m"}} 0.0\n'
+            f'vllm:prompt_tokens_total{{model_name="m"}} {float(st["prompt_tokens"])}\n'
+            f'vllm:generation_tokens_total{{model_name="m"}} {float(st["generation_tokens"])}\n')
+        data = text.encode()
+        self.send_response(200)
+        self.send_header("Content-Type", "text/plain")
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+
     def do_POST(self):
+        with _LOCK:
+            _STATE["in_flight"] += 1
+        try:
+            self._post()
+        finally:
+            with _LOCK:
+                _STATE["in_flight"] -= 1
+
+    def _post(self):
         body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
         lo, _, hi = __import__("os").environ.get("MOCK_DELAY", "0").partition(",")  # latency (s): "x" or "lo,hi"
         delay = __import__("random").uniform(float(lo), float(hi)) if hi else float(lo)
@@ -110,7 +156,11 @@ class H(BaseHTTPRequestHandler):
                                     "connection": self.headers.get("Connection"),
                                     "system_sha": __import__("hashlib").sha256(sys_txt.encode()).hexdigest()[:16]
                                     if is_root else None, "system_chars": len(sys_txt),
-                                    **({"msg1": msgs[1]["content"]} if is_root and env.get("MOCK_LOG_MSG1") and len(msgs) > 1 else {})})
+                                    **({"msg1": msgs[1]["content"]} if is_root and env.get("MOCK_LOG_MSG1") and len(msgs) > 1 else {}),
+                                    **({"enable_thinking": (body.get("chat_template_kwargs") or {}).get("enable_thinking"),
+                                        "min_tokens": body.get("min_tokens"), "top_k": body.get("top_k"),
+                                        "max_tokens": body.get("max_tokens") or body.get("max_completion_tokens")}
+                                       if env.get("MOCK_LOG_EXTRA") else {})})
                         + "\n")
         if not is_root and env.get("MOCK_FAIL_SUB"):
             data = json.dumps({"error": {"message": "mock failure for testing", "type": "server_error"}}).encode()
@@ -148,11 +198,22 @@ class H(BaseHTTPRequestHandler):
                 text = TURN1 if n_assistant == 0 else TURN2
         else:
             text = "sub-answer:" + msgs[-1]["content"] if env.get("MOCK_ECHO") else "sub-answer"
+        if env.get("MOCK_SANITY") and not is_root and "17 + 25" in (msgs[-1]["content"] or ""):
+            thinking = (body.get("chat_template_kwargs") or {}).get("enable_thinking")
+            text = (THINK_OPEN + "\nmock\n" + THINK_CLOSE + "\n\n42") if thinking and not env.get("MOCK_NO_THINK_CONTROL") else "42"
+        if env.get("MOCK_THINK"):
+            text = THINK_OPEN + "\n\n" + THINK_CLOSE + "\n\n" + text
+        completion_tokens = int(body.get("min_tokens") or 5) if env.get("MOCK_METRICS") else 5
+        if env.get("MOCK_METRICS"):
+            with _LOCK:
+                _STATE["prompt_tokens"] += prompt_tokens
+                _STATE["generation_tokens"] += completion_tokens
         out = {
             "id": "x", "object": "chat.completion", "created": 0, "model": body["model"],
             "choices": [{"index": 0, "finish_reason": "stop",
                          "message": {"role": "assistant", "content": text}}],
-            "usage": {"prompt_tokens": prompt_tokens, "completion_tokens": 5, "total_tokens": prompt_tokens + 5},
+            "usage": {"prompt_tokens": prompt_tokens, "completion_tokens": completion_tokens,
+                      "total_tokens": prompt_tokens + completion_tokens},
         }
         data = json.dumps(out).encode()
         self.send_response(200)

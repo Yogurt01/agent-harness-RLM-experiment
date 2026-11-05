@@ -12,6 +12,8 @@ Labels: [Src] source with locator, [Syn], [Hyp], [OQ], [Unv]. Aggregates only.
 
 **Update (2026-11-05).** The project lead chose item (a) ("Run a first"). It is now pre-registered as PROPOSED in [gap1-go-stop-rules.md](gap1-go-stop-rules.md), "One-feature prompt variants H1 and H2", with the measured-time model of `tools/attr_cost.py`: point estimate 5.23 GPU-h, cap 10.5 h instead of the 9 h below. The H1 paragraph is appended whole, and the v5 controls are reused behind the determinism sample. The (d) memory check is not part of that session. The rest of this draft is unchanged.
 
+**Update (2026-11-06).** The project lead asked for pre-registrations of item (e) ("(c)" in that request: Qwen3-8B at 16K) first and of item (c) ("(b)": the 131K prompt effect on new windows) after it. Item (e) is now pre-registered as PROPOSED in [gap1-go-stop-rules.md](gap1-go-stop-rules.md), "Second model, Qwen3-8B at 16K", updated with the later results: the pilot uses 3 wrep40 tasks (not the 6 h40 tasks of E0 above, and not the 10 held-out tasks) plus a synthetic stress batch; the session overhead is version 16's measured 1,039 s instead of 600 s; the depth-0 ratio is 1.37 on the same tasks (v2/v3) instead of 1.34; a runtime patch R9 raises the sub-call timeouts to 900 s; the reading of T2 uses the noisy-oracle dose-response; the T2 decomposition is exploratory. Expected: pilot 0.57 GPU-h, main sessions about 15.0 GPU-h at the prior (rule in the pre-registration). The rest of this draft is unchanged.
+
 ## 1. Starting point [Src]
 | Result | Value | Source |
 |---|---|---|
