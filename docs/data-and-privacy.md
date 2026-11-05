@@ -1,9 +1,9 @@
 # Data and privacy
 
-**As of 2026-10-26.** Based on `HANDOFF.md` §7–8 ([HANDOFF.md](../experiments/rlm-repro/HANDOFF.md)) and the decisions of 2026-10-26 ([decision-log.md](decision-log.md)). Labels: [Src] source with locator, [Hyp] hypothesis, [Unv] unverified.
+**As of 2026-10-26; remote rules updated 2026-11-05.** Based on `HANDOFF.md` §7–8 ([HANDOFF.md](../experiments/rlm-repro/HANDOFF.md)) and the decisions of 2026-10-26 ([decision-log.md](decision-log.md)). Labels: [Src] source with locator, [Hyp] hypothesis, [Unv] unverified.
 
 ## Rules
-1. **The repository stays private** and has **no remote**. It must not get a remote or be made public without revisiting this file and the decision of 2026-10-26 on files with dataset text.
+1. **The repository stays private.** Its only remote is a private GitHub repository created by the project lead (decision of 2026-11-05, [decision-log.md](decision-log.md)). Only `main` is pushed, only when the project lead asks for that push, and only after the pre-push check below; no other remote is added. The remote holds committed files only, so rules 2–6 apply to it unchanged. The repository must not be made public without revisiting this file (including "Before any public release" below) and the decision of 2026-10-26 on files with dataset text.
 2. **Files with verbatim OOLONG text are never committed** (table below). They are listed in the root `.gitignore`.
 3. **Large outputs** (`experiments/rlm-repro/outputs/*/trajectories/`, about 370 MB) stay out of git. They are kept on disk, in the backup archive, and listed with sha256 in `experiments/rlm-repro/BACKUP_MANIFEST.txt`.
 4. **Third-party material** is not committed: the PDFs in `raw_papers/` (listed in [raw_papers/README.md](../raw_papers/README.md)), `kaggle-cli/README.md` (a copy of Kaggle's CLI documentation), and the upstream clones in `third_party/`.
@@ -34,11 +34,31 @@ Found with `tools/scan_dataset_text.py` against the shard on 2026-10-22. Paths r
 - A later public release is possible only after adding the dataset's MIT notice and attribution (Oolong, arXiv:2511.02817), checking the TREC source terms, and removing every file in the table above. [Hyp] recommendation in `HANDOFF.md` §8
 
 ## Where the excluded data lives
-- `rlm-repro-backup-2026-10-22.tar.gz` at the repository root (git-ignored; 343 entries = 342 manifest entries + the manifest), plus an identical copy in the parent folder. [Src] `HANDOFF.md` §10
-- `rlm-repro-backup-2026-10-27.tar.gz` at the repository root (git-ignored; 679 entries incl. the v5 outputs; one copy only). [Src] `HANDOFF.md` §10
-- `rlm-repro-backup-2026-10-27b.tar.gz` at the repository root (git-ignored; 879 entries incl. the depth-1 pilot and Step A outputs; one copy only). [Src] `HANDOFF.md` §10
+- **Backup archives on the local machine:** eleven `rlm-repro-backup-<date>.tar.gz` at the repository root (git-ignored), from 2026-10-22 (343 entries) to 2026-11-05b (2,802 entries = 2,801 manifest entries + the manifest), plus an identical copy of the 2026-10-22 archive in the parent folder. Sizes, entry counts and sha256 of each: `HANDOFF.md` §10. [Src] `HANDOFF.md` §10
+- **Off-site copy:** on an external drive kept by the project lead. [Src] project lead (2026-11-05); which archives it holds is not recorded here [Unv].
+- **Git bundles** (`agent-harness-RLM-experiment-<date>.bundle`, at the repository root and one in the parent folder): copies of the committed history only; no longer required once the history is pushed to the private remote (they are kept). [Src] `HANDOFF.md` §10
+- **The private GitHub remote** holds committed files only; none of the files in the table above. [Src] rule 1
 - The files themselves under `experiments/rlm-repro/` on the local disk.
 - Older Kaggle kernel versions' outputs could not be re-downloaded by version (`kaggle kernels pull …/4` returned 403). [Src] `HANDOFF.md` §6
+
+## Pre-push check (before every push)
+Run over **every commit the push would send**: `git rev-list origin/main..main` (on the first push, `git rev-list main`). Check every version of every file changed in those commits, not only the tip, and the commit messages:
+1. **Dataset text**, with the criteria of `experiments/rlm-repro/tools/scan_dataset_text.py` (full context lines of at least 40 characters, instance texts of at least 20 characters, the first 80 characters of task questions, `"gold"` / `gold=` fields that carry a value) against all local OOLONG shards.
+2. **Personal data and secrets:** absolute home-directory paths and the local user name, e-mail addresses, the token patterns of `HANDOFF.md` §7, and an exact match of the machine's Kaggle token (read from its store, never printed).
+3. **Size:** no file over 50 MB.
+4. **File types and paths:** no `*.pdf`, `*.parquet`, archives (`*.tar.gz`, `*.tgz`, `*.tar`, `*.zip`), `*.bundle`, nothing under `trajectories/`, no `results.jsonl`, `metrics.csv`, `digest.md`, `replay_spec.json`, `replay_vllm.py` or `oolong_val_meta.json`.
+5. **Remote and ref:** `git remote -v` shows only the private GitHub repository; only `main` is pushed.
+Hits are reported as commit, path and type, never with the matched value; **any hit blocks the push**. Tooling: to be decided by the project lead (proposal of 2026-11-05: a small read-only script with self-checks; until then, the commands of the audit recorded in `LOG.md`, "Private GitHub remote allowed").
+
+## Before any public release
+Items to review, from the read-only audit of 2026-11-05 (counts of tracked files as of that date):
+1. `paper_review/ABS-RLM.md`: review of a paywalled book chapter (Springer, IFIP AICT 793) that reproduces the numbers of its Tables 1–5 and short quotes; the other reviews in `paper_review/` also quote their papers.
+2. `docs/reading-list.md`: the notes on abstracts copied from Google Scholar by the project lead (4 places); confirm that no abstract text is reproduced.
+3. `kaggle-cli/KAGGLE_GPU_GUIDE.md`: source and license not recorded.
+4. The Kaggle username `bnnguynhu` (25 files) and the kernel slugs.
+5. Notes on the mentor, the mentor's reviews and the reports ("mentor" in 22 files, "Report 0…" in 5), and references to the project lead's literature vault (15 files).
+6. The author e-mail address in the metadata of every commit (it appears in no file). History is not rewritten (`CLAUDE.md` rule 8); later commits can use a no-reply address.
+7. Dataset license: add the MIT notice and attribution of Oolong (arXiv:2511.02817) and check the TREC source terms (License above); every file in the table above stays excluded.
 
 ## Checks before every commit
 1. `git status` / `git diff --cached --name-only`: no path from the table above, nothing under `outputs/*/trajectories/`, no `*.pdf`, `*.parquet` or `*.tar.gz`.

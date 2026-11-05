@@ -38,7 +38,7 @@
 | Which code, commit, truncation and iteration cap produced Zhang's Table 1 and Alizadeh's replication | `HANDOFF.md` §2 | [open-issues.md](open-issues.md) |
 | Cause of 14000049's run-to-run variation (175–187); v2's 60 later losses (not replayed) | `HANDOFF.md` §2 | [open-issues.md](open-issues.md) |
 | Steps A and B (Step B = option H1) | `HANDOFF.md` §5 | R11, R12 |
-| Public release only after adding the dataset's MIT notice and attribution and checking TREC source terms; repository stays private with no remote | `HANDOFF.md` §8; [decision-log.md](decision-log.md) | [data-and-privacy.md](data-and-privacy.md) |
+| Public release only after adding the dataset's MIT notice and attribution and checking TREC source terms, and after the list "Before any public release" in [data-and-privacy.md](data-and-privacy.md); the repository stays private, with one private GitHub remote created by the project lead (decision of 2026-11-05) | `HANDOFF.md` §8; [decision-log.md](decision-log.md) | [data-and-privacy.md](data-and-privacy.md) |
 
 ## Optional source checks (agent, no GPU)
 - Open the `sebastian/experiment/rlm` branch of PrimeIntellect-ai/verifiers to see RLMEnv's output-cap parameter (the `main` path returned 404). [OQ] `additional-information.md:100, 114`

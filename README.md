@@ -18,18 +18,25 @@ Next steps: [docs/roadmap.md](docs/roadmap.md). Phase 1 (evidence for Gap 1): [d
 |---|---|---|
 | `README.md`, `CLAUDE.md` | this overview; conventions for coding agents | yes |
 | `docs/` | research gap, Gap 1 rationale, Phase 1 and 2 plans, roadmap, open issues, reading list, data and privacy, glossary, decision log, and the earlier evidence note `additional-information.md` | yes |
-| `paper_review/` | ten paper reviews and an index | yes |
+| `paper_review/` | twelve paper reviews and an index | yes |
 | `results/` | per-run summaries and small aggregate tables | yes |
 | `experiments/rlm-repro/` | the experiment: `LOG.md` (full lab log), `HANDOFF.md` (resume guide), `compare.py`, `kernel/` (Kaggle runner), `kernel_replay/` (replay kernel), `tools/`, `outputs/` (Kaggle outputs), `BACKUP_MANIFEST.txt`, `local-env-lock.txt` | code, logs and summaries yes; trajectories and files with dataset text no |
 | `third_party/rlm`, `third_party/rlm-minimal` | upstream clones at d04208a and 973f8d4 | no (re-clone below) |
 | `raw_papers/` | PDFs of the reviewed papers; [raw_papers/README.md](raw_papers/README.md) lists them | README only |
 | `kaggle-cli/` | `KAGGLE_GPU_GUIDE.md` (how Kaggle GPU runs are set up here) | guide only |
 | `rlm-repro/` | legacy folder with the old `.venv` (absolute paths) and caches; safe to delete by the project lead | no |
-| `rlm-repro-backup-2026-10-22.tar.gz`, `…-2026-10-27.tar.gz`, `…-2026-10-27b.tar.gz` | backup archives of all non-regenerable experiment files (343 entries; 679 incl. v5; 879 incl. the pilot and Step A) | no |
+| `rlm-repro-backup-<date>.tar.gz` (eleven, 2026-10-22 to 2026-11-05b), `agent-harness-RLM-experiment-<date>.bundle` | backup archives of all non-regenerable experiment files (the newest, 2026-11-05b, has 2,802 entries) and git bundles; local only, list and sha256 in `HANDOFF.md` §10 | no |
 
 What is kept out of git and why: [docs/data-and-privacy.md](docs/data-and-privacy.md).
 
 ## How to resume
+0. Clone the private GitHub repository (URL: `HANDOFF.md` §4, to be added when created) and work from its root. The remote holds committed files only, so the git-ignored outputs (trajectories, `results.jsonl`, files with dataset text) are restored from the newest backup archive, without overwriting the clone's tracked files:
+   ```bash
+   git clone <private GitHub URL> agent-harness-RLM-experiment && cd agent-harness-RLM-experiment
+   mkdir ../restore-archive && tar -xzf <path>/rlm-repro-backup-<date>.tar.gz -C ../restore-archive
+   cp -rn ../restore-archive/. experiments/rlm-repro/    # -n keeps the clone's tracked files
+   ```
+   Step 3 below then verifies every file against the clone's manifest.
 1. Re-clone the upstream code at the pinned commits (from the repository root):
    ```bash
    git clone https://github.com/alexzhang13/rlm third_party/rlm && git -C third_party/rlm checkout d04208afbad29ca675ab13478c40ee8bebc84bfe
