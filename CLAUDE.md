@@ -18,7 +18,7 @@ Read first, in this order: `README.md`, `docs/additional-information.md`, `docs/
 - Depth-1 results of v2 and v3 are **unreliable** (batching bug; v2 also a 300 s timeout). Never present them as evidence for or against recursion.
 - v1 has only 5 tasks. v4 is depth 0 only; its 2,000- and 5,000-character limits were "untested" because they almost never cut output.
 - The Table 1 cell GPT-5, OOLONG, depth 1 (56.5 in v1/v2, 56.0 in v3) is unexplained.
-- Gap 1 is a hypothesis. Novelty is not claimed. Citation search (2026-10-26): no pre-emption found in the sources searched; one PARTIAL entry (SRLM, the paper that motivated Gap 1) and two unresolved entries (`docs/reading-list.md`). Do not claim novelty.
+- Gap 1 is a hypothesis. Novelty is not claimed. Citation search (2026-10-26): no pre-emption found in the sources searched; one PARTIAL entry (SRLM, the paper that motivated Gap 1) and two entries unresolved at the time, both read in full on 2026-11-05 and classified RELATED (Tripathi 2026 borderline PARTIAL; Zhou et al. 2026) (`docs/reading-list.md`). Do not claim novelty.
 
 ## Numbers and labels
 - Copy numbers from `LOG.md`, `HANDOFF.md` and `outputs/*/metrics.csv`. If a number is recomputed, cross-check it with LOG.md and report any mismatch. Never invent numbers, links or file contents.

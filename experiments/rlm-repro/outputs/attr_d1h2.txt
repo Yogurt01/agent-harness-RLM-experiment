@@ -1,0 +1,29 @@
+{
+ "tasks": 40,
+ "tasks_complete": 40,
+ "tasks_excluded": 0,
+ "duplicates": {
+  "d1": 0,
+  "H2": 0
+ },
+ "fully_correct_points": {
+  "d1": 38.1,
+  "H2": 33.1
+ },
+ "d1 - H2": {
+  "effect_fc_points": 5.0,
+  "effect_fc_points_unrounded": 5.0,
+  "tasks_up": 12,
+  "tasks_down": 9,
+  "tasks_tied": 19,
+  "p_exact": 0.3386716842651367,
+  "effect_mean_score_points": 6.4,
+  "effect_mean_score_points_unrounded": 6.4274174266116235,
+  "mean_score_p_mc": 0.140959295203524
+ },
+ "identity_check": {
+  "holds_per_task": true,
+  "Delta_L_points": -3.8,
+  "L_minus_H2_points": 8.8
+ }
+}

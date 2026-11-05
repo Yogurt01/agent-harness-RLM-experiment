@@ -1,6 +1,6 @@
 # Reading list
 
-**As of 2026-10-26.** Status: **read** = reviewed or summarised in this repository (location given); **partly read** = only parts opened; **to read** = not yet opened. Priority for the Gap 1 question: **H** high, **M** medium, **L** low. Sources are those named in [additional-information.md](additional-information.md), [research-gap.md](research-gap.md) and the paper reviews.
+**As of 2026-10-26** (the two unresolved citation-search entries resolved 2026-11-05). Status: **read** = reviewed or summarised in this repository (location given); **partly read** = only parts opened; **to read** = not yet opened. Priority for the Gap 1 question: **H** high, **M** medium, **L** low. Sources are those named in [additional-information.md](additional-information.md), [research-gap.md](research-gap.md) and the paper reviews.
 
 ## Core papers
 | Source | Priority | Status | Where |
@@ -52,6 +52,10 @@ Unresolved, possible PARTIAL (2):
   by the project lead) — varies how much context is read (context saturation); full text must show whether
   observation/context budgets are varied inside agent or REPL loops (→ PARTIAL) or only for plain inputs (→ RELATED).
 
+**Resolved 2026-11-05** (both read in full by the project lead from the literature vault; reviews in `paper_review/`); neither pre-empts Gap 1:
+- Tripathi 2026 — **RELATED (borderline PARTIAL)**: only the dollar budget is varied, always with sub-calls on and with no depth-0 variant, so no Δ is reported; no prompt or step-cap variant is reported, and truncation of REPL output is not described in the paper. Borderline: PARTIAL only if a cost cap that ends runs early is read as an iteration cap ([ABS-RLM.md](../paper_review/ABS-RLM.md), "g. Re-checking the PARTIAL verdict"). Read 2026-11-05.
+- Zhou et al. 2026, *Optimal Context Stopping for Large Language Models* (COLM 2026 ER Workshop; OpenReview UtS1BwTilq) — **RELATED**: context length is varied only for single model calls; no REPL or agent loop, no sub-calls or depth comparison, no per-turn read limit ([Optimal_Context_Stopping.md](../paper_review/Optimal_Context_Stopping.md), "f. Is RELATED still right?"). Read 2026-11-05.
+
 Sources: Semantic Scholar citers of 2512.24601 (101 unique) and of 2603.15653 (+2 not in that list);
 Google Scholar 'Cited by': 140 of 146 listed citations collected and screened (58 title-only; 6 not retrievable;
 line 140 a malformed record, excluded); 4 WebSearch queries. 180 unique papers: 0 PRE-EMPTS, 1 PARTIAL,
@@ -61,9 +65,11 @@ appeared only among SRLM's Semantic Scholar citers; Lumer et al. 2026 (arXiv:260
 Semantic Scholar; Mayumu et al. 2026 (arXiv:2603.24224) was found only by web query.
 Absence of evidence is not novelty.
 
+**Labels in the list below, counted entry by entry on 2026-11-05:** PRE-EMPTS 0; PARTIAL 1 (SRLM); RELATED 13 papers (including Tripathi 2026, borderline PARTIAL, and Zhou et al. 2026, both resolved on 2026-11-05; 2 others are marked borderline); unresolved 0. The "abstract or summary only" line lists 13 entries (14 arXiv IDs; Yang et al. has two) without a label, and Lindenbauer et al. is outside the citation window. The 152 cite-only papers are not listed, so the 180-paper totals above (2026-10-26) are not recounted here.
+
 - [must read · ingested] Alizadeh et al. 2026, "Recursive Language Models Meet Uncertainty" (arXiv:2603.15653) — PARTIAL: depth 0 vs 1 re-run, setup fixed (§3.3, Table 1, Fig. 2).
-- [must read · not ingested · paywalled] Tripathi 2026 (see above) — unresolved, possible PARTIAL; to be read later.
-- [must read · not ingested] "Optimal Context Stopping for Large Language Models" (OpenReview UtS1BwTilq) — unresolved, possible PARTIAL; full text blocked by a bot check on 2026-10-26.
+- [must read · read 2026-11-05] Tripathi 2026 (see above) — RELATED (borderline PARTIAL): only the dollar budget varied, sub-calls always on, no depth-0 variant and no Δ; no prompt or step-cap variant reported; REPL-output truncation not described ([ABS-RLM.md](../paper_review/ABS-RLM.md)).
+- [must read · read 2026-11-05] Zhou et al. 2026, "Optimal Context Stopping for Large Language Models" (COLM 2026 ER Workshop; OpenReview UtS1BwTilq) — RELATED: single model calls only; no REPL or agent loop, no sub-calls or depth comparison, no per-turn read limit ([Optimal_Context_Stopping.md](../paper_review/Optimal_Context_Stopping.md)).
 - [should read · not ingested] Wang 2026, "Think, But Don't Overthink: Reproducing Recursive Language Models" (arXiv:2603.02615) — RELATED: depth 1 vs 2; settings unreported.
 - [should read · not ingested] Roy et al. 2026, "The Y-Combinator for LLMs" (arXiv:2603.20105) — RELATED: Normal RLM re-run with original prompts; no truncation/cap/prompt ablation (incl. App. C–D).
 - [should read · not ingested] Cao et al. 2026, "Coding Agents are Effective Long-Context Processors" (arXiv:2603.20432) — RELATED: RLM "exact setting", depth unstated.
@@ -74,4 +80,4 @@ Absence of evidence is not novelty.
 - [optional · not ingested] Lin et al. 2026, "Context as an Environment" (arXiv:2608.21690); Pham et al. 2026, "LongHarness Bench" (arXiv:2609.38137); Sandlund 2026, "Trained Agentic Context Management" (arXiv:2610.02404); Manz et al. 2026, "Beyond the Shell" — RELATED.
 - [optional · abstract or summary only] Manzari et al. 2026, "Recursive Vision Language Models for General Symbolic Reasoning" (arXiv:2608.01534); Zumarraga et al. 2026, "TimeRLM" (arXiv:2608.03391); Intini et al. 2026, "Long-form Video-to-Text Summarization using Recursive Language Models" (arXiv:2610.26431); Zhao et al. 2026, "LACUNA: Safe Agents as Recursive Program Holes" (arXiv:2605.28617); Mayumu et al. 2026, "RVLM: Recursive Vision-Language Models with Adaptive Depth" (arXiv:2603.24224); Yang et al. 2026 (arXiv:2603.02112, 2609.20831); Singhal et al. 2026, "No More Free Lunch" (arXiv:2609.29245); Rauf et al. 2026, "HPP: Hierarchical Programmatic Probing for Long Video Understanding" (arXiv:2606.21734); "RLM-on-KG" (arXiv:2604.17056); "C-RLM" (medRxiv); "Recursive Reasoning in Language Models: From Long Context to a Discovery Paradigm"; "HARLM" (design study, no experiments); "E-RLM: Environment Recursive Language Models" (formal runtime model, no experiments; abstract copied from Google Scholar by the project lead).
 - [outside window · should read] Lindenbauer et al. 2025, "The Complexity Trap" (arXiv:2508.21433) — observation masking in code agents.
-Unverified: full texts of Tripathi 2026, "Optimal Context Stopping", and "E-RLM"; 58 title-only GS entries; trajectory tails of 2608.21690 App. D.4 and 2606.00408 App. H.5; DISCO not found; GS duplicates 70/52 and 92/16 assumed.
+Unverified: full text of "E-RLM" (Tripathi 2026 and "Optimal Context Stopping" read in full on 2026-11-05); 58 title-only GS entries; trajectory tails of 2608.21690 App. D.4 and 2606.00408 App. H.5; DISCO not found; GS duplicates 70/52 and 92/16 assumed.

@@ -6,7 +6,7 @@
 
 | # | Step | Owner | Depends on | Time / GPU |
 |---|---|---|---|---|
-| R1 | **Done (2026-10-26).** Citation search for Gap 1 (papers citing arXiv:2512.24601; queries in [research-gap.md](research-gap.md) §8). Result: no pre-emption found in the sources searched; one PARTIAL entry (SRLM, the paper that motivated Gap 1) and two unresolved entries ([reading-list.md](reading-list.md)); novelty is not claimed | lead | – | lead's time; 0 GPU-h |
+| R1 | **Done (2026-10-26).** Citation search for Gap 1 (papers citing arXiv:2512.24601; queries in [research-gap.md](research-gap.md) §8). Result: no pre-emption found in the sources searched; one PARTIAL entry (SRLM, the paper that motivated Gap 1) and two entries unresolved at the time, both read in full on 2026-11-05 and classified RELATED (Tripathi 2026 borderline PARTIAL; Zhou et al. 2026) ([reading-list.md](reading-list.md)); novelty is not claimed | lead | – | lead's time; 0 GPU-h |
 | R2 | Mentor consultation on the next step: Phase 1 order (H/H1/H2 before Step A), whether Gap 1 is worth pursuing after R1, and the Gap 1 = C1, Gap 2 = C4, Gap 3 = C7 numbering | lead | R1 preferably | one meeting |
 | R3 | Send the agent the current Kaggle quota (`kaggle quota`) | lead | – | minutes |
 | R4 | Resolve the stderr traceback seen with `Connection: close` (1 of 6 replay turns): reproduce against the keep-alive mock, measure how often it reaches `REPLResult.stderr`, propose a pre-registered filter-or-accept rule | agent (rule approved by lead) | – | local; 0 GPU-h |
@@ -16,7 +16,7 @@
 | R8 | Runner configuration for logging: vLLM without `--disable-log-requests`, per-request seeds, sub-call counts per trajectory | agent | – | local |
 | R9 | Pre-register the depth-1 noise reference and the decision rule for Δ (Phase 1 §4d) | agent drafts, lead approves | R4 | – |
 | R10 | Decide whether to report the batching bug upstream (no upstream issue or fix found as of 2026-10-22; nothing has been reported) | lead | – | – |
-| R10a | Read the two unresolved citation-search entries: Tripathi 2026 (paywalled; to be read later) and "Optimal Context Stopping for Large Language Models" (OpenReview UtS1BwTilq; download in a browser); classify each as PARTIAL or RELATED ([open-issues.md](open-issues.md) §8) | lead | R1 | 0 GPU-h |
+| R10a | **Done (2026-11-05).** Read the two unresolved citation-search entries: Tripathi 2026 (paywalled; to be read later) and "Optimal Context Stopping for Large Language Models" (OpenReview UtS1BwTilq; download in a browser); classify each as PARTIAL or RELATED ([open-issues.md](open-issues.md) §8). Result: both RELATED (Tripathi 2026 borderline PARTIAL); reviews [ABS-RLM.md](../paper_review/ABS-RLM.md) and [Optimal_Context_Stopping.md](../paper_review/Optimal_Context_Stopping.md) | lead | R1 | 0 GPU-h |
 
 ## Next (GPU; each push needs the lead's approval)
 

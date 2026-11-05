@@ -117,7 +117,7 @@ Constraints: one researcher; open models run on Kaggle (T4 ×2, 30 GPU-hours per
 | C7 | **M:** the syntax-error link is correlational | **H** for the aim of improving RLMs | **H** | **H:** guardrails run on the same small models | [Syn] |
 | C8 | **L–M:** the analogy rests on other tasks | **M** | **M:** needs a value function with no outcome signal | **L:** many sequential calls per task | [Syn] |
 
-**The top two were C1 and C4; C7 was the runner-up.** [Syn] **Novelty is not claimed for any of them.** For C1 (Gap 1): citation search (2026-10-26): no pre-emption found in the sources searched; one PARTIAL entry (SRLM, the paper that motivated Gap 1) and two unresolved entries ([reading-list.md](reading-list.md)). C4 and C7 were not searched. [OQ]
+**The top two were C1 and C4; C7 was the runner-up.** [Syn] **Novelty is not claimed for any of them.** For C1 (Gap 1): citation search (2026-10-26): no pre-emption found in the sources searched; one PARTIAL entry (SRLM, the paper that motivated Gap 1) and two entries unresolved at the time, both read in full on 2026-11-05 and classified RELATED (Tripathi 2026 borderline PARTIAL; Zhou et al. 2026) ([reading-list.md](reading-list.md)). C4 and C7 were not searched. [OQ]
 
 What could disqualify each:
 - **C1:** both papers may have used the library defaults (30 iterations, 20,000 characters), which would make the iteration cap and truncation length recoverable rather than hidden [Hyp]; depth 0 may be insensitive to the read budget [Hyp]; results on a small open model may not transfer to the GPT-5 dispute [Syn].
