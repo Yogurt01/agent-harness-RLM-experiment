@@ -704,6 +704,106 @@ Changes against `c37b7676a05f6cfd`:
 
 **Approval of 2026-11-06 (project lead; mentor review pending).** The design, pilot, pilot → main session rules, R9, runner variants, checks, confirmatory tests, mechanism prediction and registered reading, readings, data rules, exploratory measures, analysis script and cost above are APPROVED **without changes**; the text above is kept as written (its status paragraph describes the state before approval). The pre-registration time is commit `2b3c65c`, which added this section; no Qwen3-8B run of this experiment precedes it. Its sessions are pushed from that commit's runner variants (sha256 above), never from a later runner file. **No Kaggle push is approved yet:** the pilot, each main session and any re-run session need their own approval. [Src] project lead
 
+### 131K prompt effect on new windows (family "long-input window replication") — PROPOSED 2026-11-06 (not approved)
+**Status.** Proposed by the agent on the project lead's request of 2026-11-06 (experiment (b) of the request; item (c) of [gap1-next-steps-draft.md](gap1-next-steps-draft.md), Draft C) [Src] project lead. **Not approved.** No Kaggle push before the project lead has reviewed this text and approved that push. The commit that adds this section is the pre-registration time; no run of this experiment precedes it. The contrast is H-131K's (L − P' = +10.0 points on 35 trec_coarse tasks, not detected), so the expected direction is known in advance. [Src]
+
+**Question.** At 131K, the depth-0 prompt effect rests on 2 trec_coarse context windows: H-131K found L − P' = +10.0 points (p = 0.105, not detected), with window means 0.0 and +22.2. Does a depth-0 prompt effect appear on 8 new 131K context windows of the 4 datasets of the window replication? [Syn]
+
+**Inventory, before the selection [Src]** (`tools/oolong_inventory.json`, read 2026-11-06): app_reviews, formality, negation and yahoo each have **exactly 2 windows at 131,072 tokens**, all in the test split (90021/90022, 60021/60022, 40021/40022, 50021/50022), none used by an earlier task set, 25 tasks each, of which 24–25 have an eligible answer type. The shards are test-00017 (app_reviews), test-00009 (formality), test-00004 + test-00005 (negation) and test-00021 + test-00022 (yahoo), 227 MB in all; local copies at revision `81d2f8d9…` match the inventory's LFS sha256. Enough windows exist, so the experiment can proceed.
+
+**Cost first, then the draw.** The cost model (`tools/b131k_cost.py`, below) uses only H-131K's measured times and the measured overhead, no property of the drawn tasks; it was run, and its result recorded in `LOG.md`, before the selection rule's hash was recorded and before the draw (the lesson of the second-model pilot).
+
+**Task selection (rule fixed before the draw).** The rule is in the docstring of `experiments/rlm-repro/tools/b131k_pick.py` (sha256 `1fbd36ef3e53196110501562c632fb6cc2685d02542c9165f2173d371aaf540b`, recorded in `LOG.md` before the draw and unchanged after it):
+- Length 131,072 tokens; eligible answer types COMPARISON, LABEL, NUMERIC, USER (DATE and MONTH_YEAR excluded, as in `tools/window_pick.py`).
+- **Datasets fixed, not drawn again:** the window replication's app_reviews, formality, negation and yahoo. Each must have exactly 2 unused windows at 131K (no inventory use and no id of the runner's current task sets in the window), each with ≥ 5 eligible tasks; otherwise the script stops without a draw.
+- `random.Random(20261107)`: for each dataset in name order and each window in id order, `rng.sample(sorted eligible ids, 5)`: **40 tasks**. Run order: round robin over the 8 windows (position 1 of every window, then position 2, …).
+- Result: ids only in `experiments/rlm-repro/tools/b131k_pick.json` (sha256 prefix `9bcfd8fd5ee337c7`). Answer types: COMPARISON 16, LABEL 12, NUMERIC 6, USER 6 (trec_coarse at 131K: COMPARISON 29, LABEL 7, NUMERIC 12, USER 2 of its 50 tasks; [results/window-inventory.md](../results/window-inventory.md)). Per window:
+
+| Window | COMPARISON | LABEL | NUMERIC | USER |
+|---|---|---|---|---|
+| app_reviews 90021 | 2 | 1 | 0 | 2 |
+| app_reviews 90022 | 2 | 2 | 1 | 0 |
+| formality 60021 | 1 | 3 | 1 | 0 |
+| formality 60022 | 1 | 1 | 2 | 1 |
+| negation 40021 | 1 | 2 | 1 | 1 |
+| negation 40022 | 0 | 2 | 1 | 2 |
+| yahoo 50021 | 4 | 1 | 0 | 0 |
+| yahoo 50022 | 5 | 0 | 0 | 0 |
+
+**Design (identical to H-131K except the windows / tasks and the root instruction).**
+- **Same as H-131K (version 10) [Src]:** Qwen3-4B-Instruct-2507 at revision `cdbee75…`; depth 0, all sub-call tools blocked; arms **P'** (`Pc`: arm P with the sentence "Each sub-LLM call can handle roughly ~100k tokens at once." removed from the library's metadata user message) and **L** (the library prompt with the orchestrator addendum); seeds 1–4; 40 tasks × 4 seeds × 2 arms = **320 runs**, scored, per task and seed P' then L back to back, task-major; the v5 settings (20,000-character cut, 12 iterations, root `max_tokens` 2048, 900 s per task, temperature 0.7 / top_p 0.8 / top_k 20); **`--max-model-len 65536`**, `--gpu-memory-utilization 0.90`, tensor parallelism 2, fp16; the same vLLM and client locks; the default start guard (900 + 120 s); dataset revision `81d2f8d9…`, shard sha256 check fatal; the client timeout of 600 s; `Connection: close` and a seed on every request; `enable_thinking` false on every request (no effect for this model). System prompts: P' = P's (`25241076648a8d40`), L `64ba1c0e5543f4f4` (mock dry run).
+- **Different by design:** the windows and tasks (4 datasets of the test split, 2 windows each, 5 tasks per window, the answer-type mix above), their 6 shards, and the **dataset-neutral root instruction** of the window replication (`question_instruction`, text identical to the version-15 runner's; test B3). The instruction is the same for both arms, so it does not enter L − P' by construction, but absolute scores are not comparable with H-131K's (as in the window replication's approval note).
+- **R9 is off,** so the timeouts are H-131K's: client 600 s and the library's 300 s socket timeout, which depth 0 never uses because sub-calls are blocked before the socket. R9 is not needed: in H-131K no root turn took longer than 99.5 s (1,550 turns, version 10 and fill-in), far below 600 s. [Src]
+- **Recording-only differences in the runner** (no effect on any run): per-run think-tag counts, depth-0 root calls at the 2,048-token cap, the timeout values in force; the sanity check's tag count (fatal only if the reply carries a think tag). The positive thinking control is off, because this model has no thinking mode (H-131K's sanity check had none). **Run-level equivalence [Src]:** against the same scripted mock, the H-131K runner (`caac362ea7d05c1d`) and this runner send byte-identical request bodies (20 requests) and record identical runs for 2 H-131K tasks × seed 1 × P', L (test B2); the 40 H-131K tasks load identically (B1).
+
+**Runner** `experiments/rlm-repro/kernel/run_rlm.py`, sha256 **`a54e461d0b7376dea4a17b0f63679344bc5e1f4b34575e00a1023fd237479241`**, pushed as committed (session line `M8B_SESSION = "b131k"`) with `--timeout 41400`; it replaces `3d207272407ffc62`, the second-model state. **The second-model runner variants are not changed:** they are pushed from commit `2b3c65c`, and their six sha256 are rebuilt from that commit's file by the one-line replacement (test A7); this file is none of them. Changes against `3d207272407ffc62`:
+- The session line `M8B_SESSION` moved next to `MODELS` (it must precede `start_vllm`, whose default `--max-model-len` is bound at definition); value `"b131k"` sets `MODELS` = Qwen3-4B-Instruct-2507 at `cdbee75…`, `MAX_MODEL_LEN = 65536`, `R9_ON = False` (client timeout 600 s; the R9 context is not entered), `THINK_CONTROL = False`, and one phase (output `b131k/`, depth 0, arms `Pc,L`, seeds 1–4, task set `b131k`, scored, no run list, cap 41,400 s). The second-model values and code are kept unchanged but are never pushed from this file.
+- Task set `b131k` (`OOLONG_IDS_B131K`, `B131K_DATASETS`), its `TASK_LENGTHS` and `TASK_GROUPS` (test, dataset, 131,072), shard groups `OOLONG_GROUP_SHARDS` and reference sha256 `OOLONG_SHARD_SHA256S` for the 6 shards (from the inventory). Every earlier group, shard hash, task group and task set is unchanged (test A5).
+- Rows and `env.json` record the timeouts in force (`r9.on`, 300 / 600 s) and `think_control`.
+- Output downloaded to `outputs/b131k/` (rows in `outputs/b131k/b131k/results.jsonl`, trajectories and the vLLM log: git-ignored by the existing rules).
+
+**Checks before any GPU run [Src].**
+- `tools/test_b131k_runner.py` (new, sha256 prefix `5370e430d463176d`): **13 / 13 pass.**
+  - A (constants): the session, model, window and timeouts above; the phase, cap and worker command; the task set and datasets = `tools/b131k_pick.json`, no b131k task in another task set; the 4 new groups and 6 reference hashes = the inventory, every earlier group, hash, task group and task set of the second-model runner unchanged; the run order (320 runs, per task and seed P' then L); the second-model variants rebuilt from `2b3c65c` with their pre-registered sha256.
+  - B (H-131K equivalence): B0 the H-131K runner from commit `f5652cb` has sha256 `caac362ea7d05c1d…`; B1 the 40 H-131K tasks load identically; B2 byte-identical request bodies and identical runs against the same mock; B3 the root instruction for the 4 datasets and trec_coarse equals the window replication's runner (`b306e293…`).
+  - C (local shards): the 40 tasks load in order, the 6 shard hashes match, every root prompt starts with its dataset's instruction.
+- **Mock dry run** (`tools/b131k_mock_check.py`, new, sha256 prefix `896e9fb4eaa23295`; the bootstrap's own worker command with an appended `--task-range 0:8`, the six local shards, `tools/mock_openai.py` with `MOCK_SCRIPT=long MOCK_MAX_MODEL_LEN=65536` and the request log): **7 / 7 pass.** 64 runs in the expected order, all `ok` and scored, model `qwen3-4b-instruct-2507`; timeouts 600 / 300 s recorded; 6 shards loaded with matching sha256; `enable_thinking` false, `Connection: close`, a seed and `max_tokens` 2048 on all 320 requests; P' with P's system prompt (160 root calls) and without the sub-LLM sentence, L with `64ba1c0e5543f4f4` (160) and the sentence; the dataset-neutral instruction in all 64 trajectories and the trec_coarse one in none; per-turn stdout records present (a 30,001-character turn); sub-calls blocked.
+- Earlier tests on this runner: `test_r4_filter.py` 13/13, `test_subcall_errors.py` 13/13, `test_oracle.py` 17/17, `test_noisy_oracle.py` 18/18, `test_wrep_t2_decomposition.py` 15/15, `test_prepush_check.py` 14/14, `test_pilot8b_report.py` 18/18. Checks of earlier session constants fail as expected: `test_wrep_runner.py` 20/22 (A8 expects `MAX_MODEL_LEN` 32768; A6 assumes every task outside wrep40 is trec_coarse, which the new b131k tasks are not; the trec_coarse groups themselves are unchanged, test A5), `test_attr_runner.py` stops at A2 (version 16's run list; its prompt checks B1–B5 pass when run on their own), `test_m8b_runner.py` stops in part C (the second-model state). **On the file tree of commit `2b3c65c`** (the runner `3d207272407ffc62` and its tools, with this repository's outputs), `test_m8b_runner.py` 30/30, `test_pilot8b_report.py` 18/18 and `m8b_mock_check.py` 10/10 still pass.
+
+**Confirmatory test (family "long-input window replication").** **C1 = L − P'** on the 40 tasks and seeds 1–4. Per task, fully correct averaged over the 4 seeds; exact two-sided paired sign-flip permutation test with the task as the unit (G1); mean score secondary (Monte Carlo, 200,000 flips, RNG seed 20261026). **The family has one test, so α = 0.05 and no Holm.** It is separate from the 16K family, "long input", "mechanism", "window replication", "attribution" and "second model".
+
+**Pre-registered secondary (not part of the family's decision).**
+- **Window level:** C1 with the **window** as the unit: per window, the mean over its complete tasks of the seed-averaged fully-correct difference; exact two-sided sign-flip test over the 8 window means (256 patterns; the smallest possible p is 2/256 = 0.0078).
+- **Sign agreement:** the number of windows with the sign of the H-131K result (positive), with the numbers of opposite-sign and zero windows. Descriptive; with no zero windows and a symmetric null, ≥ 7 of 8 windows of one given sign has probability 9/256 = 0.035. [Syn]
+
+**Pre-registered readings.**
+- C1 **detected increase** (L > P'): a depth-0 prompt effect appears at 131K on new windows of other datasets (this model and setting); H-131K's direction holds there. **Not detected:** no prompt effect ≥ the MDE detected on these windows at 131K; an effect below the MDE may exist. **Detected decrease:** the prompt effect reverses on these windows; reported as such.
+- **Task level vs. window level:** a task-level detection without a window-level rejection and with few windows of the same sign means the effect is concentrated in a few windows (tasks within a window share one context). Both levels agreeing supports a window-robust effect. [Syn]
+- **MDE caveat:** about 13 points at 40 × 4 if the noise equals 16K depth-0 noise ([results/power-mde-16k.md](../results/power-mde-16k.md)); the noise and base rates at 131K on these datasets are unknown (H-131K's base rates on trec_coarse: P' 17.1, L 27.1 points). Not detected ≠ no effect.
+
+**Data rules (as for the window replication; they replace H-131K's ambiguous wording).** A run counts with its recorded score whatever its status; the first executed copy of a run id is used; every executed row must carry the model `qwen3-4b-instruct-2507` (otherwise the script refuses, exit 4). A task is complete if all 8 of its runs were executed. If any of the 320 runs is not executed (missing or `skipped_budget`), the missing runs are re-run in **one** further session (ids embedded, `--only-run-ids`; a runner state prepared then, with its sha256 recorded before the push), which needs the project lead's approval; the analysis then uses `--after-rerun`. Without it the script refuses incomplete data (exit 2). There is no second re-run. Tasks still incomplete are excluded and reported; a window without complete tasks drops out of the window level. Rows of other tasks are refused (exit 2). **The analysis runs once.**
+
+**Exploratory (no confirmatory claim; uncorrected).**
+- Per-dataset and per-window effects; base rates per arm (fully correct per seed and seed-averaged, mean score); process measures per arm (turns, runs out of turns, characters printed per turn, seconds per run, timeouts, blocked sub-call attempts) with context overflows and root calls at the 2,048-token cap.
+- **G4 binding counts per arm** (as `tools/h131k_exploratory.py`): tasks and runs in which a cut of 2,000 / 5,000 / 8,192 / 20,000 characters removes more than 10 characters of stdout in ≥ 1 turn (≥ 3 tasks = testable).
+- **Scorer sensitivity:** C1 without the LABEL tasks whose gold label is a substring of another label of its dataset (1 of the 40 tasks; computed in memory, count only).
+- Descriptive only, never tested against C1: the H-131K result (+10.0 points, trec_coarse, upstream instruction) and the window replication's 16K L − P on each of the 4 datasets (app_reviews +15.0, formality +25.0, negation −2.5, yahoo −12.5; note that the 16K contrast used P, this one P').
+
+**Analysis script** `experiments/rlm-repro/tools/b131k_analysis.py` (sha256 prefix `9d78ce16caf04000`), written before any run. It reuses `stepa_analysis.py` (`8f9993b9696bb75b`) and `wrep_analysis.py` (`fc9376a78ac9870c`), both unchanged. Command after the run: `python -I tools/b131k_analysis.py --results outputs/b131k/b131k/results.jsonl --shards <the six 131K test shards>` (re-run rows appended as a second comma-separated file, with `--after-rerun`). Dry runs, meaningless as results by construction:
+- **(i) Stand-ins:** H-131K's rows (P' and L, trec_coarse) with its 40 tasks split into 8 pseudo-windows of 5 by sorted id (scratch pick file) and shard validation-00007. Version-10 rows only: refused (33 runs missing, exit 2); with `--after-rerun`, 35 tasks: **C1 = +10.0 points, p = 0.104832** (= the confirmatory H-131K, p = 0.105; mean score p = 0.102954), base rates P' 17.1 and L 27.1, G4 counts at 2,000 / 5,000: 10 and 4 tasks (P'), 24 and 11 (L), all equal to the record. With the fill-in rows appended: 40 tasks, +10.0, **p = 0.097638** (= the 40-task H-131K sensitivity, p = 0.098).
+- **(ii) Mock output** (8 tasks): refused (128 runs missing per arm), exit 2; with `--after-rerun`, 8 tasks, every effect 0; the window level, binding counts, the scorer sensitivity and the 16K comparison ran.
+- **(iii) Wrong model** (the second-model mock rows, `qwen3-8b`): refused, exit 4. **(iv) Tasks outside the pick** (H-131K rows added): refused, exit 2.
+
+**Cost (measured times; computed before the draw) [Src]/[Hyp].** Model: `tools/b131k_cost.py` (sha256 `5397ab11f5e0e077…`).
+- **Measured [Src]:** H-131K (version 10 and its fill-in runs), 160 P' and 160 L runs: 10,166.5 s and 13,126.4 s (means 63.5 / 82.0 s; longest 958.5 / 370.9 s). **Overhead from version 16:** env 0.6 + install 788.8 + download 32.8 + vLLM start 110.0 (version 10 at 65,536: 100.0) + sanity 1.1 = 933.3 s before the worker, about 20 s in the worker for the 227 MB of shards (version 10 took 2.4 s for 72 MB) and 4.0 s after it.
+- **Resampling [Hyp]:** 160 task-seed blocks (P', L) drawn with replacement, 100,000 repetitions, seed 20261107, with the cap and the start guard; run times × m; and the 16K dataset factors of the window replication (other datasets vs trec_coarse at depth 0: P × 1.12, L × 0.90), applied to P' and L.
+
+| Scenario | Point GPU-h | Resampled p50 / p90 / p99 GPU-h | All 320 runs start | Runs left for the re-run (p50 / p90) |
+|---|---|---|---|---|
+| × 1.0 | **6.74** | 6.71 / 7.32 / 7.88 | 100.0% | 0 / 0 |
+| × 1.5 | 9.97 | 9.93 / 10.85 / 11.18 | 95.4% | 0 / 0 |
+| × 2.0 | 11.16 (74 skipped) | 11.16 / 11.24 / 11.50 (cap) | 0.5% | 49 / 76 |
+| 16K dataset factors | 6.71 | 6.68 / 7.34 / 7.95 | 100.0% | 0 / 0 |
+| 16K factors × 1.5 | 9.93 | 9.88 / 10.88 / 11.19 | 94.8% | 0 / 0 |
+
+- **Cap 11.5 h** (`KAGGLE_BUDGET_S 41400`, push with `--timeout 41400`; **at most 11.5 GPU-h**): at 10.5 h, × 1.5 starts every run in only 63.9% of repetitions. Run times on these datasets at 131K are unknown [Unv].
+- **Session plan:** one session; then at most one re-run session for missing runs (separate approval).
+- **Second model and this experiment against the quota [Hyp]** (30 GPU-h per week, reset Saturday 00:00 UTC = 07:00 +07; 24.04 of 30 GPU-h used in the week ending 2026-11-07 as of 2026-11-05 14:01 +07, `HANDOFF.md` §4, not re-checked; order (c) then (b)):
+
+| Item | Estimate GPU-h | Cap GPU-h | Planned week (ending) |
+|---|---|---|---|
+| (c) pilot | 0.57 | 1.5 | 2026-11-07 if pushed before the reset (5.96 left), else 2026-11-14 |
+| (c) main sessions, k = 2 at the prior (k = 3 if the depth-1 ratio is about 2) | 15.03 (k = 3: 17.77) | 23.0 (k = 3: 34.5) | 2026-11-14 (k = 3: 2026-11-14 and 2026-11-21) |
+| (b) | 6.74 | 11.5 | 2026-11-14 if ≥ 11.5 GPU-h are left after (c)'s sessions, else 2026-11-21 |
+| **(c) + (b)** | **22.34** (k = 3: 25.08) | **36.0** (k = 3: 47.5) | |
+| Week ending 2026-11-14, pilot in the week before (k = 2) | 21.77 of 30 (8.23 left for re-runs) | 34.5 > 30: (b) cannot also run at its cap | |
+| Week ending 2026-11-14, pilot in the same week (k = 2) | 22.34 of 30 (7.66 left) | 36.0 > 30 | |
+
+  The re-run sessions (at most one each for (c) and (b)) come out of what is left. At the estimates both experiments fit in the week ending 2026-11-14; at the caps they do not, so (b) is pushed only after (c)'s main sessions and only if at least 11.5 GPU-h remain that week. How Kaggle counts a session that spans the reset is unverified [Unv].
+- **Budget:** Gap 1 GPU-h since 2026-10-26: 49.64; about 65.2 after (c) at the prior and about 72.0 after (b). STOP RULE criterion 2 does not apply (G2 detected).
+
+**Limits.** One model (Qwen3-4B), one length (131K), one read budget, depth 0 only (a d1 arm would add about 12.4 GPU-h; draft plan), 4 datasets of one benchmark, all from the test split. The datasets differ from trec_coarse in label count, answer-type mix, root-prompt wording and possibly instance count per window [Unv], so a difference from H-131K cannot be attributed to any one of them. Tasks within a window share one context, so the task-level test treats correlated tasks as independent; the window-level secondary addresses this with only 8 units. One LABEL task has a label-substring collision in the upstream scorer (reported, not fixed). [Syn]
+
 ### STOP RULE (PROPOSED)
 **A stop means "Gap 1 not pursued further on current resources". It is not a disconfirmation of Gap 1.** Every part of Gap 1 (prompt, truncation, iteration cap) is recorded with one of two outcomes:
 - **not detected:** a G1 test was run and found no effect ≥ its MDE (e.g. G2: "no effect ≥ ~13 points detected");

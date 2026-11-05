@@ -29,7 +29,7 @@ import threading
 import time
 import traceback
 import urllib.request
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 from datetime import datetime
 from pathlib import Path
 
@@ -43,15 +43,23 @@ RLM_COMMIT = "d04208afbad29ca675ab13478c40ee8bebc84bfe"
 # inferred for v1/v2 (HANDOFF.md section 4; still the head of main on 2026-11-05, read-only HF API), non-thinking
 # (chat_template_kwargs enable_thinking false on every request, as in v1-v16; checked in sanity_check), and no
 # fallback: a failure stops the session instead of serving the 4B under the 8B's label.
-MODELS = [
-    ("Qwen/Qwen3-8B", "qwen3-8b", "b968826d9c46dd6066d109eabc6255188de91218"),
-]
+# Session of this runner state: ONE line per pushed file (each pre-registration lists the sha256 of the files it pushes).
+#   "pilot", "main-i-of-k": the second-model experiment (Qwen3-8B), pre-registered in commit 2b3c65c. Its sessions are
+#       pushed ONLY from that commit's file with that line replaced (docs/gap1-go-stop-rules.md, "Second model", runner
+#       variants); this later file keeps their code but is never pushed for them.
+#   "b131k": the 131K prompt effect on new windows (PROPOSED 2026-11-06; docs/gap1-go-stop-rules.md, "131K prompt effect
+#       on new windows"): Qwen3-4B at depth 0, arms P' and L, as H-131K (version 10); this file as committed.
+M8B_SESSION = "b131k"
+MODELS_8B = [("Qwen/Qwen3-8B", "qwen3-8b", "b968826d9c46dd6066d109eabc6255188de91218")]
+MODELS_4B = [("Qwen/Qwen3-4B-Instruct-2507", "qwen3-4b-instruct-2507", "cdbee75f17c01a7cc42f958dc650907174af0554")]
+MODELS = MODELS_4B if M8B_SESSION == "b131k" else MODELS_8B
 # v1 to P' and the oracle sub-call experiment (as Step A): 32768. Long-input pilot to the Step A-131K re-run: 65536, because the root history may exceed 32768 (12 turns x up to 20,000
 # characters of REPL output at about 2.35 characters per token of OOLONG text; LOG.md "Long-input depth-0 pilot
 # prepared"); the memory check of version 6 showed that 65536 starts on T4 x2 (KV cache 112,720 tokens).
-MAX_MODEL_LEN = 32768
+# Second model: 32768. 131K prompt effect on new windows ("b131k"): 65536, as H-131K.
+MAX_MODEL_LEN = 65536 if M8B_SESSION == "b131k" else 32768
 PORT = 8000
-KAGGLE_BUDGET_S = 37800  # must match --timeout used for the push (v2/v3: 7200; v4: 3 h; option H: 6 h; pilot: 1.5 h; Step A: 7 h; P': 4 h; long-input pilot: 2.5 h; H-131K + depth-1 pilot: 8 h; fill-in + Step A-131K: 7.25 h; Step A-131K re-run: 11.5 h, below Kaggle's 12 h limit; oracle sub-call experiment: 7 h, as Step A; noisy-oracle experiment: 5 h; window replication: 11.5 h; H1/H2: 10.5 h; second model: set from M8B_SESSION below, pilot 1.5 h, main sessions 11.5 h)
+KAGGLE_BUDGET_S = 37800  # must match --timeout used for the push (v2/v3: 7200; v4: 3 h; option H: 6 h; pilot: 1.5 h; Step A: 7 h; P': 4 h; long-input pilot: 2.5 h; H-131K + depth-1 pilot: 8 h; fill-in + Step A-131K: 7.25 h; Step A-131K re-run: 11.5 h, below Kaggle's 12 h limit; oracle sub-call experiment: 7 h, as Step A; noisy-oracle experiment: 5 h; window replication: 11.5 h; H1/H2: 10.5 h; second model: set from M8B_SESSION below, pilot 1.5 h, main sessions 11.5 h; 131K prompt effect on new windows: 11.5 h)
 MEMCHECK_LENGTHS: list[int] = []  # after the worker: restart vLLM at these --max-model-len values (empty = skip; pilot: [65536, 131072])
 MEMCHECK_RESERVE_S = 1200  # session time kept free for the memory check
 REPL_TRUNCATION_CHARS = 20000  # library default, rlm/utils/parsing.py:26
@@ -375,14 +383,19 @@ SUBCALL_BATCH_MAX = 20
 # Both are raised to the 900 s per-task timeout (subcall_timeouts, CLIENT_TIMEOUT_S), for every arm. A timeout acts only
 # when a request takes longer, so a run in which no sub-call chunk reached 300 s and no client request reached 600 s
 # behaves exactly as before; at depth 0 sub-calls are blocked before the socket, so only the client timeout applies.
+# R9 is OFF for "b131k" (as H-131K: client timeout 600 s, the library's 300 s socket timeout, which depth 0 never uses).
+R9_ON = M8B_SESSION != "b131k"
 SUBCALL_SOCKET_TIMEOUT_S = 900
-CLIENT_TIMEOUT_S = 900.0
+CLIENT_TIMEOUT_S = 900.0 if R9_ON else 600.0
+SOCKET_TIMEOUT_RECORDED = SUBCALL_SOCKET_TIMEOUT_S if R9_ON else 300  # the value in force (library default when off)
 # Thinking checks (second model): Qwen3-8B is a hybrid-thinking model. Its tokenizer marks <think> (151667) and </think>
 # (151668) as non-special and vLLM runs without a reasoning parser, so a generated tag would appear in the text. Counts
 # only, never the text: sanity_check (the reply and a positive control with enable_thinking true), every run
 # (think_tag_counts: root responses and logged sub-call responses) and the stress batch.
 THINK_TAGS = ("<think>", "</think>")
-THINK_CONTROL = True
+# The positive control needs a thinking template: off for "b131k" (Qwen3-4B-Instruct-2507 has no thinking mode, as in
+# H-131K, whose sanity check had no control). The reply's tag check and the per-run counts stay (counts only).
+THINK_CONTROL = M8B_SESSION != "b131k"
 # Stress batch (second-model pilot; stress_batch): one llm_query_batched-sized chunk of 20 sub-call prompts of generated
 # filler text (never dataset text), sent through the library's own handler path (LMHandler + send_lm_request_batched,
 # with R9), every reply forced to the sub-call cap (min_tokens = max_tokens = 1,024: the degenerate worst case).
@@ -442,6 +455,23 @@ OOLONG_GROUP_SHARDS.update({
     ("test", "app_reviews", 16384): ["data/test-00016-of-00041.parquet"],
     ("test", "yahoo", 16384): ["data/test-00020-of-00041.parquet"],
 })
+# 131K prompt effect on new windows (PROPOSED 2026-11-06): the 131,072-token test shards of the four window-replication
+# datasets (negation and yahoo span two shards each); reference LFS sha256 from tools/oolong_inventory.json (they matched
+# the local downloads); a mismatch is fatal.
+OOLONG_SHARD_SHA256S.update({
+    "data/test-00004-of-00041.parquet": "20bbd743d5b8a9b5b83d5c5bd2fd4d63b917a365b950e75a7ac94c7b494445f6",
+    "data/test-00005-of-00041.parquet": "ba085c6385e86213ce6865a11306077a7ed3f41d01c4f64c0da161ac0629bdb5",
+    "data/test-00009-of-00041.parquet": "063afbe3fd321c4eec4da0d740203cc98e4a007d51a81e8b71d3ae78b9a7fb30",
+    "data/test-00017-of-00041.parquet": "33b1b563d84244f25ec511699da257218e32a4ffb9fb7152b7e83d3162c7cef9",
+    "data/test-00021-of-00041.parquet": "d7d93e8a281ff3996a819d8292aff9cd18d64e479684771439b0841ffcdd9003",
+    "data/test-00022-of-00041.parquet": "ae9300ad4656ef73902a3f2133c9044e2d8123552cc18e83722f21cb07d885f6",
+})
+OOLONG_GROUP_SHARDS.update({
+    ("test", "app_reviews", 131072): ["data/test-00017-of-00041.parquet"],
+    ("test", "formality", 131072): ["data/test-00009-of-00041.parquet"],
+    ("test", "negation", 131072): ["data/test-00004-of-00041.parquet", "data/test-00005-of-00041.parquet"],
+    ("test", "yahoo", 131072): ["data/test-00021-of-00041.parquet", "data/test-00022-of-00041.parquet"],
+})
 DATA_INFO: dict = {}
 OOLONG_IDS = [14000046, 14000025, 14000016, 14000061, 14000059,
               14000055, 14000020, 14000013, 14000031, 14000029, 14000028, 14000021, 14000019,
@@ -481,20 +511,40 @@ WREP_DATASETS = {  # dataset -> its 10 task ids (two windows of 5)
     "yahoo": [514050015, 514050018, 514050019, 514050027, 514050028,
               514050038, 514050039, 514050048, 514050049, 514050052],
 }
+# 131K prompt effect on new windows (PROPOSED 2026-11-06): 40 tasks of the 8 test-split windows at 131,072 tokens of the
+# four window-replication datasets (2 windows x 5 tasks each), drawn by tools/b131k_pick.py (rule in its docstring, seed
+# 20261107; ids, windows and answer types in tools/b131k_pick.json), in its run order (round robin over the 8 windows).
+OOLONG_IDS_B131K = [
+    917090040, 917090050, 617060027, 617060048, 417040026, 417040067, 517050045, 517050066,
+    917090043, 917090070, 617060044, 617060050, 417040031, 417040051, 517050021, 517050062,
+    917090033, 917090066, 617060023, 617060052, 417040038, 417040059, 517050023, 517050053,
+    917090035, 917090055, 617060039, 617060058, 417040028, 417040066, 517050041, 517050047,
+    917090022, 917090053, 617060030, 617060055, 417040030, 417040065, 517050037, 517050065,
+]
+B131K_DATASETS = {  # dataset -> its 10 task ids (two windows of 5)
+    "app_reviews": [917090022, 917090033, 917090035, 917090040, 917090043, 917090050, 917090053, 917090055, 917090066, 917090070],
+    "formality": [617060023, 617060027, 617060030, 617060039, 617060044, 617060048, 617060050, 617060052, 617060055, 617060058],
+    "negation": [417040026, 417040028, 417040030, 417040031, 417040038, 417040051, 417040059, 417040065, 417040066, 417040067],
+    "yahoo": [517050021, 517050023, 517050037, 517050041, 517050045, 517050047, 517050053, 517050062, 517050065, 517050066],
+}
 TASK_SETS = {"v2": OOLONG_IDS, "h40": OOLONG_IDS + OOLONG_IDS_V5_NEW, "pilot_d1": OOLONG_IDS_PILOT_D1,
              # lengths interleaved, so a budget cut leaves both lengths with about the same number of tasks
              "pilot_long": [i for pair in zip(*OOLONG_IDS_PILOT_LONG.values()) for i in pair],
              "h131k": OOLONG_IDS_H131K, "pilot_d1_131k": OOLONG_IDS_PILOT_LONG[131072], "wrep40": OOLONG_IDS_WREP,
              # second-model pilot (EXCLUDED, no scores): 3 wrep40 tasks drawn by tools/m8b_prepare.py (tools/m8b_pilot.json)
-             "pilot8b": [414040039, 414040054, 914090018]}
+             "pilot8b": [414040039, 414040054, 914090018], "b131k": OOLONG_IDS_B131K}
 TASK_LENGTHS = {i: 16384 for i in OOLONG_IDS + OOLONG_IDS_V5_NEW + OOLONG_IDS_PILOT_D1}
 TASK_LENGTHS.update({i: n for n, ids in OOLONG_IDS_PILOT_LONG.items() for i in ids})
 TASK_LENGTHS.update({i: 131072 for i in OOLONG_IDS_H131K})
 TASK_LENGTHS.update({i: 16384 for i in OOLONG_IDS_WREP})
+TASK_LENGTHS.update({i: 131072 for i in OOLONG_IDS_B131K})
 # (split, dataset, context length) of every task id
-TASK_GROUPS = {i: ("validation", "trec_coarse", n) for i, n in TASK_LENGTHS.items() if i not in OOLONG_IDS_WREP}
+TASK_GROUPS = {i: ("validation", "trec_coarse", n) for i, n in TASK_LENGTHS.items()
+               if i not in OOLONG_IDS_WREP and i not in OOLONG_IDS_B131K}
 TASK_GROUPS.update({i: ("test", ds, 16384) for ds, ids in WREP_DATASETS.items() for i in ids})
+TASK_GROUPS.update({i: ("test", ds, 131072) for ds, ids in B131K_DATASETS.items() for i in ids})
 assert sorted(TASK_GROUPS) == sorted(TASK_LENGTHS) and sorted(OOLONG_IDS_WREP) == sorted(i for v in WREP_DATASETS.values() for i in v)
+assert sorted(OOLONG_IDS_B131K) == sorted(i for v in B131K_DATASETS.values() for i in v) and len(set(OOLONG_IDS_B131K)) == 40
 assert all(TASK_GROUPS[i] in OOLONG_GROUP_SHARDS for i in TASK_GROUPS)
 
 # H1/H2 session (PROPOSED 2026-11-05; see the comment above ATTR_RUNS_SAMPLE): the 320 new run ids (= tools/attr_runs.json
@@ -505,21 +555,23 @@ ATTR_RUNS_NEW = [f"oolong_{t}_d0_L20000_s{s}_{a}" for t in TASK_SETS["h40"] for 
 #      "no_score": False, "only": ATTR_RUNS_SAMPLE + ATTR_RUNS_NEW, "reserve_s": 0},
 # ]
 # with KAGGLE_BUDGET_S 37800 and Qwen3-4B-Instruct-2507 (MODELS above).
-# Second model, Qwen3-8B at 16K (PROPOSED 2026-11-06, docs/gap1-go-stop-rules.md, family "second model"; not approved).
-# One runner file serves every session of the experiment. The sessions differ ONLY in the line M8B_SESSION = "..."
-# (the committed file has "pilot"; the pre-registration lists the sha256 of every variant):
+# Second model, Qwen3-8B at 16K (APPROVED 2026-11-06; pre-registered in commit 2b3c65c, family "second model"). Its
+# sessions are pushed from THAT commit's file, whose variants differ only in the line M8B_SESSION = "..." (sha256 of
+# every variant in the pre-registration); the line now sits near MODELS above and reads "b131k" in this file:
 #   "pilot"        EXCLUDED from every analysis, no scores. Phase 1: the 5 pilot runs of tools/m8b_pilot.json (depth 1
 #                  on the 3 drawn wrep40 tasks, P and L on the first; seed 1), output "pilot8b/", keeps STRESS_RESERVE_S
 #                  free; phase 2: the stress batch (stress_batch), output "pilot8b_stress/". Cap 5,400 s.
 #   "main-i-of-k"  main session i of k (k = 2 or 3, set by the pre-registered pilot -> main rule): depth 0 arms P and L
 #                  and depth 1, seeds 1-4, scored, on the i-th of k contiguous ranges of task set h40 (m8b_task_ranges),
 #                  output "m8b/", default start guard (900 + 120 s). Cap 41,400 s.
-M8B_SESSION = "pilot"
+# 131K prompt effect on new windows ("b131k", PROPOSED 2026-11-06): depth 0, arms Pc (P') and L, seeds 1-4, the 40
+# tasks of task set b131k, scored, output "b131k/", --max-model-len 65536, R9 off, default start guard (900 + 120 s),
+# cap 41,400 s; everything else as H-131K (version 10).
 M8B_PILOT_RUNS = [  # tools/m8b_pilot.json "run_ids"
     "oolong_414040039_d0_L20000_s1_P", "oolong_414040039_d0_L20000_s1_L", "oolong_414040039_d1_L20000_s1",
     "oolong_414040054_d1_L20000_s1", "oolong_914090018_d1_L20000_s1",
 ]
-M8B_SESSIONS = ("pilot", "main-1-of-2", "main-2-of-2", "main-1-of-3", "main-2-of-3", "main-3-of-3")
+M8B_SESSIONS = ("pilot", "main-1-of-2", "main-2-of-2", "main-1-of-3", "main-2-of-3", "main-3-of-3", "b131k")
 
 
 def m8b_task_ranges(k: int) -> list[tuple[int, int]]:
@@ -533,7 +585,10 @@ def m8b_task_ranges(k: int) -> list[tuple[int, int]]:
 
 
 def m8b_session_phases(session: str) -> tuple[list[dict], int]:
-    """(PHASES, KAGGLE_BUDGET_S) of a second-model session."""
+    """(PHASES, KAGGLE_BUDGET_S) of a second-model session, or of the 131K prompt-effect session ("b131k")."""
+    if session == "b131k":
+        return [{"out": "b131k", "configs": "20000:1,20000:2,20000:3,20000:4", "depths": "0", "arms": "Pc,L",
+                 "task_set": "b131k", "no_score": False, "reserve_s": 0}], 41400
     if session == "pilot":
         return [{"out": "pilot8b", "configs": "20000:1", "depths": "0,1", "arms": "P,L", "task_set": "pilot8b",
                  "no_score": True, "only": list(M8B_PILOT_RUNS), "reserve_s": STRESS_RESERVE_S},
@@ -1158,7 +1213,8 @@ def bootstrap() -> int:
                  "phase_oracle": [bool(ph.get("oracle")) for ph in worker_phases()],
                  "phase_oracle_q": [ph.get("oracle_q") for ph in worker_phases()],
                  "m8b_session": M8B_SESSION, "kaggle_budget_s": KAGGLE_BUDGET_S,
-                 "r9": {"subcall_socket_timeout_s": SUBCALL_SOCKET_TIMEOUT_S, "client_timeout_s": CLIENT_TIMEOUT_S}}
+                 "r9": {"on": R9_ON, "subcall_socket_timeout_s": SOCKET_TIMEOUT_RECORDED, "client_timeout_s": CLIENT_TIMEOUT_S},
+                 "think_control": THINK_CONTROL}
 
     with tm.stage("env"):
         smi = subprocess.run(["nvidia-smi"], capture_output=True, text=True)
@@ -2077,7 +2133,7 @@ def run_one(task: dict, depth: int, args, out: Path, limit: int = REPL_TRUNCATIO
            "trunc_limit": limit, "seed": seed, "depth1_patches": patched,
            "arm": arm if depth == 0 else oracle_arm(args),
            "context_len_tokens": task.get("context_len_tokens"),
-           "subcall_socket_timeout_s": SUBCALL_SOCKET_TIMEOUT_S, "client_timeout_s": CLIENT_TIMEOUT_S}
+           "subcall_socket_timeout_s": SOCKET_TIMEOUT_RECORDED, "client_timeout_s": CLIENT_TIMEOUT_S}
     t0 = time.time()
     oracle = task.get("oracle_table") if args.oracle and depth == 1 else None
     if oracle is not None and args.oracle_q < 1.0:
@@ -2086,7 +2142,7 @@ def run_one(task: dict, depth: int, args, out: Path, limit: int = REPL_TRUNCATIO
     with instrument_subcalls(block=(depth == 0), split=patched, oracle=oracle) as calls, truncation_limit(limit) as seen, \
             eventloop_stderr_filter(patched) as stderr_events, subcall_error_capture(), \
             metadata_without_subcall_sentence(depth == 0 and arm == "Pc"), root_call_log(depth == 0) as root_calls, \
-            subcall_timeouts():
+            (subcall_timeouts() if R9_ON else nullcontext()):
         rlm = RLM(**kwargs)
         try:
             res = rlm.completion(task["prompt"], root_prompt=task["root_prompt"])

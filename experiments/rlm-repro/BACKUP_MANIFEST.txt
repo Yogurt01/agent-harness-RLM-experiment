@@ -1,15 +1,15 @@
-# BACKUP_MANIFEST.txt — sha256 of every non-regenerable or authored file in experiments/rlm-repro/ (regenerated 2026-11-06T02:19:03+07:00; previous version: BACKUP_MANIFEST-2026-10-22.txt)
+# BACKUP_MANIFEST.txt — sha256 of every non-regenerable or authored file in experiments/rlm-repro/ (regenerated 2026-11-06T02:50:32+07:00; previous version: BACKUP_MANIFEST-2026-10-22.txt)
 # Format: sha256sum (two spaces, path relative to experiments/rlm-repro/). Verify: cd experiments/rlm-repro && sha256sum -c BACKUP_MANIFEST.txt
 # Covered: LOG.md, HANDOFF.md, compare.py, local-env-lock.txt, BACKUP_MANIFEST-2026-10-22.txt, kernel/, kernel_replay/, tools/, outputs/ (all Kaggle results, trajectories, logs, freezes, derived files).
 # Excluded (regenerable): .venv/, __pycache__/ folders, BACKUP_MANIFEST.txt itself; upstream clones live in ../../third_party/ (d04208a / 973f8d4).
 # Regenerate (from experiments/rlm-repro/): find . -type f -not -path './.venv/*' -not -path '*/__pycache__/*' -not -name BACKUP_MANIFEST.txt | sed 's|^\./||' | LC_ALL=C sort | xargs -d '\n' sha256sum  (then put these header lines back on top)
 7b1e0ae67ea07486b7289a2894b431b2bd0ed9aabd2a24448ed87b82e6f18a53  BACKUP_MANIFEST-2026-10-22.txt
-f1b9a91ff6505354a2e7a525c436a6e00a3dcf9adcad70d410466ae505de13f9  HANDOFF.md
-19460babef62de5d01b3e59726019b005351c378968708f4770778827eb49cdf  LOG.md
+406c34adc8e1c00d2147af12786ccfb422f0aa0ae985a15c464cff20b10e3ad5  HANDOFF.md
+b0a3d28be1a87c7552f66fd2c4daf99a4786845e958f848ada754e1a12ac3bdc  LOG.md
 f2ddec6e174c89641591dfeea2d8fc293c00ee0e7f148b82deb4a7834b9c5769  compare.py
 18e651eb770ebcff53ec84c768bfb67dc3f93eca7a6ed317408f03a6e3b151af  kernel/kernel-metadata.json
 1a06e1248dcc126f5977fe82ac7682a25908fb23aba595d76e241d2578b8e77f  kernel/rlm-lock.txt
-3d207272407ffc627d14108e4862f4372be49085eece9e727c35563941c05fcf  kernel/run_rlm.py
+a54e461d0b7376dea4a17b0f63679344bc5e1f4b34575e00a1023fd237479241  kernel/run_rlm.py
 66e116289ff944e137793f628fdbdbcd97963613cb1c7f7057c4e8feef02c5e6  kernel/vllm-lock.txt
 ba7beb02b812b1b6da2c3b43ef6ab232f6fc7c719a552a1460efcfa966d42b97  kernel_replay/kernel-metadata.json
 2152828c963fd72a0f8630619136f65913442c4527dee4394cbe0d8b9a18f3f3  kernel_replay/replay_spec.json
@@ -2746,6 +2746,11 @@ ac33d346977f5923dbb7e016a80e086c20991b054be27cf71783ec5bf6015922  outputs/wrep/w
 a9319a3887feb2cb8ebb5a176bed81e46e38a34db5ac6cff14509ea80628bb74  tools/attr_d1h2.py
 dba1c260e4a5320fb7475789df62e23c7cdea6cc3acd84349468c2cf2fae0395  tools/attr_prepare.py
 f46f7a5841f9bb9f1eecc708b73050c94dbdbabb8f87cc2053bed543154dcb0c  tools/attr_runs.json
+9d78ce16caf0400017da947de41b6fa0f08e5b32abc8365f2fc41815af54317f  tools/b131k_analysis.py
+5397ab11f5e0e077ce8b0fbfdcca7e99f01181e7343484902fea23e06eccb799  tools/b131k_cost.py
+896e9fb4eaa23295fa5a2153510f299f618ca02e55bda50958d2fe5b971cf0e9  tools/b131k_mock_check.py
+9bcfd8fd5ee337c70a8968a8371802047382462e24d9e4b662ed04a739ca32de  tools/b131k_pick.json
+1fbd36ef3e53196110501562c632fb6cc2685d02542c9165f2173d371aaf540b  tools/b131k_pick.py
 be92b4f4c47307e54217ea4395239f838ab9a58ca2d93816385d0f86d832ebfb  tools/build_replay_kernel.py
 3b4918ded5fbb48a1eb82e8a63eb5896e475791ea362e0808fee218a8619b7e5  tools/build_replay_spec.py
 779b1eb931b55b2748e5fa515fef07735778dedabe8355bed64c2db097de001f  tools/check_batched_logging.py
@@ -2801,6 +2806,7 @@ f4c2edc58d04d26e7dac0b02c47eb48bffc922d81f4ba2da4b589e5126a701cc  tools/scan_dat
 1695a798570cc51cb2cf431f20ac960622dc50fd1c21ade3d71aa4022ad7d66f  tools/stepa_exploratory.py
 aef765f4dde34702f7d1d489ae19703e44e8ea1d1c511ac0a5bc9825317f274e  tools/strategy_analysis.py
 e721bf45aaf93c62652e97a5f77e1390fbf915ce808fce143292407e699e7c1c  tools/test_attr_runner.py
+5370e430d463176d954123b45dfa191ec804e294b6dc9800a70c0992d9c7ad3b  tools/test_b131k_runner.py
 aca115ca73f6a4c2e7bedb71079ef50a125ce570b2caf5f7ec91a26cd00571dc  tools/test_m8b_runner.py
 bf9a938a35139b7a50a2c5e116a6bbffce317a73e9254adab834166b720b87cc  tools/test_noisy_oracle.py
 f84aa0184da3544a874dcef6b47cb5a82638f2c79c2fa687517816a69800fa63  tools/test_oracle.py

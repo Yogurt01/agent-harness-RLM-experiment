@@ -1,0 +1,355 @@
+{
+ "rule": "tools/b131k_pick.py docstring",
+ "revision": "81d2f8d9349f6ff329d695f9be494051e9f05cb9",
+ "context_len": 131072,
+ "eligible_types": [
+  "COMPARISON",
+  "LABEL",
+  "NUMERIC",
+  "USER"
+ ],
+ "rng_seed": 20261107,
+ "datasets": {
+  "app_reviews": {
+   "split": "test",
+   "windows": [
+    {
+     "window_id": 90021,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 5,
+      "DATE": 1,
+      "LABEL": 6,
+      "NUMERIC": 7,
+      "USER": 6
+     },
+     "eligible_tasks": 24,
+     "used": false
+    },
+    {
+     "window_id": 90022,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 5,
+      "DATE": 1,
+      "LABEL": 8,
+      "NUMERIC": 7,
+      "USER": 4
+     },
+     "eligible_tasks": 24,
+     "used": false
+    }
+   ],
+   "eligible": true
+  },
+  "formality": {
+   "split": "test",
+   "windows": [
+    {
+     "window_id": 60021,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 5,
+      "DATE": 1,
+      "LABEL": 8,
+      "NUMERIC": 7,
+      "USER": 4
+     },
+     "eligible_tasks": 24,
+     "used": false
+    },
+    {
+     "window_id": 60022,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 5,
+      "LABEL": 6,
+      "MONTH_YEAR": 1,
+      "NUMERIC": 10,
+      "USER": 3
+     },
+     "eligible_tasks": 24,
+     "used": false
+    }
+   ],
+   "eligible": true
+  },
+  "negation": {
+   "split": "test",
+   "windows": [
+    {
+     "window_id": 40021,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 3,
+      "LABEL": 5,
+      "MONTH_YEAR": 1,
+      "NUMERIC": 10,
+      "USER": 6
+     },
+     "eligible_tasks": 24,
+     "used": false
+    },
+    {
+     "window_id": 40022,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 4,
+      "LABEL": 8,
+      "NUMERIC": 9,
+      "USER": 4
+     },
+     "eligible_tasks": 25,
+     "used": false
+    }
+   ],
+   "eligible": true
+  },
+  "yahoo": {
+   "split": "test",
+   "windows": [
+    {
+     "window_id": 50021,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 23,
+      "LABEL": 2
+     },
+     "eligible_tasks": 25,
+     "used": false
+    },
+    {
+     "window_id": 50022,
+     "tasks": 25,
+     "answer_types": {
+      "COMPARISON": 24,
+      "LABEL": 1
+     },
+     "eligible_tasks": 25,
+     "used": false
+    }
+   ],
+   "eligible": true
+  }
+ },
+ "datasets_fixed": [
+  "app_reviews",
+  "formality",
+  "negation",
+  "yahoo"
+ ],
+ "windows": [
+  {
+   "split": "test",
+   "dataset": "app_reviews",
+   "window_id": 90021,
+   "task_ids": [
+    917090040,
+    917090043,
+    917090033,
+    917090035,
+    917090022
+   ],
+   "answer_types": {
+    "COMPARISON": 2,
+    "LABEL": 1,
+    "USER": 2
+   },
+   "shards": [
+    "data/test-00017-of-00041.parquet"
+   ]
+  },
+  {
+   "split": "test",
+   "dataset": "app_reviews",
+   "window_id": 90022,
+   "task_ids": [
+    917090050,
+    917090070,
+    917090066,
+    917090055,
+    917090053
+   ],
+   "answer_types": {
+    "COMPARISON": 2,
+    "LABEL": 2,
+    "NUMERIC": 1
+   },
+   "shards": [
+    "data/test-00017-of-00041.parquet"
+   ]
+  },
+  {
+   "split": "test",
+   "dataset": "formality",
+   "window_id": 60021,
+   "task_ids": [
+    617060027,
+    617060044,
+    617060023,
+    617060039,
+    617060030
+   ],
+   "answer_types": {
+    "COMPARISON": 1,
+    "LABEL": 3,
+    "NUMERIC": 1
+   },
+   "shards": [
+    "data/test-00009-of-00041.parquet"
+   ]
+  },
+  {
+   "split": "test",
+   "dataset": "formality",
+   "window_id": 60022,
+   "task_ids": [
+    617060048,
+    617060050,
+    617060052,
+    617060058,
+    617060055
+   ],
+   "answer_types": {
+    "COMPARISON": 1,
+    "LABEL": 1,
+    "NUMERIC": 2,
+    "USER": 1
+   },
+   "shards": [
+    "data/test-00009-of-00041.parquet"
+   ]
+  },
+  {
+   "split": "test",
+   "dataset": "negation",
+   "window_id": 40021,
+   "task_ids": [
+    417040026,
+    417040031,
+    417040038,
+    417040028,
+    417040030
+   ],
+   "answer_types": {
+    "COMPARISON": 1,
+    "LABEL": 2,
+    "NUMERIC": 1,
+    "USER": 1
+   },
+   "shards": [
+    "data/test-00004-of-00041.parquet",
+    "data/test-00005-of-00041.parquet"
+   ]
+  },
+  {
+   "split": "test",
+   "dataset": "negation",
+   "window_id": 40022,
+   "task_ids": [
+    417040067,
+    417040051,
+    417040059,
+    417040066,
+    417040065
+   ],
+   "answer_types": {
+    "LABEL": 2,
+    "NUMERIC": 1,
+    "USER": 2
+   },
+   "shards": [
+    "data/test-00004-of-00041.parquet",
+    "data/test-00005-of-00041.parquet"
+   ]
+  },
+  {
+   "split": "test",
+   "dataset": "yahoo",
+   "window_id": 50021,
+   "task_ids": [
+    517050045,
+    517050021,
+    517050023,
+    517050041,
+    517050037
+   ],
+   "answer_types": {
+    "COMPARISON": 4,
+    "LABEL": 1
+   },
+   "shards": [
+    "data/test-00021-of-00041.parquet",
+    "data/test-00022-of-00041.parquet"
+   ]
+  },
+  {
+   "split": "test",
+   "dataset": "yahoo",
+   "window_id": 50022,
+   "task_ids": [
+    517050066,
+    517050062,
+    517050053,
+    517050047,
+    517050065
+   ],
+   "answer_types": {
+    "COMPARISON": 5
+   },
+   "shards": [
+    "data/test-00021-of-00041.parquet",
+    "data/test-00022-of-00041.parquet"
+   ]
+  }
+ ],
+ "task_order": [
+  917090040,
+  917090050,
+  617060027,
+  617060048,
+  417040026,
+  417040067,
+  517050045,
+  517050066,
+  917090043,
+  917090070,
+  617060044,
+  617060050,
+  417040031,
+  417040051,
+  517050021,
+  517050062,
+  917090033,
+  917090066,
+  617060023,
+  617060052,
+  417040038,
+  417040059,
+  517050023,
+  517050053,
+  917090035,
+  917090055,
+  617060039,
+  617060058,
+  417040028,
+  417040066,
+  517050041,
+  517050047,
+  917090022,
+  917090053,
+  617060030,
+  617060055,
+  417040030,
+  417040065,
+  517050037,
+  517050065
+ ],
+ "tasks": 40,
+ "answer_types_total": {
+  "COMPARISON": 16,
+  "LABEL": 12,
+  "NUMERIC": 6,
+  "USER": 6
+ }
+}
