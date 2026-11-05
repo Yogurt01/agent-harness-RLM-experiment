@@ -1,0 +1,48 @@
+{
+  "dataset": "oolongbench/oolong-synth",
+  "revision": "81d2f8d9349f6ff329d695f9be494051e9f05cb9",
+  "local_file": false,
+  "shards": [
+    {
+      "shard": "data/test-00016-of-00041.parquet",
+      "shard_sha256": "05bd9ef4c89fd8cd4cf68e30bdfe231c82f2d51b60d5d5fd6ef519363b1f2cc9",
+      "expected_sha256": "05bd9ef4c89fd8cd4cf68e30bdfe231c82f2d51b60d5d5fd6ef519363b1f2cc9",
+      "sha256_matches": true,
+      "bytes": 679269
+    },
+    {
+      "shard": "data/test-00008-of-00041.parquet",
+      "shard_sha256": "eb730c82d4df219a50c3e60a204fae6678702a6a74cc809cc89c889424c78f0d",
+      "expected_sha256": "eb730c82d4df219a50c3e60a204fae6678702a6a74cc809cc89c889424c78f0d",
+      "sha256_matches": true,
+      "bytes": 651963
+    },
+    {
+      "shard": "data/test-00003-of-00041.parquet",
+      "shard_sha256": "0c97fc0cf2b5a485b6db95b55aa586e067c9be07a36dbdf71a548c74f38a53b3",
+      "expected_sha256": "0c97fc0cf2b5a485b6db95b55aa586e067c9be07a36dbdf71a548c74f38a53b3",
+      "sha256_matches": true,
+      "bytes": 472753
+    },
+    {
+      "shard": "data/test-00020-of-00041.parquet",
+      "shard_sha256": "2ba85a5b45605576a1c3130a65acacfb3ea917f8d931841b7816a624b4e0ec78",
+      "expected_sha256": "2ba85a5b45605576a1c3130a65acacfb3ea917f8d931841b7816a624b4e0ec78",
+      "sha256_matches": true,
+      "bytes": 463746
+    }
+  ],
+  "label_set_sizes": {
+    "app_reviews": 2,
+    "formality": 2,
+    "negation": 2,
+    "yahoo": 10
+  },
+  "models": [
+    [
+      "Qwen/Qwen3-4B-Instruct-2507",
+      "qwen3-4b-instruct-2507",
+      "cdbee75f17c01a7cc42f958dc650907174af0554"
+    ]
+  ]
+}

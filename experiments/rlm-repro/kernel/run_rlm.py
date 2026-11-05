@@ -46,7 +46,7 @@ MODELS = [
 # prepared"); the memory check of version 6 showed that 65536 starts on T4 x2 (KV cache 112,720 tokens).
 MAX_MODEL_LEN = 32768
 PORT = 8000
-KAGGLE_BUDGET_S = 41400  # must match --timeout used for the push (v2/v3: 7200; v4: 3 h; option H: 6 h; pilot: 1.5 h; Step A: 7 h; P': 4 h; long-input pilot: 2.5 h; H-131K + depth-1 pilot: 8 h; fill-in + Step A-131K: 7.25 h; Step A-131K re-run: 11.5 h, below Kaggle's 12 h limit; oracle sub-call experiment: 7 h, as Step A; noisy-oracle experiment: 5 h; window replication: 11.5 h)
+KAGGLE_BUDGET_S = 37800  # must match --timeout used for the push (v2/v3: 7200; v4: 3 h; option H: 6 h; pilot: 1.5 h; Step A: 7 h; P': 4 h; long-input pilot: 2.5 h; H-131K + depth-1 pilot: 8 h; fill-in + Step A-131K: 7.25 h; Step A-131K re-run: 11.5 h, below Kaggle's 12 h limit; oracle sub-call experiment: 7 h, as Step A; noisy-oracle experiment: 5 h; window replication: 11.5 h; H1/H2: 10.5 h)
 MEMCHECK_LENGTHS: list[int] = []  # after the worker: restart vLLM at these --max-model-len values (empty = skip; pilot: [65536, 131072])
 MEMCHECK_RESERVE_S = 1200  # session time kept free for the memory check
 REPL_TRUNCATION_CHARS = 20000  # library default, rlm/utils/parsing.py:26
@@ -69,7 +69,7 @@ REPL_TRUNCATION_CHARS = 20000  # library default, rlm/utils/parsing.py:26
 # Since version 10 the session runs PHASES (below); the SWEEP_* values are used only when PHASES is empty.
 SWEEP_CONFIGS = "20000:97"
 SWEEP_DEPTHS = "0"
-SWEEP_ARMS = "L"  # arms apply to depth 0 only: P, L, Pc (= P')
+SWEEP_ARMS = "L"  # arms apply to depth 0 only: P, L, Pc (= P'), H1, H2
 TASK_SET = "pilot_long"  # "v2" = the 20 tasks of v2-v4; "h40" = those 20 + OOLONG_IDS_V5_NEW (option H, Step A, P')
 NO_SCORE = True  # True only for the pilots
 # Worker phases of one session, run in order against the same vLLM server; "out" is relative to OUT ("" = OUT itself);
@@ -318,10 +318,40 @@ def noisy_suffix(q: float) -> str:
 # arms of option H and Step A on 8 new 16K context windows (4 datasets x 2 windows x 5 tasks, task set "wrep40",
 # tools/window_pick.json): per task and seed, depth 0 arm P, depth 0 arm L, then depth 1 (library prompt, all patches and
 # error recording), seeds 1-4 = 480 runs, scored; MAX_MODEL_LEN 32768, default start guard (900 + 120 s), 11.5 h cap.
-PHASES: list[dict] = [
-    {"out": "wrep", "configs": "20000:1,20000:2,20000:3,20000:4", "depths": "0,1", "arms": "P,L", "task_set": "wrep40",
-     "no_score": False, "reserve_s": 0},
+# Version 15 (window replication; APPROVED 2026-11-03) used PHASES = [
+#     {"out": "wrep", "configs": "20000:1,20000:2,20000:3,20000:4", "depths": "0,1", "arms": "P,L", "task_set": "wrep40",
+#      "no_score": False, "reserve_s": 0},
+# ]
+# with KAGGLE_BUDGET_S 41400.
+# One-feature prompt variants H1 and H2 (PROPOSED 2026-11-05, docs/gap1-go-stop-rules.md, family "attribution"; not
+# approved): depth 0, the 40 option-H tasks (task set "h40") x seeds 1-4, arms H1 (P plus the library's read-budget
+# paragraph, h1_system_prompt below) and H2 (the library prompt without the orchestrator addendum), 320 runs, scored;
+# plus a determinism sample of 10 v5 arm-P and 10 v5 arm-L runs (ATTR_RUNS_SAMPLE, tools/attr_runs.json), which must
+# reproduce v5 before v5's P and L rows are reused as the controls. Per task and seed the listed runs run back to back
+# in the order P, L, H1, H2. MAX_MODEL_LEN 32768, default start guard (900 + 120 s), 10.5 h cap.
+ATTR_RUNS_SAMPLE: list[str] = [
+    "oolong_14000021_d0_L20000_s1_P",
+    "oolong_14000022_d0_L20000_s3_P",
+    "oolong_14000060_d0_L20000_s3_P",
+    "oolong_14000019_d0_L20000_s2_P",
+    "oolong_14000046_d0_L20000_s2_P",
+    "oolong_14000061_d0_L20000_s2_P",
+    "oolong_14000023_d0_L20000_s4_P",
+    "oolong_14000048_d0_L20000_s1_P",
+    "oolong_14000035_d0_L20000_s1_P",
+    "oolong_14000050_d0_L20000_s1_P",
+    "oolong_14000060_d0_L20000_s3_L",
+    "oolong_14000038_d0_L20000_s1_L",
+    "oolong_14000025_d0_L20000_s4_L",
+    "oolong_14000023_d0_L20000_s4_L",
+    "oolong_14000013_d0_L20000_s3_L",
+    "oolong_14000035_d0_L20000_s3_L",
+    "oolong_14000033_d0_L20000_s1_L",
+    "oolong_14000039_d0_L20000_s3_L",
+    "oolong_14000016_d0_L20000_s1_L",
+    "oolong_14000052_d0_L20000_s1_L"
 ]
+# ATTR_RUNS_NEW and PHASES are defined after the task sets (below), because the run list is built from task set "h40".
 # Depth-1 prerequisites (2026-10-26; roadmap R5/R6/R8), runtime only, no library file edited:
 #  - every request sends "Connection: close", so no pooled keep-alive connection outlives the event
 #    loop of an llm_query_batched call (batching bug, LOG.md "Replay R1 results");
@@ -433,6 +463,14 @@ TASK_GROUPS = {i: ("validation", "trec_coarse", n) for i, n in TASK_LENGTHS.item
 TASK_GROUPS.update({i: ("test", ds, 16384) for ds, ids in WREP_DATASETS.items() for i in ids})
 assert sorted(TASK_GROUPS) == sorted(TASK_LENGTHS) and sorted(OOLONG_IDS_WREP) == sorted(i for v in WREP_DATASETS.values() for i in v)
 assert all(TASK_GROUPS[i] in OOLONG_GROUP_SHARDS for i in TASK_GROUPS)
+
+# H1/H2 session (PROPOSED 2026-11-05; see the comment above ATTR_RUNS_SAMPLE): the 320 new run ids (= tools/attr_runs.json
+# "new_runs") plus the determinism sample; the worker keeps its task-major order (per task and seed: P, L, H1, H2).
+ATTR_RUNS_NEW = [f"oolong_{t}_d0_L20000_s{s}_{a}" for t in TASK_SETS["h40"] for s in (1, 2, 3, 4) for a in ("H1", "H2")]
+PHASES: list[dict] = [
+    {"out": "attr", "configs": "20000:1,20000:2,20000:3,20000:4", "depths": "0", "arms": "P,L,H1,H2", "task_set": "h40",
+     "no_score": False, "only": ATTR_RUNS_SAMPLE + ATTR_RUNS_NEW, "reserve_s": 0},
+]
 
 OUT = Path(os.environ.get("RLM_OUT", "/kaggle/working"))
 TMP = Path(os.environ.get("RLM_TMP", "/kaggle/temp" if Path("/kaggle").exists() else "/tmp/rlm-tmp"))
@@ -1484,6 +1522,24 @@ def eventloop_stderr_filter(enabled: bool):
 
 
 METADATA_SUBCALL_SENTENCE = " Each sub-LLM call can handle roughly ~100k tokens at once."  # rlm/utils/prompts.py:235
+# Arm H1 (PROPOSED 2026-11-05): the read-budget paragraph of the library prompt (rlm/utils/prompts.py:138 at RLM_COMMIT),
+# taken from the installed library at run time and checked by its sha256, so a different library text aborts the run.
+H1_PARAGRAPH_START = "REPL outputs over ~20K characters are truncated"
+H1_PARAGRAPH_SHA256 = "aa879f69ab0ab02a9719fdf047824e22aa2b9876104f3958223fe41dda76cb54"
+
+
+def h1_system_prompt() -> str:
+    """Arm H1: arm P's system prompt (DEPTH0_SYSTEM_PROMPT) with the library's read-budget paragraph appended after one
+    blank line. The paragraph contains no braces, so the library's .format() call leaves it unchanged."""
+    import hashlib
+    from rlm.utils.prompts import RLM_SYSTEM_PROMPT
+
+    lines = [l for l in RLM_SYSTEM_PROMPT.splitlines() if l.startswith(H1_PARAGRAPH_START)]
+    if len(lines) != 1 or hashlib.sha256(lines[0].encode()).hexdigest() != H1_PARAGRAPH_SHA256:
+        raise RuntimeError("arm H1: library read-budget paragraph not found or changed")
+    if "{" in lines[0] or "}" in lines[0]:
+        raise RuntimeError("arm H1: paragraph contains braces")
+    return DEPTH0_SYSTEM_PROMPT + "\n" + lines[0] + "\n"
 
 
 @contextmanager
@@ -1732,6 +1788,8 @@ def run_one(task: dict, depth: int, args, out: Path, limit: int = REPL_TRUNCATIO
         i.e. exactly the depth-1 prompt);
     Pc = P' (2026-10-27): P with the sentence METADATA_SUBCALL_SENTENCE removed from the library's metadata user
         message (metadata_without_subcall_sentence); system prompt identical to P.
+    H1 (2026-11-05): P with the library's read-budget paragraph appended (h1_system_prompt), orchestrator=False.
+    H2 (2026-11-05): the library's own prompt without the orchestrator addendum (orchestrator=False, no text edits).
     In all depth-0 arms all sub-LM calls are blocked by instrument_subcalls.
     At depth 1 the arm is ignored (library default prompt, sub-calls served); with --oracle the row's arm is "oracle"
     and single-question sub-calls are answered by the task's OracleTable (instrument_subcalls)."""
@@ -1766,6 +1824,10 @@ def run_one(task: dict, depth: int, args, out: Path, limit: int = REPL_TRUNCATIO
         kwargs.update(custom_system_prompt=DEPTH0_SYSTEM_PROMPT, orchestrator=False)
     elif depth == 0 and arm == "L":
         kwargs.update(orchestrator=True)  # library default prompt; no custom_system_prompt
+    elif depth == 0 and arm == "H1":
+        kwargs.update(custom_system_prompt=h1_system_prompt(), orchestrator=False)
+    elif depth == 0 and arm == "H2":
+        kwargs.update(orchestrator=False)  # library default prompt without ORCHESTRATOR_ADDENDUM
     elif depth == 0:
         raise ValueError(f"unknown arm {arm!r}")
 

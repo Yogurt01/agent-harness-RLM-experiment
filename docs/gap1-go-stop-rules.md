@@ -1,6 +1,6 @@
 # Gap 1: go/stop rules (draft)
 
-**Status: DRAFT, not approved; thresholds marked PROPOSED need the mentor's approval before any GPU run.** **Exception: G1 and G2 are APPROVED for option H** (project lead, 2026-10-26; mentor, 2026-10-30: G1's test, the 40 tasks × 4 seeds and Holm accepted, see "Mentor review" below; the rest of G2 not yet reviewed by the mentor); the pre-registration is the commit that adds this line, and no option H run precedes it. G3 is APPROVED since 2026-10-27 (project lead; mentor review pending); G4 and the STOP RULE stay PROPOSED and are to be frozen before Step A. Outcomes recorded (2026-10-27): G2 detected; Step A not detected with G3 passed; arm P' not detected (below); G4 (corrected criterion, after the long-input pilot) testable at 65,536 and 131,072 tokens, with a caveat on the 5,000-character cut (G4 section). Recorded 2026-10-28: H-131K not detected (35 tasks). Recorded 2026-11-01: Step A-131K not detected with G3 passed (below). **APPROVED 2026-11-02 (project lead; design approved by the mentor in the review of Report 03, recorded 2026-11-03), with the amendment of 2026-11-02:** the oracle sub-call experiment (new family "mechanism", below); one Kaggle push approved after the amendment is committed. Recorded 2026-11-02: the oracle test detected (below). **APPROVED 2026-11-02 (project lead; mentor review pending), without changes:** the noisy-oracle dose-response experiment (family "mechanism", below); one Kaggle push approved. Recorded 2026-11-03: the noisy-oracle primary detected, its secondary not detected (below). **APPROVED 2026-11-03 (project lead; mentor review pending), without changes:** the window-replication experiment (new family "window replication", option C with 8 windows, below); one Kaggle push approved.
+**Status: DRAFT, not approved; thresholds marked PROPOSED need the mentor's approval before any GPU run.** **Exception: G1 and G2 are APPROVED for option H** (project lead, 2026-10-26; mentor, 2026-10-30: G1's test, the 40 tasks × 4 seeds and Holm accepted, see "Mentor review" below; the rest of G2 not yet reviewed by the mentor); the pre-registration is the commit that adds this line, and no option H run precedes it. G3 is APPROVED since 2026-10-27 (project lead; mentor review pending); G4 and the STOP RULE stay PROPOSED and are to be frozen before Step A. Outcomes recorded (2026-10-27): G2 detected; Step A not detected with G3 passed; arm P' not detected (below); G4 (corrected criterion, after the long-input pilot) testable at 65,536 and 131,072 tokens, with a caveat on the 5,000-character cut (G4 section). Recorded 2026-10-28: H-131K not detected (35 tasks). Recorded 2026-11-01: Step A-131K not detected with G3 passed (below). **APPROVED 2026-11-02 (project lead; design approved by the mentor in the review of Report 03, recorded 2026-11-03), with the amendment of 2026-11-02:** the oracle sub-call experiment (new family "mechanism", below); one Kaggle push approved after the amendment is committed. Recorded 2026-11-02: the oracle test detected (below). **APPROVED 2026-11-02 (project lead; mentor review pending), without changes:** the noisy-oracle dose-response experiment (family "mechanism", below); one Kaggle push approved. Recorded 2026-11-03: the noisy-oracle primary detected, its secondary not detected (below). **APPROVED 2026-11-03 (project lead; mentor review pending), without changes:** the window-replication experiment (new family "window replication", option C with 8 windows, below); one Kaggle push approved. Recorded 2026-11-05: window replication T1 and T2 not detected, G3 passed (below). **PROPOSED 2026-11-05 (not approved):** the one-feature prompt variants H1 and H2 (new family "attribution", below); no push before approval.
 
 **Mentor review (recorded 2026-11-03) [Src] project lead.**
 - **Earlier feedback (2026-10-30):** 40 tasks × 4 seeds is accepted; the task-level exact paired permutation test (G1) is accepted; Holm is accepted. "Mentor review pending" is replaced below where these items apply (G1, its decision and multiplicity notes, the size and test of G2 and Step A). It stays wherever other parts were not reviewed: G2's other parts, arm P', the R4 rule, G3, Step A's other parts, H-131K, Step A-131K, the noisy oracle, G4 and the STOP RULE.
@@ -436,6 +436,107 @@ G4 needs no depth-1 run and may run in parallel with G2; the STOP RULE is applie
 **Limits.** One model (Qwen3-4B), one length (16K), one read budget, 4 datasets from one benchmark, all from the test split. The datasets differ from trec_coarse in label count, instance count, answer-type mix and root-prompt wording, so a difference from the 16K result cannot be attributed to any one of them. Tasks within a window share one context, so the task-level test treats correlated tasks as independent; the window-level secondary addresses this with only 8 units. The scorer issues found (1 LABEL task with a substring collision; 3 two-word COMPARISON golds) are reported, not fixed. [Syn]
 
 **Approval of 2026-11-03 (project lead; mentor review pending).** The selection, design, runner, confirmatory and secondary tests, G3, readings, data rules, exploratory measures, analysis script and cost above are APPROVED **without changes**; the text above is kept as written (its status paragraph describes the state before approval). Both design choices are accepted: the dataset-neutral root instruction for datasets other than trec_coarse (the same for all three arms), and the upstream scorer kept unchanged, with the pre-registered exploratory drop of the affected LABEL tasks. **Absolute scores of this experiment are not comparable with the earlier trec_coarse runs, because the root instruction differs; only the within-experiment contrasts (T1, T2 and the window-level secondary) are interpreted.** One Kaggle push with the runner `b306e293f7301e47` and `--timeout 41400` is approved. The pre-registration time stays commit `eebcffa`, which added this section; no window-replication run precedes it. A re-run session for missing runs needs separate approval. [Src] project lead
+
+**Outcome of the window replication (Kaggle version 15, 2026-11-03; analysis run once on 2026-11-05): T1 NOT DETECTED, T2 NOT DETECTED [Src].** Version 15 (runner `b306e293f7301e47`, pushed 2026-11-03 07:18:20 +07, 7.35 GPU-h) executed 480 / 480 runs (all `ok`, 0 `skipped_budget`, 0 duplicates), so the analysis ran on complete data (40 of 40 tasks) and no re-run session was needed. `tools/wrep_analysis.py` unchanged (`fc9376a78ac9870c`), no `--after-rerun`, output `experiments/rlm-repro/outputs/wrep_analysis.txt`. Fully correct, seed-averaged: P 37.5, L 43.8, d1 48.1 points; as stated in the approval note, these absolute scores are not comparable with the trec_coarse runs. **Confirmatory:**
+- **T1 = L − P = +6.2 points** (14 tasks up, 10 down, 16 tied), exact two-sided p = **0.377799**; mean score +6.9, p = 0.292869.
+- **T2 = d1 − L = +4.4 points** (11 / 4 / 25), exact p = **0.118469**; mean score +4.6, p = 0.049165 (the pre-registration attaches no decision to the mean score).
+- **Holm over {T1, T2}:** T2 (smaller p) is not rejected at 0.025, which stops the procedure; **nothing is rejected.**
+- **G3 passed** (13 of 40 tasks with ≥ 1 completed sub-call in ≥ 2 of 4 seeds), so T2 takes the recursion reading.
+- **Pre-registered readings:** T1 not detected: "no prompt effect ≥ the MDE detected on these windows. G2 is not replicated at this power, and an effect below the MDE may exist." T2 with G3 passed, not detected: "as in Step A, no recursion effect ≥ the MDE detected on these windows." The task-level vs. window-level reading does not apply, because there is no task-level detection.
+- **Window level (secondary):** L − P +6.2, exact p = 0.5625; d1 − L +4.4, p = 0.28125; Holm over the two: neither rejected. Windows with the 16K sign: L − P 3 of 8 (3 opposite, 2 zero); d1 − L 1 of 8 (5 opposite, 2 zero).
+- **Exploratory (uncorrected):** per dataset, L − P from −12.5 (yahoo) to +25.0 (formality) points and d1 − L from −2.5 (negation) to +15.0 (yahoo), smallest p 0.070; d1 − P +10.6 (p = 0.151); without the 1 LABEL task with a label-substring collision, T1 +6.4 and T2 +4.5 with unchanged p; depth-1 single-question sub-call label accuracy 75.8% of parsable replies (4,361 of 5,756; app_reviews 96.9%, formality 92.7%, negation 71.1%, yahoo 67.7%); Spearman ρ of window accuracy with the window d1 − L −0.43 (7 windows, p = 0.3524).
+
+Setting: Qwen3-4B, 16K, 20,000-character cut, 12-turn cap, 4 test-split datasets, dataset-neutral root instruction. [results/window-replication.md](../results/window-replication.md); `LOG.md`, "Window replication run (version 15) and analysed".
+- **Budget and STOP RULE [Src]/[Syn]:** the session used 7.35 of the at most 11.5 GPU-h allowed. Gap 1 GPU-h since 2026-10-26: 36.77 + 7.35 = **44.12**. STOP RULE criterion 2 still does not apply, because G2 was detected. The STOP RULE stays PROPOSED; whether Gap 1 continues is the project lead's and the mentor's decision.
+
+### One-feature prompt variants H1 and H2 (family "attribution") — PROPOSED 2026-11-05 (not approved)
+**Status.** Proposed by the agent after the project lead chose item (a) of the draft plan ([gap1-next-steps-draft.md](gap1-next-steps-draft.md); "Run a first", 2026-11-05) [Src] project lead. **Not approved.** No Kaggle push before the project lead has reviewed this text and approved the push; the mentor's review is pending. The commit that adds this section is the pre-registration time; no H1 or H2 run precedes it. H1 and H2 are the one-feature follow-ups planned for G2 since 2026-10-26 (G2, "Effect detected"; `experiments/rlm-repro/LOG.md`, "Option H: what P and L actually differ in").
+
+**Question.** G2 found L − P = +16.9 points at 16K on trec_coarse for the bundle of all differences between the two system prompts; arm P' ruled out the metadata sub-call sentence (P' − P +1.9, not detected). Does the library's read-budget paragraph, or its orchestrator addendum, carry part of the effect? [Syn]
+
+**Arms (new; depth 0; all sub-call tools blocked by the runner).**
+- **H1 = P + the read-budget paragraph.** Arm P's system prompt, then a newline, the one line of the library's `RLM_SYSTEM_PROMPT` that begins "REPL outputs over ~20K characters are truncated" (`rlm/utils/prompts.py:138` at d04208a; 361 characters, sha256 prefix `aa879f69ab0ab02a`), and a newline. `orchestrator=False`. The metadata user message is the same as for P. The paragraph is taken whole, as pre-planned, so it includes its clause on passing slices through `llm_query`, which P does not otherwise describe; that clause is part of the feature tested. [Src]/[Syn]
+- **H2 = L without the orchestrator addendum.** The library's default prompt with `orchestrator=False` (a library flag, no text edit). The metadata user message is the same as for L.
+- **Final system prompts** (sha256 prefix, characters; `tools/test_attr_runner.py`): P `25241076648a8d40`, 3,362, and L `64ba1c0e5543f4f4`, 5,357 (both equal to v5); H1 `47fa659c99da602a`, 3,725; H2 `8afb7867241ce12a`, 2,092.
+
+**Design (as v5 except the arms).** Qwen3-4B-Instruct-2507 at `cdbee75…`; the 40 option-H tasks (task set `h40`) × seeds 1–4 = **320 new runs**, scored. 20,000-character cut, 12 iterations, root `max_tokens` 2048, 900 s per task, temperature 0.7 / top_p 0.8 / top_k 20, `--max-model-len 32768`, the v5 shard (validation 00003, revision `81d2f8d9…`, sha256 check fatal). Run order task-major; per task and seed: the sampled P and L runs (if any), then H1, then H2.
+
+**Controls and determinism sample.**
+- The controls are **v5's arm P and arm L rows** (same tasks and seeds). They are reused only if all 20 runs of a determinism sample, re-run in the same session, reproduce v5.
+- **Sample.** `tools/attr_prepare.py` (sha256 prefix `dba1c260e4a5320f`; rule in its docstring, recorded before the draw): `random.Random(20261105)`, first 10 of the 160 sorted v5 arm-P run ids, then, with the same RNG, 10 of the 160 arm-L ids. Ids only, in `tools/attr_runs.json` (sha256 prefix `f46f7a5841f9bb9f`) and `ATTR_RUNS_SAMPLE` in the runner.
+- **Identical** means the same final response, iterations, attempted sub-calls and score, and the same root response in every trajectory iteration (the noisy-oracle rule).
+- **If any sampled run differs, or is missing after the re-run session:** no analysis with the v5 controls. The rule is then one further session with all 160 P and 160 L runs (separate approval; about 4.8 GPU-h), analysed with `--full`.
+- **Precedents [Src]:** arm P' used v5 P as its control; seeded depth-0 runs were reproducible across sessions (v5 P = v4 20K on 20/20 tasks per seed); the noisy-oracle sample reproduced Step A 10/10 at depth 1 with a later runner.
+
+**Runner** `experiments/rlm-repro/kernel/run_rlm.py`, sha256 prefix **`c37b7676a05f6cfd`** (replaces `b306e293f7301e47`, the version-15 state). Changes:
+- Arms `H1` and `H2` in `run_one`. `h1_system_prompt()` reads the paragraph from the installed library and aborts if it is missing, changed (sha256 `H1_PARAGRAPH_SHA256`) or contains braces.
+- `ATTR_RUNS_SAMPLE` (the 20 sampled ids) and `ATTR_RUNS_NEW` (the 320 new ids, built from task set `h40`).
+- `PHASES`: one phase, output `attr/`, depth 0, arms `P,L,H1,H2`, seeds 1–4, task set `h40`, scored, run list = the 340 ids, default start guard (900 + 120 s). Cap **10.5 h** (`KAGGLE_BUDGET_S 37800`, push with `--timeout 37800`). `MAX_MODEL_LEN` 32768. Version 15's phases are kept as a comment.
+- Output downloaded to `outputs/attr/`. The rows (`outputs/attr/attr/results.jsonl`), the trajectories and the vLLM log are git-ignored by the existing rules (checked with `git check-ignore`).
+
+**Checks before any GPU run [Src].**
+- `tools/test_attr_runner.py` (new, sha256 prefix `e721bf45aaf93c62`): **13 / 13 pass.**
+  - Constants: the phase, the 340-id run list (= `tools/attr_runs.json`), the cap, the worker command.
+  - The run order, simulated with the worker's own loop.
+  - All 20 sampled ids are `ok` runs of v5, and no new id exists in v5.
+  - The four final system prompts: P and L equal v5; H1 = P + the paragraph; H2 = L without the addendum; the same metadata message in all arms.
+  - `h1_system_prompt` aborts on a changed paragraph.
+- `tools/test_wrep_runner.py` (A7–A9 now read version 15's `PHASES` from the runner comment, as `tools/test_noisy_oracle.py` does for version 14; sha256 prefix `3866610825c73539`): all pass, including the check that task set `h40` loads identically with the version-15 runner. `tools/test_noisy_oracle.py` 18/18, `tools/test_oracle.py` 17/17, `tools/test_subcall_errors.py` 13/13 and `tools/test_r4_filter.py` 13/13 pass.
+- **Mock dry run** (the bootstrap's own worker command with `--task-range 0:3`, the local shard 00003, `tools/mock_openai.py` with a request log, runner `c37b7676a05f6cfd`):
+  - Runs: 27 / 27 `ok` (H1 12, H2 12, and the 3 sampled runs of these tasks: P 1, L 2), in the expected order, all scored; 27 trajectories.
+  - Requests: system-prompt prefixes H1 `47fa659c99da602a` (24 root calls), H2 `8afb7867241ce12a` (24), P `25241076648a8d40` (2) and L `64ba1c0e5543f4f4` (4); `Connection: close` and a seed on 54 / 54 requests.
+  - Sub-calls: 27 attempted, all blocked. The shard hash matched.
+
+**Confirmatory tests (family "attribution").**
+- **A1 = H1 − P** and **A2 = L − H2**, on the same 40 tasks and seeds. Per task, fully correct averaged over the 4 seeds; exact two-sided paired sign-flip permutation test with the task as the unit (G1). Mean score secondary (Monte Carlo, 200,000 flips, RNG seed 20261026).
+- **Holm over {A1, A2}:** the smaller p is tested at 0.025, the other at 0.05 only if the first is rejected.
+- The family is separate from the 16K family (G2, Step A, P' − P), "long input", "mechanism" and "window replication".
+
+**Pre-registered readings.**
+- **A1:**
+  - **Detected increase:** the read-budget paragraph raises the depth-0 score; that text accounts for part of L − P at this setting.
+  - **Not detected:** no effect ≥ the MDE from that text.
+  - **Detected decrease:** reported as such.
+- **A2:**
+  - **Detected increase (L > H2):** the orchestrator addendum contributes to the depth-0 score, although sub-calls are blocked.
+  - **Detected decrease (H2 > L):** the addendum lowers the depth-0 score.
+  - **Not detected:** no effect ≥ the MDE from the addendum.
+- **Both not detected:** neither feature is shown to carry part of L − P at this power. The other differences remain untested: framing, strategy text, code examples and tool descriptions.
+- **A1 and A2 do not add up to L − P,** because they use different baselines (P and L). [Syn]
+- **MDE caveat:** about 13 points at 40 × 4 ([results/power-mde-16k.md](../results/power-mde-16k.md)). A single feature may act below it; a null result for H1 was judged most likely before any data, because the 20,000-character limit never binds at 16K (`LOG.md`, "Option H1: what it changes and what it can tell"). Not detected ≠ no effect. [Src]/[Hyp]
+
+**Data rules (as for the window replication).**
+- A run counts with its recorded score whatever its status; the first executed copy of a run id is used.
+- If any of the 340 listed runs is not executed (missing or `skipped_budget`), the missing runs are re-run in **one** further session (ids embedded, `--only-run-ids`), which needs the project lead's approval. The analysis then uses `--after-rerun`; without that flag the script refuses incomplete data (exit 2). There is no second re-run.
+- Tasks still incomplete are excluded and reported. **The analysis runs once.**
+
+**Exploratory (no confirmatory claim; uncorrected).**
+- H2 − P and L − H1.
+- Process measures per arm: turns, runs out of turns, characters printed per turn, blocked sub-call attempts, seconds per run.
+- The share of REPL code blocks whose last statement is a bare expression (not a `print(...)` call; parsed with `ast`), per arm.
+- Results per context window (2 windows; from the shard's id and window columns only).
+
+**Analysis script** `experiments/rlm-repro/tools/attr_analysis.py` (sha256 prefix `525d247daba2589f`), written before any run. It reuses `stepa_analysis.py` (`8f9993b9696bb75b`) and `oracle_analysis.py` (`511d81fc13d45e27`), both unchanged. Command after the run: `python -I tools/attr_analysis.py --v5 outputs/v5/results.jsonl --attr outputs/attr/attr/results.jsonl --shard <validation-00003-of-00009.parquet>` (re-run rows appended as a second comma-separated file, with `--after-rerun`). Dry runs, meaningless as results by construction:
+- **(i) Stand-ins** (H1 := v5 L, H2 := v5 P; the sampled runs are v5's own rows): both contrasts reproduce G2, **+16.9 points, p = 0.000328** (mean score +16.6, p = 0.000355); per window +13.8 and +20.0, as in v5; the determinism check passes trivially; Holm rejects both.
+- **(ii) Incomplete data** (3 rows removed): refused (exit 2); with `--after-rerun`, 39 tasks and 1 excluded task listed.
+- **(iii) Mock output:** refused (exit 2; 148 runs missing per arm); with `--after-rerun`, refused by the determinism check (exit 3), because the mock's replies differ from v5.
+- **(iv) Determinism failure** (one sampled L row changed in a scratch copy): refused (exit 3), 9 of 10 L results identical.
+
+**Cost (measured times) [Src]/[Hyp].**
+- **Model** (`tools/attr_cost.py`, sha256 prefix `174baf85865a33f3`): H1 at the v5 P time and H2 at the v5 L time of the same task and seed [Hyp]; the sampled runs at their own v5 times; overhead 600 s; resampled per task-seed position, 100,000 repetitions, seed 20261105, with the cap and the start guard.
+- **Point estimate 5.23 GPU-h** (sum of all 340 runs 18,217 s).
+
+| Times relative to v5 | Point estimate | Resampled p50 / p90 / p99 GPU-h | All 340 runs start |
+|---|---|---|---|
+| × 1.0 | 5.23 | 5.20 / 5.78 / 6.33 | 100.0% |
+| × 1.5 | 7.76 | 7.71 / 8.59 / 9.40 | 100.0% |
+| × 2.0 | 10.29 | 10.17 / 10.23 / 10.50 (cap) | 49.0% (skipped runs p50 1, p90 40) |
+
+- **Session plan:** one session, cap 10.5 h (**at most 10.5 GPU-h**), then at most one re-run session for missing runs (separate approval).
+- **Quota [Src]:** 18.52 of 30 GPU-h used in the week ending 2026-11-07 (`kaggle quota`, 2026-11-05), so 11.48 are left: the expected 5.23 fits, and so does the cap (leaving 0.98).
+- **Budget:** Gap 1 GPU-h since 2026-10-26: 44.12, about 49.4 expected and at most 54.6 after the session. STOP RULE criterion 2 does not apply (G2 detected).
+
+**Limits.** One model (Qwen3-4B), one length (16K), one read budget, trec_coarse only (2 context windows; on 8 windows of other datasets G2 was not replicated at this power, see "Window replication"). Two of the about six differing features are tested, one at a time from different baselines; interactions between features are not tested. [Syn]
 
 ### STOP RULE (PROPOSED)
 **A stop means "Gap 1 not pursued further on current resources". It is not a disconfirmation of Gap 1.** Every part of Gap 1 (prompt, truncation, iteration cap) is recorded with one of two outcomes:

@@ -10,8 +10,10 @@ A. NoisyOracle on a synthetic context (no dataset text): answers fixed per (task
    follows NOISY_CONFUSION's row; prompts without exactly one question, or without gold, are not answered; bad q or weights
    are refused. Through instrument_subcalls: answered prompts (right or wrong) never reach the sub-model, batches keep the
    input order, records count "oracle" (all answered) and "oracle_wrong"; the q = 1 OracleTable path has no "oracle_wrong".
-B. Constants: NOISY_CONFUSION = tools/noisy_confusion.json, NOISY_RUNS_* = tools/noisy_runs.json; the two phases (q, output,
-   reserve, 61 suffixed run ids each) and their worker commands; KAGGLE_BUDGET_S.
+B. Constants: NOISY_CONFUSION = tools/noisy_confusion.json, NOISY_RUNS_* = tools/noisy_runs.json; the two phases of version 14
+   (q, output, reserve, 61 suffixed run ids each) and their worker commands; the 5 h cap. Since 2026-11-03 (window
+   replication) these two items are read from the runner's comment "Version 14 (noisy-oracle experiment) used PHASES = [...]
+   with KAGGLE_BUDGET_S 18000", evaluated with the runner's constants.
 C. With --shard16k and the Step A outputs: oracle_label_set gives 6 labels, equal to tools/noisy_prepare.py's set; on every
    completed Step A sub-call the noisy oracle answers exactly when the q = 1 oracle does, with the gold label when right.
 """
@@ -138,17 +140,26 @@ def part_b():
     check("NOISY_CONFUSION = tools/noisy_confusion.json weights", r.NOISY_CONFUSION == C["weights"])
     check("NOISY_RUNS_* = tools/noisy_runs.json", r.NOISY_RUNS_AFFECTED == R["affected"] and r.NOISY_RUNS_SAMPLE == R["determinism_sample"]
           and len(R["affected"]) == 51 and len(R["determinism_sample"]) == 10 and not set(R["affected"]) & set(R["determinism_sample"]))
-    ph = r.PHASES
+    # Since 2026-11-03 the runner's PHASES hold the window-replication session; version 14's phases and cap are kept there
+    # as a comment block, which is evaluated here with the runner's constants and checked as before.
+    src = open(os.path.join(HERE, "..", "kernel", "run_rlm.py")).read()
+    head, tail = "# Version 14 (noisy-oracle experiment) used PHASES = [", "# with KAGGLE_BUDGET_S 18000."
+    block = src.split(head, 1)[1].split(tail, 1)[0] if head in src and tail in src.split(head, 1)[1] else ""
+    expr = "[" + "\n".join(l.lstrip()[2:] if l.lstrip().startswith("# ") else l.lstrip().lstrip("#") for l in block.splitlines())
+    try:
+        ph = eval(expr, vars(r))
+    except Exception:
+        ph = []
     ok = (len(ph) == 2 and [p["oracle_q"] for p in ph] == [0.73, 0.90] and [p["out"] for p in ph] == ["noisy073", "noisy090"]
           and [p["reserve_s"] for p in ph] == [r.NOISY_RESERVE_S, 0] and all(p["oracle"] and p["depths"] == "1" and p["task_set"] == "h40"
                                                                              and not p["no_score"] for p in ph)
           and all(p["only"] == [x + s for x in R["determinism_sample"] + R["affected"]] for p, s in zip(ph, ("_noisy073", "_noisy090"))))
-    check("PHASES: q 0.73 then 0.90, outputs, reserve, 61 suffixed ids each", ok)
+    check("version-14 PHASES (runner comment): q 0.73 then 0.90, outputs, reserve, 61 suffixed ids each", ok)
     cmds = [r.worker_cmd(p, "py", "run_rlm.py", "http://x/v1", "m", 1.0) for p in ph]
     check("worker commands carry --oracle --oracle-q and the id list",
           all("--oracle" in c and c[c.index("--oracle-q") + 1] == q and len(c[c.index("--only-run-ids") + 1].split(",")) == 61
               for c, q in zip(cmds, ("0.73", "0.9"))))
-    check("KAGGLE_BUDGET_S = 18000 (5 h cap)", r.KAGGLE_BUDGET_S == 18000)
+    check("version-14 cap recorded in the runner comment: KAGGLE_BUDGET_S 18000 (5 h)", bool(block))
 
 
 def part_c(shard):

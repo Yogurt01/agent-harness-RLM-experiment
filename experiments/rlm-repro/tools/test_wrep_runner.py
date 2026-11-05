@@ -2,7 +2,8 @@
 context text, questions, labels, gold answers or prompts).
 
 A. Constants (no data): task set "wrep40" = tools/window_pick.json task order; groups, shards and reference sha256 =
-   tools/oolong_inventory.json; PHASES, cap and the bootstrap's worker command; the trec_coarse groups unchanged.
+   tools/oolong_inventory.json; PHASES, cap and the bootstrap's worker command (since 2026-11-05 read from the runner's
+   version-15 comment block); the trec_coarse groups unchanged.
 B. With local shard copies (--shards, comma-separated; the four test shards and validation-00003): the 40 tasks load,
    every shard hash matches, each row has its group's dataset and length, the root prompt uses the dataset-neutral
    instruction (trec_coarse: the upstream one), per-dataset label-set sizes, label names all named in each window's
@@ -55,12 +56,22 @@ def part_a(r):
                   65536: ("data/validation-00006-of-00009.parquet", "5a7464d45c5ea30aa11817412c0e0d1415b217e2f5b8a5dc495f853df6ce9f28"),
                   131072: ("data/validation-00007-of-00009.parquet", "9dc9f46b624bc977bef1cd250dd2bb7efa7ec27c75aac4d18b71c31665484f1b")}
           and all(r.TASK_GROUPS[i] == ("validation", "trec_coarse", n) for i, n in r.TASK_LENGTHS.items() if i not in r.OOLONG_IDS_WREP))
-    ph = r.PHASES
-    check("A7 PHASES: one phase wrep/, depths 0,1, arms P,L, seeds 1-4, scored, no oracle, no run list",
+    # Since 2026-11-05 the runner's PHASES hold the H1/H2 session; version 15's phases and cap are kept there as a comment
+    # block, which is evaluated here with the runner's constants and checked as before (A7-A9).
+    src = open(os.path.join(HERE, "..", "kernel", "run_rlm.py")).read()
+    head, tail = "# Version 15 (window replication; APPROVED 2026-11-03) used PHASES = [", "# with KAGGLE_BUDGET_S 41400."
+    block = src.split(head, 1)[1].split(tail, 1)[0] if head in src and tail in src.split(head, 1)[1] else ""
+    expr = "[" + "\n".join(l.lstrip()[2:] if l.lstrip().startswith("# ") else l.lstrip().lstrip("#") for l in block.splitlines())
+    try:
+        ph = eval(expr, vars(r))
+    except Exception:
+        ph = [{}]
+    check("A7 PHASES (version 15, runner comment): one phase wrep/, depths 0,1, arms P,L, seeds 1-4, scored, no oracle, no run list",
           len(ph) == 1 and ph[0]["out"] == "wrep" and ph[0]["depths"] == "0,1" and ph[0]["arms"] == "P,L"
           and ph[0]["configs"] == "20000:1,20000:2,20000:3,20000:4" and ph[0]["task_set"] == "wrep40"
           and not ph[0]["no_score"] and not ph[0].get("oracle") and not ph[0].get("only") and not ph[0].get("start_guard_s"))
-    check("A8 cap 41,400 s, MAX_MODEL_LEN 32768, patches on", r.KAGGLE_BUDGET_S == 41400 and r.MAX_MODEL_LEN == 32768 and r.DEPTH1_PATCHES)
+    check("A8 cap 41,400 s recorded in the runner comment, MAX_MODEL_LEN 32768, patches on",
+          bool(block) and r.MAX_MODEL_LEN == 32768 and r.DEPTH1_PATCHES)
     cmd = r.worker_cmd(ph[0], "py", "s.py", "http://x/v1", "m", 123.0)
     check("A9 worker command: --depths 0,1 --arms P,L --task-set wrep40, no --oracle/--only-run-ids/--no-score",
           cmd[cmd.index("--depths") + 1] == "0,1" and cmd[cmd.index("--arms") + 1] == "P,L"
