@@ -1,0 +1,22 @@
+second-model pilot report (process measures only; no scores)
+setup stages (s): env 0.5, internet 0.1, install 60.8, download:qwen3-8b 78.4, vllm_start:qwen3-8b 160.0, sanity:qwen3-8b 1.8
+OK   C1 model: served qwen3-8b, errors 0, revision b968826d9c46dd6066d109eabc6255188de91218, session pilot
+STOP C2 no thinking: sanity reply tags 0, control tags 1, sanity prompt tokens 28 (expected 28); responses with a tag: root 0 of 20, sub-call 0 of 0, stress 6
+STOP C3 runs: 2 of 5 executed; statuses ['ok']; rows with a score: 0
+OK   C4 context overflow: 0 runs
+OK   C5 failed sub-calls: 0 failed
+OK   C6 stress: completed 20, failed 0, chunk 195.7 s (limit 450.0), calibration {'chars': 20000, 'prompt_tokens': 9698, 'chars_per_token': 2.0623}
+OK   C7 run time: max 144.6 s (limit 1020.0)
+runs: run id | status | 8B s | 4B s (v15) | ratio | iterations | ended by | sub-calls att/compl/failed | overflow | root calls at cap | turns > 60 s
+  oolong_414040039_d0_L20000_s1_P | ok | 78.4 | 90.6 | 0.87 | 7 | answer_ready | 0/0/0 | False | 0 | 0
+  oolong_414040039_d0_L20000_s1_L | ok | 144.6 | 79.6 | 1.82 | 13 | default_answer | 368/0/0 | False | 0 | 0
+  oolong_414040039_d1_L20000_s1 | not executed
+  oolong_414040054_d1_L20000_s1 | not executed
+  oolong_914090018_d1_L20000_s1 | not executed
+time ratios 8B / 4B (sum over the pilot runs): depth 0 1.310223266745006, depth 1 None
+STOP C8 cost: fewer than 2 executed pilot runs at a depth
+vLLM memory lines: {'weights_gib': '7.64', 'activation_peak_gib': '2.38', 'kv_cache_gib': '2.98', 'gpu_blocks': '2711', 'max_concurrency': ('32768', '1.32')}; error lines: 0
+vLLM metric lines, whole log: {'metric_lines': 768, 'running_max': 12, 'pending_max': 8, 'pending_lines': 16, 'swapped_max': 0, 'kv_usage_pct_max': 99.8, 'preemption_warnings': 1}
+vLLM metric lines, stress window 11-05 21:22:15 - 11-05 21:25:31: {'metric_lines': 33, 'running_max': 12, 'pending_max': 8, 'pending_lines': 16, 'swapped_max': 0, 'kv_usage_pct_max': 99.8, 'preemption_warnings': 1}
+stress /metrics: available True, samples 194, max {'running': 12.0, 'waiting': 8.0, 'swapped': None, 'kv_usage': 0.9985245296938399}, samples with waiting 77, delta {'preemptions': 2.0, 'prompt_tokens': 74140.0, 'generation_tokens': 20480.0} (generation tokens expected 20480); reply chars min / max 1612 / 4621
+RESULT: STOP and report to the project lead (C2 no thinking, C3 runs, C8 cost)

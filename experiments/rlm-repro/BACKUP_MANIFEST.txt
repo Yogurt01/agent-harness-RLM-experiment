@@ -1,11 +1,11 @@
-# BACKUP_MANIFEST.txt — sha256 of every non-regenerable or authored file in experiments/rlm-repro/ (regenerated 2026-11-06T03:06:09+07:00; previous version: BACKUP_MANIFEST-2026-10-22.txt)
+# BACKUP_MANIFEST.txt — sha256 of every non-regenerable or authored file in experiments/rlm-repro/ (regenerated 2026-11-06T12:50:42+07:00; previous version: BACKUP_MANIFEST-2026-10-22.txt)
 # Format: sha256sum (two spaces, path relative to experiments/rlm-repro/). Verify: cd experiments/rlm-repro && sha256sum -c BACKUP_MANIFEST.txt
 # Covered: LOG.md, HANDOFF.md, compare.py, local-env-lock.txt, BACKUP_MANIFEST-2026-10-22.txt, kernel/, kernel_replay/, tools/, outputs/ (all Kaggle results, trajectories, logs, freezes, derived files).
 # Excluded (regenerable): .venv/, __pycache__/ folders, BACKUP_MANIFEST.txt itself; upstream clones live in ../../third_party/ (d04208a / 973f8d4).
 # Regenerate (from experiments/rlm-repro/): find . -type f -not -path './.venv/*' -not -path '*/__pycache__/*' -not -name BACKUP_MANIFEST.txt | sed 's|^\./||' | LC_ALL=C sort | xargs -d '\n' sha256sum  (then put these header lines back on top)
 7b1e0ae67ea07486b7289a2894b431b2bd0ed9aabd2a24448ed87b82e6f18a53  BACKUP_MANIFEST-2026-10-22.txt
-37b80a270b299350509093b3bdfaee813ca6c48098547683b9669e306bca6526  HANDOFF.md
-46a8bf49707deefbe81c73d23939086b5679eb223ab66f1e4eb056d40f08806e  LOG.md
+92d6a6d9ae5075f466b16c2cc0a67263130658bb6b2abc49d48a0968d0ea0eb1  HANDOFF.md
+5e067396d8487d7646f33d3f8df2a414f5509ddfa8da5cd31f87cce1d7a34298  LOG.md
 f2ddec6e174c89641591dfeea2d8fc293c00ee0e7f148b82deb4a7834b9c5769  compare.py
 18e651eb770ebcff53ec84c768bfb67dc3f93eca7a6ed317408f03a6e3b151af  kernel/kernel-metadata.json
 1a06e1248dcc126f5977fe82ac7682a25908fb23aba595d76e241d2578b8e77f  kernel/rlm-lock.txt
@@ -1182,6 +1182,22 @@ a90105acea9350a019aa815abff669046a0a35aaa765c355b11bfaa99ca805a6  outputs/pclean
 3e4fa90e4ac1779373a876352b9159782e5ef611e07c82fd5f22d30b0ee5967d  outputs/pclean/vllm_qwen3-4b-instruct-2507.log
 0c2bac5f10ccab8567f8ba7452bf03b4ab0dd06c8f9bca76b7ed740fba5b9a18  outputs/pclean/worker.log
 8bfabca02cd816f0a0a8b5cf231a9beb0b22c8b23d5df80aafa0bccfb8c77bb7  outputs/pclean_kernel.log
+725a27047bcbd7a56d6040ede4b9aa6f67ab05e78c473f8a42d1a0cb44c80f0e  outputs/pilot8b/env.json
+1a06e1248dcc126f5977fe82ac7682a25908fb23aba595d76e241d2578b8e77f  outputs/pilot8b/freeze_rlm-env.txt
+66e116289ff944e137793f628fdbdbcd97963613cb1c7f7057c4e8feef02c5e6  outputs/pilot8b/freeze_vllm-env.txt
+df91af04532daa862525d9659798e9dda05c29ea87ba1ee4b04dd1b5d3ce13e2  outputs/pilot8b/pilot8b/data_versions.json
+7cecdb6424ecba4c8dc8b28deed5ae24065a688f0ee94a3004c30de1a05144f9  outputs/pilot8b/pilot8b/results.jsonl
+a11673a4d25690d5fe10f4e3823e72c28bc52ca87a3e6489e1ab2628e622337f  outputs/pilot8b/pilot8b/trajectories/oolong_414040039_d0_L20000_s1_L/rlm_2026-11-05_20-21-30_e314afc0.jsonl
+aceff8091dc3a2bc71b4acc22dec95e4aa04923d0922ae0479194a29b10daa40  outputs/pilot8b/pilot8b/trajectories/oolong_414040039_d0_L20000_s1_P/rlm_2026-11-05_20-20-12_86011f3f.jsonl
+6e82f55ad2a2dc53f63aa0bc9d49938ce23ffc953e558a6c6f3367d4d50d42e6  outputs/pilot8b/pilot8b/trajectories/oolong_414040039_d1_L20000_s1/rlm_2026-11-05_20-23-55_2d71b1ad.jsonl
+5b3630c4f3c8ff2aa4c373f14060392fc8c4396dc8871da317eb48fca9d14a06  outputs/pilot8b/pilot8b/worker.log
+a826f4c6d771c808eb2aacd347c35f298c281f10092b65298c51f90e62c55e0a  outputs/pilot8b/pilot8b_stress/stress.json
+e5cb5d7ea93e4386bbeddda21c3097e9086a4bbfaec42ad221cb115a2ce66fef  outputs/pilot8b/pilot8b_stress/worker.log
+35dcd25bbac66d419484703c7a2dcedc75a7ed4d44accd31fd42f3296cc9caec  outputs/pilot8b/rlm-feasibility.log
+6f49763caef3e90b5f96cf26d7aac0fa0b02866630d1bad950286bd1258d6057  outputs/pilot8b/timings.json
+781da7265c1a9d1f7a2a447398d6609082e154c8b5992391af98ca3a757791c6  outputs/pilot8b/vllm_qwen3-8b.log
+35dcd25bbac66d419484703c7a2dcedc75a7ed4d44accd31fd42f3296cc9caec  outputs/pilot8b_kernel.log
+d3b2b06f24c317ca77e60b28e9b59c477d5c0bcdd63e33b707ea3a9b6fa947ec  outputs/pilot8b_report.txt
 e553a79fc34187e76057bd5d1f016655d4ba7cf91ab8bbb1f2dc6169da8df57e  outputs/pilot_d1/data_versions.json
 1e9241c6503aada2ed3842ce97030d38a4ddd1f6820bae19a78813cf5dcd3aa4  outputs/pilot_d1/env.json
 1a06e1248dcc126f5977fe82ac7682a25908fb23aba595d76e241d2578b8e77f  outputs/pilot_d1/freeze_rlm-env.txt

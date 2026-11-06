@@ -1,0 +1,32 @@
+{
+  "dataset": "oolongbench/oolong-synth",
+  "revision": "81d2f8d9349f6ff329d695f9be494051e9f05cb9",
+  "local_file": false,
+  "shards": [
+    {
+      "shard": "data/test-00003-of-00041.parquet",
+      "shard_sha256": "0c97fc0cf2b5a485b6db95b55aa586e067c9be07a36dbdf71a548c74f38a53b3",
+      "expected_sha256": "0c97fc0cf2b5a485b6db95b55aa586e067c9be07a36dbdf71a548c74f38a53b3",
+      "sha256_matches": true,
+      "bytes": 472753
+    },
+    {
+      "shard": "data/test-00016-of-00041.parquet",
+      "shard_sha256": "05bd9ef4c89fd8cd4cf68e30bdfe231c82f2d51b60d5d5fd6ef519363b1f2cc9",
+      "expected_sha256": "05bd9ef4c89fd8cd4cf68e30bdfe231c82f2d51b60d5d5fd6ef519363b1f2cc9",
+      "sha256_matches": true,
+      "bytes": 679269
+    }
+  ],
+  "label_set_sizes": {
+    "app_reviews": 2,
+    "negation": 2
+  },
+  "models": [
+    [
+      "Qwen/Qwen3-8B",
+      "qwen3-8b",
+      "b968826d9c46dd6066d109eabc6255188de91218"
+    ]
+  ]
+}

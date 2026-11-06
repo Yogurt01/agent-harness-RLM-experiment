@@ -1,0 +1,8 @@
+[20:20:12] data: data/test-00003-of-00041.parquet revision=81d2f8d9349f6ff329d695f9be494051e9f05cb9 sha256=0c97fc0cf2b5a485b6db95b55aa586e067c9be07a36dbdf71a548c74f38a53b3 matches_expected=True bytes=472753
+[20:20:12] data: data/test-00016-of-00041.parquet revision=81d2f8d9349f6ff329d695f9be494051e9f05cb9 sha256=05bd9ef4c89fd8cd4cf68e30bdfe231c82f2d51b60d5d5fd6ef519363b1f2cc9 matches_expected=True bytes=679269
+[20:20:12] 3 tasks x depths [0, 1] x arms ['P', 'L']
+[20:20:12] run oolong_414040039 depth=0 limit=20000 seed=1 arm=P
+[20:21:30] done oolong_414040039_d0_L20000_s1_P: status=ok score=None secs=78.4 iters=7 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=3184
+[20:21:30] run oolong_414040039 depth=0 limit=20000 seed=1 arm=L
+[20:23:55] done oolong_414040039_d0_L20000_s1_L: status=ok score=None secs=144.6 iters=13 subcalls=368 failed=0 trunc_blocks=0 ended_by=default_answer overflow=False max_root_prompt_tokens=6435
+[20:23:55] run oolong_414040039 depth=1 limit=20000 seed=1 arm=lib

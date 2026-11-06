@@ -1,0 +1,1 @@
+[21:25:31] stress: 20/20 completed, failed 0, chunk 195.7 s, metrics max {'running': 12.0, 'waiting': 8.0, 'swapped': None, 'kv_usage': 0.9985245296938399}, delta {'preemptions': 2.0, 'prompt_tokens': 74140.0, 'generation_tokens': 20480.0}

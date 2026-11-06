@@ -1,0 +1,71 @@
+[
+  {
+    "stage": "env",
+    "start": 0.0,
+    "ok": true,
+    "secs": 0.5
+  },
+  {
+    "stage": "internet",
+    "start": 0.5,
+    "ok": true,
+    "secs": 0.1
+  },
+  {
+    "stage": "install",
+    "start": 0.6,
+    "ok": true,
+    "secs": 60.8
+  },
+  {
+    "stage": "download:qwen3-8b",
+    "start": 61.4,
+    "ok": true,
+    "revision": "b968826d9c46dd6066d109eabc6255188de91218",
+    "secs": 78.4
+  },
+  {
+    "stage": "vllm_start:qwen3-8b",
+    "start": 139.8,
+    "ok": true,
+    "secs": 160.0
+  },
+  {
+    "stage": "sanity:qwen3-8b",
+    "start": 299.9,
+    "ok": true,
+    "reply": "42",
+    "usage": {
+      "prompt_tokens": 28,
+      "total_tokens": 31,
+      "completion_tokens": 3,
+      "prompt_tokens_details": null
+    },
+    "think_tags_reply": 0,
+    "think_control": {
+      "think_tags": 1,
+      "usage": {
+        "prompt_tokens": 24,
+        "total_tokens": 40,
+        "completion_tokens": 16,
+        "prompt_tokens_details": null
+      }
+    },
+    "secs": 1.8
+  },
+  {
+    "stage": "worker:pilot8b",
+    "start": 301.7,
+    "ok": true,
+    "deadline_in_s": 3598.3,
+    "error": "TimeoutExpired: Command '['/kaggle/temp/rlm-env/bin/python', '/kaggle/temp/run_rlm.py', '--worker', '--base-url', 'http://127.0.0.1:8000/v1', '--model', 'qwen3-8b', '--out', '/kaggle/working/pilot8b', '--deadline', '1793913608.0793982', '--configs', '20000:1', '--depths', '0,1', '--arms', 'P,L', '--task-set', 'pilot8b', '--no-score', '--only-run-ids', 'oolong_414040039_d0_L20000_s1_P,oolong_414040039_d0_L20000_s1_L,oolong_414040039_d1_L20000_s1,oolong_414040054_d1_L20000_s1,oolong_914090018_d1_L",
+    "secs": 3718.4
+  },
+  {
+    "stage": "worker:pilot8b_stress",
+    "start": 4020.0,
+    "ok": true,
+    "deadline_in_s": 1080.0,
+    "secs": 203.8
+  }
+]
