@@ -1,11 +1,11 @@
-# BACKUP_MANIFEST.txt — sha256 of every non-regenerable or authored file in experiments/rlm-repro/ (regenerated 2026-11-09T13:31:42+07:00; previous version: BACKUP_MANIFEST-2026-10-22.txt)
+# BACKUP_MANIFEST.txt — sha256 of every non-regenerable or authored file in experiments/rlm-repro/ (regenerated 2026-11-09T16:56:49+07:00; previous version: BACKUP_MANIFEST-2026-10-22.txt)
 # Format: sha256sum (two spaces, path relative to experiments/rlm-repro/). Verify: cd experiments/rlm-repro && sha256sum -c BACKUP_MANIFEST.txt
 # Covered: LOG.md, HANDOFF.md, compare.py, local-env-lock.txt, BACKUP_MANIFEST-2026-10-22.txt, kernel/, kernel_replay/, tools/, outputs/ (all Kaggle results, trajectories, logs, freezes, derived files).
 # Excluded (regenerable): .venv/, __pycache__/ folders, BACKUP_MANIFEST.txt itself; upstream clones live in ../../third_party/ (d04208a / 973f8d4).
 # Regenerate (from experiments/rlm-repro/): find . -type f -not -path './.venv/*' -not -path '*/__pycache__/*' -not -name BACKUP_MANIFEST.txt | sed 's|^\./||' | LC_ALL=C sort | xargs -d '\n' sha256sum  (then put these header lines back on top)
 7b1e0ae67ea07486b7289a2894b431b2bd0ed9aabd2a24448ed87b82e6f18a53  BACKUP_MANIFEST-2026-10-22.txt
-bab46268c3cea32e418694d422adb97e1470c58005b755e01c94242682e4afe5  HANDOFF.md
-ddd5c74be0449d162cd32b9d8fe54ff1f50c7dc58d77849b237b0861937310c9  LOG.md
+210716d9f27344f68b3df214efc716710ce0679fc3cf728b169949487ca4b55d  HANDOFF.md
+e67c3c30116db8cde495f286a8bed88c1ae3d45b773b7241d6f249bbd856ae97  LOG.md
 f2ddec6e174c89641591dfeea2d8fc293c00ee0e7f148b82deb4a7834b9c5769  compare.py
 18e651eb770ebcff53ec84c768bfb67dc3f93eca7a6ed317408f03a6e3b151af  kernel/kernel-metadata.json
 1a06e1248dcc126f5977fe82ac7682a25908fb23aba595d76e241d2578b8e77f  kernel/rlm-lock.txt
@@ -369,6 +369,7 @@ a98927fa53d91cc30ecd4d1d231a5a71ce079d210008f253595470a34c9458dc  outputs/attr/r
 ea787a741c720bb5a4dc7971549ce5b27649a9fc2a063e19bab53968137b1024  outputs/attr_d1h2.txt
 a98927fa53d91cc30ecd4d1d231a5a71ce079d210008f253595470a34c9458dc  outputs/attr_kernel.log
 8cfa970af421b9dbee99712ee59bffbe1dff00ce677c0d38bf2e17b531e91517  outputs/coverage_analysis.txt
+191104a2b07ca77dfb41edd2f0a292524445ceac1a349494ef38765d8e424fc7  outputs/findings_values.txt
 ac297189afaf3eb64d6371f31a2908750688bf32d60992858fa5eb4edcf1608d  outputs/gap3_failure_modes.txt
 31aeda665d76913e0c914636640ca7ce37da958642d28cee6c6729f6138c1c52  outputs/h131k/data_versions.json
 100dd8b45b452a7edd3c8aa6b2d7a20db6c9d79097303270dda54983784bbe8f  outputs/h131k/env.json
@@ -2772,6 +2773,7 @@ be92b4f4c47307e54217ea4395239f838ab9a58ca2d93816385d0f86d832ebfb  tools/build_re
 3b4918ded5fbb48a1eb82e8a63eb5896e475791ea362e0808fee218a8619b7e5  tools/build_replay_spec.py
 779b1eb931b55b2748e5fa515fef07735778dedabe8355bed64c2db097de001f  tools/check_batched_logging.py
 9782f597dddf13bf9384f00380d99d536fc899a4a211796aeaa52bab8c1b63e6  tools/coverage_analysis.py
+049123a6bb33f157de1593bc6d404f5f851e0f85ae52179c245ac32f7c25447c  tools/findings_values.py
 a3fe930f3e79a492c01d085bfc8542e8fa7bebd0b680e96690e9bc2bf363c960  tools/gap3_failure_modes.py
 89f986757634fbbbbb62c5de321907ceae1a41b0c287cf6825900f64848aef04  tools/h131k_analysis.py
 8922b9d164007d3c27ba8d5668806389e1f41a0e45e78c773252c315d02a25cc  tools/h131k_exploratory.py

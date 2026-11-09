@@ -1,0 +1,61 @@
+findings_values.py: aggregates only; values recomputed from outputs/*/results.jsonl; no p-values
+
+== 16K trec_coarse (tasks complete in all arms: 40)
+base P: 1/4 = 25 points (tasks 40)
+base P': 43/160 = 26.875 points (tasks 40)
+base L: 67/160 = 41.875 points (tasks 40)
+base d1: 61/160 = 38.125 points (tasks 40)
+base d1_oracle: 81/160 = 50.625 points (tasks 40)
+base noisy073: 67/160 = 41.875 points (tasks 40)
+base noisy090: 69/160 = 43.125 points (tasks 40)
+base H1: 5/16 = 31.25 points (tasks 40)
+base H2: 53/160 = 33.125 points (tasks 40)
+effect L - P (G2): 27/160 = 16.875 points; up / down / tied 21 / 4 / 15 (tasks 40)
+effect P' - P (test 3): 3/160 = 1.875 points; up / down / tied 11 / 11 / 18 (tasks 40)
+effect d1 - L (Step A): -3/80 = -3.75 points; up / down / tied 6 / 10 / 24 (tasks 40)
+effect d1 - P (Delta_P): 21/160 = 13.125 points; up / down / tied 16 / 5 / 19 (tasks 40)
+effect d1_oracle - d1 (oracle): 1/8 = 12.5 points; up / down / tied 15 / 0 / 25 (tasks 40)
+effect oracle - noisy073 (noisy primary): 7/80 = 8.75 points; up / down / tied 12 / 0 / 28 (tasks 40)
+effect noisy073 - d1 (noisy secondary): 3/80 = 3.75 points; up / down / tied 9 / 4 / 27 (tasks 40)
+effect oracle - noisy090: 3/40 = 7.5 points; up / down / tied 11 / 1 / 28 (tasks 40)
+effect H1 - P (A1): 1/16 = 6.25 points; up / down / tied 14 / 8 / 18 (tasks 40)
+effect L - H2 (A2): 7/80 = 8.75 points; up / down / tied 16 / 7 / 17 (tasks 40)
+effect H2 - P: 13/160 = 8.125 points; up / down / tied 14 / 6 / 20 (tasks 40)
+effect L - H1: 17/160 = 10.625 points; up / down / tied 14 / 7 / 19 (tasks 40)
+effect d1 - H2: 1/20 = 5 points; up / down / tied 12 / 9 / 19 (tasks 40)
+G3 Step A: 31 of 40 tasks
+arm L (v5) blocked sub-call attempts: 12721 in 87 of 160 runs
+effect L - P, trec_coarse window 1: 1/5 = 20 points; up / down / tied 12 / 1 / 7 (tasks 20)
+effect L - P, trec_coarse window 2: 11/80 = 13.75 points; up / down / tied 9 / 3 / 8 (tasks 20)
+oracle groups: runs with oracle replies 51 of 160; fully correct Step A 16/51, oracle 36/51; other runs Step A 45/109, oracle 45/109
+oracle-use condition: 18 tasks
+base d1 (18-task secondary): 19/72 = 26.388889 points (tasks 18)
+base d1_oracle (18-task secondary): 1/2 = 50 points (tasks 18)
+effect d1_oracle - d1 (18-task secondary): 17/72 = 23.611111 points; up / down / tied 12 / 0 / 6 (tasks 18)
+
+== window replication (tasks 40)
+base P: 3/8 = 37.5 points (tasks 40)
+base L: 7/16 = 43.75 points (tasks 40)
+base d1: 77/160 = 48.125 points (tasks 40)
+effect L - P (T1): 1/16 = 6.25 points; up / down / tied 14 / 10 / 16 (tasks 40)
+effect d1 - L (T2): 7/160 = 4.375 points; up / down / tied 11 / 4 / 25 (tasks 40)
+effect d1 - P: 17/160 = 10.625 points; up / down / tied 16 / 9 / 15 (tasks 40)
+G3 window replication: 13 of 40 tasks
+window level L - P: windows 8 (tasks per window [5]); mean of window means 1/16 = 6.25 points; window values (points, sorted) ['-20', '-15', '-10', '0', '0', '15', '30', '50']; positive 3, negative 3, zero 2
+window level d1 - L: windows 8 (tasks per window [5]); mean of window means 7/160 = 4.375 points; window values (points, sorted) ['-10', '0', '0', '5', '5', '5', '10', '20']; positive 5, negative 1, zero 2
+T2 class (a) no attempted sub-call: pairs 115; contribution 0 = 0 points; d1 better / worse / tied 0 / 0 / 115
+T2 class (b) attempted sub-call: pairs 45; contribution 7/160 = 4.375 points; d1 better / worse / tied 12 / 5 / 28
+
+== 131,072 tokens (H-131K tasks complete: 35; with fill-in and Step A-131K: 40)
+base P' (35 tasks): 6/35 = 17.142857 points (tasks 35)
+base L (35 tasks): 19/70 = 27.142857 points (tasks 35)
+effect L - P' (H-131K, 35 tasks): 1/10 = 10 points; up / down / tied 13 / 6 / 16 (tasks 35)
+base P' (40 tasks): 3/16 = 18.75 points (tasks 40)
+base L (40 tasks): 23/80 = 28.75 points (tasks 40)
+base d1 (40 tasks): 11/32 = 34.375 points (tasks 40)
+effect L - P' (40 tasks, sensitivity): 1/10 = 10 points; up / down / tied 16 / 7 / 17 (tasks 40)
+effect d1 - L (Step A-131K): 9/160 = 5.625 points; up / down / tied 9 / 5 / 26 (tasks 40)
+effect d1 - P' (Delta_P'): 5/32 = 15.625 points; up / down / tied 19 / 6 / 15 (tasks 40)
+G3 Step A-131K: 37 of 40 tasks
+effect L - P' (40-task data), window 1: 0 = 0 points; up / down / tied 7 / 6 / 9 (tasks 22)
+effect L - P' (40-task data), window 2: 2/9 = 22.222222 points; up / down / tied 9 / 1 / 8 (tasks 18)

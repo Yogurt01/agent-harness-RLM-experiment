@@ -1,0 +1,154 @@
+# What depth adds once the depth-0 baseline is controlled: 16K findings with Qwen3-4B on OOLONG-synth
+
+> **Notes for the mentor (process, not findings).**
+> - **Status:** first DRAFT for the mentor; not for circulation; format and length not fixed. Both are asked of the mentor in Report 05 [C55].
+> - **Why this draft:** after the review of Report 04 (received 2026-11-07, recorded 2026-11-09), the next step is the 16K findings with an explicit scope; a second model comes only after this draft, and both directions at 128K (131,072 tokens) come later [C55].
+> - **What is where:** claim IDs in square brackets refer to the ledger in [findings-16k-outline.md](findings-16k-outline.md) (value, exact p, n, role, source); its unrounded values are written by `experiments/rlm-repro/tools/findings_values.py` to `experiments/rlm-repro/outputs/findings_values.txt`. Labels: [Syn], [Hyp], [OQ], [Unv]. Aggregates only.
+
+**Scope:** Qwen3-4B-Instruct-2507, OOLONG-synth trec_coarse, 16K tokens, 2 context windows, one read budget (20,000-character cut, 12-turn cap) [C52]. Results at 128K (131,072 tokens) use other tasks and are in the appendix [C61, C65].
+
+**Reliability statements (from CLAUDE.md)** [C54]:
+- Depth-1 results of v2 and v3 are **unreliable** (batching bug; v2 also a 300 s timeout) [C54]. They are never evidence for or against recursion and are not used here [C54].
+- v1 has only 5 tasks. v4 is depth 0 only; its 2,000- and 5,000-character limits were "untested" because they almost never cut output [C54].
+- The Table 1 cell GPT-5, OOLONG, depth 1 (56.5 in v1/v2, 56.0 in v3) is unexplained [C54].
+- Gap 1 is a hypothesis [C54]. Novelty is not claimed. Prior-work check in the sources searched: no pre-emption found; one PARTIAL entry (SRLM) and two RELATED entries (Tripathi 2026, borderline PARTIAL; Zhou et al. 2026) [C51].
+
+## 1. Question and motivation
+
+Recursive language models (RLMs) keep a long input outside the model's context window: the input is a variable in a Python REPL, and the root model writes code that inspects it, splits it and calls a model on the pieces [C39]. Zhang et al. label the variants by recursion depth: depth 0 has the REPL but no sub-calls, depth 1 adds calls to a sub-LLM, and deeper levels add recursive RLM calls [C40]. Their Observation 2 states that recursive sub-calling "provides strong benefits on information-dense inputs" [C43].
+
+In Zhang et al., however, depth 0 runs with its own system prompt, "RLM with REPL (no sub-calls)", which offers no sub-call tool [C41]. The two prompts differ in more than that tool: the depth-1 prompt also carries guidance on how to use sub-calls and how to batch them [C42] [Syn]. A depth-1 minus depth-0 difference therefore mixes two changes, the availability of sub-calls and the system prompt [C41, C42] [Syn]. Zhang et al.'s Table 1 reports single runs without confidence intervals [C44].
+
+Alizadeh et al. (SRLM) re-ran depth 0 and depth 1 with their own fixed setup [C45]. Comparing the two papers, depth-1 scores agree more closely than depth-0 scores [C46] [Syn], and SRLM does not state whether its variant without sub-calls uses Zhang et al.'s depth-0 prompt [C47]. Our working hypothesis, Gap 1, is that the measured recursion effect may depend on the depth-0 baseline's prompt and read budget (truncation length, iteration cap), none of which is fully documented in both papers [C48] [Hyp].
+
+Our research question is: "What exactly does recursion contribute beyond better information access and a properly controlled baseline?" In this draft, the controlled baseline uses the same system prompt at both depths; at depth 0 the prompt still advertises sub-calls, which are blocked (the root may attempt them and receives an error) [C3, C56] [Syn].
+
+In short, at our setting the gain of depth 1 over the paper-style depth-0 prompt (+13.125 points) is the sum of a detected prompt effect (+16.875 points) and a prompt-matched depth effect (−3.75 points) that was not detected [C26, C27, C10, C12] [Syn].
+
+## 2. Setup
+
+All runs use Qwen3-4B-Instruct-2507, served by vLLM 0.8.5.post1 on two T4 GPUs, on OOLONG-synth trec_coarse tasks at 16,384 tokens [C52]. The read budget is fixed throughout: REPL output is cut at 20,000 characters, and the root has a 12-turn cap [C52]. Root calls may generate up to 2048 tokens and sub-calls up to 1024 tokens, with 900 s per task [C52]. The RLM library is unmodified; depth-0 blocking and other changes are runtime patches [C52].
+
+The 40 tasks are questions over 2 context windows, 20 tasks per window [C52]. Every arm runs each task with seeds 1–4, so each arm has 160 runs [C52]. The arms are:
+- **P**, depth 0 with an adapted version of Zhang et al.'s depth-0 prompt (App. C (2)), read as "the prompt as implemented" with the library's metadata message [C1];
+- **P'**, the same as P without one sentence of that metadata message that mentions sub-LLM calls [C2];
+- **L**, depth 0 with the library's own default prompt, which is also the depth-1 prompt, with every sub-call blocked [C3];
+- **d1**, depth 1 with the library prompt and sub-calls served by the same model [C4];
+- **H1** (P plus the library's read-budget paragraph) and **H2** (L without its orchestrator addendum), both at depth 0 [C8, C9];
+- **d1_oracle**, **noisy073** and **noisy090**, depth 1 with single-question sub-calls answered from gold labels, always or with probability 0.73 or 0.90 [C5, C6, C7].
+
+The outcome is "fully correct" (score 1.0); a base rate is the % of runs fully correct, seed-averaged per task, and an effect is the mean over tasks of the per-task difference, in points [C10, C52]. Each comparison uses an exact two-sided paired sign-flip test with the task as the unit, and Holm's procedure within each pre-registered family [C10]. Every confirmatory test was fixed in a pre-registration before its run, together with its reading [C10, C12, C13]. The model-based minimum detectable effect (MDE) at 40 tasks × 4 seeds is 13.0 points, assuming that depth-1 noise equals 16K depth-0 noise, which is unverified [C53]. The MDE is a property of the design, not a threshold for the size of a true effect; "not detected" means that the test did not reject, and not detected ≠ no effect [C53].
+
+Whether a depth-1 comparison is about recursion that was used is decided by a pre-registered condition, G3: at least 5 of the 40 tasks must have a completed sub-call in at least 2 of 4 seeds [C23].
+
+| Arm | Fully correct (fraction; % of runs, seed-averaged per task) | ID |
+|---|---|---|
+| P | 1/4; 25% | [C1] |
+| P' | 43/160; 26.875% | [C2] |
+| L | 67/160; 41.875% | [C3] |
+| d1 | 61/160; 38.125% | [C4] |
+| H1 | 5/16; 31.25% | [C8] |
+| H2 | 53/160; 33.125% | [C9] |
+| noisy073 | 67/160; 41.875% | [C6] |
+| noisy090 | 69/160; 43.125% | [C7] |
+| d1_oracle | 81/160; 50.625% | [C5] |
+
+## 3. Result 1: the depth-0 prompt matters
+
+At depth 0, the library prompt L was fully correct in 41.875% of runs (seed-averaged per task) and the adapted paper prompt P in 25% [C1, C3]. The difference L − P = +16.875 points (21 tasks up, 4 down, 15 tied) has exact p = 0.000328 and was **detected** under Holm over the three 16K confirmatory tests [C10]. The pre-registered reading applies: "the prompt part of Gap 1 is supported **at this setting** (Qwen3-4B, 16K, 20,000-character cut, 12-turn cap)" [C10].
+
+An implementation detail did not explain the gap. Arm P received the library's metadata message, which includes a sentence about sub-LLM calls although P has none [C2]. Removing that sentence (P') changed fully correct by +1.875 points (11 up, 11 down, 18 tied; exact p = 0.787884), which was **not detected** [C11]. In the rule's words, "the metadata sub-LLM sentence does not explain the L − P gap at ≥ ~13 points (MDE at 40 × 4; a smaller effect may go undetected)" [C11]. Arm P therefore stays the paper-style baseline, read as the prompt as implemented [C11] [Syn].
+
+The prompt effect has the same sign in both trec_coarse windows: +13.75 points in one and +20 points in the other [C37]. With only 2 windows, a window effect cannot be separated from differences between tasks [C37] [OQ]. Which prompt feature is responsible is open (Section 6) [C17, C18].
+
+## 4. Result 2: depth with matched prompts
+
+In the prompt-matched comparison, Step A, depth 1 with the library prompt was fully correct in 38.125% of runs against 41.875% for L at depth 0 (seed-averaged per task) [C3, C4, C12]. The difference Δ_L = d1 − L = −3.75 points (6 tasks up, 10 down, 24 tied) has exact p = 0.373169 and was **not detected** [C12]. G3 passed with 31 of 40 tasks, so this comparison concerns recursion that the root actually used, not mere availability of sub-calls [C23].
+
+The pre-registered reading is that no recursion effect of at least the MDE was detected at this setting [C12, C53]. Not detected ≠ no effect: an effect below the MDE in either direction may exist, and the MDE itself assumes depth-0 noise because depth-1 noise is unknown [C12, C53].
+
+The baseline in Step A is not a depth-0 run without sub-calls in every sense [C56]. Step A compares "sub-calls served" with "sub-calls advertised but blocked": in arm L the root attempted sub-calls in 87 of 160 runs, 12,721 attempts in total, and each attempt returned an error [C56]. Arm P does not advertise sub-calls, but its prompt differs from the depth-1 prompt in other ways [C1, C41, C42]. No baseline therefore differs from depth 1 in exactly one factor; P and L bracket the question from two sides, one without the advertised tool and one with the matched prompt [C12, C26, C56] [Syn].
+
+The paper-style comparison tells a different story. Depth 1 against P gives Δ_P = +13.125 points (16 up, 5 down, 19 tied; exact p = 0.010267), an exploratory contrast that mixes recursion with the prompt effect [C26]. The three contrasts are linked by an identity: Δ_P = (L − P) + Δ_L, that is 21/160 = 27/160 + (−6/160) [C27]. A reader who compared depth 1 with the paper-style depth-0 prompt would see a gain of about 13 points; with the prompt matched, the gain was not detected and its estimate is negative [C26, C27, C12] [Syn]. This is the confound that the research question asks about: at this setting, the measured depth gain depends mainly on which depth-0 prompt serves as the baseline [C10, C12, C27] [Syn].
+
+| Contrast (role) | Value (fraction; points) | Up / down / tied | Exact p | ID |
+|---|---|---|---|---|
+| L − P (confirmatory, detected) | 27/160; +16.875 | 21 / 4 / 15 | 0.000328 | [C10] |
+| Δ_L = d1 − L (confirmatory, not detected) | −6/160; −3.75 | 6 / 10 / 24 | 0.373169 | [C12] |
+| Δ_P = d1 − P (exploratory) | 21/160; +13.125 | 16 / 5 / 19 | 0.010267 | [C26] |
+
+## 5. Mechanism: what limits depth 1 here
+
+We consider two candidate explanations: the sub-model's answers may not be good enough, or the root's way of splitting the task and combining answers may limit it [C12, C23] [Syn]. Two pre-registered experiments address the first. Both are **upper-bound analyses of one sub-call type, not methods**: a deployed system has no gold labels [C13]. Both were chosen after Step A's result had been seen, so their motivation is post hoc, although each design was fixed before its data existed [C13]. Both use one model, one length and the same 2 windows [C13, C52].
+
+**Oracle.** A sub-call whose prompt contains exactly one context question was answered with that question's gold label as a bare label, without calling the sub-model; everything else was unchanged [C13]. Fully correct rose from 38.125% to 50.625% of runs (seed-averaged per task), an effect of +12.5 points (15 up, 0 down, 25 tied; exact p = 6.1e-05), which was **detected** [C4, C5, C13]. The use condition was met with 18 tasks, so the pre-registered reading applies: "the sub-model's single-question label accuracy limits recursion's contribution on this task (Qwen3-4B, 16K, this read budget)" [C25, C13]. The oracle alone does not separate label accuracy from reply format; the noisy oracle below addresses this [C13]. On the 18 tasks where the oracle can act, the effect was +23.61 points (17/72; exact p = 0.000488) [C19].
+
+The effect is confined to the runs whose code sends per-question sub-calls [C34]. In Step A, 51 of 160 runs did so; in those runs fully correct rose from 31.4% (16/51) to 70.6% (36/51) with the oracle [C34]. The other 109 runs were identical in both arms, fully correct in 41.3% (45/109) [C34]. Whether a run sends such sub-calls is the root's own choice, so these groups are self-selected [C34]. For reference, the sub-model labelled single questions correctly in 72.0% of parsable replies [C32].
+
+**Noisy oracle.** The oracle changes two things at once: it makes the replies correct and it makes them bare labels [C13]. The noisy oracle keeps the bare-label format and gives the gold label only with probability q, otherwise a wrong label drawn from the sub-model's own confusion pattern [C14]. At q = 0.73, about the sub-model's accuracy, fully correct was 41.875% of runs [C6]. The primary contrast oracle − noisy073 = +8.75 points (12 up, 0 down, 28 tied; exact p = 0.000488) was **detected** under Holm with the oracle test [C14]. In the rule's words, "label accuracy matters at a fixed bare-label format: lowering accuracy from 1 to about the sub-model's level removes a detectable part of the oracle effect" [C14]. At q = 0.90, fully correct was 43.125% of runs, and the exploratory step oracle − noisy090 was +7.5 points (exact p = 0.005859) [C7, C28]. Most of the gain therefore appears between q = 0.90 and q = 1 [C28] [Syn].
+
+The secondary contrast noisy073 − d1, the bare-label format at roughly matched accuracy against the sub-model's own free-text replies, was +3.75 points (exact p = 0.213135) and was **not detected** [C20]. This does not show that the reply format is irrelevant [C20] [Syn]. The noisy oracle draws its wrong labels from the sub-model's confusion pattern, so the distribution of wrong labels is kept; what is not kept is which questions are wrong, because the simulation chooses the wrong questions independently, one question at a time [C20]. [Hyp] The sub-model's real errors probably concentrate on harder questions [C20]. The format contrast is therefore not separated from this difference in where the errors fall [C20] [Syn].
+
+[Hyp] For this aggregation task, the per-question strategy pays off only with labels far more accurate than the 4B sub-model's, because most answers combine many labels; in the runs that use it, the root's decomposition is not by itself the limit [C13, C14, C28, C32, C34]. This does not show that a better sub-model would close the gap in practice, and it says nothing about other sub-call types, models or lengths [C13, C20].
+
+## 6. Scope checks
+
+**Information access (exploratory, post hoc).** An observational analysis measured how many of each task's 388 context lines each arm showed verbatim to a model [C57]. Exposure was low in every arm: on average the root saw 0.9% of the lines under P and 3.4% under L and d1, and depth-1 sub-calls added 6.3% by full line, or 25.7% of the questions by question text [C57]. Within arms, coverage showed no clear association with correctness (for example, odds ratio per point 1.299 for L's root, Wald p = 0.0533, and 1.004 for d1's total coverage, p = 0.7545) [C58]. Adjusting for coverage left L's advantage over P unchanged (odds ratio 2.915 → 3.025) and d1 versus L unchanged (0.757 → 0.746) [C59]. Against P' the advantage shrank (2.492 → 1.536), an attenuation the analysis itself judges not robust [C59]. For the "better information access" half of the research question, adjusting for verbatim coverage did not reduce L's advantage over P or change d1 versus L, which is consistent with these two differences not running through how much of the context was shown verbatim [C59] [Syn]. The comparison with P' is ambiguous, and because coverage is itself shaped by the arm, this adjustment is not a mediation estimate [C59, C60] [Syn]. It does not reach access through code, which is how the roots mostly read the context, and as an observational analysis it identifies no causal effect of access [C60].
+
+**Other context windows.** The window replication repeated G2 and Step A on 8 new context windows of 4 other OOLONG-synth datasets (app_reviews, formality, negation, yahoo; test split; 5 tasks per window), 40 tasks × 4 seeds [C15, C52]. These datasets use a dataset-neutral root instruction, so **absolute scores are not comparable with the trec_coarse runs**; only within-experiment contrasts are read [C15]. The prompt contrast T1 = L − P was +6.25 points (14 up, 10 down, 16 tied; exact p = 0.377799), **not detected**: "no prompt effect ≥ the MDE detected on these windows. G2 is not replicated at this power, and an effect below the MDE may exist" [C15]. The depth contrast T2 = d1 − L was +4.375 points (11 up, 4 down, 25 tied; exact p = 0.118469), **not detected**, with G3 passed on 13 tasks: "as in Step A, no recursion effect ≥ the MDE detected on these windows" [C16, C24]. Neither window-level secondary test was rejected (p = 0.5625 for L − P, p = 0.28125 for d1 − L) [C21, C22]. Per window, L − P ranged from −20 to +50 points, with 3 windows positive, 3 negative and 2 at zero [C38, C21]. On these windows the sub-model's single-question accuracy was 75.76% overall and differed by dataset, from 96.9% (app_reviews) to 67.7% (yahoo) [C33].
+
+**Where T2 comes from (post hoc).** A decomposition of T2, chosen after T2 was seen and therefore post hoc and exploratory, had its plan and script committed before it was computed [C35]. The 115 of 160 task-seed pairs in which no sub-call was attempted are identical in L and d1 and contribute nothing [C35]. All of T2, +4.375 points, comes from the 45 pairs with an attempted sub-call (d1 better in 12, worse in 5, tied in 28) [C35]. In those pairs the L run tried to delegate and was blocked, so the baseline there is "attempted and blocked", not a depth-0 run that never tried [C35]. The 33 pairs with a completed single-question sub-call contribute +3.75 points, and one dataset, yahoo, contributes +3.75 points [C36]. The counts are small and the pairs are not independent; no test is attached [C35, C36].
+
+**Which prompt feature (H1/H2).** On trec_coarse, adding the library's read-budget paragraph to P (A1 = H1 − P) gave +6.25 points (14 up, 8 down, 18 tied; exact p = 0.223943), and removing the orchestrator addendum from L (A2 = L − H2) gave +8.75 points (16 up, 7 down, 17 tied; exact p = 0.052896) [C17, C18]. Neither was **detected**; A2 was not rejected at its Holm level of 0.025 [C18]. The pre-registered reading for both is: "neither feature is shown to carry part of L − P at this power. The other differences remain untested: framing, strategy text, code examples and tool descriptions" [C18]. Exploratory contrasts were H2 − P = +8.125 points (exact p = 0.092222), L − H1 = +10.625 points (exact p = 0.062788) and d1 − H2 = +5 points (exact p = 0.338672), all uncorrected [C30, C31, C29].
+
+Together, these checks do not extend the 16K prompt effect beyond trec_coarse, and they leave its attribution open [C15, C18] [Syn].
+
+## 7. Limits
+
+- **One small model.** Everything here is Qwen3-4B-Instruct-2507, and at depth 1 the sub-model is the root model itself [C52].
+- **Two context windows.** The 40 trec_coarse tasks are questions over 2 windows, so tasks within a window share one context and are not independent; the task-level p-values may be too small [C37, C13] [Hyp].
+- **Low base rates and many ties.** No arm is fully correct in more than 50.625% of runs, and many tasks are tied between arms (24 of 40 in Step A) [C5, C12].
+- **MDE.** About 13 points at 40 × 4 under depth-0 noise; depth-1 noise is unknown, and not detected ≠ no effect [C53].
+- **No single-factor depth-0 baseline.** L advertises sub-calls that are blocked, and the root tried them in 87 of 160 runs; P does not advertise them but differs in prompt [C56, C1]. The two baselines bracket the depth question rather than isolate it [C56, C1] [Syn].
+- **Mechanism results are upper bounds.** The oracle experiments use gold labels for one sub-call type, have post hoc motivation, and do not separate reply format from where the errors fall [C13, C20].
+- **Information access is measured only as verbatim exposure.** Access through code is not measured, and the coverage analysis is observational [C60].
+- **The read-budget part of Gap 1 is untested.** All runs use one cut length and one turn cap; whether the measured recursion effect changes with the read budget is open [C48, C52].
+- **Multiplicity across families.** Holm is applied within each family only. Across all 11 confirmatory tests that were run (16K: 3; 128K: 2; mechanism: 2; window replication: 2; attribution: 2), a Bonferroni level of 0.05/11 ≈ 0.0045 would still keep the three detected tests (p = 0.000328, 6.1e-05 and 0.000488) [C68] [Syn].
+- **Other lengths.** Results at 128K (131,072 tokens) come from other tasks and are reported in the appendix, not in the findings above [C61, C65].
+- **Gap 1 is a hypothesis** [C48, C54]. Our P is an adapted version of Zhang et al.'s depth-0 prompt as implemented in one library version, not their original setup [C1].
+- **Scorer.** The upstream OOLONG-synth scorer was used unchanged; its protocol as defined by the benchmark's authors has not been read at first hand [C49] [Unv: source to be checked].
+
+## 8. Related work
+
+**RLMs.** Zhang et al. introduce the RLM scaffold and its depth labels and report that recursive sub-calling helps on information-dense inputs [C39, C40, C43]. Their depth-0 baseline uses its own prompt without the sub-call tool, so their depth comparisons change the prompt as well as the sub-calls [C41, C42] [Syn].
+
+**SRLM.** Alizadeh et al. re-run depth 0 against depth 1 with a fixed setup [C45]. Comparing their numbers with Zhang et al.'s, depth-1 scores agree more closely than depth-0 scores, and SRLM does not state which depth-0 prompt its variant without sub-calls uses [C46, C47] [Syn]. Later versions of the SRLM preprint have not been checked [C50] [Unv: source to be checked].
+
+**Prior-work check.** A citation search of the papers citing either preprint, in the sources searched, found no paper that pre-empts this question [C51]. In plain terms, PARTIAL means that a paper answers part of the question: SRLM is the only such entry, because it re-runs depth 0 against depth 1 with a fixed setup, which is part of what Gap 1 asks [C51, C45]. RELATED means that a paper is relevant but makes no controlled depth-0 versus depth-1 comparison: Tripathi 2026 varies only a cost budget with sub-calls always on (borderline PARTIAL if a cost cap that ends runs early counts as an iteration cap), and Zhou et al. 2026 vary context length for single model calls, without a REPL [C51]. The search covered the sources searched only, and absence of evidence does not establish that the question is new; we make no such claim [C51].
+
+## 9. Open questions
+
+- [OQ] **Is the pattern specific to Qwen3-4B?** Reason: every result here comes from one model, and at depth 1 the sub-model is the root model itself, so neither the prompt effect nor the matched-prompt depth result has been checked with another model [C52].
+- [OQ] **Which features of the library prompt carry the 16K prompt effect?** Reason: neither one-feature variant was detected, and framing, strategy text, code examples and tool descriptions remain untested [C18].
+- [OQ] **Is there a prompt-matched depth effect below the MDE, and how much does the blocked-but-advertised baseline shape Δ_L?** Reason: Step A was not detected, the MDE assumes depth-0 noise, depth-1 noise is unknown, and the root attempted blocked sub-calls in 87 of 160 L runs [C12, C53, C56].
+- [OQ] **Why does the sign of the prompt effect vary across the windows of other datasets?** Reason: per-window L − P ranged from −20 to +50 points, and the window-level test was not rejected [C38, C21].
+- [OQ] **How much of the mechanism gap is reply format rather than which questions are answered wrongly?** Reason: the format contrast was not detected, but the simulation keeps the distribution of wrong labels, not their placement on harder or easier questions [C20].
+- [OQ] **Does the read budget change the measured recursion effect?** Reason: all runs use one cut length and one turn cap, so this part of Gap 1 is untested [C48].
+
+## Appendix: 128K (131,072 tokens) results
+
+Two pre-registered confirmatory tests were run at 128K (131,072 tokens) with the same model, read budget and arms as above, except that the paper-style baseline is P' and the server's context is 65,536 tokens (family "long input", Holm over both tests) [C61, C63, C66].
+
+| Contrast | Fraction | Points | Up / down / tied | Exact p | Role | ID |
+|---|---|---|---|---|---|---|
+| H-131K: L − P' (35 tasks; P' 6/35, L 19/70) | 1/10 | +10 | 13 / 6 / 16 | 0.104832 | confirmatory, not detected | [C61] |
+| H-131K sensitivity: L − P' (40 tasks) | 1/10 | +10 | 16 / 7 / 17 | 0.097638 | exploratory | [C62] |
+| Step A-131K: Δ_L = d1 − L (40 tasks; L 23/80, d1 11/32) | 9/160 | +5.625 | 9 / 5 / 26 | 0.222168 | confirmatory, not detected; G3 passed (37 of 40) | [C63] |
+| Δ_P' = d1 − P' (40 tasks; P' 3/16) | 5/32 | +15.625 | 19 / 6 / 15 | 0.021518 | exploratory | [C64] |
+
+Caveats:
+- The tasks at 128K (131,072 tokens) are other questions over other context windows, so these results are not a within-task comparison of input length with 16K [C65, C61].
+- H-131K is confirmatory on the 35 tasks complete in its own session; the 40-task result after the fill-in runs is a sensitivity analysis [C61, C62].
+- At this length the read cut binds: the 2,000- and 5,000-character cuts remove more than 10 characters of output in 10 and 4 of 35 tasks under P' and in 24 and 11 of 35 tasks under L, so the truncation part of Gap 1 (G4) is testable here, unlike at 16K, where such cuts almost never bind [C65, C54].
+- The server accepts 65,536 tokens per sub-call request, while the library's message tells the root that a sub-call handles about 100k tokens; 7 sub-calls overflowed [C66].
+- The 40 tasks share 2 context windows, and L − P' differs between them: 0 points in one window (22 tasks) and +22.22 points (2/9) in the other (18 tasks) [C67].
