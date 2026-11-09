@@ -56,4 +56,4 @@ Exploratory and uncorrected: H2 − P +8.125 (p = 0.092), L − H1 +10.625 (p = 
 3. Is the 131K prompt effect real but smaller than the test can detect, and how much do the 2 context windows drive it? [OQ]
 4. Should the sub-call window or the library's ~100k-token sentence be aligned before further depth-1 work? [OQ]
 5. Why the sign of the window means varies across the 8 new 16K windows, and whether the exploratory per-dataset differences are real ([window-replication.md](window-replication.md)). [OQ]
-6. Whether to continue Gap 1 (cost 54.53 GPU-h for the project so far, 49.64 for Gap 1, as of 2026-11-05) or move to Phase 2 is the project lead's and the mentor's decision. [OQ]
+6. Whether to continue Gap 1 (cost 55.71 GPU-h for the project so far, 50.82 for Gap 1, as of 2026-11-06, the last Kaggle run) or move to Phase 2 is the project lead's and the mentor's decision. [OQ]
