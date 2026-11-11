@@ -9,10 +9,17 @@ Registry (each entry fixed by its pre-registration in docs/gap1-go-stop-rules.md
                                  M8B_SESSION = "<variant>"  (exactly one occurrence, else refused);
   131K prompt effect on new windows, pre-registered in commit 5015be1 ("131K prompt effect on new windows"):
     "b131k"                      the committed runner as it is.
+  second model, redesign (c') (PROPOSED 2026-11-09; not pre-registered yet):
+    "cp-pilot", "cp-main-i-of-k" (k = 2, 3, 4)
+                                 source "cprime": the text of tools/cprime_build.py build_text(<variant>), which reads the
+                                 runner of commit 2b3c65c with git show (sha256 checked) and applies its fixed edits; the
+                                 builder is loaded from this tools/ folder until the (c') pre-registration commit exists
+                                 [OQ: then pin that commit]; the registered sha256 below is the guard either way.
 Steps; any failure gives an exit code != 0 and no folder is left behind:
   1. the variant is in the registry; --out does not exist yet (refusing to overwrite);
   2. the registered commit exists and is an ancestor of HEAD; experiments/rlm-repro/kernel/run_rlm.py and
-     kernel-metadata.json are read FROM THAT COMMIT with git show (never from the working tree);
+     kernel-metadata.json are read FROM THAT COMMIT with git show (never from the working tree); for source "cprime"
+     the runner text comes from tools/cprime_build.py (itself from commit 2b3c65c) and the metadata from that commit;
   3. the one-line replacement where the variant needs it; the sha256 of the result must equal the registered sha256;
   4. the runner's constants, read by loading the built file (module level only defines constants and functions; no
      network, no rlm import): M8B_SESSION = the variant, KAGGLE_BUDGET_S = the registered --timeout, MODELS and
@@ -55,6 +62,39 @@ REGISTRY = {
               "sha256": "a54e461d0b7376dea4a17b0f63679344bc5e1f4b34575e00a1023fd237479241",
               "phases": [("b131k", None)], "download": "outputs/b131k"},
 }
+
+
+def _cp(variant, sha, timeout, phases, download):
+    return {"commit": C_COMMIT, "replace": False, "source": "cprime", "sha256": sha, "timeout": timeout, "model": M8B,
+            "max_model_len": 32768, "phases": phases, "download": download}
+
+
+def _cp_ranges(k):
+    n, out, lo = 40, [], 0
+    for i in range(k):
+        hi = lo + n // k + (i < n % k)
+        out.append(f"{lo}:{hi}")
+        lo = hi
+    return out
+
+
+CP_SHA256 = {  # = tools/cprime_build.py EXPECTED (second model, redesign (c'); PROPOSED 2026-11-09)
+    "cp-pilot": "038da6e04d8aad373faff1b28ccab26adb640288b843a1f6195ed988ae781d9b",
+    "cp-main-1-of-2": "e4fdae2a484ee4d32022490eb273d6c45cb10eb60646f090b0d670505652fd0b",
+    "cp-main-2-of-2": "8e13295d119d736b0159fd623b7348f1ebbc7223466334a47f09b4a20f9d62b3",
+    "cp-main-1-of-3": "017b87e1b9940de05a361712322920130aa613890e2a7a76654285b8ae7fb327",
+    "cp-main-2-of-3": "92ea294c53969233b8cf7d2da486e68964e2f1a47b7f1aa4b295a595e7f3b597",
+    "cp-main-3-of-3": "4e40fb26f51158ee72d54b0f3e986a4a0026999d8d4ca5f93d5fc603066e2945",
+    "cp-main-1-of-4": "ff70d7572906182f02cc4bf45e7b119f203ab002aeb5459a9179612a9aed4152",
+    "cp-main-2-of-4": "88cf2565bbb95bf7af509c97718718211c95d32475eb978611f27a34203e422a",
+    "cp-main-3-of-4": "6c6345af8e31952dff03c14a1b90b75c4949546d4b0f94492bf8ba112f3a8f1c",
+    "cp-main-4-of-4": "9345fe34c91551683c8860ff05511003df6fb4cceb13ba8678919570518898f1",
+}
+REGISTRY["cp-pilot"] = _cp("cp-pilot", CP_SHA256["cp-pilot"], 7200, [("cppilot", None), ("cppilot_stress", None)], "outputs/cppilot")
+for _k in (2, 3, 4):
+    for _i, _r in enumerate(_cp_ranges(_k), 1):
+        _v = f"cp-main-{_i}-of-{_k}"
+        REGISTRY[_v] = _cp(_v, CP_SHA256[_v], 41400, [("m8b2", _r)], f"outputs/m8b2_s{_i}")
 METADATA = {"id": "bnnguynhu/rlm-feasibility", "title": "RLM Feasibility", "code_file": "run_rlm.py", "language": "python",
             "kernel_type": "script", "is_private": "true", "enable_gpu": "true", "enable_tpu": "false",
             "enable_internet": "true", "machine_shape": "NvidiaTeslaT4", "dataset_sources": [], "competition_sources": [],
@@ -79,6 +119,14 @@ def build(variant, out, registry=REGISTRY, metadata=METADATA):
     if src.returncode or meta.returncode:
         print("runner or kernel-metadata.json missing in the registered commit"); return 3
     text = src.stdout.decode()
+    if e.get("source") == "cprime":
+        try:
+            spec = importlib.util.spec_from_file_location("cprime_build", os.path.join(HERE, "cprime_build.py"))
+            cb = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(cb)
+            text = cb.build_text(variant)
+        except (Exception, SystemExit) as ex:
+            print(f"cprime builder failed: {type(ex).__name__}: {ex}"[:300]); return 4
     if e["replace"]:
         if text.count(PILOT_LINE) != 1:
             print(f"the line M8B_SESSION = \"pilot\" occurs {text.count(PILOT_LINE)} times, not once"); return 4

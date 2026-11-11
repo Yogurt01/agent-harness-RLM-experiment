@@ -29,6 +29,13 @@ Second-model checks (2026-11-06; each off by default):
                        KV-cache use 0.05 per request in flight, preemptions 0, prompt and generation token totals), GET
                        /health answers 200, and completion_tokens = the request's min_tokens if given (else 5).
   MOCK_LOG_EXTRA=1     with MOCK_LOG, also log enable_thinking, min_tokens, max_tokens and top_k of every request.
+Second-model redesign (c') checks (2026-11-09; each off by default):
+  MOCK_SCRIPT=loop     root turn 1 sends 200 single llm_query calls one after another (as the 8B root did in version 17)
+                       and prints only counts (replies from the sub-model / equal to the limit text); then submit.
+  MOCK_SCRIPT=loopbatch root turn 1 sends one llm_query_batched call of 60 prompts (split by the runner into 3 chunks
+                       of 20) and prints counts (with MOCK_ECHO=1: replies in order / equal to the limit text); then submit.
+  MOCK_SUB_DELAY=x     latency (s) of sub-call requests only (MOCK_DELAY applies to every request).
+  MOCK_LOG_BODY=1      with MOCK_LOG, also log the sha256 of the whole request body (canonical JSON; a hash only).
 """
 
 import json
@@ -93,6 +100,24 @@ print("ORACLETURN single", len(single), "batched", len(out), "sub_model_replies"
 ```"""
 LONG_TURNS = ["Probe.\n```repl\nimport re\nprint(len(context))\n```"] + [
     f"Read.\n```repl\nprint(context[:{n}])\n```" for n in (1500, 4000, 30000)]
+LIMIT_TEXT = "Error: task time limit reached; this sub-call was not sent."
+LOOP_TURN = """Loop of single sub-calls.
+```repl
+outs = []
+for i in range(200):
+    outs.append(llm_query(f"item {i}"))
+print("LOOPTURN calls", len(outs), "sub_model", sum(o.startswith("sub-answer") for o in outs),
+      "limit_text", sum(o == "%s" for o in outs))
+```""" % LIMIT_TEXT
+LOOPBATCH_TURN = """One batch of 60 prompts.
+```repl
+qs = [f"item {i}" for i in range(60)]
+out = llm_query_batched(qs)
+ok = [o == "sub-answer:" + q for o, q in zip(out, qs)]
+lim = [o == "%s" for o in out]
+print("LOOPBATCHTURN prompts", len(out), "sub_model_in_order", sum(ok), "limit_text", sum(lim),
+      "other", len(out) - sum(ok) - sum(lim))
+```""" % LIMIT_TEXT
 BATCH_TURNS = [_BATCH_TURN.format(total=105, sizes=[20, 20, 45, 20]), _BATCH_TURN.format(total=50, sizes=[20, 30])]
 
 SEEN = []
@@ -146,6 +171,8 @@ class H(BaseHTTPRequestHandler):
         if delay:
             __import__("time").sleep(delay)
         msgs = body["messages"]
+        if msgs[0]["role"] != "system" and __import__("os").environ.get("MOCK_SUB_DELAY"):
+            __import__("time").sleep(float(__import__("os").environ["MOCK_SUB_DELAY"]))
         SEEN.append({k: v for k, v in body.items() if k != "messages"})
         env = __import__("os").environ
         is_root = msgs[0]["role"] == "system"
@@ -160,7 +187,9 @@ class H(BaseHTTPRequestHandler):
                                     **({"enable_thinking": (body.get("chat_template_kwargs") or {}).get("enable_thinking"),
                                         "min_tokens": body.get("min_tokens"), "top_k": body.get("top_k"),
                                         "max_tokens": body.get("max_tokens") or body.get("max_completion_tokens")}
-                                       if env.get("MOCK_LOG_EXTRA") else {})})
+                                       if env.get("MOCK_LOG_EXTRA") else {}),
+                                    **({"body_sha": __import__("hashlib").sha256(json.dumps(body, sort_keys=True).encode()).hexdigest()}
+                                       if env.get("MOCK_LOG_BODY") else {})})
                         + "\n")
         if not is_root and env.get("MOCK_FAIL_SUB"):
             data = json.dumps({"error": {"message": "mock failure for testing", "type": "server_error"}}).encode()
@@ -192,6 +221,10 @@ class H(BaseHTTPRequestHandler):
                 text = LONG_TURNS[n_assistant] if n_assistant < len(LONG_TURNS) else TURN2
             elif env.get("MOCK_SCRIPT") == "oracle":
                 text = ORACLE_TURN if n_assistant == 0 else TURN2
+            elif env.get("MOCK_SCRIPT") == "loop":
+                text = LOOP_TURN if n_assistant == 0 else TURN2
+            elif env.get("MOCK_SCRIPT") == "loopbatch":
+                text = LOOPBATCH_TURN if n_assistant == 0 else TURN2
             elif env.get("MOCK_SCRIPT") == "batched":
                 text = BATCH_TURNS[n_assistant] if n_assistant < len(BATCH_TURNS) else TURN2
             else:

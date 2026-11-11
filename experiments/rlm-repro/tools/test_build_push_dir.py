@@ -7,6 +7,9 @@ N3 a commit that is not in the repository (3); N4 a registered sha256 that does 
 wrong commit, where the runner has no M8B_SESSION line (4); N6 a registered --timeout that differs from KAGGLE_BUDGET_S
 (5); N7 a registered model that differs (5); N8 a registered output folder that differs (5); N9 an expected
 kernel-metadata.json that differs (6); N10 no replacement where one is needed (4).
+Second model, redesign (c') (added 2026-11-09; source "cprime", tools/cprime_build.py): P1 covers its 10 variants;
+N11 a cp variant whose registered sha256 differs (4); N12 a cp variant whose registered --timeout differs (5); N13 a cp
+main variant whose registered task range differs (5).
 
 Usage (from experiments/rlm-repro/): .venv/bin/python -I -B tools/test_build_push_dir.py
 """
@@ -43,7 +46,8 @@ def main():
                    and hashlib.sha256(open(os.path.join(out, "run_rlm.py"), "rb").read()).hexdigest() == e["sha256"]
                    and json.load(open(os.path.join(out, "kernel-metadata.json"))) == b.METADATA
                    and f"--accelerator NvidiaTeslaT4 --timeout {e['timeout']}" in text)
-        check(f"P1 all {len(b.REGISTRY)} variants build with the registered sha256, two files, metadata and --timeout", ok and len(b.REGISTRY) == 7)
+        check(f"P1 all {len(b.REGISTRY)} variants (7 registered + 10 of the (c') redesign) build with the registered sha256, two "
+          "files, metadata and --timeout", ok and len(b.REGISTRY) == 17)
 
         def refused(name, variant, expect, registry=None, metadata=None, out=None):
             out = out or os.path.join(tmp, "x_" + name.split()[0])
@@ -70,6 +74,9 @@ def main():
         refused("N8 registered output folder differs", "main-2-of-3", 5, reg("main-2-of-3", phases=[("m8b", "0:14")]))
         refused("N9 expected kernel-metadata.json differs", "pilot", 6, None, {**b.METADATA, "enable_internet": "false"})
         refused("N10 no replacement where one is needed", "main-1-of-2", 4, reg("main-1-of-2", replace=False))
+        refused("N11 cp variant, registered sha256 differs", "cp-pilot", 4, reg("cp-pilot", sha256="0" * 64))
+        refused("N12 cp variant, registered --timeout differs", "cp-pilot", 5, reg("cp-pilot", timeout=5400))
+        refused("N13 cp main variant, registered task range differs", "cp-main-2-of-4", 5, reg("cp-main-2-of-4", phases=[("m8b2", "0:10")]))
     print("ALL PASS" if not FAILS else f"{len(FAILS)} FAILED")
     return 1 if FAILS else 0
 
