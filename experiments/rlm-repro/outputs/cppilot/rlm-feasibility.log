@@ -1,0 +1,80 @@
+[{"stream_name":"stdout","time":1.223839293,"data":"[16:22:44] === stage env start\n"}
+,{"stream_name":"stdout","time":1.644320805,"data":"Wed Nov 11 16:22:44 2026       \n"}
+,{"stream_name":"stdout","time":1.6443504180000001,"data":"+-----------------------------------------------------------------------------------------+\n"}
+,{"stream_name":"stdout","time":1.644354943,"data":"| NVIDIA-SMI 580.178.04             Driver Version: 580.178.04     CUDA Version: 13.0     |\n"}
+,{"stream_name":"stdout","time":1.6443777910000001,"data":"+-----------------------------------------+------------------------+----------------------+\n"}
+,{"stream_name":"stdout","time":1.6443852429999999,"data":"| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |\n"}
+,{"stream_name":"stdout","time":1.6443879350000001,"data":"| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |\n"}
+,{"stream_name":"stdout","time":1.644390396,"data":"|                                         |                        |               MIG M. |\n"}
+,{"stream_name":"stdout","time":1.644392768,"data":"|=========================================+========================+======================|\n"}
+,{"stream_name":"stdout","time":1.644395155,"data":"|   0  Tesla T4                       Off |   00000000:00:04.0 Off |                    0 |\n"}
+,{"stream_name":"stdout","time":1.6443976280000001,"data":"| N/A   38C    P8             10W /   70W |       0MiB /  15360MiB |      0%      Default |\n"}
+,{"stream_name":"stdout","time":1.644400029,"data":"|                                         |                        |                  N/A |\n"}
+,{"stream_name":"stdout","time":1.644402404,"data":"+-----------------------------------------+------------------------+----------------------+\n"}
+,{"stream_name":"stdout","time":1.644404905,"data":"|   1  Tesla T4                       Off |   00000000:00:05.0 Off |                    0 |\n"}
+,{"stream_name":"stdout","time":1.644407288,"data":"| N/A   38C    P8              9W /   70W |       0MiB /  15360MiB |      0%      Default |\n"}
+,{"stream_name":"stdout","time":1.6444096529999999,"data":"|                                         |                        |                  N/A |\n"}
+,{"stream_name":"stdout","time":1.644412016,"data":"+-----------------------------------------+------------------------+----------------------+\n"}
+,{"stream_name":"stdout","time":1.644414488,"data":"\n"}
+,{"stream_name":"stdout","time":1.64441674,"data":"+-----------------------------------------------------------------------------------------+\n"}
+,{"stream_name":"stdout","time":1.6444191350000001,"data":"| Processes:                                                                              |\n"}
+,{"stream_name":"stdout","time":1.6444215070000001,"data":"|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |\n"}
+,{"stream_name":"stdout","time":1.644423924,"data":"|        ID   ID                                                               Usage      |\n"}
+,{"stream_name":"stdout","time":1.64442629,"data":"|=========================================================================================|\n"}
+,{"stream_name":"stdout","time":1.64442865,"data":"|  No running processes found                                                             |\n"}
+,{"stream_name":"stdout","time":1.6444317000000002,"data":"+-----------------------------------------------------------------------------------------+\n"}
+,{"stream_name":"stdout","time":1.644434121,"data":"\n"}
+,{"stream_name":"stdout","time":1.682657775,"data":"[16:22:44] === stage env ok in 0.5s\n"}
+,{"stream_name":"stdout","time":1.682685197,"data":"[16:22:44] === stage internet start\n"}
+,{"stream_name":"stdout","time":1.848952067,"data":"[16:22:44] === stage internet ok in 0.2s\n"}
+,{"stream_name":"stdout","time":1.848997662,"data":"[16:22:44] === stage install start\n"}
+,{"stream_name":"stdout","time":1.849002545,"data":"[16:22:44] $ /usr/bin/python3 -m pip install -q uv\n"}
+,{"stream_name":"stdout","time":6.810948063,"data":"   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 17.2/17.2 MB 82.8 MB/s eta 0:00:00\n"}
+,{"stream_name":"stdout","time":9.311253974,"data":"[16:22:52] $ /usr/bin/python3 -m uv venv /kaggle/temp/vllm-env --python 3.12 -q\n"}
+,{"stream_name":"stdout","time":9.768812074,"data":"[16:22:52] $ /usr/bin/python3 -m uv pip install -q --python /kaggle/temp/vllm-env/bin/python -r /kaggle/temp/vllm-lock.txt\n"}
+,{"stream_name":"stdout","time":364.38623707,"data":"[16:28:47] $ /usr/bin/python3 -m uv venv /kaggle/temp/rlm-env --python 3.12 -q\n"}
+,{"stream_name":"stdout","time":364.562643829,"data":"[16:28:47] $ /usr/bin/python3 -m uv pip install -q --python /kaggle/temp/rlm-env/bin/python -r /kaggle/temp/rlm-lock.txt\n"}
+,{"stream_name":"stdout","time":368.068866092,"data":"[16:28:51] === stage install ok in 366.2s\n"}
+,{"stream_name":"stdout","time":368.069309277,"data":"[16:28:51] === stage download:qwen3-8b start\n"}
+,{"stream_name":"stdout","time":368.069349685,"data":"[16:28:51] $ /kaggle/temp/rlm-env/bin/python -c import sys; from huggingface_hub import snapshot_download; snapshot_download(sys.argv[1], local_dir=sys.argv[2], revision=sys.argv[3], allow_patterns=['*.json','*.safetensors','*.txt','*.model','tokenizer*']) Qwen/Qwen3-8B /kaggle/temp/models/qwen3-8b b968826d9c46dd6066d109eabc6255188de91218\n"}
+,{"stream_name":"stderr","time":369.485378602,"data":"\rFetching 12 files:   0%|          | 0/12 [00:00\u003c?, ?it/s]Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stderr","time":432.889438274,"data":"\rFetching 12 files:   8%|▊         | 1/12 [00:00\u003c00:01,  8.76it/s]\rFetching 12 files:  25%|██▌       | 3/12 [00:00\u003c00:00, 12.31it/s]\rFetching 12 files:  50%|█████     | 6/12 [00:00\u003c00:00, 13.93it/s]\rFetching 12 files:  58%|█████▊    | 7/12 [00:19\u003c00:00, 13.93it/s]\rFetching 12 files:  67%|██████▋   | 8/12 [00:31\u003c00:22,  5.74s/it]\rFetching 12 files:  75%|███████▌  | 9/12 [00:50\u003c00:25,  8.55s/it]\rFetching 12 files:  83%|████████▎ | 10/12 [01:03\u003c00:18,  9.45s/it]\rFetching 12 files:  92%|█████████▏| 11/12 [01:03\u003c00:07,  7.22s/it]\rFetching 12 files: 100%|██████████| 12/12 [01:03\u003c00:00,  5.29s/it]\n"}
+,{"stream_name":"stdout","time":433.015237471,"data":"[16:29:56] === stage download:qwen3-8b ok in 64.9s\n"}
+,{"stream_name":"stdout","time":433.015266302,"data":"[16:29:56] === stage vllm_start:qwen3-8b start\n"}
+,{"stream_name":"stdout","time":433.01537413,"data":"[16:29:56] $ /kaggle/temp/vllm-env/bin/python -m vllm.entrypoints.openai.api_server --model /kaggle/temp/models/qwen3-8b --served-model-name qwen3-8b --dtype half --tensor-parallel-size 2 --max-model-len 32768 --gpu-memory-utilization 0.90 --port 8000 --seed 0 --max-log-len 80\n"}
+,{"stream_name":"stdout","time":593.050948831,"data":"[16:32:36] === stage vllm_start:qwen3-8b ok in 160.0s\n"}
+,{"stream_name":"stdout","time":593.05165508,"data":"[16:32:36] === stage sanity:qwen3-8b start\n"}
+,{"stream_name":"stdout","time":594.960328512,"data":"[16:32:38] === stage sanity:qwen3-8b ok in 1.9s\n"}
+,{"stream_name":"stdout","time":594.960358115,"data":"[16:32:38] === stage worker:cppilot start\n"}
+,{"stream_name":"stdout","time":594.960365116,"data":"[16:32:38] $ /kaggle/temp/rlm-env/bin/python /kaggle/temp/run_rlm.py --worker --base-url http://127.0.0.1:8000/v1 --model qwen3-8b --out /kaggle/working/cppilot --deadline 1794419864.3088243 --configs 20000:1 --depths 0,1 --arms P,L --task-set cppilot --no-score --only-run-ids oolong_414040039_d0_L20000_s1_P,oolong_414040039_d0_L20000_s1_L,oolong_414040039_d1_L20000_s1,oolong_414040054_d1_L20000_s1,oolong_914090018_d1_L20000_s1,oolong_614060047_d1_L20000_s1,oolong_914090054_d1_L20000_s1 --start-guard-s 1320\n"}
+,{"stream_name":"stderr","time":596.098334629,"data":"Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stdout","time":598.545320096,"data":"[16:32:41] data: data/test-00003-of-00041.parquet revision=81d2f8d9349f6ff329d695f9be494051e9f05cb9 sha256=0c97fc0cf2b5a485b6db95b55aa586e067c9be07a36dbdf71a548c74f38a53b3 matches_expected=True bytes=472753\n"}
+,{"stream_name":"stdout","time":598.545360324,"data":"[16:32:41] data: data/test-00016-of-00041.parquet revision=81d2f8d9349f6ff329d695f9be494051e9f05cb9 sha256=05bd9ef4c89fd8cd4cf68e30bdfe231c82f2d51b60d5d5fd6ef519363b1f2cc9 matches_expected=True bytes=679269\n"}
+,{"stream_name":"stdout","time":598.545367741,"data":"[16:32:41] data: data/test-00008-of-00041.parquet revision=81d2f8d9349f6ff329d695f9be494051e9f05cb9 sha256=eb730c82d4df219a50c3e60a204fae6678702a6a74cc809cc89c889424c78f0d matches_expected=True bytes=651963\n"}
+,{"stream_name":"stdout","time":598.545396911,"data":"[16:32:41] 5 tasks x depths [0, 1] x arms ['P', 'L']\n"}
+,{"stream_name":"stdout","time":598.547607397,"data":"[16:32:41] run oolong_414040039 depth=0 limit=20000 seed=1 arm=P\n"}
+,{"stream_name":"stdout","time":647.991989271,"data":"[16:33:31] done oolong_414040039_d0_L20000_s1_P: status=ok score=None secs=49.4 iters=7 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=3184\n"}
+,{"stream_name":"stdout","time":647.992029489,"data":"[16:33:31] run oolong_414040039 depth=0 limit=20000 seed=1 arm=L\n"}
+,{"stream_name":"stdout","time":760.113552801,"data":"[16:35:23] done oolong_414040039_d0_L20000_s1_L: status=ok score=None secs=112.1 iters=13 subcalls=368 failed=0 trunc_blocks=0 ended_by=default_answer overflow=False max_root_prompt_tokens=6435\n"}
+,{"stream_name":"stdout","time":760.113630635,"data":"[16:35:23] run oolong_414040039 depth=1 limit=20000 seed=1 arm=lib\n"}
+,{"stream_name":"stdout","time":1667.012364078,"data":"[16:50:30] done oolong_414040039_d1_L20000_s1: status=TimeoutExceededError score=None secs=906.9 iters=7 subcalls=338 failed=224 trunc_blocks=0 ended_by=none overflow=False max_root_prompt_tokens=None\n"}
+,{"stream_name":"stdout","time":1667.012451376,"data":"[16:50:30] run oolong_414040054 depth=1 limit=20000 seed=1 arm=lib\n"}
+,{"stream_name":"stdout","time":1754.539567608,"data":"[16:51:57] done oolong_414040054_d1_L20000_s1: status=ok score=None secs=87.5 iters=3 subcalls=21 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None\n"}
+,{"stream_name":"stdout","time":1754.539609454,"data":"[16:51:57] run oolong_914090018 depth=1 limit=20000 seed=1 arm=lib\n"}
+,{"stream_name":"stdout","time":1784.574705278,"data":"[16:52:27] done oolong_914090018_d1_L20000_s1: status=ok score=None secs=30.0 iters=7 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None\n"}
+,{"stream_name":"stdout","time":1784.574733346,"data":"[16:52:27] run oolong_614060047 depth=1 limit=20000 seed=1 arm=lib\n"}
+,{"stream_name":"stdout","time":1807.102400275,"data":"[16:52:50] done oolong_614060047_d1_L20000_s1: status=ok score=None secs=22.5 iters=6 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None\n"}
+,{"stream_name":"stdout","time":1807.102450369,"data":"[16:52:50] run oolong_914090054 depth=1 limit=20000 seed=1 arm=lib\n"}
+,{"stream_name":"stdout","time":1913.320664542,"data":"[16:54:36] done oolong_914090054_d1_L20000_s1: status=ok score=None secs=106.2 iters=12 subcalls=1 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None\n"}
+,{"stream_name":"stdout","time":1913.498834803,"data":"[16:54:36] === stage worker:cppilot ok in 1318.5s\n"}
+,{"stream_name":"stdout","time":1913.498865775,"data":"[16:54:36] === stage worker:cppilot_stress start\n"}
+,{"stream_name":"stdout","time":1913.49899284,"data":"[16:54:36] $ /kaggle/temp/rlm-env/bin/python /kaggle/temp/run_rlm.py --worker --base-url http://127.0.0.1:8000/v1 --model qwen3-8b --out /kaggle/working/cppilot_stress --deadline 1794421064.3088806 --configs  --depths 1 --arms P --task-set cppilot --no-score --stress\n"}
+,{"stream_name":"stdout","time":2093.077363331,"data":"[16:57:36] stress: 20/20 completed, failed 0, chunk 172.87 s, metrics max {'running': 13.0, 'waiting': 9.0, 'swapped': None, 'kv_usage': 0.99963113242346}, delta {'preemptions': 3.0, 'prompt_tokens': 77895.0, 'generation_tokens': 20480.0}\n"}
+,{"stream_name":"stdout","time":2093.204174421,"data":"[16:57:36] === stage worker:cppilot_stress ok in 179.7s\n"}
+,{"stream_name":"stderr","time":2100.908438612,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":2100.908493088,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":2101.337468443,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":2101.337514172,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":2103.264190435,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":2104.769990648,"data":"[NbConvertApp] Writing 757393 bytes to __results__.html\n"}
+]

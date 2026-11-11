@@ -1,0 +1,26 @@
+second-model redesign (c') pilot report (process measures only; no scores)
+setup stages (s): env 0.5, internet 0.2, install 366.2, download:qwen3-8b 64.9, vllm_start:qwen3-8b 160.0, sanity:qwen3-8b 1.9
+OK   C1 model: served qwen3-8b, errors 0, revision b968826d9c46dd6066d109eabc6255188de91218, session cp-pilot
+OK   C2 no thinking: sanity reply tags 0, control tags 1, sanity prompt tokens 28 (expected 28); responses with a tag: root 0 of 55, sub-call 0 of 360; stress replies with a tag 6 (reported, not a condition)
+OK   C3 runs: 7 of 7 executed; statuses ['TimeoutExceededError', 'ok']; rows with a score: 0
+OK   C4 context overflow: 0 runs
+OK   C5 failed sub-calls: 224 failed, of which 224 answered by the enforced limit; 0 counted; error kinds [('returned', '', 224)]
+OK   C6 stress: completed 20, failed 0, chunk 172.87 s (limit 450.0), calibration {'chars': 20000, 'prompt_tokens': 9698, 'chars_per_token': 2.0623}
+OK   C7 run time: max 906.9 s (limit 1320.0); listed runs without a row (counted as longer): 0
+runs: run id | status | 8B s | 4B s (v15) | ratio | limit reached | limit-blocked sub-calls | iterations | sub-calls att/compl/failed | overflow | root calls at cap
+  oolong_414040039_d0_L20000_s1_P | ok | 49.4 | 90.6 | 0.55 | False | 0 | 7 | 0/0/0 | False | 0
+  oolong_414040039_d0_L20000_s1_L | ok | 112.1 | 79.6 | 1.41 | False | 0 | 13 | 368/0/0 | False | 0
+  oolong_414040039_d1_L20000_s1 | TimeoutExceededError | 906.9 | 220.2 | 4.12 | True | 224 | 7 | 338/114/224 | False | 0
+  oolong_414040054_d1_L20000_s1 | ok | 87.5 | 84.6 | 1.03 | False | 0 | 3 | 21/21/0 | False | 0
+  oolong_914090018_d1_L20000_s1 | ok | 30.0 | 45.3 | 0.66 | False | 0 | 7 | 0/0/0 | False | 0
+  oolong_614060047_d1_L20000_s1 | ok | 22.5 | 40.0 | 0.56 | False | 0 | 6 | 0/0/0 | False | 0
+  oolong_914090054_d1_L20000_s1 | ok | 106.2 | 124.7 | 0.85 | False | 0 | 12 | 1/1/0 | False | 0
+OK   C8 cost: x 1 of 5 depth-1 runs reached the limit, f 0.20 (80% upper bound, reference only: 0.490); r0 1.3700, r1 1.3700, p 0.05: k 3, point 21.76 GPU-h, sum of session p90 25.14; no stop
+  cp-main-1-of-3: 14 tasks, point 7.29 GPU-h, p90 8.37, all runs start in 100.0%
+  cp-main-2-of-3: 13 tasks, point 6.87 GPU-h, p90 8.01, all runs start in 100.0%
+  cp-main-3-of-3: 13 tasks, point 7.6 GPU-h, p90 8.76, all runs start in 100.0%
+vLLM memory lines: {'weights_gib': '7.64', 'activation_peak_gib': '2.38', 'kv_cache_gib': '2.98', 'gpu_blocks': '2711', 'max_concurrency': ('32768', '1.32')}; error lines: 0
+vLLM metric lines, whole log: {'metric_lines': 289, 'running_max': 13, 'pending_max': 8, 'pending_lines': 14, 'swapped_max': 0, 'kv_usage_pct_max': 99.7, 'preemption_warnings': 1}
+vLLM metric lines, stress window 11-11 16:54:42 - 11-11 16:57:35: {'metric_lines': 29, 'running_max': 13, 'pending_max': 8, 'pending_lines': 14, 'swapped_max': 0, 'kv_usage_pct_max': 99.7, 'preemption_warnings': 1}
+stress /metrics: available True, samples 172, max {'running': 13.0, 'waiting': 9.0, 'swapped': None, 'kv_usage': 0.99963113242346}, delta {'preemptions': 3.0, 'prompt_tokens': 77895.0, 'generation_tokens': 20480.0}; replies with a think tag 6
+RESULT: GO (main variants cp-main-1-of-3 ... cp-main-3-of-3; each push only with the project lead's approval)
