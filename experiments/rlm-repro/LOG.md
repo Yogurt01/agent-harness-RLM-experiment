@@ -1553,3 +1553,26 @@ Entries above this section are kept verbatim; their paths refer to the old layou
   - `docs/decision-log.md`: one row;
   - `HANDOFF.md` §2 (Open), §5a (variant table, order: session 1 → session 2 → analysis → (c') main sessions, item 10b) and §6 (tools row);
   - manifest regenerated.
+
+## Read budget × depth at 128K, session 1 pushed = Kaggle version 19 (2026-11-12; not yet complete)
+- **GitHub [obs]:** `tools/prepush_check.py` with the 19 shards over `origin/main..main` (2 commits, `4aa1f51` and `fc3c24b`): 0 blocking, 0 notes, PASS; pushed `e426402..fc3c24b`; `git ls-remote` shows `fc3c24b` on `main`.
+- **Before the push [obs]:** `kaggle quota` at 12:48:39 +07: 0.58 h used, **29.42 h left** (reset 2026-11-14 00:00 UTC), at least the 11.5 h cap. The previous session's outputs (version 18) were downloaded and recorded before.
+- **Push [obs]:** variant `rb-1-of-2`, built by `tools/build_push_dir.py` from commit `5015be1` with the rb builder: exit 0, runner sha256 `178bbb52002785c9660c07fddff538ab814692d6591a07e6acacdb6052ad677a` (the registered value), cap 41,400 s, Qwen3-4B, `--max-model-len 65536`, phase `rb` with task range 0:20. Command: `kaggle kernels push -p <scratch>/push_rb-1-of-2 --accelerator NvidiaTeslaT4 --timeout 41400`. Pushed 2026-11-12 12:48:53–12:48:56 +07 → `bnnguynhu/rlm-feasibility` **version 19**. Status at 12:48:58 +07: RUNNING.
+- This is the one push approved on 2026-11-12. `rb-2-of-2` needs a separate approval. Download to `outputs/rb_s1/` after COMPLETE.
+
+## Read budget × depth at 128K, session 1 (Kaggle version 19): downloaded and checked; STOP before session 2 (2026-11-13; 11.46 GPU-h)
+- **Status and download [obs]:** `kaggle kernels status` at 00:22:12 +07: COMPLETE. `kaggle kernels output bnnguynhu/rlm-feasibility/19` into a new scratch folder, 00:22:21–00:28:14 +07, exit 0: 107 files, 619,682,257 bytes. Copied unchanged to `outputs/rb_s1/` (`diff -r` identical); the kernel log is also copied to `outputs/rb_s1_kernel.log` (identical). Git-ignored: `rb/results.jsonl`, `rb/trajectories/`, the vLLM log. Tracked: env, timings, the two freeze files, `rb/data_versions.json`, `rb/worker.log`, `rlm-feasibility.log`, the kernel log; these contain no dataset text (`scan_dataset_text.py` criteria over the 19 shards: 0 hits; 0 home paths, scratch paths or e-mail addresses).
+- **Checks [obs]** (aggregates only; no score, effect or statistic of arm L-2k or d1-2k was read or computed):
+  - `env.json`: `m8b_session` rb-1-of-2, `served_model` qwen3-4b-instruct-2507, `model_errors` [], `kaggle_budget_s` 41400, `max_model_len` 65536, R9 off (600.0 / 300), `think_control` false, `phase_runs` [168]; started 2026-11-12T05:49:01, finished 17:16:05 (UTC).
+  - `timings.json`: env 0.5, internet 0.2, install 66.0, download 41.8 s (revision `cdbee75f17c01a7cc42f958dc650907174af0554`), vLLM start 100.0, sanity 5.8 s (0 think tags), worker `rb` 41,005.7 s against a deadline of 40,885.6 s.
+  - Shard `validation-00007-of-00009` sha256 `9dc9f46b…`, `sha256_matches` true (dataset revision `81d2f8d9…`).
+  - Result rows: **97 of the 168 listed runs**, in the worker's order (a prefix of it), 0 duplicates, 0 unparsable lines, 0 ids outside the list, model qwen3-4b-instruct-2507 on every row. By arm and status:
+    - L-2k: 47 `ok`;
+    - d1-2k: 45 `ok`, 1 `TimeoutExceededError`;
+    - sampled L at 20,000: 2 `ok`;
+    - sampled d1 at 20,000: 2 `ok`.
+  - **71 listed runs have no row at all**, not even `skipped_budget`: L-2k 33, d1-2k 34, sampled L 2, sampled d1 2. The worker reached 12 of the 20 tasks.
+  - **Cause [obs]:** the kernel log shows "phase rb failed: TimeoutExpired". The bootstrap stopped the worker subprocess 120 s after the deadline (worker 41,005.7 s against 40,885.6 s). A d1-2k run (seed 3) was still in progress at that moment: its trajectory folder exists, but it has no row. Because that run started before the 4,500 s start guard and was still running 120 s after the deadline, it ran more than 4,620 s. The remaining runs were never reached, so no `skipped_budget` row was written.
+- **Quota [obs]:** `kaggle quota` at 00:29:21 +07: 12.04 h used, 17.96 h left (reset 2026-11-14 00:00 UTC) → **session 1 used 11.46 GPU-h** (0.58 before).
+- **STOP [doc]:** step A of the project lead's Step 8 requires a stop on any failed check, and this one failed: the phase failed (TimeoutExpired), and 71 of the 168 listed runs (42%) have no row, against a cost model that expected all 168 to start in 82.1% of resamples (`tools/rb_cost.py`, 20,000-cut times as stand-ins [Unv]). If session 2 behaves alike, about 140 runs would be left for the single re-run session the pre-registration allows. At the rate of session 1 (97 runs in about 41,000 s) one 11.5 h session holds about 100 runs, so the design probably cannot complete under its own data rule [Hyp].
+- **Not done:** the preliminary determinism check (B; besides, only 4 of the 8 sampled runs of session 1 were executed), the push of `rb-2-of-2` (C). No Kaggle push was made. `tools/rb_analysis.py` was not run. Decision needed from the project lead.
