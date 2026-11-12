@@ -15,11 +15,17 @@ Registry (each entry fixed by its pre-registration in docs/gap1-go-stop-rules.md
                                  runner of commit 2b3c65c with git show (sha256 checked) and applies its fixed edits; the
                                  builder is loaded from this tools/ folder until the (c') pre-registration commit exists
                                  [OQ: then pin that commit]; the registered sha256 below is the guard either way.
+  read budget x depth at 128K (PROPOSED 2026-11-12; not pre-registered yet):
+    "rb-1-of-2", "rb-2-of-2"     source "rb": the text of tools/rb_build.py build_text(<variant>), which reads the runner
+                                 of commit 5015be1 with git show (sha256 checked) and adds the session block (run lists
+                                 from tools/rb_runs.json); loaded from this tools/ folder like "cprime"; registered
+                                 sha256 below; Qwen3-4B, --max-model-len 65536, output rb/, cap 41,400 s.
 Steps; any failure gives an exit code != 0 and no folder is left behind:
   1. the variant is in the registry; --out does not exist yet (refusing to overwrite);
   2. the registered commit exists and is an ancestor of HEAD; experiments/rlm-repro/kernel/run_rlm.py and
      kernel-metadata.json are read FROM THAT COMMIT with git show (never from the working tree); for source "cprime"
-     the runner text comes from tools/cprime_build.py (itself from commit 2b3c65c) and the metadata from that commit;
+     the runner text comes from tools/cprime_build.py (itself from commit 2b3c65c) and the metadata from that commit,
+     for source "rb" from tools/rb_build.py (itself from commit 5015be1) and the metadata from that commit;
   3. the one-line replacement where the variant needs it; the sha256 of the result must equal the registered sha256;
   4. the runner's constants, read by loading the built file (module level only defines constants and functions; no
      network, no rlm import): M8B_SESSION = the variant, KAGGLE_BUDGET_S = the registered --timeout, MODELS and
@@ -90,6 +96,14 @@ CP_SHA256 = {  # = tools/cprime_build.py EXPECTED (second model, redesign (c'); 
     "cp-main-3-of-4": "6c6345af8e31952dff03c14a1b90b75c4949546d4b0f94492bf8ba112f3a8f1c",
     "cp-main-4-of-4": "9345fe34c91551683c8860ff05511003df6fb4cceb13ba8678919570518898f1",
 }
+RB_SHA256 = {  # = tools/rb_build.py EXPECTED (read budget x depth at 128K; PROPOSED 2026-11-12)
+    "rb-1-of-2": "178bbb52002785c9660c07fddff538ab814692d6591a07e6acacdb6052ad677a",
+    "rb-2-of-2": "3aa5832a223178d4560d8931897a8b7128614a9fd113a492bef85626f83b6c51",
+}
+for _i, _r in ((1, "0:20"), (2, "20:40")):
+    _v = f"rb-{_i}-of-2"
+    REGISTRY[_v] = {"commit": B_COMMIT, "replace": False, "source": "rb", "sha256": RB_SHA256[_v], "timeout": 41400,
+                    "model": M4B, "max_model_len": 65536, "phases": [("rb", _r)], "download": f"outputs/rb_s{_i}"}
 REGISTRY["cp-pilot"] = _cp("cp-pilot", CP_SHA256["cp-pilot"], 7200, [("cppilot", None), ("cppilot_stress", None)], "outputs/cppilot")
 for _k in (2, 3, 4):
     for _i, _r in enumerate(_cp_ranges(_k), 1):
@@ -119,14 +133,15 @@ def build(variant, out, registry=REGISTRY, metadata=METADATA):
     if src.returncode or meta.returncode:
         print("runner or kernel-metadata.json missing in the registered commit"); return 3
     text = src.stdout.decode()
-    if e.get("source") == "cprime":
+    if e.get("source") in ("cprime", "rb"):
+        builder = {"cprime": "cprime_build", "rb": "rb_build"}[e["source"]]
         try:
-            spec = importlib.util.spec_from_file_location("cprime_build", os.path.join(HERE, "cprime_build.py"))
+            spec = importlib.util.spec_from_file_location(builder, os.path.join(HERE, builder + ".py"))
             cb = importlib.util.module_from_spec(spec)
             spec.loader.exec_module(cb)
             text = cb.build_text(variant)
         except (Exception, SystemExit) as ex:
-            print(f"cprime builder failed: {type(ex).__name__}: {ex}"[:300]); return 4
+            print(f"{e['source']} builder failed: {type(ex).__name__}: {ex}"[:300]); return 4
     if e["replace"]:
         if text.count(PILOT_LINE) != 1:
             print(f"the line M8B_SESSION = \"pilot\" occurs {text.count(PILOT_LINE)} times, not once"); return 4

@@ -935,3 +935,167 @@ This resolves the apparent contradiction with [gap1-rationale.md](gap1-rationale
 - Rule, as written: "**C7 run time:** no run longer than 1,320 s (the start guard of (c'); changed because of change 1); **a listed run without a result row counts as longer**." Measured: longest run 906.9 s; 0 listed runs without a row → **OK**.
 - Rule, as written (C8, change 4): "**k = the smallest of 2, 3 and 4** for which every session's 90th percentile is ≤ the cap and all its runs start in ≥ 90% of repetitions. **STOP and report** if no such k exists, or if the point estimate of the k main sessions together exceeds **STOP_GPU_H = 30 GPU-h**." Measured: **x = 1** of 5 depth-1 runs reached the limit (task 414040039, seed 1: 906.9 s, `TimeoutExceededError`, 7 iterations, 338 sub-calls attempted, 114 answered by the sub-model, 224 by the limit), **f = 0.20** (80% upper bound, reference only: 0.490); depth-0 ratio 0.95 and depth-1 ratio (the 4 runs that did not reach the limit) 0.84, both floored to **r0 = r1 = 1.37**; **k = 3**; point estimate of the main sessions **21.76 GPU-h** (sum of the session 90th percentiles 25.14; cp-main-1-of-3 7.29, cp-main-2-of-3 6.87, cp-main-3-of-3 7.6) → **GO**.
 - GO does not authorize a push; each main session needs the project lead's approval and runs after the 128K read-budget experiment.
+
+### Read budget × depth at 128K (131,072 tokens) (family "read budget") — PROPOSED 2026-11-12
+**Status.** Proposed by the agent on the project lead's request of 2026-11-12 (Step 6). The mentor's review of the 16K findings (received 2026-11-11) made this experiment priority 1, "to establish correctness"; it addresses the "information access" part of the research question [Src] [decision-log.md](decision-log.md), row "2026-11-11 (recorded; review received 2026-11-11)". **Not approved; no Kaggle push.** The commit that adds this section (and only this experiment's rules and tools) will be the pre-registration time; the approval will be recorded in a separate commit. No run of this design precedes it. The project lead has asked the mentor whether to use 40 or about 80 tasks; no answer yet [OQ]. This section registers **40 tasks**; the 80-task paragraph below is for reference only.
+
+**Reliability statements:** the depth-1 results of v2 and v3 are **unreliable** (batching bug; v2 also a 300 s timeout), and v1 has only 5 tasks; none of them is used here. v4 is depth 0 only, at 16K; its 2,000- and 5,000-character limits were "untested" because they almost never cut output, so v4 says nothing about the 2,000 cut at 128K. Gap 1 is a hypothesis; novelty is not claimed. [Src] CLAUDE.md
+
+**Question.** At 131,072 tokens, does the depth-1 advantage over depth 0 depend on how much REPL output the root reads per turn? If depth 1 helps because sub-calls give access to information the root cannot read, its advantage should grow when the root's read budget shrinks [Hyp].
+
+**Kept exactly as in H-131K and Step A-131K** (sections "Option H at 131K" and "Step A at 131K" above) [Src]:
+- **Model and server:** Qwen3-4B-Instruct-2507 at `cdbee75f17c01a7cc42f958dc650907174af0554`, vLLM 0.8.5.post1 on T4 ×2, `--max-model-len 65536` (also the sub-call window: 65,536 tokens, kept).
+- **Data:** the 40 H-131K tasks (`experiments/rlm-repro/tools/oolong_pick_h131k.json`; trec_coarse, 131,072 tokens, validation shard `validation-00007-of-00009.parquet`, pinned and sha256-checked, mismatch fatal; 2 context windows), seeds 1–4.
+- **Settings:** 12 iterations; task timeout 900 s, checked by the library between iterations only (not enforced, as in Step A-131K); root `max_tokens` 2048, sub-call `max_tokens` 1024; R9 off (client timeout 600 s, the library's 300 s socket timeout); depth-1 patches R4, R5, R6, R8 and the sub-call error records (all of Step A-131K); the library's default prompt with its metadata message for arm L and for depth 1; scorer unchanged.
+
+**Arms.** New (320 runs, 160 per arm):
+- **L-2k:** depth 0, arm L (library prompt, sub-calls blocked), REPL output cut at **2,000 characters** per turn.
+- **d1-2k:** depth 1, library prompt, all depth-1 patches as Step A-131K, cut at **2,000 characters**.
+
+Only the cut changes (the runner's existing `truncation_limit`, used since v4; run ids `oolong_<id>_d0_L2000_s<k>_L` and `oolong_<id>_d1_L2000_s<k>`). Reference arms at the 20,000-character cut, **reused, not re-run**:
+- **L:** H-131K arm L (version 10 plus the version-11 fill-in runs).
+- **d1:** Step A-131K (version 11 plus the version-12 re-run).
+
+They are reused only if the determinism sample below passes.
+
+**Determinism sample (decides whether the references may be reused).**
+- **Draw:** `experiments/rlm-repro/tools/rb_prepare.py`. Its rule is in its docstring; its sha256 `2d43148c548b90e1bec154c6922b4054e8de23166808d80a5f023ca85513ab80` was recorded in `LOG.md` before the draw. It uses `random.Random(20261112)`, per session (half 1, then half 2) and arm (L, then d1), and calls `rng.sample(sorted eligible, 4)`.
+- **Eligible runs:** reference runs of the half's tasks with a readable trajectory. One of the 160 H-131K arm-L runs has none (its trajectory file holds no iteration record); all 160 Step A-131K runs have one.
+- **Result:** `tools/rb_runs.json` (sha256 prefix `4ea3405e180a9f98`) lists **8 L + 8 d1 run ids at 20,000**, 4 + 4 per session. Their sources:
+  - session 1: L from version 10, d1 from version 11;
+  - session 2: L 3 from version 10 and 1 from the version-11 fill-in, d1 from version 12.
+- **Execution:** each session runs its 8 sampled runs again after their task's new runs.
+- **Identical** means, as in the noisy-oracle experiment: the same (response, iterations, sub-calls attempted, score) **and** the same trajectory hash (sha256 of the root responses).
+- **Passed** only if all 16 runs are present and identical in both senses.
+- **If it fails:** no confirmatory analysis (the new arms' descriptive measures only). Any in-session reference run (L and d1 at 20,000 in the same sessions, 320 runs, about 17 GPU-h by the cost model below) needs a separate approval [OQ].
+
+**Sessions.** Two sessions, split by task:
+- `rb-1-of-2`: tasks 1–20 (task range 0:20).
+- `rb-2-of-2`: tasks 21–40 (task range 20:40).
+
+Both new arms of a task run in the same session. Within a session:
+- the order is task-major: per task, cut and seed, depth 0 then depth 1, then the task's sampled reference runs;
+- output `rb/`; cap 11.5 h (`--timeout 41400`);
+- **start guard 4,500 s** (as version 12): no run starts within 4,500 s of the worker's deadline, and later runs are recorded as `skipped_budget`.
+
+At most **one re-run session** for runs not executed (separate approval). The analysis runs **once**, on complete data or after that single re-run (`--after-rerun`). Session 1 holds 18 of the 18 window-8 tasks and 2 window-6 tasks; session 2 holds 20 window-6 tasks [Src] `tools/rb_analysis.py` `WINDOW8`.
+
+**Confirmatory tests** (only if the determinism sample passed). Per task, fully correct (score 1.0) is summed over the 4 seeds. The test is an exact two-sided sign-flip test with the task as the unit. **Holm over {B1, B2} in a new family "read budget"**, separate from every earlier family.
+- **B1, interaction:** I = (d1-2k − L-2k) − (d1 − L); per task an integer in [−8, 8]; effect = sum / (4 × tasks), in points.
+- **B2:** L-2k − L.
+- **Secondary:** the same with mean score (Monte Carlo, 200,000 sign flips, RNG seed 20261026).
+
+**Conditions.**
+- **G3 for d1-2k:** at least 5 of the 40 tasks with at least 1 completed sub-call in at least 2 of the 4 seeds. Otherwise depth 1 at the 2,000 cut is read as "availability, not use".
+- **G4 for each new arm:** the 2,000 cut removes more than 10 characters (per turn, maximum raw stdout of a block − 1,999 > 10) in at least 1 turn in at least 3 tasks. Otherwise that arm's cut part is untested.
+
+**Readings (pre-registered; printed verbatim by the analysis script):**
+- B1 detected, positive: "B1 detected, positive: the depth-1 advantage over depth 0 is larger when the root reads at most 2,000 characters of REPL output per turn than at 20,000; part of the measured recursion benefit at 128K comes from information access."
+- B1 detected, negative: "B1 detected, negative: the depth-1 advantage over depth 0 is smaller when the root reads at most 2,000 characters of REPL output per turn than at 20,000; the measured recursion benefit at 128K does not grow when the root reads less, so it is not explained by information access in the sense tested here."
+- B1 not detected: "B1 not detected: no interaction of read budget and depth of at least the MDE (about 18 points at equal noise, 20.6 at 1.5 times the noise) was detected at 128K; not detected is not evidence of no effect."
+- B2 detected: "B2 detected: the 2,000-character cut changes the depth-0 score (arm L) at 128K; L-2k - L = <x> points."
+- B2 not detected: "B2 not detected: no change of the depth-0 score (arm L) at 128K of at least the MDE (about 13 points) by the 2,000-character cut was detected; not detected is not evidence of no effect."
+- Added when G3 fails: "G3 not met for d1-2k: depth 1 at the 2,000-character cut is read as availability, not use."
+- Added when G4 fails for an arm: "G4 not met for <arm>: the 2,000-character cut removed more than 10 characters in fewer than 3 tasks; the cut part of <arm> is untested."
+
+**MDE** [Src] [results/power-mde-16k.md](../results/power-mde-16k.md), 40 tasks × 4 seeds:
+- interaction (D2 row): **18.0** points at equal noise [17.4 mean score], **20.6** at 1.5× depth-1 noise [20.1];
+- B2 (D1 row): **13.0** points.
+
+These come from 16K depth-0 noise; **noise at 131K is unverified** [Unv].
+
+**Exploratory** (no confirmatory claim; uncorrected p-values):
+- d1-2k − d1;
+- d1-2k − L-2k;
+- the reference d1 − L (unrounded);
+- binding counts at 2,000 and 5,000 for every arm;
+- process measures per arm (turns, ran out of turns, characters per turn, time, sub-calls);
+- sub-call statistics of d1-2k and d1, including context overflows and sub-call errors that report a maximum context length (counts only);
+- per window (6 and 8; **confounded with session**, see "Sessions").
+
+**Data rules** (as H-131K and Step A-131K):
+- the first executed copy of a run id is used (files in the order given; `skipped_budget` rows are not executed);
+- a run counts with its recorded score whatever its status;
+- every row used must carry the model `qwen3-4b-instruct-2507`, otherwise the script exits 4;
+- without `--after-rerun` the script refuses incomplete data, including a missing sampled run (exit 2);
+- after the re-run, incomplete tasks are excluded and reported, and the determinism check needs all 16 sampled runs.
+
+**Analysis script:** `tools/rb_analysis.py` (sha256 prefix `364145abc7418497`). Aggregates only.
+- It reuses, unchanged:
+  - `tools/stepa_analysis.py` (`8f9993b9696bb75b`);
+  - `tools/stepa131k_analysis.py` (`3afe7dca32283c19`);
+  - `tools/oracle_analysis.py` (`511d81fc13d45e27`, `holm`);
+  - `tools/noisy_analysis.py` (`211b7b1cf4660af5`, `traj_hash`).
+- Before it reads any data it checks the sha256 of these four modules and of `tools/rb_runs.json` and `tools/oolong_pick_h131k.json` (`8a8307d7255bf432`). On a difference it exits 2 and names the file(s).
+- Rows of one arm are selected by depth, arm and `trunc_limit`, so the 2,000-cut rows and the sampled 20,000-cut rows of a session are never mixed.
+
+**Runner variants.**
+- **Builder:** `tools/rb_build.py` (sha256 prefix `f8a3a5d6ed531d37`). It reads the registered runner of `5015be1` (`a54e461d0b7376de…`, the "b131k" state: Qwen3-4B, 65536, R9 off, no thinking control) and adds one text block after the `PHASES` line. The block holds the session's phase and the run lists of `tools/rb_runs.json`, and sets `M8B_SESSION` to the variant, which `env.json` records.
+- No library or kernel file is edited; the variants differ only in the line `RB_SESSION = "…"`.
+- **Registration:** in `tools/build_push_dir.py` (sha256 prefix `40ea9a95bbff2f79`) with source "rb", like "cprime": the builder is read from `tools/` until the pre-registration commit exists, and that commit is then to be pinned [OQ]. The registered sha256 guards the result in both cases.
+
+| Variant | Phase | `--timeout` | sha256 |
+|---|---|---|---|
+| `rb-1-of-2` | h131k tasks 0–19: 160 new runs (L-2k, d1-2k, seeds 1–4) + 8 sampled runs at 20,000 (`rb/`, start guard 4,500 s) | 41,400 | `178bbb52002785c9660c07fddff538ab814692d6591a07e6acacdb6052ad677a` |
+| `rb-2-of-2` | tasks 20–39, as above | 41,400 | `3aa5832a223178d4560d8931897a8b7128614a9fd113a492bef85626f83b6c51` |
+
+**Checks (local, mock server, no GPU) [Src]:**
+- **`tools/test_rb_runner.py`** (sha256 prefix `63148c192347f443`), **8 / 8 pass**:
+  - **B1, build:** both variants build with the pinned sha256 and differ only in the session line. Removing the block gives the registered runner byte for byte. `build_push_dir.py` registers the same sha256 with `--timeout 41400`.
+  - **B2, constants:** model, 65536, R9 off, no thinking control, cap, phase, task ranges, start guard, and run lists = sample + 160 new ids. Every listed id is one the worker generates. The two sessions' new ids are the 320 distinct ids.
+  - **E1–E4, equivalence:** task 17000206, seed 1, against the runners that produced the references. Root request bodies are identical in order (sha256 of the canonical JSON) and sub-call bodies identical as a multiset. Result rows are identical except `wall_secs` and fields added after those runners (counts and timeout settings). Coverage:
+    - depth 0 arm L at 20,000 and 2,000 against the H-131K runner (`f5652cb`);
+    - depth 1 at both cuts against the Step A-131K re-run runner (`f95684f`);
+    - batched sub-calls (155 prompts) at 2,000 against `f95684f`;
+    - both depths and cuts against the version-11 runner (`29f9f29`).
+  - **D, scaled-down session:** the variant's own worker command on the half's first 4 tasks (33 runs). Exactly the listed ids ran, in the worker's order, all `ok`. The analysis reader finds 16 L-2k and 16 d1-2k rows, and the 2,000 cut binds in all 4 tasks of both arms.
+  - **D2, start guard:** the guard is 4,500 s, not the default 1,020 s (deadline 4,490 s away: all skipped; 4,800 s: all run).
+- **`tools/test_rb_analysis.py`** (sha256 prefix `32c746fef68b0d66`), **10 / 10 pass** on synthetic rows:
+  - determinism passes: exact B1 = 1/8 and B2 = −1/4, Holm, readings verbatim;
+  - determinism fails on the results (exit 3) and on the trajectory only (exit 3);
+  - a sampled run missing (exit 2; with `--after-rerun` exit 3);
+  - a new run missing (exit 2; excluded with `--after-rerun`);
+  - another model (exit 4);
+  - readings B1 negative, G3 and G4 not met, B2 detected;
+  - self-check (exit 2, the file named, no data read);
+  - `WINDOW8` equals the local metadata file.
+- **`tools/test_build_push_dir.py`** (sha256 prefix `830887ff63fd2f90`), **17 / 17 pass**: the 19 variants build; N14–N16 are new refusals for rb variants.
+- **Stand-in dry run of the analysis on real data** (meaningless by construction): H-131K arm P' as L-2k and Step A-131K d1 as d1-2k, both at 20,000. It gives:
+  - B1 = L − P' = **+10.0** points and B2 = **−10.0**, exact p = 0.097638;
+  - reference d1 − L = **+5.625** points, p = 0.222168;
+  - d1-2k − L-2k = d1 − P' = +15.625, p = 0.021518.
+
+  These are the values of [LOG.md](../experiments/rlm-repro/LOG.md) ("H-131K sensitivity analysis") and `results/stepA131k.md`. The binding counts at 2,000 are L 26 tasks (47 runs), d1 31 (55) and P' 10 (10).
+- Earlier tests: unchanged results, with the known failures (`test_attr_runner.py` A1, `test_wrep_runner.py` A6 and A8, `test_m8b_runner.py` on the working-tree runner).
+
+**Cost [Hyp]** (`tools/rb_cost.py`, sha256 prefix `cce0be88abc5ed0c`). Run times are the 20,000-cut times of the same task and seed (L mean 82.0 s, d1 mean 279.6 s, max 5,016.8 s). The run time at the 2,000 cut is **unknown** [Unv]. Session overhead is that of version 18: setup 593.7 s, 5.0 s after. Resampling uses the session's own 80 (L, d1) pairs, 20,000 repetitions, RNG seed 20261112.
+
+| Session | Central (×1.0) point, GPU-h | Resampled p50 / p90 / p99 | All runs start | ×1.5 point (runs skipped) | ×1.5 all start |
+|---|---|---|---|---|---|
+| `rb-1-of-2` | 9.09 | 8.96 / 10.22 / 10.79 | 82.1% | 10.75 (57) | 2.8% |
+| `rb-2-of-2` | 8.26 | 8.11 / 10.19 / 11.04 | 86.8% | 10.25 (85) | 23.1% |
+| Both | **17.34** | sum of p90: 20.41 | — | 21.00 | — |
+
+- **Cap:** 23.0 GPU-h for the two sessions; 34.5 with the one possible re-run session.
+- **If run times grow by half,** most sessions leave runs unexecuted, and the re-run session becomes likely [Hyp].
+- **Start-guard sensitivity:** at 5,400 s the central cost is the same, and the all-start shares are 77.3% and 84.0% [Src] `tools/rb_cost.py --guard 5400`.
+
+**80-task option (reference only; not registered).** No further trec_coarse task exists at 131,072 tokens. The 50 tasks lie in the same 2 windows: 40 are the H-131K tasks, and the 10 others are the long-input pilot tasks, excluded from every analysis [Src] shard metadata, `tools/oolong_pick_pilot_long.json`.
+- **Tasks:** 80 tasks therefore need 40 tasks of other datasets or lengths, for example the 40 drawn `b131k` tasks (4 datasets, 8 test-split windows at 131K) [Syn].
+- **Runs:** for them no L or d1 reference exists, so all four arms are new: **640 further runs**.
+- **Cost:** about **32.8 further GPU-h** at the H-131K mean times (48.9 at ×1.5), in at least 4 further sessions; with the 40-task design that is about 50 GPU-h, roughly two weeks of quota [Hyp] `tools/rb_cost.py`.
+- **MDE:** not simulated. Scaling the 40 × 4 values by √(40/80) gives an interaction of about **12.7** points (14.6 at 1.5× noise) and B2 about **9.2** [Hyp]. Tasks of other datasets would also add between-dataset variation that this scaling ignores.
+
+**Limits.**
+- One model (Qwen3-4B), one length (131,072 tokens), one dataset in 2 windows, one cut pair (2,000 against 20,000).
+- Large MDE (18.0 / 20.6 points for B1): a non-detection says little.
+- References come from other sessions: the determinism sample checks 16 of 320 reference runs, not all [Syn].
+- The interaction reading assumes the cut acts on the root's reading only; at depth 1 it also shortens what the root sees of sub-call answers printed in the REPL [Syn].
+- Run time at the 2,000 cut is unknown [Unv].
+
+**Open questions for the project lead [OQ]:**
+1. 40 or about 80 tasks (mentor's answer pending; 80 needs another dataset or length and about 33 further GPU-h).
+2. Start guard 4,500 s (as version 12) against the longest measured depth-1 run at 131K, 5,016.8 s. A depth-1 run that starts just before the guard can run past the save margin; 5,400 s is the alternative.
+3. An in-session reference run if the determinism sample fails (about 17 GPU-h; separate approval).
+4. The rule excludes reference runs without a readable trajectory from the draw (1 L run); this was fixed before the draw.
+5. The commit from which `tools/build_push_dir.py` reads the rb builder once this section is committed.
