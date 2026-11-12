@@ -1616,3 +1616,12 @@ Entries above this section are kept verbatim; their paths refer to the old layou
   - Earlier tests as before: cprime runner 7 / 7, pilot report 24 / 24, limit analysis 6 / 6, b131k runner and mock check pass, r4 13 / 13, subcall_errors 13 / 13, oracle 17 / 17, noisy_oracle 18 / 18, wrep_t2_decomposition 15 / 15, prepush_check 14 / 14, pilot8b_report 18 / 18.
   - Known failures: `test_attr_runner.py` A1, `test_wrep_runner.py` A6 and A8, `test_m8b_runner.py` on the working-tree runner.
 - No result of L-2k or d1-2k has been read. `tools/rb_analysis.py` not run.
+
+## Read budget × depth at 128K: amendment approved (2026-11-13; 0 GPU-h)
+- **Approval [doc]:** "Amendment approved by the project lead on 2026-11-13, before any result of the new arms was read. One Kaggle push of the first amended session is approved." The amendment is commit `7af2d59` ("Amend read-budget rules: depth-1 limit 5400 s"); its text is unchanged. The first amended session is `rba-1-of-2`; `rba-2-of-2` needs a separate approval.
+- **Records updated:**
+  - `docs/gap1-go-stop-rules.md`: amendment title changed to APPROVED, approval paragraph after it, status line 3;
+  - `docs/decision-log.md`: one row;
+  - `HANDOFF.md` §2 (the read-budget item), §5a (variant table, order: amended sessions → analysis → (c') main sessions, item 10b) and §6 (tools row);
+  - manifest regenerated.
+- **Note [obs]:** the LOG entries of Step 8b (sampled-run check, run times, the corrected cause, the stop) were committed with the amendment in `7af2d59`, not in this commit. The manifest must match the committed LOG (CLAUDE.md rule 2), and the amendment's reasons rest on those entries.
