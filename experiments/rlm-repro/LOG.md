@@ -1545,3 +1545,11 @@ Entries above this section are kept verbatim; their paths refer to the old layou
      - the script reads only run id, depth, arm and status from the results files, and from the trajectory folders only whether an iteration record exists; no score is read.
   5. **The builder is not pinned to a commit.** As for (c'), the registered sha256 in `tools/build_push_dir.py` is the guard.
 - **Re-checks [obs]:** `test_rb_runner.py` 8 / 8, `test_rb_analysis.py` 10 / 10, `test_build_push_dir.py` 17 / 17; manifest 0 failures; `main` = `origin/main` = `e426402` before the commit.
+
+## Read budget × depth at 128K: approval recorded (2026-11-12; 0 GPU-h)
+- **Approval [doc]:** approved by the project lead on 2026-11-12; the mentor set this experiment as priority 1 (reply received 2026-11-11). One Kaggle push of `rb-1-of-2` (`--timeout 41400`) is approved; `rb-2-of-2` needs a separate approval. The pre-registration is commit `4aa1f51` ("Pre-register read budget x depth at 128K"), which added the section; its text is unchanged.
+- **Records updated:**
+  - `docs/gap1-go-stop-rules.md`: section title changed to APPROVED, approval paragraph appended after the section, status line 3;
+  - `docs/decision-log.md`: one row;
+  - `HANDOFF.md` §2 (Open), §5a (variant table, order: session 1 → session 2 → analysis → (c') main sessions, item 10b) and §6 (tools row);
+  - manifest regenerated.
