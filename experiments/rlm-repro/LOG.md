@@ -1576,3 +1576,43 @@ Entries above this section are kept verbatim; their paths refer to the old layou
 - **Quota [obs]:** `kaggle quota` at 00:29:21 +07: 12.04 h used, 17.96 h left (reset 2026-11-14 00:00 UTC) → **session 1 used 11.46 GPU-h** (0.58 before).
 - **STOP [doc]:** step A of the project lead's Step 8 requires a stop on any failed check, and this one failed: the phase failed (TimeoutExpired), and 71 of the 168 listed runs (42%) have no row, against a cost model that expected all 168 to start in 82.1% of resamples (`tools/rb_cost.py`, 20,000-cut times as stand-ins [Unv]). If session 2 behaves alike, about 140 runs would be left for the single re-run session the pre-registration allows. At the rate of session 1 (97 runs in about 41,000 s) one 11.5 h session holds about 100 runs, so the design probably cannot complete under its own data rule [Hyp].
 - **Not done:** the preliminary determinism check (B; besides, only 4 of the 8 sampled runs of session 1 were executed), the push of `rb-2-of-2` (C). No Kaggle push was made. `tools/rb_analysis.py` was not run. Decision needed from the project lead.
+
+## Read budget × depth at 128K: session-1 sample check and run times; STOP before the amendment (2026-11-13; 0 GPU-h)
+- **Commit [obs]:** `7ba5e4d` "Record read-budget session 1 (partial)": LOG, manifest, the 8 tracked files of `outputs/rb_s1/` and `outputs/rb_s1_kernel.log`; 0 dataset-text hits over the 19 shards.
+- **Sampled runs, procedural check [obs]** (not the registered analysis, which stays in `tools/rb_analysis.py`, run once after the last session; arms L-2k and d1-2k not read): the 4 sampled runs executed in session 1 (2 L, 2 d1, at 20,000) against their reference copies, by the pre-registered criterion ((response, iterations, sub-calls attempted, score) and the trajectory hash): **4 of 4 identical**. Script in the session scratch folder (prints only identical / differs and field names).
+- **Run times of session 1 [obs]** (process fields only: `wall_secs`, iterations, sub-calls attempted):
+
+  | Arm | n | Mean (s) | Median | p90 | Max | Mean iterations | Mean sub-calls attempted |
+  |---|---|---|---|---|---|---|---|
+  | L-2k | 47 | 75.0 | 69.1 | 137.1 | 163.2 | 5.45 | 169.3 (blocked) |
+  | d1-2k | 46 | 257.9 | 119.0 | 439.5 | 4,329.7 | 5.87 | 276.2 |
+  | sampled L | 2 | 134.1 | 134.1 | 163.2 | 163.2 | 9.00 | 1.0 |
+  | sampled d1 | 2 | 151.6 | 151.6 | 163.7 | 163.7 | 7.00 | 1,593.0 |
+
+  Setup 214.3 s; session 41,224.3 s.
+- **Correction of the cause in the entry above [obs]:** the 97 rows together account for only 15,961.7 s of the worker's 41,005.7 s. The time went to **one run**, d1-2k of task 17000224, seed 3, which started at 10:18:42 UTC (worker log) and was still running when the bootstrap stopped the worker at 17:16:01, about 25,039 s later. Its trajectory has 8 complete iterations (about 130 s in all); iteration 9 never completed. During that time vLLM served exactly 1 request at a time, about 22 generated tokens/s, with a new prompt every few minutes: a long sequence of sequential calls inside one iteration, which the library's 900 s timeout (checked only between iterations) does not stop. This is the same mode as the Qwen3-8B pilot of version 17 [Syn]. The per-arm means (L-2k 75.0 s, d1-2k 257.9 s) are close to the cost model's 20,000-cut means (82.0, 279.6). The statement in the entry above, "time at the 2,000 cut longer than assumed", is therefore not supported; the shortfall comes from one run that did not end.
+- **Packing (requested; mean × 1.3 per arm, cap 41,400 s − setup 214.3 − 4.3 after − 300 save margin − start guard 5,400 s = 35,481 s of work per session) [Hyp]:** the 239 runs without a row are 113 L-2k, 114 d1-2k, 6 sampled L and 6 sampled d1. In registered order they fit 2 sessions:
+  - session 1: 164 runs, about 9.89 GPU-h;
+  - session 2: 75 runs, about 4.52 GPU-h;
+  - with session 1's 11.46 GPU-h, the total is about 25.9 against a cap of 40.
+- **Why STOP [doc]:** the first run of the remaining list is the run that did not end. The runs are seeded, and the 4 sampled runs reproduced exactly, so the same run is expected to behave the same way again [Hyp]. Without a change to how a run is stopped, the first amended session would very likely spend its whole cap on it, end again without its row, and reach no later run. The amendment as specified (no change in how a run is run) would not prevent this, so it was not written. No commit 2 or 3, no GitHub push, no Kaggle push. Decision needed from the project lead.
+
+## Read budget × depth at 128K: amendment prepared (enforced depth-1 limit 5,400 s; 2026-11-13; 0 GPU-h)
+- **Decision [doc]** (project lead, 2026-11-13): option 1 of the stop report above. An enforced sub-call limit at depth 1 at 5,400 s, above every reference run (longest Step A-131K d1 run 5,016.8 s) and every session-1 row (longest 4,329.7 s); it does not act on the 20,000-cut references. This decision replaces the Step 8b instruction "no added hard limit". Option 2 (excluding task 17000224) was rejected: it could remove a consequence of the intervention itself.
+- **Evidence [obs]** (process fields only), `wall_secs` maximum and number of runs ≥ 5,400 s: d1 references 160 runs, 5,016.8 s, 0; L references 160, 370.9 s, 0; session 1, all 97 rows, 4,329.7 s, 0.
+- **Files [doc]** (sha256 prefixes):
+  - `tools/rba_prepare.py` `606d4db3d846e644` (packing rule in its docstring; reads only run ids, status, `wall_secs` and session-1 timings) → `tools/rba_runs.json` `ea819e204741bdcf`: 239 remaining runs (L-2k 113, d1-2k 114, sampled L 6, sampled d1 6). `rba-1-of-2` has 138 runs (65 / 66 / 3 / 4), 9.74 GPU-h expected; `rba-2-of-2` has 101 runs (48 / 48 / 3 / 2), 6.09 GPU-h. Total with session 1: 27.29 GPU-h, against the cap of 40.
+  - `tools/rba_build.py` `12c6f14bf5451111` builds variants from `rb-1-of-2`: `rba-1-of-2` `d6a5f8d6041a9ac5…`, `rba-2-of-2` `38562a174831f881…`.
+  - `tools/build_push_dir.py` `e4a0c77935ccbee8` (source "rba", 2 entries).
+  - Tests: `tools/test_build_push_dir.py` `a3370f1556b57f14` (21 variants, N17–N18) and `tools/test_rba_runner.py` `0e1f5641cad6a545` (new).
+  - `docs/gap1-go-stop-rules.md`: section "Amendment (2026-11-13): enforced depth-1 limit and data rules after session 1 — PROPOSED 2026-11-13" appended; nothing above it changed.
+- **Tests [obs]:** `test_rba_runner.py` 7 / 7. The first run failed B2 only: its source check looked for the name `_check_timeout` and found it in the block's docstring. B2 now checks at run time that `RLM._check_timeout` is the library's own inside the patch.
+  - M1: 168 request bodies identical to `rb-1-of-2`.
+  - M2: limit 3 s, timeout 2 s gives `TimeoutExceededError` at 3.6 s; timeout 900 s gives `ok` at 3.6 s with limit-blocked sub-calls; `rb-1-of-2` takes 12.1 s.
+  - M3: 36 sub-calls answered + 24 blocked.
+  - In both runners the loop mock ends with the default answer after 13 iterations; this is the mock's behaviour, the same with `rb-1-of-2`.
+- **Other tests [obs]:**
+  - `test_build_push_dir.py` 19 / 19, `test_rb_runner.py` 8 / 8, `test_rb_analysis.py` 10 / 10.
+  - Earlier tests as before: cprime runner 7 / 7, pilot report 24 / 24, limit analysis 6 / 6, b131k runner and mock check pass, r4 13 / 13, subcall_errors 13 / 13, oracle 17 / 17, noisy_oracle 18 / 18, wrep_t2_decomposition 15 / 15, prepush_check 14 / 14, pilot8b_report 18 / 18.
+  - Known failures: `test_attr_runner.py` A1, `test_wrep_runner.py` A6 and A8, `test_m8b_runner.py` on the working-tree runner.
+- No result of L-2k or d1-2k has been read. `tools/rb_analysis.py` not run.

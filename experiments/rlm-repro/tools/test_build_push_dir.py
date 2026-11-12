@@ -13,6 +13,8 @@ main variant whose registered task range differs (5).
 Read budget x depth at 128K (added 2026-11-12; source "rb", tools/rb_build.py): P1 covers its 2 variants; N14 an rb
 variant whose registered sha256 differs (4); N15 an rb variant whose registered model differs (5); N16 an rb variant
 whose registered task range differs (5).
+Read-budget amendment (added 2026-11-13; source "rba", tools/rba_build.py): P1 covers its 2 variants; N17 an rba variant
+whose registered sha256 differs (4); N18 an rba variant whose registered task range differs (5).
 
 Usage (from experiments/rlm-repro/): .venv/bin/python -I -B tools/test_build_push_dir.py
 """
@@ -49,8 +51,8 @@ def main():
                    and hashlib.sha256(open(os.path.join(out, "run_rlm.py"), "rb").read()).hexdigest() == e["sha256"]
                    and json.load(open(os.path.join(out, "kernel-metadata.json"))) == b.METADATA
                    and f"--accelerator NvidiaTeslaT4 --timeout {e['timeout']}" in text)
-        check(f"P1 all {len(b.REGISTRY)} variants (7 registered + 10 of the (c') redesign + 2 of the read-budget experiment) "
-          "build with the registered sha256, two files, metadata and --timeout", ok and len(b.REGISTRY) == 19)
+        check(f"P1 all {len(b.REGISTRY)} variants (7 registered + 10 of the (c') redesign + 2 of the read-budget experiment "
+          "+ 2 of its amendment) build with the registered sha256, two files, metadata and --timeout", ok and len(b.REGISTRY) == 21)
 
         def refused(name, variant, expect, registry=None, metadata=None, out=None):
             out = out or os.path.join(tmp, "x_" + name.split()[0])
@@ -83,6 +85,8 @@ def main():
         refused("N14 rb variant, registered sha256 differs", "rb-1-of-2", 4, reg("rb-1-of-2", sha256="0" * 64))
         refused("N15 rb variant, registered model differs", "rb-2-of-2", 5, reg("rb-2-of-2", model=b.M8B))
         refused("N16 rb variant, registered task range differs", "rb-2-of-2", 5, reg("rb-2-of-2", phases=[("rb", "0:20")]))
+        refused("N17 rba variant, registered sha256 differs", "rba-1-of-2", 4, reg("rba-1-of-2", sha256="0" * 64))
+        refused("N18 rba variant, registered task range differs", "rba-2-of-2", 5, reg("rba-2-of-2", phases=[("rb", "20:40")]))
     print("ALL PASS" if not FAILS else f"{len(FAILS)} FAILED")
     return 1 if FAILS else 0
 

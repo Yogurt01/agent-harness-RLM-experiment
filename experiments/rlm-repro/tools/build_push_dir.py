@@ -20,6 +20,10 @@ Registry (each entry fixed by its pre-registration in docs/gap1-go-stop-rules.md
                                  of commit 5015be1 with git show (sha256 checked) and adds the session block (run lists
                                  from tools/rb_runs.json); loaded from this tools/ folder like "cprime"; registered
                                  sha256 below; Qwen3-4B, --max-model-len 65536, output rb/, cap 41,400 s.
+  read budget, amendment of 2026-11-13 (depth-1 sub-call limit 5,400 s; sessions after session 1):
+    "rba-1-of-2", "rba-2-of-2"   source "rba": the text of tools/rba_build.py build_text(<variant>), which starts from
+                                 variant rb-1-of-2 (sha256 checked) and adds the amendment's edits (run lists from
+                                 tools/rba_runs.json); registered sha256 below; output rb/, task range 0:40, cap 41,400 s.
 Steps; any failure gives an exit code != 0 and no folder is left behind:
   1. the variant is in the registry; --out does not exist yet (refusing to overwrite);
   2. the registered commit exists and is an ancestor of HEAD; experiments/rlm-repro/kernel/run_rlm.py and
@@ -104,6 +108,14 @@ for _i, _r in ((1, "0:20"), (2, "20:40")):
     _v = f"rb-{_i}-of-2"
     REGISTRY[_v] = {"commit": B_COMMIT, "replace": False, "source": "rb", "sha256": RB_SHA256[_v], "timeout": 41400,
                     "model": M4B, "max_model_len": 65536, "phases": [("rb", _r)], "download": f"outputs/rb_s{_i}"}
+RBA_SHA256 = {  # = tools/rba_build.py EXPECTED (read-budget amendment of 2026-11-13: depth-1 limit 5,400 s)
+    "rba-1-of-2": "d6a5f8d6041a9ac5278341cde49a920d9c1edcb5ea58bc24a46cc7961a388c43",
+    "rba-2-of-2": "38562a174831f88134fcfbc65b25c989371a271a60a9f36d450ce27dd30a3c75",
+}
+for _i in (1, 2):
+    _v = f"rba-{_i}-of-2"
+    REGISTRY[_v] = {"commit": B_COMMIT, "replace": False, "source": "rba", "sha256": RBA_SHA256[_v], "timeout": 41400,
+                    "model": M4B, "max_model_len": 65536, "phases": [("rb", "0:40")], "download": f"outputs/rba_s{_i}"}
 REGISTRY["cp-pilot"] = _cp("cp-pilot", CP_SHA256["cp-pilot"], 7200, [("cppilot", None), ("cppilot_stress", None)], "outputs/cppilot")
 for _k in (2, 3, 4):
     for _i, _r in enumerate(_cp_ranges(_k), 1):
@@ -133,8 +145,8 @@ def build(variant, out, registry=REGISTRY, metadata=METADATA):
     if src.returncode or meta.returncode:
         print("runner or kernel-metadata.json missing in the registered commit"); return 3
     text = src.stdout.decode()
-    if e.get("source") in ("cprime", "rb"):
-        builder = {"cprime": "cprime_build", "rb": "rb_build"}[e["source"]]
+    if e.get("source") in ("cprime", "rb", "rba"):
+        builder = {"cprime": "cprime_build", "rb": "rb_build", "rba": "rba_build"}[e["source"]]
         try:
             spec = importlib.util.spec_from_file_location(builder, os.path.join(HERE, builder + ".py"))
             cb = importlib.util.module_from_spec(spec)

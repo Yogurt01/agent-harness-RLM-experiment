@@ -1108,3 +1108,83 @@ These come from 16K depth-0 noise; **noise at 131K is unverified** [Unv].
 5. The builder is not pinned to a commit; the registered sha256 is the guard, as for (c').
 
 [Src] project lead; [LOG.md](../experiments/rlm-repro/LOG.md), "Read budget × depth at 128K: project lead's decisions on the open questions"
+
+### Amendment (2026-11-13): enforced depth-1 limit and data rules after session 1 — PROPOSED 2026-11-13
+**Status.** Proposed by the agent on the project lead's request of 2026-11-13 (Step 8c), after session 1 (Kaggle version 19) and **before any result of the new arms was read**. Only process fields of session 1 were read: run ids, status, `wall_secs`, iterations, sub-call counts, the worker and kernel logs and the vLLM throughput lines. No score, response or effect of L-2k or d1-2k was read or computed. The section "Read budget × depth at 128K" above is not edited; this amendment replaces only the points it names. Not approved yet; the approval is recorded in a separate commit. [Src] [LOG.md](../experiments/rlm-repro/LOG.md), "Read budget × depth at 128K, session 1" and "session-1 sample check and run times"
+
+**Reliability statements:** the depth-1 results of v2 and v3 are **unreliable** (batching bug; v2 also a 300 s timeout), and v1 has only 5 tasks; none of them is used. v4 is depth 0 only; its 2,000- and 5,000-character limits were "untested" because they almost never cut output. Gap 1 is a hypothesis; novelty is not claimed. [Src] CLAUDE.md
+
+1. **Reason (process data only).** Session 1 wrote rows for 97 of its 168 listed runs. Those 97 runs used 15,962 s of the worker's 41,006 s. About 25,039 s went to one d1-2k run (task 17000224, seed 3), which never finished its iteration 9: during it vLLM served one request at a time, so the run was in a loop of sequential sub-calls. The library's 900 s task timeout is checked only between iterations, so it never stopped the run, and the bootstrap stopped the worker 120 s after its deadline. The run has no row, and the session's remaining 70 runs were not reached. [Src] LOG.md
+2. **Enforced limit, depth 1 only (runtime patch in the runner; no library file edited).**
+   - **Trigger:** a depth-1 run is past **5,400 s** on the runner's clock of the run, the clock of `wall_secs` (one assignment `t0 = time.time()` serves both).
+   - **Effect:** from then on, every sub-call that reaches the LM handler is answered at once with the fixed text "Error: depth-1 time limit reached; this sub-call was not sent.", without a server call. This covers `llm_query`, `llm_query_batched` and each prompt of a batch when it is about to be sent. Requests already sent finish.
+   - **Not changed:** the library's clock and timeout. `max_timeout` stays the 900 s task timeout, and the library's own check between iterations (`RLM._check_timeout`) acts exactly as in the reference runs. Since 5,400 s > 900 s, a run past the limit is stopped by that check as soon as its current iteration ends. Root calls are not gated. Depth 0 is not patched.
+   - **Recorded per run:** `subcalls_limit_blocked` (count; these sub-calls are also among `subcalls_failed`) and `depth1_limit_s` (5,400 at depth 1, none at depth 0).
+   - **Data rule:** a run that reaches the limit counts with its recorded score, by the existing data rule. **h** = the number of d1-2k runs that reached the limit; it is reported (point 7).
+3. **No effect on the references or on session 1** [Src] `wall_secs` of every executed run; the limit could act only on a run longer than 5,400 s:
+
+   | Runs | n | Max `wall_secs` (s) | Runs ≥ 5,400 s |
+   |---|---|---|---|
+   | d1 references (Step A-131K) | 160 | 5,016.8 | 0 |
+   | L references (H-131K) | 160 | 370.9 | 0 |
+   | Session 1, all rows | 97 | 4,329.7 | 0 |
+
+   The one run of session 1 without a row is re-run under the amendment (point 5).
+4. **Start guard 6,000 s** in every amended session: the 5,400 s limit, plus about one iteration after it, plus margin.
+5. **Sessions.**
+   - **Which runs:** the 239 runs without a row after session 1: the 71 of session 1's list and the 168 of session 2's list (`rb-2-of-2` is not pushed). By arm: L-2k 113, d1-2k 114, sampled L 6, sampled d1 6.
+   - **Order:** the registered order (the worker's order over h131k tasks 0:40). The run that did not end, `oolong_17000224_d1_L2000_s3`, stays first.
+   - **Packing:** by `tools/rba_prepare.py` (sha256 `606d4db3d846e64483bf3aed1851b33e9c336d2b8660d8b4855b5dd294500a53`; rule in its docstring; it reads only run ids, status and `wall_secs` of session 1). Each run counts at 1.3 × the mean `wall_secs` of its arm in session 1 (L-2k 75.01 s, d1-2k 257.93 s, sampled L 134.15 s, sampled d1 151.55 s); the run that did not end counts at the full 5,400 s.
+   - **Budget per session:** 41,400 s − setup 214.3 s − 4.3 s after the worker (both measured in session 1) − 300 s save margin − 6,000 s start guard = 34,881.4 s of work.
+   - **Result:** `tools/rba_runs.json` (sha256 `ea819e204741bdcf5c6b3dfdc733e217d587003e2f5cd082ccc4c27e2709f5b1`):
+
+   | Session | Runs | L-2k | d1-2k | Sampled L | Sampled d1 | Expected work (s) | Expected GPU-h |
+   |---|---|---|---|---|---|---|---|
+   | `rba-1-of-2` | 138 | 65 | 66 | 3 | 4 | 34,844.7 | 9.74 |
+   | `rba-2-of-2` | 101 | 48 | 48 | 3 | 2 | 21,692.7 | 6.09 |
+
+   Each session needs its own approval of its push.
+6. **Cost cap and missing data.**
+   - **Cap:** the whole experiment is capped at **40 GPU-h**, including the 11.46 GPU-h of session 1. A session is pushed only if the GPU-h used so far by this experiment plus that session's cap (11.5) is at most 40.
+   - **Projection:** 11.46 + 9.74 + 6.09 = 27.29 GPU-h expected; 34.46 if both sessions run to their cap.
+   - **If runs remain after `rba-2-of-2`:** further amended sessions may hold them, by the same packing rule, each prepared and committed before its push and approved separately, within the cap.
+   - **Existing data rule on incomplete data,** quoted verbatim from the section above: "without `--after-rerun` the script refuses incomplete data, including a missing sampled run (exit 2);" and "after the re-run, incomplete tasks are excluded and reported, and the determinism check needs all 16 sampled runs."
+   - **What this replaces:** the amended sessions replace the "one re-run session" of the section above. The analysis runs with `--after-rerun` after the last amended session (or after a stop at the cap), on the files in this order: `outputs/rb_s1/rb/results.jsonl`, `outputs/rba_s1/rb/results.jsonl`, `outputs/rba_s2/rb/results.jsonl` (and any further session). Tasks still incomplete are excluded and reported, with their number n.
+7. **Exploratory, reported after the analysis** (counts only, no test):
+   - h = the number of d1-2k runs (first executed copy) with `subcalls_limit_blocked` ≥ 1;
+   - the number of tasks with at least one such run;
+   - for the d1 references, the runs with `wall_secs` ≥ 5,400 s (0, point 3).
+8. **`tools/rb_analysis.py` is unchanged** (sha256 prefix `364145abc7418497`) and runs exactly once, after the last session.
+
+**Runner variants.**
+- **Builder:** `tools/rba_build.py` (sha256 prefix `12c6f14bf5451111`). It starts from variant `rb-1-of-2` (sha256 `178bbb52…`, checked) and makes three text edits:
+  - the amendment block after the `PHASES` line;
+  - the limit in `run_one`'s context list;
+  - two row fields.
+- The variants differ only in the line `RBA_SESSION = "…"`.
+- **Registration:** in `tools/build_push_dir.py` (sha256 prefix `e4a0c77935ccbee8`) with source "rba" and the sha256 and `--timeout` below; not pinned to a commit; the registered sha256 is the guard.
+
+| Variant | Phase | `--timeout` | sha256 |
+|---|---|---|---|
+| `rba-1-of-2` | 138 listed runs (`rb/`, task range 0:40, start guard 6,000 s, depth-1 limit 5,400 s) | 41,400 | `d6a5f8d6041a9ac5278341cde49a920d9c1edcb5ea58bc24a46cc7961a388c43` |
+| `rba-2-of-2` | 101 listed runs, as above | 41,400 | `38562a174831f88134fcfbc65b25c989371a271a60a9f36d450ce27dd30a3c75` |
+
+**Checks (local, mock server, no GPU) [Src]:**
+- **`tools/test_rba_runner.py`** (sha256 prefix `0e1f5641cad6a545`), **7 / 7 pass**:
+  - **B1, build:** both variants build with the pinned sha256 and differ only in the session line. Undoing the edits gives `rb-1-of-2` byte for byte. `build_push_dir.py` registers the same sha256 with `--timeout 41400`.
+  - **B2, constants:** as `rb-1-of-2`, plus limit 5,400 s, start guard 6,000 s, task range 0:40. Inside the patch, `RLM._check_timeout` is the library's own; with deadline None nothing is patched.
+  - **P, run lists:** the session lists are exactly the 239 runs without a row, in order, with no duplicate and nothing missing, and the run that did not end comes first.
+  - **M1, normal runs:** depth 0 and depth 1 at 2,000 and 20,000, and batched sub-calls. Request bodies are identical to `rb-1-of-2`'s (168 in all; root calls in order, sub-calls as a multiset). Rows are identical except `wall_secs` and the two new fields.
+  - **M2, loop of single sub-calls:** 200 sequential sub-calls with the limit scaled to 3 s.
+    - With task timeout 2 s the run stops at the library's next check: `TimeoutExceededError`, 3.6 s; about 50 answered and the rest answered at once by the limit.
+    - With task timeout 900 s the run is not stopped by the limit (the library's clock is untouched): status `ok`, with limit-blocked sub-calls, in 3.6 s.
+    - `rb-1-of-2` answers all 200 sub-calls, in 12.1 s.
+  - **M3, batch cut part-way:** a batch of 60 with the limit scaled to 4 s is cut inside a chunk: 36 answered in order, 24 by the limit.
+  - **M4, depth 0:** untouched at a scaled limit.
+- **`tools/test_build_push_dir.py`** (sha256 prefix `a3370f1556b57f14`), **19 / 19 pass**: the 21 variants build; N17 and N18 are new refusals.
+- Earlier tests: see `LOG.md` (same day).
+
+**Limits.**
+- The limit can lower a d1-2k run's score below what it would reach with more time. This is part of the amended budget (5,400 s at depth 1), not a natural recursion effect [Syn]. h is reported.
+- No reference run reached 5,400 s (point 3), so the references stand as if run under the same limit [Syn].
+- The packing uses session-1 means; a further run that does not end costs at most about 5,400 s plus one iteration [Hyp].
