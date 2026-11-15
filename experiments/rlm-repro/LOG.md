@@ -1886,3 +1886,16 @@ Entries above this section are kept verbatim; their paths refer to the old layou
   - a task with a missing run excluded (39 complete); h counted;
   - `tools/rb_analysis.py`'s own `main()` on synthetic data producing exit 3 and exit 0, read correctly by the follow-up.
 - **Other tests [obs]:** all re-run and passing, except the known failures of earlier session-constant checks (`test_attr_runner.py` A1, `test_wrep_runner.py` A6 and A8, `test_m8b_runner.py` on the working-tree runner).
+
+## Instruction bridge: feasibility checked, not pre-registered (2026-11-16; 0 GPU-h)
+- **Question [doc]:** on the project lead's request, a "bridge" experiment was checked for feasibility. It would run arms P and L on the 40 h40 trec_coarse tasks at 16K with only the root instruction replaced by the dataset-neutral one of the window replication.
+- **Feasibility [obs]** (code, metadata counts and the mock only):
+  - **Where the instruction goes:** it starts the root prompt, which the library places only in the first user message ("Answer the following: …", `rlm/utils/prompts.py:237–238`). That message is the same for P and L; the arms differ only in the system message.
+  - **The trec_coarse instruction** (`_QUESTION_INSTRUCTION`): 322 characters, 45 words, sha256 prefix `2d24ebfaad0507eb`; identical in the runners of v5 (`880bfc0`), version 15 (`eebcffa`), version 16 (`66c839a`) and `5015be1`.
+  - **The neutral instruction** (`_INSTANCE_INSTRUCTION`): 282 characters, 48 words, `f059ff7a7e6c7b26`; identical in versions 15, 16 and `5015be1`.
+  - **How they differ:** 25 of the 45 words are shared in order. The main difference is a 13-word segment that names trec_coarse's 6 labels (the labels are not quoted here).
+  - **Data:** in all 40 of the 40 h40 tasks, the context's 4-line header names all 6 labels, and the question states the answer form.
+  - **Runner:** a scratch prototype built from the runner of `66c839a` with three text edits gave, on the mock, P and L request bodies and rows identical to the original runner. Pn and Ln differed from P and L only in the first user message, with the instruction replaced once. The scorer (`oolong_synth_score(datapoint, output)`) is unchanged, and on the mock its results were equal between the arms.
+- **Decision [doc]** (project lead, 2026-11-16): **not pre-registered.** The neutral instruction differs from the trec_coarse one mainly by the segment naming the 6 labels, which the header already names in 40 of 40 tasks, and the question states the answer form in 40 of 40 tasks. C1 (Ln − Pn) would therefore be close to a re-run of G2, and C2 (the interaction, MDE about 18 points) would most likely lack power.
+- **[syn]:** The neutral instruction used in the window replication differs from the trec_coarse instruction mainly by naming the labels, which every h40 context header also names; this makes the instruction an unlikely main cause of T1's non-detection, without testing it.
+- **No run and no test of the hypothesis.** The prototype runner and the draft pre-registration stayed in the session scratch folder and were deleted; nothing of them is in the repository.
