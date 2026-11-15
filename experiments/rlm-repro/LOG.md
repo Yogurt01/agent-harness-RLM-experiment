@@ -1849,3 +1849,40 @@ Entries above this section are kept verbatim; their paths refer to the old layou
 - **Trial builds [obs]:** `tools/build_push_dir.py` built `cp-main-1-of-3`, `cp-main-2-of-3` and `cp-main-3-of-3` into new scratch folders. All three exited 0, with the registered sha256 (`017b87e1…`, `92ea294c…`, `4e40fb26…`), `--timeout 41400` and task ranges 0:14, 14:27 and 27:40. The folders were removed after the check. Nothing was pushed.
 - **Tests [obs]:** `test_cprime_runner.py` 7 / 7, `test_cprime_limit_analysis.py` 6 / 6, `test_build_push_dir.py` 19 / 19.
 - **Quota [obs]:** `kaggle quota` at 2026-11-16 01:08 +07: 0.53 h used, 29.47 h left (reset 2026-11-21), while version 21 is RUNNING.
+
+## Read-budget follow-up analysis planned (descriptive and exploratory; written before the version-21 output was downloaded) (2026-11-16; 0 GPU-h)
+- **Status [doc]:** chosen by the project lead (options (ii) and (iii) of the 2026-11-16 report). The plan, the script and its tests are committed while version 21 (`rba-2-of-2`) is still RUNNING on Kaggle and before its output is downloaded. No script has run on real data for this plan. `tools/rb_analysis.py` and the modules it uses are unchanged. The registered rules are unchanged; this plan adds descriptive and exploratory outputs only.
+- **Order after version 21 [doc]:**
+  - **(a) Download** and check as for the earlier sessions (`outputs/rba_s2/`).
+  - **(b) Registered analysis:** run `tools/rb_analysis.py` exactly once, with the files of the amendment's point 6 in order (rb_s1, rba_s1, rba_s2) and `--after-rerun`. Stderr goes to its own file:
+    `.venv/bin/python -I -B tools/rb_analysis.py --new outputs/rb_s1/rb/results.jsonl,outputs/rba_s1/rb/results.jsonl,outputs/rba_s2/rb/results.jsonl --after-rerun > outputs/rb_analysis.txt 2> outputs/rb_analysis_stderr.txt; echo "exit code: $?" >> outputs/rb_analysis.txt`
+    Written in advance: "Expected exit 3: by the procedural sample check, 2 of 11 sampled runs already differ; the registered rule then gives no confirmatory analysis."
+  - **(c) Follow-up:** run the new script exactly once:
+    `.venv/bin/python -I -B tools/rb_followup.py --new outputs/rb_s1/rb/results.jsonl,outputs/rba_s1/rb/results.jsonl,outputs/rba_s2/rb/results.jsonl --rb-analysis outputs/rb_analysis.txt --out outputs/rb_followup.txt`
+- **Branches [doc]**, set by the exit code of `tools/rb_analysis.py` (the last line of `outputs/rb_analysis.txt`). The file's content must agree with the code: exit 3 must show the string "determinism check failed" (`tools/rb_analysis.py:206`, printed by `json.dumps` at `:282`); exit 0 must show the key "confirmatory" (`:238`, printed at `:282`).
+  - **exit 3:** part (ii) and part (iii).
+  - **exit 0:** the registered confirmatory readings apply; the new script prints only what `tools/rb_analysis.py` does not print: h, runs with `wall_secs` > 900 s, and sub-call statistics. Part (iii) is not run.
+  - **exit 2 or 4** (or a missing file or an exit code that disagrees with the content): STOP; the new script refuses (exit 2) and computes nothing.
+- **Data rules [doc]:** those of `tools/rb_analysis.py`: its `Arm` class (first executed copy; a run counts with its recorded score whatever its status); model `qwen3-4b-instruct-2507` on every row, else exit 4; tasks without all 4 seeds of all 4 arms are excluded, and their number is reported.
+- **Part (ii), descriptive [doc]**, for L-2k and d1-2k on the complete tasks:
+  - fully correct (fraction and points) and mean score, averaged per task over the seeds;
+  - G3 for d1-2k and G4 for each new arm (registered definitions and thresholds);
+  - process measures (`stepa_analysis.process`);
+  - sub-call statistics (counts of `stepa131k_analysis.subcall_stats`, context-overflow runs, errors mentioning a maximum context length; no error text);
+  - h = d1-2k runs with `subcalls_limit_blocked` ≥ 1, and the tasks with at least one such run (amendment, point 7);
+  - runs with `wall_secs` > 900 s for each of the four arms.
+- **Part (iii), exploratory (only on exit 3) [doc]:**
+  - the contrasts B1 = (d1-2k − L-2k) − (d1 − L) (`rb_analysis.interaction`), B2 = L-2k − L, d1-2k − L-2k, d1-2k − d1 and the reference d1 − L (`stepa_analysis.compare`, exact sign-flip at task level);
+  - for each contrast: the unrounded fraction, points, up / down / tied and the exact p, uncorrected;
+  - no Holm, no "detected" or "not detected", no confirmatory reading;
+  - per window (6 and 8), labelled as confounded with the session.
+  The script prints this text verbatim at the start of part (iii):
+  "Exploratory, not confirmatory. The registered determinism sample failed, so the reused 20,000-character references are not treated as equivalent controls. Before version 21, differences between sessions were found only at depth 1 (a wall-clock 900 s boundary and differing replies within concurrent sub-call batches); contrasts that use the depth-1 references (B1, d1-2k − d1, d1 − L) are the most exposed to this, while L-2k − L uses depth-0 references (5 of 5 sampled depth-0 runs executed before version 21 were identical) and d1-2k − L-2k compares arms run in the same sessions. No contrast is evidence for or against an effect at the registered level."
+- **Script [doc]:** `tools/rb_followup.py`, sha256 `3a9130d3e1d6e31aff08edd888f322199378e2d15289b5452904100b4992e7bd`. It reuses `rb_analysis.py` (`Arm`, `interaction`, `exact_effect`, `pts`, thresholds, `WINDOW8`), `stepa_analysis.py` (`compare`, `process`) and `stepa131k_analysis.py` (`binding`, `subcall_stats`) unchanged. Before reading data it checks the sha256 of those three modules, `tools/rb_runs.json` and `tools/oolong_pick_h131k.json` (exit 2 on a difference). Aggregates only.
+- **Test [doc]:** `tools/test_rb_followup.py`, sha256 `ffafcbafe457e1bde566bead11d5deefb8fe804399fd23ce532cf90578b90f58`, 9 / 9 pass on synthetic data:
+  - exit-3 branch: verbatim text, B1 1/8, B2 −1/4, five contrasts, per window, no "detected", no Holm;
+  - exit-0 branch: no part (iii) and no score lines;
+  - refusals: missing `rb_analysis.txt`, a changed module, `rb_analysis` exit 2 or 4, or a code that disagrees with the content (all exit 2); another model (exit 4);
+  - a task with a missing run excluded (39 complete); h counted;
+  - `tools/rb_analysis.py`'s own `main()` on synthetic data producing exit 3 and exit 0, read correctly by the follow-up.
+- **Other tests [obs]:** all re-run and passing, except the known failures of earlier session-constant checks (`test_attr_runner.py` A1, `test_wrep_runner.py` A6 and A8, `test_m8b_runner.py` on the working-tree runner).
