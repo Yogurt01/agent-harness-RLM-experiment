@@ -1707,3 +1707,22 @@ Entries above this section are kept verbatim; their paths refer to the old layou
   - Experiment total: 11.46 + 7.60 = **19.06 GPU-h** (cap 40).
   - Project total: 56.29 + 11.46 + 7.60 = **75.35 GPU-h**; Gap 1 since 2026-10-26: 51.40 + 11.46 + 7.60 = **70.46 GPU-h**. Both include the 7.60 estimate.
 - **Cost-cap rule for `rba-2-of-2` [obs]:** 11.46 + 7.60 + 11.5 = 30.56 ≤ 40, and this week's quota holds 30.00 h. **Not pushed:** `rba-2-of-2` needs the project lead's decision after the determinism-sample finding above. `tools/rb_analysis.py` was not run.
+
+## Parent-folder copy of the first archive: missing, then restored by the project lead (2026-11-15 to 2026-11-16; 0 GPU-h)
+- **Finding [obs]:** when the archives were hashed before the twelfth archive (2026-11-15), the parent folder of the repository no longer held `rlm-repro-backup-2026-10-22.tar.gz`, the second copy of the first archive (CLAUDE.md rule 1; HANDOFF.md §10). A search four levels deep under the home folder found only the copy at the repository root. The parent folder's modification time was 2026-11-13 22:45 +07, after the OS upgrade of that day. Cause: [Unv]. The step was stopped before the archive was created.
+- **Restored [obs]** (approved procedure of the project lead, 2026-11-16): at the check of 2026-11-16 00:18 +07 the copy was present again. It was **restored by the project lead** (no `cp` by the agent; modification time 2026-10-22 16:20, as the original).
+  - The copy at the repository root (only read): 188,120,994 bytes, sha256 `948b04b02d48681510487700790f2a36478fc810025d16f66b3d08b3f325cede`.
+  - The parent-folder copy: the same size and sha256, and `cmp` finds it byte-identical to the root copy.
+  - Both equal the values in HANDOFF.md §10.
+- **2026-10-26 bundle [obs]:** `agent-harness-RLM-experiment-2026-10-26.bundle` in the parent folder passes `sha256sum -c` against the `.sha256` file beside it (sha256 `407f087e92325f82…`).
+
+## Twelfth backup archive (2026-11-16; 0 GPU-h)
+- **Before [obs]:** the manifest was regenerated after the two record edits of the parent-folder copy entry above and verified: 0 failures, 3,137 entries. 20 files were hashed and all equal their recorded values (the 2026-10-26 bundle against its `.sha256` file): the 11 earlier archives, the 7 bundles at the repository root, the parent-folder copy of the first archive and the 2026-10-26 bundle. Free space: 265,898,602,496 bytes.
+- **Archive [obs]:** `rlm-repro-backup-2026-11-15.tar.gz` at the repository root (git-ignored). Created with the command of HANDOFF.md §10, run from `experiments/rlm-repro/` on 2026-11-16 from 00:19:15 to 00:21:58 +07; tar exit 0. **1,790,331,413 bytes**, sha256 `6fb4bebc807b1e7edb99b0d35a1b08798de4cfb86f464d6b236c22bf66823915`.
+  - **3,138 entries** = 3,137 manifest entries + `BACKUP_MANIFEST.txt`; the archive's list equals the manifest's path list plus the manifest.
+  - Against the manifest of the 2026-11-05b archive: 336 paths added (`outputs/rba_s1` 147, `outputs/rb_s1` 107, `tools` 42, `outputs/cppilot` 18, `outputs/pilot8b` 14, and 8 single files), 0 removed, 4 changed (`LOG.md`, `HANDOFF.md`, `kernel/run_rlm.py`, `tools/mock_openai.py`).
+- **Verification [obs]:**
+  - **Extraction failed for lack of space:** extracting into a new scratch folder failed with "Disk quota exceeded". Since the OS upgrade, `/tmp` is a 7.5 GB tmpfs, of which 1.5 GB was free. This is a limit of the extraction target, not of the archive. The partial extraction (the agent's own scratch files) was removed.
+  - **Streaming check instead:** every member was hashed while being read from the archive (`tar -xzf … --to-command` with `sha256sum`, nothing written to disk): 3,137 of 3,137 files equal the manifest, 0 failures. The archived `BACKUP_MANIFEST.txt` is byte-identical to the current one.
+- **After [obs]:** the same 20 files were hashed again and are unchanged.
+- LOG.md and HANDOFF.md (§10, "Twelfth archive") were edited afterwards to record the archive, so their archived copies predate this entry; manifest regenerated. Not committed.
