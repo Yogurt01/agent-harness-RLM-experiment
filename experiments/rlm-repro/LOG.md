@@ -1625,3 +1625,85 @@ Entries above this section are kept verbatim; their paths refer to the old layou
   - `HANDOFF.md` §2 (the read-budget item), §5a (variant table, order: amended sessions → analysis → (c') main sessions, item 10b) and §6 (tools row);
   - manifest regenerated.
 - **Note [obs]:** the LOG entries of Step 8b (sampled-run check, run times, the corrected cause, the stop) were committed with the amendment in `7af2d59`, not in this commit. The manifest must match the committed LOG (CLAUDE.md rule 2), and the amendment's reasons rest on those entries.
+
+## Read budget × depth at 128K, amended session rba-1-of-2 pushed = Kaggle version 20 (2026-11-13; not yet complete)
+- **GitHub [obs]:** `tools/prepush_check.py` with the 19 shards over `origin/main..main` (3 commits: `7ba5e4d`, `7af2d59`, `2760376`): 0 blocking, 0 notes, PASS. Pushed `fc3c24b..2760376`; `git ls-remote` shows `2760376` on `main`.
+- **Before the push [obs]:** `kaggle quota` at 01:01:39 +07: 12.04 h used, **17.96 h left** (reset 2026-11-14 00:00 UTC), at least the 11.5 h cap. Cost-cap rule of the amendment: 11.46 GPU-h used by the experiment + 11.5 = 22.96 ≤ 40. Session 1's outputs had been downloaded and recorded.
+- **Push [obs]:** variant `rba-1-of-2`, built by `tools/build_push_dir.py`: exit 0; runner sha256 `d6a5f8d6041a9ac5278341cde49a920d9c1edcb5ea58bc24a46cc7961a388c43` (the registered value); cap 41,400 s; Qwen3-4B; `--max-model-len 65536`; phase `rb`, task range 0:40, 138 listed runs, start guard 6,000 s, depth-1 limit 5,400 s.
+  - Command: `kaggle kernels push -p <scratch>/push_rba-1-of-2 --accelerator NvidiaTeslaT4 --timeout 41400`.
+  - Pushed 2026-11-13 01:01:54–01:01:59 +07 → `bnnguynhu/rlm-feasibility` **version 20**. Status at 01:02:00 +07: RUNNING.
+- This is the one push approved on 2026-11-13. `rba-2-of-2` needs a separate approval. Download to `outputs/rba_s1/` after COMPLETE.
+
+## Environment repaired after OS upgrade (2026-11-15; 0 GPU-h)
+- **What broke [obs]:** the operating system was upgraded on 2026-11-13, after the push of version 20 (`/var/log/dist-upgrade/` written 17:12–18:28 +07; the machine rebooted at 18:28). `/usr/bin/python3` now points to Python 3.14.4, and `/usr/bin/python3.12` no longer exists. Two tools broke as a result:
+  - the Kaggle CLI (a uv tool whose interpreter was `/usr/bin/python3`, with its packages under `lib/python3.12/`) failed with `ModuleNotFoundError: No module named 'kaggle'`;
+  - `experiments/rlm-repro/.venv/bin/python` pointed to the missing `/usr/bin/python3.12`.
+  The reboot also cleared `/tmp`, which held the 19 checked shards, the session scratch scripts and the old push and download folders. No repository file was affected: version 19's download had already been copied to `outputs/rb_s1/`.
+- **Kaggle CLI [obs]** (approved by the project lead, 2026-11-15): reinstalled as a uv tool on the uv-managed CPython 3.12.3 (`uv tool install --reinstall --python 3.12.3 kaggle==2.2.4 --with kagglesdk==0.1.37 --with "python-dateutil<3"`).
+  - A first reinstall without the pins failed with `No module named 'six'`: kaggle 2.2.4 imports `six` without declaring it, and python-dateutil 4.0.0, the version newly resolved, no longer depends on it.
+  - The pins restore the earlier versions: kagglesdk 0.1.37 and python-dateutil 2.9.0.post0, which brings six 1.17.0.
+  - `kaggle --version`: Kaggle CLI 2.2.4.
+- **`.venv` [obs]** (approved, 2026-11-15): rebuilt with the recipe of HANDOFF.md §5 step 1, on uv's CPython 3.12.3 (`uv venv .venv --python 3.12.3 --clear`, then the lock without its `rlms` and comment lines installed together with `../../third_party/rlm`; the constraints file was written to `<scratch>`).
+  - Python 3.12.3. 83 of 83 installed distributions have the same name and version as in the old venv.
+  - `uv pip freeze` equals `local-env-lock.txt` except the `rlms` line (now a `file://` install of `third_party/rlm`, which is still at `d04208a` with a clean working tree).
+- **Shards [obs]:** the 19 shards (validation 00001, 00003, 00006, 00007; test 00001, 00003, 00004, 00005, 00008, 00009, 00011, 00016, 00017, 00020, 00021, 00022, 00024, 00028, 00029) were downloaded again to `<scratch>` with `huggingface_hub.hf_hub_download` at revision `81d2f8d9349f6ff329d695f9be494051e9f05cb9`. Size and LFS sha256 match `tools/oolong_inventory.json` for 19 of 19.
+  - The dataset-text index built from them has the same sizes as before: 348,182 context lines, 100,759 instance texts and 243 task-question prefixes.
+  - The positive control `outputs/v5/results.jsonl` gives 25,811 matches, as in the pre-push checks before.
+- **Tests on the rebuilt `.venv` [obs]:**
+  - `test_build_push_dir.py` 19 / 19, `test_rb_analysis.py` 10 / 10, `test_cprime_limit_analysis.py` 6 / 6, `test_cprime_pilot_report.py` 24 / 24, `test_pilot8b_report.py` 18 / 18;
+  - `test_r4_filter.py` 13 / 13, `test_subcall_errors.py` 13 / 13, `test_prepush_check.py` 14 / 14, `test_wrep_t2_decomposition.py` 15 / 15;
+  - `test_rb_runner.py` 8 / 8 and `test_rba_runner.py` 7 / 7 (with the re-downloaded shard 00007).
+  The other runner tests (cprime runner, b131k runner and mock check, wrep, m8b, attr, oracle, noisy oracle) were not re-run.
+- **Note [doc]:** the session's working directory is the legacy folder `rlm-repro/`, whose old `.venv` is activated in the shell (`VIRTUAL_ENV`). It was not used (CLAUDE.md rule 9): every command ran with `experiments/rlm-repro/.venv` and `VIRTUAL_ENV` unset.
+
+## Read budget × depth at 128K, amended session rba-1-of-2 (Kaggle version 20): downloaded and checked (2026-11-15; about 7.60 GPU-h)
+- **Status and download [obs]:** `kaggle kernels status` at 2026-11-15 23:35:32 +07: COMPLETE.
+  - `kaggle kernels output bnnguynhu/rlm-feasibility/20 -p <new scratch folder>`, 23:35:34–23:48:06 +07, exit 0: 147 files, 2,256,818,251 bytes.
+  - Version check: `env.json` started 2026-11-12T18:02:02 UTC (= 01:02:02 +07, 8 s after the push at 01:01:54 +07); finished 2026-11-13T01:38:05 UTC.
+  - Copied unchanged to `outputs/rba_s1/` (`diff -r` identical); kernel log also copied to `outputs/rba_s1_kernel.log` (identical).
+  - Git-ignored: `rb/results.jsonl`, `rb/trajectories/` (138 folders), the vLLM log. Tracked: env, timings, the two freeze files, `rb/data_versions.json`, `rb/worker.log`, `rlm-feasibility.log`, the kernel log.
+  - Scan of the tracked files (`tools/prepush_check.py` `load_shards` / `dataset_hits` over the 19 shards, plus home paths, e-mail addresses and session scratch paths): 0 hits. The positive control `rba_s1/rb/results.jsonl` was flagged.
+- **Checks [obs]** (process fields only):
+  - **`env.json`:**
+    - `m8b_session` rba-1-of-2, `served_model` qwen3-4b-instruct-2507, `model_errors` [];
+    - `kaggle_budget_s` 41400, `max_model_len` 65536;
+    - R9 off (600.0 / 300), `think_control` false, `phase_runs` [138], `total_secs` 27,362.3.
+  - **`timings.json`:** env 0.5, internet 0.2, install 82.4, download 35.7 s (revision `cdbee75f17c01a7cc42f958dc650907174af0554`), vLLM start 125.0, sanity 6.8 s (0 think tags), worker `rb` 27,106.7 s against a deadline of 40,849.3 s.
+  - **Shard** `validation-00007-of-00009`: sha256 `9dc9f46b…`, `sha256_matches` true, dataset revision `81d2f8d9…`.
+  - **Kernel log:** no "phase rb failed" and no TimeoutExpired.
+  - **Result rows:** 138 of the 138 listed runs, in the listed order; 0 duplicates, 0 unparsable lines, 0 ids outside the list, 0 `skipped_budget`. Model qwen3-4b-instruct-2507 on every row. `depth1_limit_s` 5400 on 70 of 70 depth-1 rows and None on 68 of 68 depth-0 rows.
+- **Arm × status [obs]:**
+  - L-2k: 65 `ok`;
+  - d1-2k: 62 `ok`, 4 `TimeoutExceededError`;
+  - sampled L: 3 `ok`;
+  - sampled d1: 3 `ok`, 1 `TimeoutExceededError`.
+- **Run times [obs]** (`wall_secs`, s):
+
+  | Arm | n | Mean | Median | p90 | Max | Runs ≥ 5,400 s |
+  |---|---|---|---|---|---|---|
+  | L-2k | 65 | 88.4 | 69.6 | 172.7 | 459.0 | 0 |
+  | d1-2k | 66 | 290.3 | 124.0 | 649.7 | 5,424.6 | 1 |
+  | sampled L | 3 | 55.7 | 51.1 | 71.6 | 71.6 | 0 |
+  | sampled d1 | 4 | 506.5 | 502.0 | 929.7 | 929.7 | 0 |
+
+  The rows sum to 27,100.5 s.
+- **The run that did not end in session 1 [obs]:** `oolong_17000224_d1_L2000_s3`, first in the list, ended with status `TimeoutExceededError` at 5,424.6 s after 9 iterations.
+  - Sub-calls: 3,187 attempted, 101 completed, 3,086 failed, all 3,086 answered by the limit (`subcalls_limit_blocked`); `depth1_limit_s` 5400.
+  - The limit gated sub-calls from 5,400 s on, and the library's own check stopped the run when iteration 9 ended (in session 1 it ran about 25,039 s without ending).
+  - This single-run check is not h, which is reported only after the analysis (amendment, point 7).
+- **Sampled runs, procedural check [obs]** (NOT the determinism check of `tools/rb_analysis.py`; same criterion: (response, iterations, sub-calls attempted, score) and the trajectory hash; the script prints only identical / differs and field names): 11 of the 16 sampled runs have been executed so far.
+  - **Identical (9):** in session 1, #01 L, #04 L, #06 d1, #07 d1 (4 of 4, re-checked with the rewritten script); in `rba-1-of-2`, #02 L, #03 L, #10 L, #08 d1, #13 d1.
+  - **Differs (2):**
+    - #05 d1 (reference from version 11, `outputs/stepA131k/`): iterations and trajectory differ;
+    - #14 d1 (reference from version 12, `outputs/stepA131k_rerun/`): response, iterations, sub-calls attempted and trajectory differ.
+  - By the registered criterion (all 16 present and identical), the determinism check of tools/rb_analysis.py cannot pass; the check itself runs only inside that script, once, after the last session.
+  - **Possible causes [hyp] [Unv]** (process fields and iteration-hash positions only):
+    - #14: the first 4 iterations are identical. The new run stopped after iteration 4 at 929.7 s (`TimeoutExceededError`), while the reference went on to iteration 5 (1,331.0 s). This fits the library's 900 s timeout, measured in wall time, falling on a different side of an iteration boundary.
+    - #05: the root responses differ from iteration 7 on; both runs are `ok` and of similar length (392.0 s and 389.6 s). This fits nondeterminism of the vLLM server.
+- **Incident [doc]:** one command in check C.1 (a case-insensitive `grep` for "failed" or "error" in the kernel log) printed 7 "done …" lines of d1-2k runs, which carry their score. The values were not written to any file and were not used. From then on only process fields were read.
+- **Scores in tracked logs [doc]:** `outputs/rba_s1/rb/worker.log` and the two kernel logs carry a `score=` field for each run. They are committed, as were the logs of session 1 (`7ba5e4d`); nobody has read them.
+- **GPU-h [obs]:** about **7.60 GPU-h**. This is an estimate from the session duration (27,362.3 s / 3600), because the weekly quota reset on 2026-11-14 before the reading. The same method gives 11.45 for session 1 (41,224.3 s) against 11.46 measured by `kaggle quota`.
+  - `kaggle quota` at 2026-11-15 23:49 +07: 0.00 h used, 30.00 h left (reset 2026-11-21 00:00 UTC).
+  - Experiment total: 11.46 + 7.60 = **19.06 GPU-h** (cap 40).
+  - Project total: 56.29 + 11.46 + 7.60 = **75.35 GPU-h**; Gap 1 since 2026-10-26: 51.40 + 11.46 + 7.60 = **70.46 GPU-h**. Both include the 7.60 estimate.
+- **Cost-cap rule for `rba-2-of-2` [obs]:** 11.46 + 7.60 + 11.5 = 30.56 ≤ 40, and this week's quota holds 30.00 h. **Not pushed:** `rba-2-of-2` needs the project lead's decision after the determinism-sample finding above. `tools/rb_analysis.py` was not run.
