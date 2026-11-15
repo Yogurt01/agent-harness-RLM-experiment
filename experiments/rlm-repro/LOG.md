@@ -1821,3 +1821,31 @@ Entries above this section are kept verbatim; their paths refer to the old layou
   - Any deeper cause (for example nondeterminism of the vLLM server under concurrent requests) is [hyp].
 - **Script [doc]:** `tools/rb_sample_divergence.py`, sha256 `4a50b8d789cfef1a75dd6d74a2fa0ef66ff58fd97a353d8c9150a89aaa653345`; test `tools/test_rb_sample_divergence.py`, sha256 `156871dd4cda0c6cfae92d5afe2e96cfed778eb38846306f1a80c650e6d7925d` (6 / 6 pass on synthetic folders: equal copies, R1, R2 with a batched reply, R3, clock counts, no score kept and no id or hash printed).
 - **Command [doc]**, run once and not edited after this commit: `.venv/bin/python -I -B tools/rb_sample_divergence.py --out outputs/rb_sample_divergence.txt` (from `experiments/rlm-repro/`). The output is cross-checked with an independent scratch script of the same definitions.
+
+## Sample divergence diagnosis: results (post-hoc, exploratory) (2026-11-16; 0 GPU-h)
+- **Run [obs]:** `tools/rb_sample_divergence.py` (sha256 `4a50b8d789cfef1a…`, unchanged since `ecff222`) ran once, exit 0. Output: `outputs/rb_sample_divergence.txt`, sha256 `963934a43f97734f89c7afb6925aa66b774031972e3c559216a562625892a1c5`; 0 dataset-text hits over the 19 shards, 0 home paths, scratch paths or e-mail addresses. An independent scratch script with the same definitions matches every quantity except the one corrected below. No score was read. No test, no p-value, no confirmatory claim.
+- **#14 (d1) [obs]:**
+  - Root responses and all sub-call replies are equal over the 4 common iterations.
+  - The new copy ended iteration 4 at 929.3 s (since the run's logger start), past the 900 s mark, and stopped with `TimeoutExceededError` (929.7 s, 4 iterations, 6,378 sub-calls).
+  - The reference ended iteration 4 at 894.4 s, started iteration 5 at 894.5 s and stopped at 1,330.7 s (1,331.0 s, 5 iterations, 9,567 sub-calls).
+  - Reading: **R1, timing boundary (library 900 s check)**.
+- **#05 (d1) [obs]:**
+  - Root responses are equal in iterations 1–6 and differ first in iteration 7. Sub-call replies are equal in iterations 1–5.
+  - The first differing reply is in iteration 6, at position 5 of that iteration (position 8 in the run), inside one `llm_query_batched` call of 29 prompts; the prompt of that reply has the same hash in both copies.
+  - Both copies `ok`: 7 iterations and 392.0 s against 8 iterations and 389.6 s; 32 sub-calls each.
+  - Reading: **R2, first difference in a sub-call reply**.
+  - A deeper cause, nondeterminism of the vLLM server when the prompts of a batch are served concurrently, is [hyp].
+- **Speed [obs]:** `wall_secs` ratio new / reference:
+  - the 9 sampled runs with equal root responses (2 sessions): mean 1.042, range 0.986–1.075;
+  - #05: 1.006;
+  - #14: 0.698 (the new copy stopped one iteration earlier).
+- **Clock sensitivity [obs]:** of the 160 d1 references (Step A-131K), 11 have `wall_secs` > 900 s, all `TimeoutExceededError`. Of the 8 sampled d1 runs, only #14 has a reference above 900 s.
+- **Correction [obs]:** the output's line c "L references (H-131K)" counts both arms of the H-131K files, P' and L, because the script's `rows()` does not filter by depth and arm. It prints "320 runs; > 900 s: 1", and that one run above 900 s belongs to arm P'.
+  - The value by the definition of the plan is **160 runs of arm L, 0 above 900 s**. Source: the independent cross-check, which agrees with point 3 of the amendment (160 runs, maximum 370.9 s).
+  - The look-ups of the sampled runs by run id are not affected. The script and its output stay as committed (decision of the project lead, 2026-11-16).
+- **Synthesis [syn]:** at 128K, depth-1 runs are not reproduced byte for byte across sessions. Two mechanisms were seen: the library's 900 s limit is measured in wall time, so a run near it can stop one iteration earlier or later; and replies to concurrent batched sub-calls can differ for identical prompts. The registered determinism rule is unchanged. Nothing follows about the size of any effect.
+
+## (c') main sessions: trial builds, no push (2026-11-16; 0 GPU-h)
+- **Trial builds [obs]:** `tools/build_push_dir.py` built `cp-main-1-of-3`, `cp-main-2-of-3` and `cp-main-3-of-3` into new scratch folders. All three exited 0, with the registered sha256 (`017b87e1…`, `92ea294c…`, `4e40fb26…`), `--timeout 41400` and task ranges 0:14, 14:27 and 27:40. The folders were removed after the check. Nothing was pushed.
+- **Tests [obs]:** `test_cprime_runner.py` 7 / 7, `test_cprime_limit_analysis.py` 6 / 6, `test_build_push_dir.py` 19 / 19.
+- **Quota [obs]:** `kaggle quota` at 2026-11-16 01:08 +07: 0.53 h used, 29.47 h left (reset 2026-11-21), while version 21 is RUNNING.

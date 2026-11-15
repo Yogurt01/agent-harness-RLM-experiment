@@ -1,0 +1,56 @@
+Sample divergence diagnosis (post-hoc, exploratory; no test, no p-value; aggregates only)
+== executed sampled runs: wall_secs ratio new / reference (process fields only)
+#01 (L): equal root responses; wall new 105.1 s / ref 99.1 s = 1.061
+#02 (L): equal root responses; wall new 51.1 s / ref 48.1 s = 1.062
+#03 (L): equal root responses; wall new 71.6 s / ref 67.6 s = 1.059
+#04 (L): equal root responses; wall new 163.2 s / ref 155.2 s = 1.052
+#05 (d1): DIFFERS; wall new 392.0 s / ref 389.6 s = 1.006
+#06 (d1): equal root responses; wall new 139.4 s / ref 141.4 s = 0.986
+#07 (d1): equal root responses; wall new 163.7 s / ref 160.7 s = 1.019
+#08 (d1): equal root responses; wall new 612.0 s / ref 594.3 s = 1.03
+#09 (L): not executed yet
+#10 (L): equal root responses; wall new 44.5 s / ref 43.0 s = 1.035
+#11 (L): not executed yet
+#12 (L): not executed yet
+#13 (d1): equal root responses; wall new 92.2 s / ref 85.8 s = 1.075
+#14 (d1): DIFFERS; wall new 929.7 s / ref 1331.0 s = 0.698
+#15 (d1): not executed yet
+#16 (d1): not executed yet
+ratios of the 9 runs with equal root responses: min 0.986, median 1.052, max 1.075
+== differing sampled runs
+#05 (d1)
+  status_new_ref: ('ok', 'ok')
+  wall_secs_new_ref: (392.0, 389.6)
+  iterations_new_ref: (7, 8)
+  subcalls_new_ref: (32, 32)
+  first_root_difference_iteration: 7
+  common_iterations: 7
+  replies_equal_per_iteration_before_first_root: [True, True, True, True, True, False]
+  first_reply_difference: {'iteration': 6, 'position_in_iteration': 5, 'global_position': 8, 'kind': 'llm_query_batched', 'batch_size': 29, 'prompt_equal': True, 'replies_in_iteration_new_ref': (29, 29)}
+  kinds_mapped: True
+  iteration_times_new: [(1, 0.0, 7.8), (2, 7.8, 19.2), (3, 19.2, 59.7), (4, 59.7, 102.6), (5, 102.6, 150.0), (6, 150.0, 383.1), (7, 383.1, 392.0)]
+  iteration_times_ref: [(1, 0.0, 7.5), (2, 7.5, 18.4), (3, 18.5, 58.1), (4, 58.1, 99.8), (5, 99.8, 144.0), (6, 144.0, 372.7), (7, 372.8, 380.6), (8, 380.6, 389.4)]
+  shorter_copy: new
+  end_of_iteration_7_in_shorter_copy_s: 392.0
+  start_of_iteration_8_in_longer_copy_s: 380.6
+  reading: R2 first difference in a sub-call reply
+#14 (d1)
+  status_new_ref: ('TimeoutExceededError', 'TimeoutExceededError')
+  wall_secs_new_ref: (929.7, 1331.0)
+  iterations_new_ref: (4, 5)
+  subcalls_new_ref: (6378, 9567)
+  first_root_difference_iteration: None
+  common_iterations: 4
+  replies_equal_per_iteration_before_first_root: [True, True, True, True]
+  first_reply_difference: None
+  kinds_mapped: True
+  iteration_times_new: [(1, 0.0, 7.6), (2, 7.6, 16.0), (3, 16.0, 476.8), (4, 476.9, 929.3)]
+  iteration_times_ref: [(1, 0.0, 7.4), (2, 7.4, 15.6), (3, 15.6, 460.7), (4, 460.8, 894.4), (5, 894.5, 1330.7)]
+  shorter_copy: new
+  end_of_iteration_4_in_shorter_copy_s: 929.3
+  start_of_iteration_5_in_longer_copy_s: 894.5
+  reading: R1 timing boundary (library 900 s check)
+== clock sensitivity of the references (wall_secs > 900 s, by status)
+d1 references (Step A-131K): 160 runs; > 900 s: 11 {'TimeoutExceededError': 11}
+L references (H-131K): 320 runs; > 900 s: 1 {'ok': 1}
+sampled d1 runs with reference wall_secs > 900 s: #14 (1331.0 s, TimeoutExceededError) (of 8)
