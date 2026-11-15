@@ -1735,3 +1735,64 @@ Entries above this section are kept verbatim; their paths refer to the old layou
 - **Approval [doc]** (project lead, 2026-11-16): one Kaggle push of `rba-2-of-2` (`--timeout 41400`) to complete the registered design. Reasons: the mentor's option 1; the amendment's cost cap, 19.06 GPU-h used (11.46 measured + 7.60 estimated) + 11.5 = 30.56 ≤ 40.
 - **Expected consequence [doc]:** the procedural sample check already shows 2 of 11 sampled runs differing from their references. By the registered rule the confirmatory analysis is therefore not expected to run (descriptive measures only).
 - Records: `docs/decision-log.md` (two rows), `HANDOFF.md` §2 and §5a; manifest regenerated.
+
+## Read budget × depth at 128K, amended session rba-2-of-2 pushed = Kaggle version 21 (2026-11-16; not yet complete)
+- **Before the push [obs]:**
+  - Records committed and on GitHub: `e1b4667` ("Record archive 12 and parent copy") and `c86f568` ("Record mentor reply and rba-2 approval"). `tools/prepush_check.py` with the 19 shards over the 2 commits: 0 blocking, 0 notes, PASS. `git ls-remote` shows `c86f568`; 0 ahead / 0 behind.
+  - Working tree clean. Version 20's outputs downloaded and recorded (`outputs/rba_s1/`, 147 files).
+  - `kaggle quota` at 2026-11-16 00:36:36 +07: 0.00 h used, **30.00 h left** (reset 2026-11-21 00:00 UTC), at least the 11.5 h cap.
+  - Cost-cap rule of the amendment: 11.46 + 7.60 + 11.5 = 30.56 ≤ 40.
+  - The session's scratch copy of the version-20 download (identical to `outputs/rba_s1/`, `diff -rq`) was removed to free `/tmp`, as approved.
+- **Push [obs]:** variant `rba-2-of-2`, built by `tools/build_push_dir.py`: exit 0; runner sha256 `38562a174831f88134fcfbc65b25c989371a271a60a9f36d450ce27dd30a3c75` (the registered value); cap 41,400 s; Qwen3-4B; `--max-model-len 65536`; phase `rb`, task range 0:40.
+  - 101 listed runs: L-2k 48, d1-2k 48, sampled L 3, sampled d1 2.
+  - Start guard 6,000 s; depth-1 limit 5,400 s.
+  - Command: `kaggle kernels push -p <scratch>/push_rba-2-of-2 --accelerator NvidiaTeslaT4 --timeout 41400`.
+  - Pushed 2026-11-16 00:36:51–00:36:55 +07 → `bnnguynhu/rlm-feasibility` **version 21**. Status at 00:36:57 +07: RUNNING.
+- This is the one push approved on 2026-11-16. Download to `outputs/rba_s2/` after COMPLETE. `tools/rb_analysis.py` is not run before that, and runs only once.
+
+## Old backup archives and git bundles deleted (2026-11-16; 0 GPU-h)
+- **Approval [doc]:** the project lead approved the deletion of exactly the files below (CLAUDE.md rule 1) and confirmed that the copy of `rlm-repro-backup-2026-11-15.tar.gz` on the external drive has sha256 `6fb4bebc807b1e7edb99b0d35a1b08798de4cfb86f464d6b236c22bf66823915`.
+- **Checks before deletion [obs]:**
+  - `git status`: only `LOG.md` and `BACKUP_MANIFEST.txt` modified (the version-21 push entry) and the project lead's untracked file.
+  - After `git fetch`: `HEAD` = `origin/main` = `c86f568`, 0 ahead / 0 behind. `git fsck --full`: no error.
+  - Every archive and root bundle below equals its sha256 recorded in HANDOFF.md §10. The 2026-10-26 bundle passes `sha256sum -c` against its `.sha256` file.
+  - For each of the 8 bundles, the commit of its refs (`git bundle list-heads`) is an ancestor of `HEAD`: `840a0c05a9c9`, `d3f8f1ed3029`, `f95684f9946d`, `8275d4beedff`, `38030d18fbe5`, `398e981de014`, `70c707102a9b`, `ebe5501fbf5d`.
+  - The files kept equal their recorded size and sha256.
+- **Deleted [obs]** (one `rm` per absolute path, no glob, no `-r`; bytes, sha256 checked before):
+
+  | File | Bytes | sha256 |
+  |---|---|---|
+  | `rlm-repro-backup-2026-10-27.tar.gz` | 241,567,440 | `0ab9a74c…` |
+  | `rlm-repro-backup-2026-10-27b.tar.gz` | 277,637,414 | `efe2ff36…` |
+  | `rlm-repro-backup-2026-10-27c.tar.gz` | 302,393,729 | `1b7c0051…` |
+  | `rlm-repro-backup-2026-10-28.tar.gz` | 776,959,262 | `b8fa0f55…` |
+  | `rlm-repro-backup-2026-10-28b.tar.gz` | 973,828,089 | `90483aa0…` |
+  | `rlm-repro-backup-2026-11-01.tar.gz` | 1,099,657,539 | `56f6681c…` |
+  | `rlm-repro-backup-2026-11-02.tar.gz` | 1,130,660,724 | `00e1f944…` |
+  | `rlm-repro-backup-2026-11-03.tar.gz` | 1,154,617,068 | `b59377fa…` |
+  | `rlm-repro-backup-2026-11-05.tar.gz` | 1,263,297,165 | `6b8a58c5…` |
+  | `rlm-repro-backup-2026-11-05b.tar.gz` | 1,329,018,057 | `3e22f179…` |
+  | `agent-harness-RLM-experiment-2026-10-28.bundle` | 845,847 | `228ecfd3…` |
+  | `agent-harness-RLM-experiment-2026-10-28b.bundle` | 889,324 | `bf65d109…` |
+  | `agent-harness-RLM-experiment-2026-11-01.bundle` | 899,798 | `360df084…` |
+  | `agent-harness-RLM-experiment-2026-11-02.bundle` | 1,115,726 | `97e454fc…` |
+  | `agent-harness-RLM-experiment-2026-11-03.bundle` | 1,161,306 | `157f9a39…` |
+  | `agent-harness-RLM-experiment-2026-11-05.bundle` | 1,387,145 | `607e6df4…` |
+  | `agent-harness-RLM-experiment-2026-11-05b.bundle` | 1,469,383 | `339ddf90…` |
+  | parent folder: `agent-harness-RLM-experiment-2026-10-26.bundle` | 400,790 | `407f087e…` (its `.sha256` file) |
+  | parent folder: `agent-harness-RLM-experiment-2026-10-26.bundle.sha256` | 113 | — |
+
+  Total 8,557,805,919 bytes. Free space on the disk went from 262,944,047,104 to 271,501,934,592 bytes.
+- **Reasons [doc]:**
+  - every archive holds the whole manifest of its date, so the 2026-11-15 archive covers the earlier ones;
+  - the git history is on the private remote and in the local `.git`;
+  - the 2026-11-15 archive has a copy on the external drive, checked by the project lead.
+- **Kept [obs]** (sha256 equal before and after):
+  - `rlm-repro-backup-2026-10-22.tar.gz` at the repository root and its copy in the parent folder: 188,120,994 bytes, `948b04b0…3cede`;
+  - `rlm-repro-backup-2026-11-15.tar.gz` at the repository root: 1,790,331,413 bytes, `6fb4bebc…823915`.
+  A further copy of the 2026-11-15 archive is in the parent folder (same size and sha256; modified 2026-11-16 00:21 +07; not made by the agent, placed by the project lead). Nothing else was touched: the legacy `rlm-repro/` folder, the `.venv`, `outputs/`, `third_party/` and the repository files.
+- **Records updated:**
+  - `HANDOFF.md` §10: new dated paragraph and the re-hash rule for future archives; §5 step 0 names the newest archive;
+  - `docs/decision-log.md`: one row;
+  - `docs/data-and-privacy.md`: "Where the excluded data lives";
+  - `README.md`: Structure row and a dated Status section; the three reliability statements are kept.

@@ -34,9 +34,9 @@ Found with `tools/scan_dataset_text.py` against the shard on 2026-10-22. Paths r
 - A later public release is possible only after adding the dataset's MIT notice and attribution (Oolong, arXiv:2511.02817), checking the TREC source terms, and removing every file in the table above. [Hyp] recommendation in `HANDOFF.md` §8
 
 ## Where the excluded data lives
-- **Backup archives on the local machine:** eleven `rlm-repro-backup-<date>.tar.gz` at the repository root (git-ignored), from 2026-10-22 (343 entries) to 2026-11-05b (2,802 entries = 2,801 manifest entries + the manifest), plus an identical copy of the 2026-10-22 archive in the parent folder. Sizes, entry counts and sha256 of each: `HANDOFF.md` §10. [Src] `HANDOFF.md` §10
+- **Backup archives on the local machine (since 2026-11-16):** two `rlm-repro-backup-<date>.tar.gz` at the repository root (git-ignored): 2026-10-22 (343 entries; kept by rule 1, with an identical copy in the parent folder) and 2026-11-15 (3,138 entries = 3,137 manifest entries + the manifest; an identical copy is in the parent folder). The ten archives of 2026-10-27 to 2026-11-05b were deleted on 2026-11-16 with the project lead's approval, because the 2026-11-15 archive covers them. Sizes, entry counts and sha256: `HANDOFF.md` §10. [Src] `HANDOFF.md` §10
 - **Off-site copy:** on an external drive kept by the project lead. [Src] project lead (2026-11-05); which archives it holds is not recorded here [Unv].
-- **Git bundles** (`agent-harness-RLM-experiment-<date>.bundle`, at the repository root and one in the parent folder): copies of the committed history only; no longer required once the history is pushed to the private remote (they are kept). [Src] `HANDOFF.md` §10
+- **Git bundles:** none since 2026-11-16 (all deleted with the project lead's approval; they held committed history only, which is on the private remote and in the local `.git`). [Src] `HANDOFF.md` §10
 - **The private GitHub remote** holds committed files only; none of the files in the table above. [Src] rule 1
 - The files themselves under `experiments/rlm-repro/` on the local disk.
 - Older Kaggle kernel versions' outputs could not be re-downloaded by version (`kaggle kernels pull …/4` returned 403). [Src] `HANDOFF.md` §6
