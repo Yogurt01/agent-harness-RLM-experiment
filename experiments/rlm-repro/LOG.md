@@ -1726,3 +1726,12 @@ Entries above this section are kept verbatim; their paths refer to the old layou
   - **Streaming check instead:** every member was hashed while being read from the archive (`tar -xzf … --to-command` with `sha256sum`, nothing written to disk): 3,137 of 3,137 files equal the manifest, 0 failures. The archived `BACKUP_MANIFEST.txt` is byte-identical to the current one.
 - **After [obs]:** the same 20 files were hashed again and are unchanged.
 - LOG.md and HANDOFF.md (§10, "Twelfth archive") were edited afterwards to record the archive, so their archived copies predate this entry; manifest regenerated. Not committed.
+
+## Mentor reply and rba-2-of-2 approval (2026-11-16; 0 GPU-h)
+- **Mentor's reply to Report 06 [doc]** (2026-11-13, relayed by the project lead):
+  1. agreed;
+  2. the goal now is to increase the reliability and scope of the main finding, not to maximise the number of experiments;
+  3. follow option 1 (keep 40 tasks) for the read-budget experiment.
+- **Approval [doc]** (project lead, 2026-11-16): one Kaggle push of `rba-2-of-2` (`--timeout 41400`) to complete the registered design. Reasons: the mentor's option 1; the amendment's cost cap, 19.06 GPU-h used (11.46 measured + 7.60 estimated) + 11.5 = 30.56 ≤ 40.
+- **Expected consequence [doc]:** the procedural sample check already shows 2 of 11 sampled runs differing from their references. By the registered rule the confirmatory analysis is therefore not expected to run (descriptive measures only).
+- Records: `docs/decision-log.md` (two rows), `HANDOFF.md` §2 and §5a; manifest regenerated.
