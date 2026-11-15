@@ -1,11 +1,11 @@
-# BACKUP_MANIFEST.txt — sha256 of every non-regenerable or authored file in experiments/rlm-repro/ (regenerated 2026-11-16T00:47:53+07:00; previous version: BACKUP_MANIFEST-2026-10-22.txt)
+# BACKUP_MANIFEST.txt — sha256 of every non-regenerable or authored file in experiments/rlm-repro/ (regenerated 2026-11-16T00:58:02+07:00; previous version: BACKUP_MANIFEST-2026-10-22.txt)
 # Format: sha256sum (two spaces, path relative to experiments/rlm-repro/). Verify: cd experiments/rlm-repro && sha256sum -c BACKUP_MANIFEST.txt
 # Covered: LOG.md, HANDOFF.md, compare.py, local-env-lock.txt, BACKUP_MANIFEST-2026-10-22.txt, kernel/, kernel_replay/, tools/, outputs/ (all Kaggle results, trajectories, logs, freezes, derived files).
 # Excluded (regenerable): .venv/, __pycache__/ folders, BACKUP_MANIFEST.txt itself; upstream clones live in ../../third_party/ (d04208a / 973f8d4).
 # Regenerate (from experiments/rlm-repro/): find . -type f -not -path './.venv/*' -not -path '*/__pycache__/*' -not -name BACKUP_MANIFEST.txt | sed 's|^\./||' | LC_ALL=C sort | xargs -d '\n' sha256sum  (then put these header lines back on top)
 7b1e0ae67ea07486b7289a2894b431b2bd0ed9aabd2a24448ed87b82e6f18a53  BACKUP_MANIFEST-2026-10-22.txt
 cecba3a165fd14819dab03098877176fad2be19e822f445f94137ad338c35d6c  HANDOFF.md
-7cc2ac454fd222a5daede8710d54321802cf04bdae59690e058ac4a5a8bb1e93  LOG.md
+0728f31a7bbef6cdeab67cd0cf4e8508947f6d8ab2c331207a705194534f8936  LOG.md
 f2ddec6e174c89641591dfeea2d8fc293c00ee0e7f148b82deb4a7834b9c5769  compare.py
 18e651eb770ebcff53ec84c768bfb67dc3f93eca7a6ed317408f03a6e3b151af  kernel/kernel-metadata.json
 1a06e1248dcc126f5977fe82ac7682a25908fb23aba595d76e241d2578b8e77f  kernel/rlm-lock.txt
@@ -3101,6 +3101,7 @@ f8a3a5d6ed531d3724b50f31a98cc6151aa5e0379d00a9dd576486e2a297d1f3  tools/rb_build
 cce0be88abc5ed0c9470e874fae12818b0771eb28a79f38163635dd262640445  tools/rb_cost.py
 2d43148c548b90e1bec154c6922b4054e8de23166808d80a5f023ca85513ab80  tools/rb_prepare.py
 4ea3405e180a9f982bcf4ce47a4bbb751dbbb0d3441cf57af40ee882296b61ee  tools/rb_runs.json
+4a50b8d789cfef1a75dd6d74a2fa0ef66ff58fd97a353d8c9150a89aaa653345  tools/rb_sample_divergence.py
 12c6f14bf54511112467d3bbd83aff755163f5d2181a949f9523ac4ff66898d5  tools/rba_build.py
 606d4db3d846e64483bf3aed1851b33e9c336d2b8660d8b4855b5dd294500a53  tools/rba_prepare.py
 ea819e204741bdcf5c6b3dfdc733e217d587003e2f5cd082ccc4c27e2709f5b1  tools/rba_runs.json
@@ -3128,6 +3129,7 @@ f84aa0184da3544a874dcef6b47cb5a82638f2c79c2fa687517816a69800fa63  tools/test_ora
 580ff6f4fe2359fb0893c54e5b107c335f5c85a2c0443c8bbb734372c6fab8ba  tools/test_r4_filter.py
 32c746fef68b0d6624860e3a726178dee6cf9ec2c5c989bdf92ced4b3269ad4a  tools/test_rb_analysis.py
 63148c192347f44398344a782b4a59109bfafd1befdfc91d54970548aa77fccc  tools/test_rb_runner.py
+156871dd4cda0c6cfae92d5afe2e96cfed778eb38846306f1a80c650e6d7925d  tools/test_rb_sample_divergence.py
 0e1f5641cad6a545225633815201bed29a788031315641365b899b93a213001b  tools/test_rba_runner.py
 29e50a63e408c0d8766a9df9d40f7cb2ffd908d896182858fa7da7bbe09609fb  tools/test_subcall_errors.py
 3866610825c735399b04133ddae23285e18f7af85f44d5fcfaf48500dfb6208d  tools/test_wrep_runner.py

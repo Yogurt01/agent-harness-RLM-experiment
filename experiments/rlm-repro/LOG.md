@@ -1796,3 +1796,28 @@ Entries above this section are kept verbatim; their paths refer to the old layou
   - `docs/decision-log.md`: one row;
   - `docs/data-and-privacy.md`: "Where the excluded data lives";
   - `README.md`: Structure row and a dated Status section; the three reliability statements are kept.
+
+## Sample divergence diagnosis planned (post-hoc, exploratory; written before computing) (2026-11-16; 0 GPU-h)
+- **Status [doc]:** post-hoc and exploratory. No test, no p-value, no confirmatory claim. The registered determinism rule of `tools/rb_analysis.py` (all 16 sampled runs present and identical) is not changed. Written and committed before any of the quantities below is computed.
+- **Question [doc]:** why do the sampled d1 runs #05 and #14 (numbering of `tools/rb_runs.json`, half 1 then half 2) differ from their references in the procedural check of 2026-11-15, while the other 9 executed sampled runs are identical?
+- **Data [doc]:**
+  - the sampled runs executed so far: `outputs/rb_s1/rb/results.jsonl`, then `outputs/rba_s1/rb/results.jsonl` (first executed copy);
+  - their references (the files of `tools/rb_runs.json`);
+  - all 160 d1 references (Step A-131K) and 160 L references (H-131K).
+  - **Read:** process fields only (status, `wall_secs`, iterations, sub-calls attempted, `subcall_records` "kind" and "n"); from the trajectories, timestamps, `iteration_time`, and sha256 hashes of root responses and of sub-call replies and prompts.
+  - **Never read:** a score; no text is printed.
+- **Quantities [doc]:**
+  - **a. For #05 and #14** (new copy in version 20 against its reference):
+    - the first iteration whose root-response hash differs;
+    - for every earlier iteration, whether each sub-call reply hash (in `rlm_calls` order) is equal, and the first differing reply: iteration, position, kind (`llm_query` or `llm_query_batched`, from `subcall_records` expanded in order) and batch size, plus whether its prompt hash is equal;
+    - start and end of every iteration in seconds since the run's logger start (end = the iteration's timestamp, start = end − `iteration_time`; "not recorded" if missing);
+    - for the shorter copy, the end of its last iteration, and the start of the next iteration in the longer copy, against the 900 s mark.
+  - **b. Speed:** the `wall_secs` ratio new / reference of every executed sampled run (the 9 identical ones and #05, #14).
+  - **c. Clock sensitivity:** among the 160 d1 references and the 160 L references, the runs with `wall_secs` > 900 s by status; the sampled d1 runs whose reference `wall_secs` > 900 s.
+- **Reading rules (fixed now) [doc]:** applied in this order; the first that holds is reported.
+  - **R1, "timing boundary (library 900 s check)":** root responses are equal up to the last iteration of the shorter copy, and the shorter copy stopped by the timeout.
+  - **R2, "first difference in a sub-call reply":** a sub-call reply differs before (or in) the iteration where the root response first differs.
+  - **R3, "first difference in a root call":** the root response differs while every earlier reply is equal.
+  - Any deeper cause (for example nondeterminism of the vLLM server under concurrent requests) is [hyp].
+- **Script [doc]:** `tools/rb_sample_divergence.py`, sha256 `4a50b8d789cfef1a75dd6d74a2fa0ef66ff58fd97a353d8c9150a89aaa653345`; test `tools/test_rb_sample_divergence.py`, sha256 `156871dd4cda0c6cfae92d5afe2e96cfed778eb38846306f1a80c650e6d7925d` (6 / 6 pass on synthetic folders: equal copies, R1, R2 with a batched reply, R3, clock counts, no score kept and no id or hash printed).
+- **Command [doc]**, run once and not edited after this commit: `.venv/bin/python -I -B tools/rb_sample_divergence.py --out outputs/rb_sample_divergence.txt` (from `experiments/rlm-repro/`). The output is cross-checked with an independent scratch script of the same definitions.
