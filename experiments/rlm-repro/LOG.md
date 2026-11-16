@@ -2017,3 +2017,27 @@ Entries above this section are kept verbatim; their paths refer to the old layou
   - **Read budget** (exploratory; determinism sample failed): B1 −3.75 [−11.9, +4.4]; B2 +1.25 [−5.6, +8.8]; d1-2k − L-2k +1.875 [−4.4, +8.8].
 - **Cross-check [obs]:** an independent scratch script (raw rows, its own bootstrap code, windows grouped by `tools/window_pick.json` instead of context length) reproduced the midpoints and full intervals of L − P, Δ_L (16K), T1 and T2 (task- and window-level), H-131K (35 tasks), Step A-131K Δ_L and B1. A first attempt of that scratch script keyed the H-131K rows of both arms on (task, seed) and failed; corrected in the scratch script only.
 - **Records:** `results/robustness-ci.md` (new: verbatim output, the two summary tables, limits) and an index line in `results/README.md`; manifest regenerated. Nothing is pooled and no reading changes.
+
+## Second model, redesign (c'): main session 1 recorded (version 22 downloaded; process checks only; 2026-11-16; 3.10 GPU-h)
+- **State before [obs]:** `HEAD` = `origin/main` = `2f619fe`, clean working tree (apart from the project lead's own untracked file), manifest 0 failures. `kaggle kernels status` at 15:52:16 +07: COMPLETE.
+- **Download [obs]:** `kaggle kernels output bnnguynhu/rlm-feasibility/22 -p <new scratch folder>`, 2026-11-16 15:52:28–15:58:10 +07, exit 0: 177 files, 158,937,936 bytes.
+  - `env.json` started 2026-11-16T03:37:55 UTC (10:37:55 +07, 20 s after the push at 10:37:35 +07), finished 06:43:29 UTC; `total_secs` 11,134.1.
+  - Copied unchanged to `outputs/m8b2_s1/` (`diff -r` identical); kernel log also copied to `outputs/m8b2_s1_kernel.log`.
+  - Git-ignored: `m8b2/results.jsonl`, `m8b2/trajectories/` (168 folders), the vLLM log. The 8 files to be tracked: 0 dataset-text hits over the 19 shards (plus home paths, scratch paths, e-mail); the positive control `m8b2_s1/m8b2/results.jsonl` was flagged.
+- **Checks [obs]** (process fields only: run id, arm, depth, status, `wall_secs`, iterations, sub-call counts, model; no score, response or effect was read or computed):
+  - **`env.json` and timings:** `m8b_session` cp-main-1-of-3, `served_model` qwen3-8b, `model_errors` [], `kaggle_budget_s` 41400, `max_model_len` 32768, R9 900 / 900.0 s, `phase_runs` [0] (the runner counts only `only` lists; this phase is a task range). Install 179.6 s, download 72.9 s (revision `b968826d…`), vLLM start 155.0 s, sanity 1.8 s (28 prompt tokens, 0 think tags; control 1 tag). Worker 10,719.7 s against a deadline of 40,690.0 s.
+  - **Shard and log:** shard 00003 sha256 `ad294595…` matches. The kernel log has no "phase … failed", no TimeoutExpired, no traceback.
+  - **Rows:** 168 of the 168 listed runs (h40 tasks 0:14 × seeds 1–4 × P, L, d1), equal to the list in order; 0 duplicates, 0 ids outside the list, 0 missing, 0 `skipped_budget`; model qwen3-8b on every row; `task_limit_enforced_s` 900 on every d1 row and none on P and L.
+  - **Arm × status:** P 53 `ok` and 3 `BadRequestError`; L 56 `ok`; d1 53 `ok` and 3 `TimeoutExceededError`. The 3 P runs are the three runs of one task at seed 2: `context_overflow` true, error message about the maximum context length (counted, not printed). By the data rule of `2b3c65c`, kept in (c'), a run counts with its recorded score whatever its status; context overflows are a reported process measure.
+  - **Time per arm** (`wall_secs`, seconds; p90 nearest rank):
+
+    | Arm | n | Mean | Median | p90 | Max | ≥ 900 s |
+    |---|---|---|---|---|---|---|
+    | P | 56 | 45.8 | 24.8 | 96.1 | 344.9 | 0 |
+    | L | 56 | 45.4 | 27.8 | 86.1 | 497.5 | 0 |
+    | d1 | 56 | 100.1 | 28.4 | 212.8 | 913.6 | 3 |
+
+  - **Sub-calls:** d1 3 runs with ≥ 1 limit-blocked sub-call, in 2 tasks (363 limit-blocked sub-calls in all); 1 failed sub-call not answered by the limit. These counts are process fields for the cost estimate, not the analysis of h (`tools/cprime_limit_analysis.py` runs after the last session).
+- **GPU-h [obs]:** version 22 used **3.10 GPU-h**: `kaggle quota` at 16:00:23 +07 shows 6.71 used (3.61 before, no other run in the week) and 23.29 left (reset 2026-11-21); the session duration (11,134.1 s) gives 3.09. The estimate was about 7.25 GPU-h per session [Hyp] (pilot rule: 7.29 for this session as its 90th percentile). Totals, each including the estimate of about 7.60 GPU-h for version 20: project about **82.06**; Gap 1 since 2026-10-26 about **77.17**.
+- **Approval [doc]** (project lead, 2026-11-16): one Kaggle push of `cp-main-2-of-3`, on condition that every check above passes (they did); `cp-main-3-of-3` needs a separate approval. `tools/m8b_analysis.py` and `tools/cprime_limit_analysis.py` were not run.
+- Records: `HANDOFF.md` §1, §4, §5a item 10a, §6; `docs/decision-log.md` (one row); manifest regenerated.
