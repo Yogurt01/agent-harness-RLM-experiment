@@ -2056,3 +2056,41 @@ Entries above this section are kept verbatim; their paths refer to the old layou
   - open questions (read budget; second model "in progress", no results);
   - appendix (intervals; read-budget table).
 - **Checks [obs]:** every interval in the draft carries its claim ID; no sentence says the read budget is "untested" without a condition; "detected" appears only with tests and their recorded results; "equivalen" 0 times in the two findings files; relative links resolve; 0 dataset-text hits over the 19 shards (plus home paths, scratch paths, e-mail).
+
+## Second model, redesign (c'): cp-main-2-of-3 pushed = Kaggle version 23 (2026-11-16; not yet complete)
+- **Approval [doc]:** the project lead's approval of 2026-11-16 (one push of `cp-main-2-of-3`, on condition that every check of version 22 passed; they did, entry "main session 1 recorded" above). `cp-main-3-of-3` needs a separate approval.
+- **Before the push [obs]:** `5392277` ("Record cp-main session 1") pushed to GitHub (pre-push check PASS; `git ls-remote` = HEAD); working tree clean (apart from the project lead's own untracked file); `main` = `origin/main`; `outputs/m8b2_s1/` complete (168 trajectory folders). `kaggle quota` at 2026-11-16 16:03:15 +07: 6.71 h used, **23.29 h left** (reset 2026-11-21 00:00 UTC), at least the 11.5 h cap.
+- **Build [obs]:** `tools/build_push_dir.py cp-main-2-of-3` into a new scratch folder: exit 0.
+  - Runner sha256 `92ea294c53969233b8cf7d2da486e68964e2f1a47b7f1aa4b295a595e7f3b597` (the registered value); `--timeout` 41,400 s; Qwen3-8B at `b968826d9c46dd6066d109eabc6255188de91218`, `--max-model-len 32768`; R9 socket and client timeouts 900 s; enforced task limit on; start guard 1,320 s.
+  - One phase `m8b2`: h40 tasks 14:27 (13 tasks, none shared with session 1), seeds 1–4, depth 0 arms P and L and depth 1 → 156 runs (P 52, L 52, d1 52).
+  - The builder of `fb81372` (its `tools/build_push_dir.py` and `tools/cprime_build.py` from `git show`, run in scratch against this repository) wrote the same runner and `kernel-metadata.json`, byte for byte.
+- **Push [obs]:** the agent's push command was refused by its tool-permission classifier. The project lead then ran it from the session terminal: `ls` of the folder (`kernel-metadata.json`, `run_rlm.py`), `sha256sum` of the runner (`92ea294c…`, the registered value), then `kaggle kernels push -p <scratch>/push_cp-main-2-of-3 --accelerator NvidiaTeslaT4 --timeout 41400` → "Kernel version 23 successfully pushed" → `bnnguynhu/rlm-feasibility` **version 23**. Kaggle's `lastRunTime` for the kernel: 2026-11-16 09:15:21 UTC (16:15:21 +07). Status right after the push: RUNNING; at 16:15:30 +07: RUNNING.
+- This is the one push approved for `cp-main-2-of-3`. Download to `outputs/m8b2_s2/` after COMPLETE; `tools/m8b_analysis.py` and `tools/cprime_limit_analysis.py` run only after the last main session.
+
+## Correction: the three P runs with BadRequestError in version 22 (2026-11-16; 0 GPU-h)
+- **Correction [obs]:** the entry "Second model, redesign (c'): main session 1 recorded" says "The 3 P runs are the three runs of one task at seed 2". That is wrong (one task has only one P run per seed). The 3 runs belong to **three different tasks, all at seed 2**: `oolong_14000025_d0_L20000_s2_P`, `oolong_14000029_d0_L20000_s2_P` and `oolong_14000031_d0_L20000_s2_P`. Each has `context_overflow` true and an error message that names the maximum context length and 32768 (counted, not printed); each ended after 6 iterations (94.6, 96.1 and 96.1 s). Read from process fields only (run id, task id, seed, arm, depth, status, `context_overflow`, iterations, `wall_secs`); no score was read. The other counts of that entry are unchanged.
+- **Version 23 [obs]:** `kaggle kernels status` at 16:20:15 +07: RUNNING; `kaggle kernels list --mine`: `lastRunTime` 2026-11-16 09:15:21 UTC (16:15:21 +07), as recorded in the push entry above.
+
+## Second model, redesign (c'): main session 2 recorded (version 23 downloaded; process checks only; 2026-11-16; 4.04 GPU-h)
+- **State before [obs]:** `HEAD` = `origin/main` = `4fc10b2`; uncommitted: the two entries above (push of version 23; correction of the three P runs) and the manifest. `kaggle kernels status` at 20:22:13 +07: COMPLETE. `kaggle kernels list --mine` then showed `lastRunTime` 2026-11-16 03:37:52 UTC (version 22's push), not version 23's (as after version 16); the version is identified by the explicit `/23` download and `env.json`.
+- **Download [obs]:** `kaggle kernels output bnnguynhu/rlm-feasibility/23 -p <new scratch folder>`, 2026-11-16 20:22:24–20:28:18 +07, exit 0: 165 files, 159,585,619 bytes.
+  - `env.json` started 2026-11-16T09:15:25 UTC (16:15:25 +07, 4 s after the push at 16:15:21 +07), finished 13:18:00 UTC (20:18:00 +07); `total_secs` 14,554.7.
+  - Copied unchanged to `outputs/m8b2_s2/` (`diff -r` identical); kernel log also copied to `outputs/m8b2_s2_kernel.log`.
+  - Git-ignored: `m8b2/results.jsonl`, `m8b2/trajectories/` (156 folders), the vLLM log. The 8 files to be tracked: 0 dataset-text hits over the 19 shards (plus home paths, scratch paths, e-mail); the positive control `m8b2_s2/m8b2/results.jsonl` was flagged.
+- **Checks [obs]** (process fields only: run id, arm, depth, status, `wall_secs`, iterations, sub-call counts, `context_overflow`, model; no score, response or effect was read or computed):
+  - **`env.json` and timings:** `m8b_session` cp-main-2-of-3, `served_model` qwen3-8b, `model_errors` [], `kaggle_budget_s` 41400, `max_model_len` 32768, R9 900 / 900.0 s, `phase_runs` [0] (task range, as in version 22). Install 146.9 s, download 73.4 s (revision `b968826d…`), vLLM start 165.0 s, sanity 1.9 s (28 prompt tokens, 0 think tags; control 1 tag). Worker 14,161.6 s against a deadline of 40,712.1 s.
+  - **Shard and log:** shard 00003 sha256 `ad294595…` matches. The kernel log has no phase stopped or failed, no TimeoutExpired, no traceback; its last worker line is "stage worker:m8b2 ok".
+  - **Rows:** 156 of the 156 listed runs (h40 tasks 14:27 × seeds 1–4 × P, L, d1), equal to the list in order; 0 duplicates, 0 ids outside the list, 0 missing, 0 `skipped_budget`; model qwen3-8b on every row; `task_limit_enforced_s` 900 on every d1 row and none on P and L.
+  - **Arm × status:** P 52 `ok`; L 52 `ok`; d1 49 `ok` and 3 `TimeoutExceededError`. Context overflows (`context_overflow` true): 0 in every arm (sessions 1 and 2 together: P 3, all in version 22; L 0; d1 0).
+  - **Time per arm** (`wall_secs`, seconds; p90 nearest rank):
+
+    | Arm | n | Mean | Median | p90 | Max | ≥ 900 s |
+    |---|---|---|---|---|---|---|
+    | P | 52 | 51.2 | 36.2 | 98.6 | 252.8 | 0 |
+    | L | 52 | 50.6 | 46.1 | 100.1 | 160.7 | 0 |
+    | d1 | 52 | 170.5 | 42.0 | 812.2 | 959.8 | 5 |
+
+  - **Sub-calls:** d1 4 runs with ≥ 1 limit-blocked sub-call, in 4 tasks (739 limit-blocked sub-calls in all); 0 failed sub-calls not answered by the limit. Process fields for the cost estimate, not the analysis of h (`tools/cprime_limit_analysis.py` runs after the last session).
+- **GPU-h [obs]:** version 23 used **4.04 GPU-h**: `kaggle quota` at 20:28:49 +07 shows 10.75 used (6.71 before, no other run since) and 19.25 left (reset 2026-11-21); the session duration (14,554.7 s) gives 4.04. The estimate was about 7.25 GPU-h per session [Hyp]. Totals, each including the estimate of about 7.60 GPU-h for version 20: project about **86.10**; Gap 1 since 2026-10-26 about **81.21**.
+- **Approval [doc]** (project lead, 2026-11-16): one Kaggle push of `cp-main-3-of-3`, the last main session, on condition that every check above passes (they did). `tools/m8b_analysis.py` and `tools/cprime_limit_analysis.py` were not run.
+- Records: `HANDOFF.md` §1, §4, §5a item 10a, §6; `docs/decision-log.md` (one row); manifest regenerated.
