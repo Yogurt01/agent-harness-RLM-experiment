@@ -79,10 +79,13 @@ window replication T2 = d1 - L: +4.3750 points; CI [+0.0000, +8.7500] (rounded [
 | 16K, 8 new windows (version 15) | T2 = d1 − L | +4.375 | [+0.0, +8.8]; window-level [−1.2, +10.0] | 40 | 8 | L | 4 other datasets; neutral instruction |
 | 131K trec_coarse (Step A-131K) | Δ_L = d1 − L | +5.625 | [−1.2, +13.8] | 40 | 2 | L | length 131,072 |
 
-The pre-registered readings stay as reported in each experiment's results file. Every interval above includes or touches zero, except G2 (16K L − P). Touching zero (a lower bound of +0.0 for T2 and for H-131K on 35 tasks) comes from the discrete task-level differences. None of this is a new test.
+The pre-registered readings stay as reported in each experiment's results file. In the two summary tables above, every interval includes or touches zero except G2 (16K L − P). Over all 19 effects of the output, seven intervals lie wholly above zero: G2, Δ_P and L − P' (16K), d1_oracle − d1, oracle − noisy073, A2, and Δ_P' (128K). Touching zero (a lower bound of +0.0 for T2 and for H-131K on 35 tasks) comes from the discrete task-level differences. None of this is a new test.
+
+Corrected 2026-11-16: the earlier text read "Every interval above includes or touches zero, except G2 (16K L − P)". It held for the two summary tables only and could be read as covering every effect of the output, which it does not (see the list of seven intervals above).
 
 ## Limits
 - **Clustering:** each trec_coarse setting has only 2 context windows. The task-level bootstrap ignores that tasks share windows, so its intervals may be too narrow, and a window-level bootstrap is not possible there.
 - **Window replication:** the window-level intervals are wider than the task-level ones (T1 [−8.1, +22.5] against [−6.2, +18.8]; T2 [−1.2, +10.0] against [+0.0, +8.8]).
 - **The settings differ in several ways at once** (dataset, root instruction, length, P against P'), so the rows of each summary table are not comparable as a single factor.
+- **A2:** A2's interval excludes zero while its pre-registered exact test did not reject at its Holm level (p = 0.052896 against 0.025). The task-level percentile bootstrap is narrower than the exact test here and ignores shared context windows; intervals do not change any pre-registered reading.
 - **Post-hoc:** these intervals were chosen after the results were known. The read-budget intervals carry the label "determinism sample failed": their references were not reproduced exactly, so these intervals rest on reused references only ([read-budget-128k.md](read-budget-128k.md)).
