@@ -1,0 +1,89 @@
+{
+ "tasks_preregistered": 40,
+ "tasks_complete": 40,
+ "tasks_incomplete": 0,
+ "runs_missing": {
+  "L-2k": 0,
+  "d1-2k": 0,
+  "L": 0,
+  "d1": 0
+ },
+ "determinism_sample_missing": 0,
+ "after_rerun": true,
+ "duplicate_runs_ignored": {
+  "L-2k": 0,
+  "d1-2k": 0,
+  "L": 0,
+  "d1": 0
+ },
+ "determinism_check": {
+  "sampled": 16,
+  "present": 16,
+  "results_identical": 14,
+  "trajectory_identical": 14,
+  "passed": false
+ },
+ "refused": "determinism check failed: no confirmatory analysis (pre-registered); an in-session reference run needs a separate approval",
+ "descriptive_new_arms_only": {
+  "tasks": 40,
+  "binding_2000_5000": {
+   "L-2k": {
+    "2000": {
+     "tasks": 24,
+     "runs": 42
+    },
+    "5000": {
+     "tasks": 9,
+     "runs": 10
+    }
+   },
+   "d1-2k": {
+    "2000": {
+     "tasks": 28,
+     "runs": 47
+    },
+    "5000": {
+     "tasks": 12,
+     "runs": 14
+    }
+   }
+  },
+  "process": {
+   "L-2k": {
+    "runs": 160,
+    "status_not_ok": 0,
+    "mean_turns": 5.53,
+    "timeouts": 0,
+    "ran_out_of_turns": 6,
+    "mean_chars_printed_per_turn": 1288.1,
+    "mean_secs_per_run": 79.1,
+    "max_secs_per_run": 459.0,
+    "subcalls_attempted": 56936,
+    "subcalls_completed": 0,
+    "subcalls_failed": 0,
+    "subcalls_blocked": 56936,
+    "runs_with_completed_subcall": 0,
+    "eventloop_tracebacks_removed": 0,
+    "eventloop_tracebacks_kept": 0
+   },
+   "d1-2k": {
+    "runs": 160,
+    "status_not_ok": 6,
+    "mean_turns": 5.67,
+    "timeouts": 6,
+    "ran_out_of_turns": 6,
+    "mean_chars_printed_per_turn": 1431.7,
+    "mean_secs_per_run": 250.8,
+    "max_secs_per_run": 5424.6,
+    "subcalls_attempted": 56615,
+    "subcalls_completed": 53523,
+    "subcalls_failed": 3092,
+    "subcalls_blocked": 0,
+    "runs_with_completed_subcall": 112,
+    "eventloop_tracebacks_removed": 0,
+    "eventloop_tracebacks_kept": 0
+   }
+  }
+ }
+}
+exit code: 3

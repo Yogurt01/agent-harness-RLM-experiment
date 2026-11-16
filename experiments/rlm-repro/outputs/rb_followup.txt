@@ -1,0 +1,25 @@
+Read-budget follow-up (descriptive part (ii); exploratory part (iii) only after exit 3; aggregates only)
+tools/rb_analysis.py output: sha256 9490f97d5d392579dbea476a376ab221449c57750841c5e7b69bda03b6f278fd, exit code 3
+tasks pre-registered 40; complete (all 4 seeds of all 4 arms) 40; excluded 0
+h = 1 d1-2k runs with >= 1 limit-blocked sub-call, in 1 tasks (of 160 executed d1-2k runs)
+runs with wall_secs > 900 s (executed first copies): L-2k 0 of 160; d1-2k 7 of 160; L 0 of 160; d1 11 of 160
+sub-call statistics L-2k (complete tasks; counts only): {'attempted': 56936, 'completed': 0, 'failed': 0, 'runs_with_completed': 0, 'runs_with_failed': 0, 'attempted_per_run': {'median': 3, 'max': 9556}, 'tasks_never_subcalling': 2, 'context_overflow_runs': 0}, error records mentioning a maximum context length 0
+sub-call statistics d1-2k (complete tasks; counts only): {'attempted': 56615, 'completed': 53523, 'failed': 3092, 'runs_with_completed': 112, 'runs_with_failed': 5, 'attempted_per_run': {'median': 7, 'max': 6378}, 'tasks_never_subcalling': 2, 'context_overflow_runs': 0}, error records mentioning a maximum context length 16
+== part (ii), descriptive (new arms, complete tasks)
+L-2k: fully correct 3/10 = 30.0000 points; mean score 30.0000 points
+d1-2k: fully correct 51/160 = 31.8750 points; mean score 31.9025 points
+G3 (d1-2k): 35 tasks with >= 1 completed sub-call in >= 2 of 4 seeds; threshold 5; met True
+G4 (L-2k): the 2,000 cut removed > 10 characters in >= 1 turn in 24 tasks; threshold 3; met True
+G4 (d1-2k): the 2,000 cut removed > 10 characters in >= 1 turn in 28 tasks; threshold 3; met True
+process L-2k: {'runs': 160, 'status_not_ok': 0, 'mean_turns': 5.53, 'timeouts': 0, 'ran_out_of_turns': 6, 'mean_chars_printed_per_turn': 1288.1, 'mean_secs_per_run': 79.1, 'max_secs_per_run': 459.0, 'subcalls_attempted': 56936, 'subcalls_completed': 0, 'subcalls_failed': 0, 'subcalls_blocked': 56936, 'runs_with_completed_subcall': 0, 'eventloop_tracebacks_removed': 0, 'eventloop_tracebacks_kept': 0}
+process d1-2k: {'runs': 160, 'status_not_ok': 6, 'mean_turns': 5.67, 'timeouts': 6, 'ran_out_of_turns': 6, 'mean_chars_printed_per_turn': 1431.7, 'mean_secs_per_run': 250.8, 'max_secs_per_run': 5424.6, 'subcalls_attempted': 56615, 'subcalls_completed': 53523, 'subcalls_failed': 3092, 'subcalls_blocked': 0, 'runs_with_completed_subcall': 112, 'eventloop_tracebacks_removed': 0, 'eventloop_tracebacks_kept': 0}
+== part (iii), exploratory
+Exploratory, not confirmatory. The registered determinism sample failed, so the reused 20,000-character references are not treated as equivalent controls. Before version 21, differences between sessions were found only at depth 1 (a wall-clock 900 s boundary and differing replies within concurrent sub-call batches); contrasts that use the depth-1 references (B1, d1-2k − d1, d1 − L) are the most exposed to this, while L-2k − L uses depth-0 references (5 of 5 sampled depth-0 runs executed before version 21 were identical) and d1-2k − L-2k compares arms run in the same sessions. No contrast is evidence for or against an effect at the registered level.
+B1 = (d1-2k - L-2k) - (d1 - L): fraction -3/80, points -3.7500, up/down/tied (7, 11, 22), exact p uncorrected 0.470627
+B2 = L-2k - L: {'fraction': '1/80', 'points': '+1.2500', 'up_down_tied': (8, 8, 24), 'exact_p_uncorrected': 0.871399}
+d1-2k - L-2k: {'fraction': '3/160', 'points': '+1.8750', 'up_down_tied': (8, 7, 25), 'exact_p_uncorrected': 0.720703}
+d1-2k - d1: {'fraction': '-1/40', 'points': '-2.5000', 'up_down_tied': (6, 13, 21), 'exact_p_uncorrected': 0.595337}
+reference d1 - L: {'fraction': '9/160', 'points': '+5.6250', 'up_down_tied': (9, 5, 26), 'exact_p_uncorrected': 0.222168}
+per window (confounded with the session: tasks 1-20 hold all 18 window-8 tasks); fractions and points only:
+window 6: 22 tasks; B1 -1/22 (-4.5455); B2 3/88 (+3.4091); d1-2k - L-2k 1/44 (+2.2727); d1-2k - d1 -1/88 (-1.1364); d1 - L 3/44 (+6.8182)
+window 8: 18 tasks; B1 -1/36 (-2.7778); B2 -1/72 (-1.3889); d1-2k - L-2k 1/72 (+1.3889); d1-2k - d1 -1/24 (-4.1667); d1 - L 1/24 (+4.1667)

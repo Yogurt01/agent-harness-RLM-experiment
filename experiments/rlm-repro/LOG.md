@@ -1899,3 +1899,52 @@ Entries above this section are kept verbatim; their paths refer to the old layou
 - **Decision [doc]** (project lead, 2026-11-16): **not pre-registered.** The neutral instruction differs from the trec_coarse one mainly by the segment naming the 6 labels, which the header already names in 40 of 40 tasks, and the question states the answer form in 40 of 40 tasks. C1 (Ln − Pn) would therefore be close to a re-run of G2, and C2 (the interaction, MDE about 18 points) would most likely lack power.
 - **[syn]:** The neutral instruction used in the window replication differs from the trec_coarse instruction mainly by naming the labels, which every h40 context header also names; this makes the instruction an unlikely main cause of T1's non-detection, without testing it.
 - **No run and no test of the hypothesis.** The prototype runner and the draft pre-registration stayed in the session scratch folder and were deleted; nothing of them is in the repository.
+
+## Read budget × depth at 128K: results recorded (version 21 downloaded; analyses run once; 2026-11-16; 3.61 GPU-h)
+- **State before [obs]:** `HEAD` = `origin/main` = `2cdcce5`, clean working tree, manifest 0 failures. `tools/rb_analysis.py` sha256 `364145abc7418497…` and `tools/rb_followup.py` `3a9130d3e1d6e31a…`, both equal to the values recorded before. `kaggle kernels status` at 09:38:00 +07: COMPLETE.
+- **Download [obs]:** `kaggle kernels output bnnguynhu/rlm-feasibility/21 -p <new scratch folder>`, 2026-11-16 09:38:08–09:44:24 +07 (after the plan commit `664900e` at 01:32:01 +07), exit 0: 110 files, 588,909,037 bytes.
+  - `env.json` started 2026-11-15T17:36:59 UTC (00:36:59 +07, 8 s after the push), finished 21:13:41 UTC.
+  - Copied unchanged to `outputs/rba_s2/` (`diff -r` identical); kernel log also copied to `outputs/rba_s2_kernel.log`.
+  - Git-ignored: `rb/results.jsonl`, `rb/trajectories/` (101 folders), the vLLM log. Tracked files: 0 dataset-text hits over the 19 shards (plus home paths, scratch paths, e-mail); the positive control `rba_s2/rb/results.jsonl` was flagged.
+- **Checks [obs]** (process fields only, before any analysis):
+  - **`env.json` and timings:** `m8b_session` rba-2-of-2, `served_model` qwen3-4b-instruct-2507, `model_errors` [], `kaggle_budget_s` 41400, `max_model_len` 65536, R9 off, `phase_runs` [101]. Install 81.8, download 35.7 s (revision `cdbee75…`), vLLM start 105.0, sanity 5.6 s (0 think tags). Worker 12,768.4 s against a deadline of 40,871.3 s.
+  - **Shard and log:** shard 00007 sha256 matches. The kernel log has no "phase rb failed" and no TimeoutExpired.
+  - **Rows:** 101 of the 101 listed runs, in the listed order; 0 duplicates, 0 ids outside the list, 0 `skipped_budget`, 0 missing; model qwen3-4b-instruct-2507 on every row.
+  - **Arm × status:** L-2k 48 `ok`; d1-2k 47 `ok` and 1 `TimeoutExceededError`; sampled L 3 `ok`; sampled d1 2 `ok`.
+  - **Whole experiment:** 336 distinct executed run ids over `rb_s1`, `rba_s1` and `rba_s2` (320 new and 16 sampled), none executed twice. 97 ids only in `rb_s1` (96 `ok`, 1 `TimeoutExceededError`).
+- **Analyses [obs]**, each run once, with the commands of "Read-budget follow-up analysis planned":
+  - **`tools/rb_analysis.py`**, 2026-11-16 09:45:20–09:45:24 +07: **exit 3**. Outputs: `outputs/rb_analysis.txt` (sha256 `9490f97d5d392579dbea476a376ab221449c57750841c5e7b69bda03b6f278fd`, last line "exit code: 3") and `outputs/rb_analysis_stderr.txt` (empty, sha256 `e3b0c442…`).
+    - **Wrapper:** the planned command was run inside `env -u VIRTUAL_ENV bash -c '<command>'`. It removes the legacy `VIRTUAL_ENV` of this shell session (the session's working directory is the legacy `rlm-repro/`) and runs the command in bash. The interpreter (`.venv/bin/python -I -B`, relative to `experiments/rlm-repro/`), the arguments, the three input files and their order, and the two redirections are the planned ones; `-I` makes Python ignore environment variables in any case.
+  - **`tools/rb_followup.py`**, 09:45:34–09:45:35 +07: exit 0, branch exit 3 (parts (ii) and (iii)). Output `outputs/rb_followup.txt` (sha256 `48338bc8b1b2a8e9d4191e24b085dceb028026e4c1413c5a4831b9518fb98858`).
+- **Results [obs]** (aggregates; `results/read-budget-128k.md`):
+  - **Determinism sample:** 16 of 16 present, **14 identical** (8 of 8 depth-0; 6 of 8 depth-1: #05 differs in iterations and trajectory, #14 in response, iterations, sub-calls attempted and trajectory). By the pre-registered rule there is **no confirmatory analysis**.
+  - **Descriptive (40 complete tasks):**
+    - fully correct L-2k 3/10 = 30.0 points, d1-2k 51/160 = 31.875 points; mean score 30.0 and 31.9025;
+    - G3 35 tasks (met); G4 L-2k 24 tasks, d1-2k 28 tasks (met); h = 1 run in 1 task;
+    - runs with `wall_secs` > 900 s: L-2k 0, d1-2k 7, L 0, d1 11 (of 160 each).
+  - **Exploratory (uncorrected; no Holm):**
+
+    | Contrast | Fraction | Points | Up / down / tied | p |
+    |---|---|---|---|---|
+    | B1 | −3/80 | −3.75 | 7 / 11 / 22 | 0.470627 |
+    | B2 | 1/80 | +1.25 | 8 / 8 / 24 | 0.871399 |
+    | d1-2k − L-2k | 3/160 | +1.875 | 8 / 7 / 25 | 0.720703 |
+    | d1-2k − d1 | −1/40 | −2.5 | 6 / 13 / 21 | 0.595337 |
+    | d1 − L | 9/160 | +5.625 | 9 / 5 / 26 | 0.222168 |
+
+    The planned reading text was printed verbatim. No mean-score p-value is computed for the contrasts.
+- **Sub-call errors of d1-2k, by unit [obs]:**
+  - **3,092 failed sub-calls** count prompts whose reply is an "Error:" string (runner `_n_failed`; row field `subcalls_failed`): 3,086 answered by the 5,400 s limit, 5 single calls refused by the server for exceeding the 65,536-token window, and 1 prompt of a batch.
+  - **The 16 error records mentioning a maximum context length** (`tools/stepa131k_analysis.py:81–82` adds the counts of `subcall_error_strings` and `subcall_error_exceptions`): 5 returned strings, 5 `client.completion` and 5 `handler.single` exceptions (one per layer for each of the 5 single calls), and 1 `client.acompletion` exception of the batched prompt. That prompt's returned string carries another error (`handler.batched`, AttributeError).
+  - The 6 failures not caused by the limit occur in 4 runs.
+- **Cross-check [obs]:** an independent scratch script (raw rows, first executed copy, exact sign-flip by counting) reproduced every number of both outputs. These are the base rates (also L 23/80 = 28.75 and d1 11/32 = 34.375 for the references, equal to the H-131K and Step A-131K records), the five contrasts, the determinism sample, h, G3, G4 and the counts above 900 s. The analysis outputs have 0 dataset-text hits.
+- **GPU-h [obs]:** version 21 used **3.61 GPU-h**: its session duration (13,001.4 s / 3600) and `kaggle quota` (3.61 of 30 used at 09:45 +07, 26.39 left; no other run in the week) agree. Totals, each including the 7.60 estimate for version 20:
+  - experiment: 11.46 + 7.60 + 3.61 = **22.67** (cap 40);
+  - project: about **78.96**;
+  - Gap 1 since 2026-10-26: about **74.07**.
+- **Records updated:**
+  - `results/read-budget-128k.md` (new), `results/README.md`, `results/tables/runs_summary.csv`, `results/phase1-summary.md`;
+  - `docs/gap1-go-stop-rules.md`: outcome block and status line; the registered text is unchanged;
+  - `docs/open-issues.md` §9 (new);
+  - `HANDOFF.md` §1, §2, §4, §5a (next: the (c') main sessions, each push with its own approval) and §6;
+  - manifest regenerated.
