@@ -1,11 +1,11 @@
-# BACKUP_MANIFEST.txt — sha256 of every non-regenerable or authored file in experiments/rlm-repro/ (regenerated 2026-11-16T10:36:27+07:00; previous version: BACKUP_MANIFEST-2026-10-22.txt)
+# BACKUP_MANIFEST.txt — sha256 of every non-regenerable or authored file in experiments/rlm-repro/ (regenerated 2026-11-16T11:01:35+07:00; previous version: BACKUP_MANIFEST-2026-10-22.txt)
 # Format: sha256sum (two spaces, path relative to experiments/rlm-repro/). Verify: cd experiments/rlm-repro && sha256sum -c BACKUP_MANIFEST.txt
 # Covered: LOG.md, HANDOFF.md, compare.py, local-env-lock.txt, BACKUP_MANIFEST-2026-10-22.txt, kernel/, kernel_replay/, tools/, outputs/ (all Kaggle results, trajectories, logs, freezes, derived files).
 # Excluded (regenerable): .venv/, __pycache__/ folders, BACKUP_MANIFEST.txt itself; upstream clones live in ../../third_party/ (d04208a / 973f8d4).
 # Regenerate (from experiments/rlm-repro/): find . -type f -not -path './.venv/*' -not -path '*/__pycache__/*' -not -name BACKUP_MANIFEST.txt | sed 's|^\./||' | LC_ALL=C sort | xargs -d '\n' sha256sum  (then put these header lines back on top)
 7b1e0ae67ea07486b7289a2894b431b2bd0ed9aabd2a24448ed87b82e6f18a53  BACKUP_MANIFEST-2026-10-22.txt
 f988b8a042bf023eb55ef3cc7fefd836ec7f5488e597e84101a0f8249b6f90da  HANDOFF.md
-f45f881e3805b4445fda3292f7bc965b59f5c8fdc89219d0460c8feea961b800  LOG.md
+ea998c4b29ac3d35c1bb934ce27b13b3f0386018b2b9ce77197136031675955b  LOG.md
 f2ddec6e174c89641591dfeea2d8fc293c00ee0e7f148b82deb4a7834b9c5769  compare.py
 18e651eb770ebcff53ec84c768bfb67dc3f93eca7a6ed317408f03a6e3b151af  kernel/kernel-metadata.json
 1a06e1248dcc126f5977fe82ac7682a25908fb23aba595d76e241d2578b8e77f  kernel/rlm-lock.txt
@@ -3223,6 +3223,7 @@ cce0be88abc5ed0c9470e874fae12818b0771eb28a79f38163635dd262640445  tools/rb_cost.
 ea819e204741bdcf5c6b3dfdc733e217d587003e2f5cd082ccc4c27e2709f5b1  tools/rba_runs.json
 12373ab9888858a3b462a2e7e65711a74b410d3b04cb61d27953db74d140f4ef  tools/replay_batches.py
 bef7a655ca344b7820722de932c9dbdd2727ff254bd728d3b01e68521c56d831  tools/replay_sweep.sh
+27268df8143db76ca077318f8db6bf06d78895774706ec0232143488a9fb7fea  tools/robustness_ci.py
 f4c2edc58d04d26e7dac0b02c47eb48bffc922d81f4ba2da4b589e5126a701cc  tools/scan_dataset_text.py
 3afe7dca32283c1902575175be7d7e79c0edeb8948d2c04e29bed64191fc93bf  tools/stepa131k_analysis.py
 4e415bf1d61479c586c12600084aafaa417a0589a7c758a9d7c2d61ce9d073f4  tools/stepa131k_exploratory.py
@@ -3248,6 +3249,7 @@ ffafcbafe457e1bde566bead11d5deefb8fe804399fd23ce532cf90578b90f58  tools/test_rb_
 63148c192347f44398344a782b4a59109bfafd1befdfc91d54970548aa77fccc  tools/test_rb_runner.py
 156871dd4cda0c6cfae92d5afe2e96cfed778eb38846306f1a80c650e6d7925d  tools/test_rb_sample_divergence.py
 0e1f5641cad6a545225633815201bed29a788031315641365b899b93a213001b  tools/test_rba_runner.py
+2faea187cf6cc4ec93cb22403dec182842317ea81c613e3ca5e0e211bee2f56d  tools/test_robustness_ci.py
 29e50a63e408c0d8766a9df9d40f7cb2ffd908d896182858fa7da7bbe09609fb  tools/test_subcall_errors.py
 3866610825c735399b04133ddae23285e18f7af85f44d5fcfaf48500dfb6208d  tools/test_wrep_runner.py
 875f96289cf0fde8fac5a21f2ee32563c08d400f99399b4ec41f645b1527c221  tools/test_wrep_t2_decomposition.py

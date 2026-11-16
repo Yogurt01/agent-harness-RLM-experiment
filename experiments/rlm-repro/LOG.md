@@ -1953,3 +1953,40 @@ Entries above this section are kept verbatim; their paths refer to the old layou
 - **Approval [doc]** (project lead, 2026-11-16): one Kaggle push of `cp-main-1-of-3` (second model, redesign (c'); pre-registered in `fb81372`, approved 2026-11-10; pilot version 18 GO with k = 3). `cp-main-2-of-3` and `cp-main-3-of-3` need separate approvals. Reasons: the mentor's priority 2 (reply received 2026-11-11) and the goal of increasing the reliability and scope of the main finding (2026-11-13); the read-budget experiment is closed (`8f2db57`).
 - **Builder check [obs]:** `tools/cprime_build.py`, `tools/cprime_pilot.json`, `tools/cprime_cost.py`, `tools/m8b_analysis.py` and `kernel/kernel-metadata.json` are identical to `fb81372`. `tools/build_push_dir.py` has changed since then (the "rb" and "rba" entries), but its `cp-main-1-of-3` entry and the expected metadata are identical to `fb81372`'s. The builder of `fb81372` (loaded from `git show` in scratch) and the current one produce the same runner text, sha256 `017b87e1b9940de05a361712322920130aa613890e2a7a76654285b8ae7fb327` (the registered value).
 - Records: `docs/decision-log.md` (one row), `HANDOFF.md` §5a item 10a.
+
+## Second model, redesign (c'): cp-main-1-of-3 pushed = Kaggle version 22 (2026-11-16; not yet complete)
+- **GitHub [obs]:** `c70d10f` ("Record cp-main-1 approval"); pre-push check with the 19 shards: 0 blocking, 0 notes, PASS; `git ls-remote` shows `c70d10f`; 0 ahead / 0 behind.
+- **Before the push [obs]:** working tree clean (apart from the project lead's own untracked file); `main` = `origin/main`. Version 21's outputs were downloaded and recorded (`outputs/rba_s2/`, 110 files). `kaggle quota` at 2026-11-16 10:37:14 +07: 3.61 h used, **26.39 h left** (reset 2026-11-21 00:00 UTC), at least the 11.5 h cap.
+- **Build [obs]:** `tools/build_push_dir.py cp-main-1-of-3` into a new scratch folder: exit 0. The runner was built from commit `2b3c65c` by `tools/cprime_build.py`, identical to `fb81372` (checked above).
+  - Runner sha256 `017b87e1b9940de05a361712322920130aa613890e2a7a76654285b8ae7fb327` (the registered value); cap 41,400 s.
+  - Qwen3-8B at `b968826d9c46dd6066d109eabc6255188de91218`, `--max-model-len 32768`; R9 socket and client timeouts 900 s; enforced task limit on.
+  - One phase `m8b2`: h40 tasks 0:14 (14 tasks), seeds 1–4, depth 0 arms P and L and depth 1, scored, start guard 1,320 s → 168 runs (P 56, L 56, d1 56).
+- **Push [obs]:** `kaggle kernels push -p <scratch>/push_cp-main-1-of-3 --accelerator NvidiaTeslaT4 --timeout 41400`, 2026-11-16 10:37:35–10:37:51 +07 → `bnnguynhu/rlm-feasibility` **version 22**. Status at 10:37:53 +07: RUNNING.
+- This is the one push approved on 2026-11-16. `cp-main-2-of-3` and `cp-main-3-of-3` need separate approvals. Download to `outputs/m8b2_s1/` after COMPLETE; `tools/m8b_analysis.py` runs only after the last main session.
+
+## Robustness: confidence intervals across finished experiments (post-hoc, exploratory; planned before computing) (2026-11-16; 0 GPU-h)
+- **Status [doc]:** requested by the project lead (2026-11-16). Post-hoc and exploratory: no new test, no new p-value, no change to any pre-registered reading, no registered analysis script edited. Written and committed before any interval below is computed.
+- **Method [doc]:** the one already used in the repository for effect differences, the paired task-level percentile bootstrap `tools/stepa_exploratory.py` `bootstrap_ci` (lines 42–47; B = 100,000, RNG seed 20261027). It is applied to the per-task difference of fully correct averaged over seeds 1–4, with tasks in sorted task-id order. It produced the Step A intervals (`results/stepA-depth1.md`) and, through `tools/pclean_exploratory.py`, the P' intervals (`results/pclean.md`).
+  - The Wald intervals of `tools/coverage_analysis.py` (lines 203, 249–250) are for odds ratios of a regression, another kind of quantity, and are outside this analysis (decision of the project lead, 2026-11-16).
+  - Every interval is printed in full and rounded to 1 decimal as the repository prints it. The full value repeats `bootstrap_ci` without its final rounding; the script checks that rounding it gives `bootstrap_ci`'s result.
+- **Required checks (exit 1 on any difference) [doc]:**
+  - **C1:** the four intervals already printed are reproduced exactly: Step A d1 − L [−10.6, +2.5] and d1 − P [+4.4, +22.5]; P' − P [−6.9, +10.6] and L − P' [+3.1, +26.2].
+  - **C2:** every effect's fraction equals `outputs/findings_values.txt` (16K, window replication, 131K) or `outputs/rb_followup.txt` (read budget).
+- **Effects (role in the original analysis) [doc]:**
+  - **16K trec_coarse:** L − P (G2, confirmatory), P' − P (test 3, confirmatory), Δ_L = d1 − L (Step A, confirmatory), Δ_P = d1 − P (exploratory), L − P' (exploratory; for check C1), d1_oracle − d1 (confirmatory), oracle − noisy073 (confirmatory), noisy073 − d1 (secondary), A1 = H1 − P (confirmatory), A2 = L − H2 (confirmatory).
+  - **Window replication:** T1 = L − P and T2 = d1 − L (confirmatory).
+  - **131K:** H-131K L − P' on 35 tasks (confirmatory) and 40 tasks (sensitivity); Step A-131K Δ_L (confirmatory); Δ_P' = d1 − P' (exploratory).
+  - **Read budget** ("determinism sample failed"; exploratory): B1, B2, d1-2k − L-2k.
+- **Summary tables (descriptive; no pooling, no new p-value) [doc]:**
+  - **(a) Prompt effect:** 16K trec_coarse L − P, the 8 new windows' L − P, and 131K L − P' (35 and 40 tasks).
+  - **(b) Depth effect with matched prompts:** 16K Δ_L, the 8 new windows' T2, and 131K Δ_L.
+  - Each row gives the point, interval, tasks, windows, baseline and the differences between settings (dataset, root instruction, length, P against P').
+- **Sensitivity, window-level [doc]:** for the window replication only (T1, T2), the 8 windows (5 tasks each, grouped by context length as `tools/findings_values.py` does) are resampled with replacement, keeping their tasks; B = 100,000, seed 20261027, the percentile positions of `bootstrap_ci`. It is not done for the trec_coarse settings (2 windows each); the script prints a line saying so.
+- **Data [doc]:** the arms are built by `tools/findings_values.py` (`rows`, `arm`, `complete`, `windows`; unchanged), following the experiments' rules: first executed copy, recorded score whatever the status, tasks complete over the arms. The read-budget arms come from `tools/rb_analysis.py` `Arm` (unchanged). Before reading data, the script checks the sha256 of every module it uses and of the two reference files (exit 2 on a difference).
+- **Statement printed verbatim:** "Post-hoc and exploratory. Intervals are 95% paired task-level percentile bootstrap intervals (B = 100,000, seed 20261027), the method already used in the repository; they are not new tests and change no pre-registered reading. The task-level bootstrap ignores that tasks share context windows (2 windows in each trec_coarse setting; 8 windows of 5 tasks in the window replication), so the intervals may be too narrow. An interval that includes zero does not show that there is no effect, and no equivalence margin was set in advance."
+- **Script [doc]:** `tools/robustness_ci.py`, sha256 `27268df8143db76ca077318f8db6bf06d78895774706ec0232143488a9fb7fea`. Test: `tools/test_robustness_ci.py`, sha256 `2faea187cf6cc4ec93cb22403dec182842317ea81c613e3ca5e0e211bee2f56d`, 6 / 6 pass on a synthetic `outputs/` tree:
+  - rounding equal to `bootstrap_ci`;
+  - window-level behaviour;
+  - a full run with both interval forms, the statement, the trec_coarse line and no id printed;
+  - a differing reproduction (exit 1), a differing midpoint (exit 1), a changed module (exit 2).
+- **Command [doc]** (from `experiments/rlm-repro/`), run once: `.venv/bin/python -I -B tools/robustness_ci.py --out outputs/robustness_ci.txt`. It is then cross-checked with an independent scratch script for L − P, Δ_L (16K), T1, T2, H-131K (35 tasks), Step A-131K Δ_L and B1.
