@@ -1,0 +1,44 @@
+Robustness: 95% intervals across finished experiments (post-hoc, exploratory; aggregates only)
+Post-hoc and exploratory. Intervals are 95% paired task-level percentile bootstrap intervals (B = 100,000, seed 20261027), the method already used in the repository; they are not new tests and change no pre-registered reading. The task-level bootstrap ignores that tasks share context windows (2 windows in each trec_coarse setting; 8 windows of 5 tasks in the window replication), so the intervals may be too narrow. An interval that includes zero does not show that there is no effect, and no equivalence margin was set in advance.
+
+== reproduction of the intervals already printed (stepa_exploratory.bootstrap_ci)
+Step A d1 - L: printed [-10.6, 2.5], reproduced [-10.6, 2.5]: equal
+Step A d1 - P: printed [4.4, 22.5], reproduced [4.4, 22.5]: equal
+P' - P: printed [-6.9, 10.6], reproduced [-6.9, 10.6]: equal
+L - P': printed [3.1, 26.2], reproduced [3.1, 26.2]: equal
+
+== effects: fraction, points, 95% interval (full; rounded), tasks, windows, role
+16K L - P (G2): 27/160 = +16.8750 points; CI [+8.7500, +25.0000] (rounded [+8.8, +25.0]); tasks 40; windows 2; baseline P; role confirmatory
+16K P' - P (test 3): 3/160 = +1.8750 points; CI [-6.8750, +10.6250] (rounded [-6.9, +10.6]); tasks 40; windows 2; baseline P; role confirmatory
+16K d1 - L (Step A, Delta_L): -3/80 = -3.7500 points; CI [-10.6250, +2.5000] (rounded [-10.6, +2.5]); tasks 40; windows 2; baseline L; role confirmatory
+16K d1 - P (Delta_P): 21/160 = +13.1250 points; CI [+4.3750, +22.5000] (rounded [+4.4, +22.5]); tasks 40; windows 2; baseline P; role exploratory
+16K L - P': 3/20 = +15.0000 points; CI [+3.1250, +26.2500] (rounded [+3.1, +26.2]); tasks 40; windows 2; baseline P'; role exploratory
+16K d1_oracle - d1: 1/8 = +12.5000 points; CI [+6.8750, +18.7500] (rounded [+6.9, +18.8]); tasks 40; windows 2; baseline d1; role confirmatory
+16K oracle - noisy073: 7/80 = +8.7500 points; CI [+4.3750, +13.1250] (rounded [+4.4, +13.1]); tasks 40; windows 2; baseline noisy073; role confirmatory
+16K noisy073 - d1: 3/80 = +3.7500 points; CI [-0.6250, +8.7500] (rounded [-0.6, +8.8]); tasks 40; windows 2; baseline d1; role secondary
+16K A1 = H1 - P: 1/16 = +6.2500 points; CI [-2.5000, +15.0000] (rounded [-2.5, +15.0]); tasks 40; windows 2; baseline P; role confirmatory
+16K A2 = L - H2: 7/80 = +8.7500 points; CI [+1.2500, +16.8750] (rounded [+1.2, +16.9]); tasks 40; windows 2; baseline H2; role confirmatory
+window replication T1 = L - P: 1/16 = +6.2500 points; CI [-6.2500, +18.7500] (rounded [-6.2, +18.8]); tasks 40; windows 8; baseline P; role confirmatory
+window replication T2 = d1 - L: 7/160 = +4.3750 points; CI [+0.0000, +8.7500] (rounded [+0.0, +8.8]); tasks 40; windows 8; baseline L; role confirmatory
+128K H-131K L - P' (35 tasks): 1/10 = +10.0000 points; CI [+0.0000, +21.4286] (rounded [+0.0, +21.4]); tasks 35; windows 2; baseline P'; role confirmatory
+128K H-131K L - P' (40 tasks): 1/10 = +10.0000 points; CI [-0.6250, +20.6250] (rounded [-0.6, +20.6]); tasks 40; windows 2; baseline P'; role sensitivity (exploratory)
+128K Step A-131K d1 - L (Delta_L): 9/160 = +5.6250 points; CI [-1.2500, +13.7500] (rounded [-1.2, +13.8]); tasks 40; windows 2; baseline L; role confirmatory
+128K d1 - P' (Delta_P'): 5/32 = +15.6250 points; CI [+3.7500, +27.5000] (rounded [+3.8, +27.5]); tasks 40; windows 2; baseline P'; role exploratory
+read budget B1 = (d1-2k - L-2k) - (d1 - L): -3/80 = -3.7500 points; CI [-11.8750, +4.3750] (rounded [-11.9, +4.4]); tasks 40; windows 2; baseline interaction; role exploratory (determinism sample failed)
+read budget B2 = L-2k - L: 1/80 = +1.2500 points; CI [-5.6250, +8.7500] (rounded [-5.6, +8.8]); tasks 40; windows 2; baseline L; role exploratory (determinism sample failed)
+read budget d1-2k - L-2k: 3/160 = +1.8750 points; CI [-4.3750, +8.7500] (rounded [-4.4, +8.8]); tasks 40; windows 2; baseline L-2k; role exploratory (determinism sample failed)
+
+== sensitivity, window-level (window replication only; 8 windows of 5 tasks resampled)
+window replication T1 = L - P: task-level CI [-6.2500, +18.7500] (rounded [-6.2, +18.8]); window-level CI [-8.1250, +22.5000] (rounded [-8.1, +22.5]); windows 8
+window replication T2 = d1 - L: task-level CI [+0.0000, +8.7500] (rounded [+0.0, +8.8]); window-level CI [-1.2500, +10.0000] (rounded [-1.2, +10.0]); windows 8
+window-level bootstrap not done for the trec_coarse settings (16K and 128K): 2 windows each, too few to resample
+
+== summary (a): prompt effect across three settings (descriptive; no pooling, no new p-value)
+16K L - P (G2): +16.8750 points; CI [+8.7500, +25.0000] (rounded [+8.8, +25.0]); tasks 40; windows 2; trec_coarse validation, 16K, upstream root instruction, baseline P
+window replication T1 = L - P: +6.2500 points; CI [-6.2500, +18.7500] (rounded [-6.2, +18.8]); tasks 40; windows 8; 4 other datasets (test split), 16K, dataset-neutral root instruction, baseline P
+128K H-131K L - P' (35 tasks): +10.0000 points; CI [+0.0000, +21.4286] (rounded [+0.0, +21.4]); tasks 35; windows 2; trec_coarse validation, 131K, upstream instruction, baseline P' (not P)
+128K H-131K L - P' (40 tasks): +10.0000 points; CI [-0.6250, +20.6250] (rounded [-0.6, +20.6]); tasks 40; windows 2; as above with the fill-in runs (sensitivity)
+== summary (b): depth effect with matched prompts (descriptive)
+16K d1 - L (Step A, Delta_L): -3.7500 points; CI [-10.6250, +2.5000] (rounded [-10.6, +2.5]); tasks 40; windows 2; trec_coarse, 16K, baseline L
+window replication T2 = d1 - L: +4.3750 points; CI [+0.0000, +8.7500] (rounded [+0.0, +8.8]); tasks 40; windows 8; 4 other datasets, 16K, neutral instruction, baseline L
+128K Step A-131K d1 - L (Delta_L): +5.6250 points; CI [-1.2500, +13.7500] (rounded [-1.2, +13.8]); tasks 40; windows 2; trec_coarse, 131K, baseline L

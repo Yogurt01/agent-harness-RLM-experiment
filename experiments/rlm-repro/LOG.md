@@ -1990,3 +1990,30 @@ Entries above this section are kept verbatim; their paths refer to the old layou
   - a full run with both interval forms, the statement, the trec_coarse line and no id printed;
   - a differing reproduction (exit 1), a differing midpoint (exit 1), a changed module (exit 2).
 - **Command [doc]** (from `experiments/rlm-repro/`), run once: `.venv/bin/python -I -B tools/robustness_ci.py --out outputs/robustness_ci.txt`. It is then cross-checked with an independent scratch script for L − P, Δ_L (16K), T1, T2, H-131K (35 tasks), Step A-131K Δ_L and B1.
+
+## Robustness: confidence intervals across finished experiments, results (post-hoc, exploratory) (2026-11-16; 0 GPU-h)
+- **Run [obs]:** `tools/robustness_ci.py` (sha256 `27268df8143db76c…`, unchanged since `f9e6bcd`) ran once, 2026-11-16 11:02:12–11:02:49 +07, exit 0. Output `outputs/robustness_ci.txt`, sha256 `896698284feb40a6d79c39730d9c147623269e3cabe8f527c677b98dd90e444d`; 0 dataset-text hits over the 19 shards.
+- **Checks [obs]:**
+  - C1: the four intervals already printed were reproduced exactly (Step A d1 − L [−10.6, 2.5], d1 − P [4.4, 22.5]; P' − P [−6.9, 10.6], L − P' [3.1, 26.2]);
+  - C2: every midpoint equals `outputs/findings_values.txt` or `outputs/rb_followup.txt`;
+  - rounding of the full intervals equals `bootstrap_ci` for every effect.
+- **Results [obs]** (points; 95% task-level interval, rounded as the repository prints; role in the original analysis):
+  - **16K trec_coarse:**
+    - L − P +16.875 [+8.8, +25.0] (confirmatory);
+    - P' − P +1.875 [−6.9, +10.6] (confirmatory);
+    - Δ_L −3.75 [−10.6, +2.5] (confirmatory);
+    - Δ_P +13.125 [+4.4, +22.5] (exploratory);
+    - L − P' +15.0 [+3.1, +26.2] (exploratory);
+    - d1_oracle − d1 +12.5 [+6.9, +18.8] (confirmatory);
+    - oracle − noisy073 +8.75 [+4.4, +13.1] (confirmatory);
+    - noisy073 − d1 +3.75 [−0.6, +8.8] (secondary);
+    - A1 +6.25 [−2.5, +15.0] (confirmatory);
+    - A2 +8.75 [+1.2, +16.9] (confirmatory).
+  - **Window replication:** T1 +6.25 [−6.2, +18.8], window-level [−8.1, +22.5]; T2 +4.375 [+0.0, +8.8], window-level [−1.2, +10.0] (both confirmatory).
+  - **131K:**
+    - H-131K L − P' +10.0 [+0.0, +21.4] (35 tasks, confirmatory) and [−0.6, +20.6] (40 tasks, sensitivity);
+    - Step A-131K Δ_L +5.625 [−1.2, +13.8] (confirmatory);
+    - Δ_P' +15.625 [+3.8, +27.5] (exploratory).
+  - **Read budget** (exploratory; determinism sample failed): B1 −3.75 [−11.9, +4.4]; B2 +1.25 [−5.6, +8.8]; d1-2k − L-2k +1.875 [−4.4, +8.8].
+- **Cross-check [obs]:** an independent scratch script (raw rows, its own bootstrap code, windows grouped by `tools/window_pick.json` instead of context length) reproduced the midpoints and full intervals of L − P, Δ_L (16K), T1 and T2 (task- and window-level), H-131K (35 tasks), Step A-131K Δ_L and B1. A first attempt of that scratch script keyed the H-131K rows of both arms on (task, seed) and failed; corrected in the scratch script only.
+- **Records:** `results/robustness-ci.md` (new: verbatim output, the two summary tables, limits) and an index line in `results/README.md`; manifest regenerated. Nothing is pooled and no reading changes.
