@@ -1948,3 +1948,8 @@ Entries above this section are kept verbatim; their paths refer to the old layou
   - `docs/open-issues.md` §9 (new);
   - `HANDOFF.md` §1, §2, §4, §5a (next: the (c') main sessions, each push with its own approval) and §6;
   - manifest regenerated.
+
+## cp-main-1-of-3 approval (2026-11-16; 0 GPU-h)
+- **Approval [doc]** (project lead, 2026-11-16): one Kaggle push of `cp-main-1-of-3` (second model, redesign (c'); pre-registered in `fb81372`, approved 2026-11-10; pilot version 18 GO with k = 3). `cp-main-2-of-3` and `cp-main-3-of-3` need separate approvals. Reasons: the mentor's priority 2 (reply received 2026-11-11) and the goal of increasing the reliability and scope of the main finding (2026-11-13); the read-budget experiment is closed (`8f2db57`).
+- **Builder check [obs]:** `tools/cprime_build.py`, `tools/cprime_pilot.json`, `tools/cprime_cost.py`, `tools/m8b_analysis.py` and `kernel/kernel-metadata.json` are identical to `fb81372`. `tools/build_push_dir.py` has changed since then (the "rb" and "rba" entries), but its `cp-main-1-of-3` entry and the expected metadata are identical to `fb81372`'s. The builder of `fb81372` (loaded from `git show` in scratch) and the current one produce the same runner text, sha256 `017b87e1b9940de05a361712322920130aa613890e2a7a76654285b8ae7fb327` (the registered value).
+- Records: `docs/decision-log.md` (one row), `HANDOFF.md` §5a item 10a.
