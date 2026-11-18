@@ -107,6 +107,36 @@ Runs covering ≥ 90% of the task's in-scope questions; the answer is computed f
 - **Scope of the data.** Single-question sub-calls only; two context windows per trec_coarse source; 16K only; the sub-model is the root model; one parse rule; no multiplicity correction; many descriptive numbers.
 - **What this does not answer.** End-to-end gains from voting, accuracy per unit of compute, causation of a run's wrong answer, or whether a stronger sub-model or fine-tuning would remove the systematic errors.
 
+## Clarified 2026-11-18 [Src]
+Clarifications requested by the project lead; no number below is new (all are in the verbatim output). Line numbers refer to `experiments/rlm-repro/tools/subcall_repeat_analysis.py` at commit `822da80` (sha256 prefix `b645c726`).
+
+- **Per-label plurality.** The per-label comparison in "Approximation with prompt variation" uses the variant "ties counted wrong" (lines 576, 618–621). The variant "ties take the first sample" was not computed per label, so it is not known whether the plurality is below the single answer for those labels under that variant [OQ].
+- **Run denominators.** Q-b counts every depth-1 run of a task with ≥ 1 single-question sub-call (lines 686–690; 109 runs). Section 5.5 counts only runs that asked ≥ 90% of the task's matchable in-scope questions (`COVER = 0.9`, line 92; condition at line 713; 93 runs). 16 runs are left out of 5.5.
+
+| Source | Kind | Runs in Q-b | Runs in 5.5 | Left out of 5.5 |
+|---|---|---|---|---|
+| S1 | compare_two | 29 | 25 | 4 |
+| S1 | count_one | 16 | 14 | 2 |
+| S1 | argmin | 3 | 2 | 1 |
+| S1 | argmax | 2 | 2 | 0 |
+| S2 | compare_two | 14 | 14 | 0 |
+| S2 | count_one | 7 | 6 | 1 |
+| S2 | argmax | 3 | 3 | 0 |
+| S2 | argmin | 2 | 2 | 0 |
+| S2 | two_user | 1 | 1 | 0 |
+| S2 | most_user_label | 1 | 1 | 0 |
+| S3 | compare_two | 13 | 10 | 3 |
+| S3 | count_one | 17 | 12 | 5 |
+| S3 | argmin | 1 | 1 | 0 |
+| All | | 109 | 93 | 16 |
+
+- **Single answer** (lines 568, 570, 572): no particular sample is chosen. Per question, the share of parsable samples that are correct (the expected accuracy of one sample drawn at random), averaged over questions with ≥ 3 parsable samples, each question weighted equally.
+- **Agreement** (lines 139–142, 555–559): pairwise within a question (share of pairs of parsable samples with the same label), averaged over questions with ≥ 2 parsable samples, each question weighted equally; "all agree" is per question.
+- **Relevant error** (lines 293–294, 693–702): an in-scope line whose parsed label in the run differs from the gold label, with the gold or the parsed label among the labels the question names; counted per line and per depth-1 run.
+- **Errors-only answer** (lines 703–704, 711): the rule's answer over the in-scope lines, taking the parsed label where it is wrong and the gold label on every other line (correct, unparsable or not asked); compared with the gold answer.
+- **k_min** (lines 272–290): the fewest single-line label changes that can change the gold answer: count_one 1; compare_two ⌈|nA − nB| / 2⌉; argmax / argmin ⌈gap to the next candidate / 2⌉; two_user and most_user_label the gap between the two users; at least 1 in every case.
+- **"Equals gold" in 5.5 is exact.** The run score gives numeric answers partial credit, 0.75^|y − ŷ| (`experiments/rlm-repro/kernel/run_rlm.py:746`), so count_one runs earn part of the score for near counts. "Implied answer equals gold" requires the exact count, which is stricter than the run score.
+
 ## Output (verbatim)
 `experiments/rlm-repro/outputs/subcall_repeat_analysis_stdout.txt` (sha256 prefix `a42997c80c82408c`; the `--out` file `outputs/subcall_repeat_analysis.txt`, `ac968642a7cb8136`, holds the same text without the exit-code line; stderr empty). Command, from `experiments/rlm-repro/`, run 2026-11-18 16:31:42–16:31:47 +07: `env -u VIRTUAL_ENV .venv/bin/python -I -B tools/subcall_repeat_analysis.py --shards "<scratch>/shards19/data/*.parquet" --out outputs/subcall_repeat_analysis.txt` (stdout and stderr saved, exit code appended).
 ```
