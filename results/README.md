@@ -37,6 +37,7 @@ Summaries of the twenty-five Kaggle runs of this project: four feasibility runs 
 | [phase1-summary.md](phase1-summary.md) | one-page plain-language summary of Phase 1 (16K and 131K) |
 | [coverage-analysis.md](coverage-analysis.md) | exploratory: how much of each task's context the root and its sub-calls saw (coverage per arm at 16K and 131K), its association with correctness, and arm differences at matched coverage (no confirmatory claim) |
 | [mechanism-analysis.md](mechanism-analysis.md) | exploratory: rule-based code strategies per arm (16K and 131K) and label accuracy of single-question depth-1 sub-calls against the shards' gold labels (no confirmatory claim) |
+| [subcall-repeat-relevance.md](subcall-repeat-relevance.md) | post-hoc, exploratory, descriptive (2026-11-18; 0 GPU-h): repeated single-question sub-calls (same-prompt subset first, then all samples with prompt variation), plurality vote vs. one answer, confusion by label index, and which labelling errors can change a task's answer (scope rule, k_min, implied aggregate) for Step A (4B), the window replication (4B) and (c') (8B); no test |
 | [power-mde-16k.md](power-mde-16k.md) | offline power / minimum-detectable-effect analysis at 16K (no run, 0 GPU-h) |
 | [tables/runs_summary.csv](tables/runs_summary.csv) | the summary table below, as CSV |
 | [tables/configurations_v1_v4.csv](tables/configurations_v1_v4.csv) | aggregates per run × depth × truncation limit × seed (fully correct, mean score, turns, sub-calls, failure-mode counts, tokens) |
