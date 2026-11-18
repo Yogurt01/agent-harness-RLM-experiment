@@ -1,0 +1,314 @@
+[13:42:50] data: data/validation-00003-of-00009.parquet revision=81d2f8d9349f6ff329d695f9be494051e9f05cb9 sha256=ad294595113adc6c2bb7bbe5ef696ebddc8f32c045d7b7e4f7fd595a7f424a67 matches_expected=True bytes=773810
+[13:42:50] 13 tasks x depths [0, 1] x arms ['P', 'L']
+[13:42:50] run oolong_14000040 depth=0 limit=20000 seed=1 arm=P
+[13:43:05] done oolong_14000040_d0_L20000_s1_P: status=ok score=0.0 secs=14.4 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=1569
+[13:43:05] run oolong_14000040 depth=0 limit=20000 seed=1 arm=L
+[13:44:55] done oolong_14000040_d0_L20000_s1_L: status=ok score=0.0 secs=110.6 iters=13 subcalls=0 failed=0 trunc_blocks=0 ended_by=default_answer overflow=False max_root_prompt_tokens=5345
+[13:44:55] run oolong_14000040 depth=1 limit=20000 seed=1 arm=lib
+[13:46:40] done oolong_14000040_d1_L20000_s1: status=ok score=0.0 secs=104.6 iters=13 subcalls=0 failed=0 trunc_blocks=0 ended_by=default_answer overflow=False max_root_prompt_tokens=None
+[13:46:40] run oolong_14000040 depth=0 limit=20000 seed=2 arm=P
+[13:47:07] done oolong_14000040_d0_L20000_s2_P: status=ok score=0.0 secs=27.0 iters=4 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=2013
+[13:47:07] run oolong_14000040 depth=0 limit=20000 seed=2 arm=L
+[13:49:15] done oolong_14000040_d0_L20000_s2_L: status=ok score=1.0 secs=128.1 iters=13 subcalls=301 failed=0 trunc_blocks=0 ended_by=default_answer overflow=False max_root_prompt_tokens=5261
+[13:49:15] run oolong_14000040 depth=1 limit=20000 seed=2 arm=lib
+[13:51:15] done oolong_14000040_d1_L20000_s2: status=ok score=0.0 secs=119.7 iters=13 subcalls=258 failed=0 trunc_blocks=0 ended_by=default_answer overflow=False max_root_prompt_tokens=None
+[13:51:15] run oolong_14000040 depth=0 limit=20000 seed=3 arm=P
+[13:51:28] done oolong_14000040_d0_L20000_s3_P: status=ok score=0.0 secs=13.5 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=1571
+[13:51:28] run oolong_14000040 depth=0 limit=20000 seed=3 arm=L
+[13:51:43] done oolong_14000040_d0_L20000_s3_L: status=ok score=0.0 secs=14.5 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=2268
+[13:51:43] run oolong_14000040 depth=1 limit=20000 seed=3 arm=lib
+[13:51:57] done oolong_14000040_d1_L20000_s3: status=ok score=0.0 secs=14.5 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[13:51:57] run oolong_14000040 depth=0 limit=20000 seed=4 arm=P
+[13:52:11] done oolong_14000040_d0_L20000_s4_P: status=ok score=0.0 secs=13.5 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=1656
+[13:52:11] run oolong_14000040 depth=0 limit=20000 seed=4 arm=L
+[13:52:56] done oolong_14000040_d0_L20000_s4_L: status=ok score=0.0 secs=45.1 iters=12 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=3693
+[13:52:56] run oolong_14000040 depth=1 limit=20000 seed=4 arm=lib
+[13:53:40] done oolong_14000040_d1_L20000_s4: status=ok score=0.0 secs=44.0 iters=12 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[13:53:40] run oolong_14000017 depth=0 limit=20000 seed=1 arm=P
+[13:54:43] done oolong_14000017_d0_L20000_s1_P: status=ok score=1.345425311087913e-08 secs=63.1 iters=12 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=4138
+[13:54:43] run oolong_14000017 depth=0 limit=20000 seed=1 arm=L
+[13:55:09] done oolong_14000017_d0_L20000_s1_L: status=ok score=1.032102903347416e-28 secs=26.5 iters=5 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=2879
+[13:55:09] run oolong_14000017 depth=1 limit=20000 seed=1 arm=lib
+[13:55:36] done oolong_14000017_d1_L20000_s1: status=ok score=1.032102903347416e-28 secs=26.5 iters=5 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[13:55:36] run oolong_14000017 depth=0 limit=20000 seed=2 arm=P
+[13:56:42] done oolong_14000017_d0_L20000_s2_P: status=ok score=0.0 secs=66.1 iters=13 subcalls=0 failed=0 trunc_blocks=0 ended_by=default_answer overflow=False max_root_prompt_tokens=3543
+[13:56:42] run oolong_14000017 depth=0 limit=20000 seed=2 arm=L
+[13:56:49] done oolong_14000017_d0_L20000_s2_L: status=ok score=5.676013031152133e-09 secs=7.0 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=1850
+[13:56:49] run oolong_14000017 depth=1 limit=20000 seed=2 arm=lib
+[13:56:56] done oolong_14000017_d1_L20000_s2: status=ok score=5.676013031152133e-09 secs=7.0 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[13:56:56] run oolong_14000017 depth=0 limit=20000 seed=3 arm=P
+[13:58:28] done oolong_14000017_d0_L20000_s3_P: status=ok score=0.0 secs=92.1 iters=13 subcalls=0 failed=0 trunc_blocks=0 ended_by=default_answer overflow=False max_root_prompt_tokens=5620
+[13:58:28] run oolong_14000017 depth=0 limit=20000 seed=3 arm=L
+[13:59:50] done oolong_14000017_d0_L20000_s3_L: status=ok score=2.402688642217218e-12 secs=81.6 iters=13 subcalls=428 failed=0 trunc_blocks=0 ended_by=default_answer overflow=False max_root_prompt_tokens=5045
+[13:59:50] run oolong_14000017 depth=1 limit=20000 seed=3 arm=lib
+[14:14:52] done oolong_14000017_d1_L20000_s3: status=TimeoutExceededError score=0.0 secs=902.7 iters=5 subcalls=781 failed=349 trunc_blocks=0 ended_by=none overflow=False max_root_prompt_tokens=None
+[14:14:52] run oolong_14000017 depth=0 limit=20000 seed=4 arm=P
+[14:16:24] done oolong_14000017_d0_L20000_s4_P: status=ok score=7.593682622316147e-12 secs=91.6 iters=12 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=5169
+[14:16:24] run oolong_14000017 depth=0 limit=20000 seed=4 arm=L
+[14:16:32] done oolong_14000017_d0_L20000_s4_L: status=ok score=5.676013031152133e-09 secs=7.5 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=1850
+[14:16:32] run oolong_14000017 depth=1 limit=20000 seed=4 arm=lib
+[14:16:39] done oolong_14000017_d1_L20000_s4: status=ok score=5.676013031152133e-09 secs=7.5 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[14:16:39] run oolong_14000012 depth=0 limit=20000 seed=1 arm=P
+[14:18:48] done oolong_14000012_d0_L20000_s1_P: status=ok score=0.0 secs=128.6 iters=11 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=8317
+[14:18:48] run oolong_14000012 depth=0 limit=20000 seed=1 arm=L
+[14:19:00] done oolong_14000012_d0_L20000_s1_L: status=ok score=0.0 secs=12.5 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=2376
+[14:19:00] run oolong_14000012 depth=1 limit=20000 seed=1 arm=lib
+[14:19:13] done oolong_14000012_d1_L20000_s1: status=ok score=0.0 secs=12.5 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[14:19:13] run oolong_14000012 depth=0 limit=20000 seed=2 arm=P
+[14:20:21] done oolong_14000012_d0_L20000_s2_P: status=ok score=0.0 secs=68.6 iters=12 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=3761
+[14:20:21] run oolong_14000012 depth=0 limit=20000 seed=2 arm=L
+[14:20:53] done oolong_14000012_d0_L20000_s2_L: status=ok score=0.0 secs=31.5 iters=7 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=2943
+[14:20:53] run oolong_14000012 depth=1 limit=20000 seed=2 arm=lib
+[14:21:24] done oolong_14000012_d1_L20000_s2: status=ok score=0.0 secs=31.5 iters=7 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[14:21:24] run oolong_14000012 depth=0 limit=20000 seed=3 arm=P
+[14:21:42] done oolong_14000012_d0_L20000_s3_P: status=ok score=0.0 secs=17.5 iters=5 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=1862
+[14:21:42] run oolong_14000012 depth=0 limit=20000 seed=3 arm=L
+[14:23:26] done oolong_14000012_d0_L20000_s3_L: status=ok score=0.0 secs=104.1 iters=13 subcalls=1 failed=0 trunc_blocks=1 ended_by=default_answer overflow=False max_root_prompt_tokens=10923
+[14:23:26] run oolong_14000012 depth=1 limit=20000 seed=3 arm=lib
+[14:25:15] done oolong_14000012_d1_L20000_s3: status=ok score=0.0 secs=109.1 iters=13 subcalls=1 failed=0 trunc_blocks=1 ended_by=default_answer overflow=False max_root_prompt_tokens=None
+[14:25:15] run oolong_14000012 depth=0 limit=20000 seed=4 arm=P
+[14:26:18] done oolong_14000012_d0_L20000_s4_P: status=ok score=0.0 secs=62.6 iters=13 subcalls=0 failed=0 trunc_blocks=0 ended_by=default_answer overflow=False max_root_prompt_tokens=3924
+[14:26:18] run oolong_14000012 depth=0 limit=20000 seed=4 arm=L
+[14:27:06] done oolong_14000012_d0_L20000_s4_L: status=ok score=0.0 secs=48.1 iters=10 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=3862
+[14:27:06] run oolong_14000012 depth=1 limit=20000 seed=4 arm=lib
+[14:27:54] done oolong_14000012_d1_L20000_s4: status=ok score=0.0 secs=48.1 iters=10 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[14:27:54] run oolong_14000048 depth=0 limit=20000 seed=1 arm=P
+[14:28:07] done oolong_14000048_d0_L20000_s1_P: status=ok score=0.0 secs=13.0 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=1565
+[14:28:07] run oolong_14000048 depth=0 limit=20000 seed=1 arm=L
+[14:29:12] done oolong_14000048_d0_L20000_s1_L: status=ok score=0.0 secs=65.1 iters=13 subcalls=0 failed=0 trunc_blocks=0 ended_by=default_answer overflow=False max_root_prompt_tokens=3923
+[14:29:12] run oolong_14000048 depth=1 limit=20000 seed=1 arm=lib
+[14:30:17] done oolong_14000048_d1_L20000_s1: status=ok score=0.0 secs=65.6 iters=13 subcalls=0 failed=0 trunc_blocks=0 ended_by=default_answer overflow=False max_root_prompt_tokens=None
+[14:30:17] run oolong_14000048 depth=0 limit=20000 seed=2 arm=P
+[14:30:29] done oolong_14000048_d0_L20000_s2_P: status=ok score=0.0 secs=12.0 iters=2 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=4543
+[14:30:29] run oolong_14000048 depth=0 limit=20000 seed=2 arm=L
+[14:31:14] done oolong_14000048_d0_L20000_s2_L: status=ok score=0.0 secs=44.5 iters=13 subcalls=0 failed=0 trunc_blocks=0 ended_by=default_answer overflow=False max_root_prompt_tokens=3241
+[14:31:14] run oolong_14000048 depth=1 limit=20000 seed=2 arm=lib
+[14:31:59] done oolong_14000048_d1_L20000_s2: status=ok score=0.0 secs=44.5 iters=13 subcalls=0 failed=0 trunc_blocks=0 ended_by=default_answer overflow=False max_root_prompt_tokens=None
+[14:31:59] run oolong_14000048 depth=0 limit=20000 seed=3 arm=P
+[14:32:12] done oolong_14000048_d0_L20000_s3_P: status=ok score=0.0 secs=13.0 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=1566
+[14:32:12] run oolong_14000048 depth=0 limit=20000 seed=3 arm=L
+[14:32:33] done oolong_14000048_d0_L20000_s3_L: status=ok score=0.0 secs=21.0 iters=6 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=2993
+[14:32:33] run oolong_14000048 depth=1 limit=20000 seed=3 arm=lib
+[14:32:54] done oolong_14000048_d1_L20000_s3: status=ok score=0.0 secs=21.0 iters=6 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[14:32:54] run oolong_14000048 depth=0 limit=20000 seed=4 arm=P
+[14:33:07] done oolong_14000048_d0_L20000_s4_P: status=ok score=0.0 secs=13.5 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=1646
+[14:33:07] run oolong_14000048 depth=0 limit=20000 seed=4 arm=L
+[14:33:20] done oolong_14000048_d0_L20000_s4_L: status=ok score=0.0 secs=13.0 iters=4 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=2054
+[14:33:20] run oolong_14000048 depth=1 limit=20000 seed=4 arm=lib
+[14:33:33] done oolong_14000048_d1_L20000_s4: status=ok score=0.0 secs=13.0 iters=4 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[14:33:33] run oolong_14000042 depth=0 limit=20000 seed=1 arm=P
+[14:34:19] done oolong_14000042_d0_L20000_s1_P: status=ok score=0.0 secs=45.5 iters=5 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=2546
+[14:34:19] run oolong_14000042 depth=0 limit=20000 seed=1 arm=L
+[14:34:56] done oolong_14000042_d0_L20000_s1_L: status=ok score=0.0 secs=37.0 iters=7 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=2750
+[14:34:56] run oolong_14000042 depth=1 limit=20000 seed=1 arm=lib
+[14:35:32] done oolong_14000042_d1_L20000_s1: status=ok score=0.0 secs=36.5 iters=7 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[14:35:32] run oolong_14000042 depth=0 limit=20000 seed=2 arm=P
+[14:39:46] done oolong_14000042_d0_L20000_s2_P: status=ok score=0.0 secs=253.8 iters=13 subcalls=0 failed=0 trunc_blocks=1 ended_by=default_answer overflow=False max_root_prompt_tokens=13410
+[14:39:46] run oolong_14000042 depth=0 limit=20000 seed=2 arm=L
+[14:40:55] done oolong_14000042_d0_L20000_s2_L: status=ok score=0.0 secs=69.1 iters=13 subcalls=0 failed=0 trunc_blocks=0 ended_by=default_answer overflow=False max_root_prompt_tokens=5037
+[14:40:55] run oolong_14000042 depth=1 limit=20000 seed=2 arm=lib
+[14:42:05] done oolong_14000042_d1_L20000_s2: status=ok score=0.0 secs=69.6 iters=13 subcalls=0 failed=0 trunc_blocks=0 ended_by=default_answer overflow=False max_root_prompt_tokens=None
+[14:42:05] run oolong_14000042 depth=0 limit=20000 seed=3 arm=P
+[14:42:38] done oolong_14000042_d0_L20000_s3_P: status=ok score=0.0 secs=33.0 iters=5 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=2248
+[14:42:38] run oolong_14000042 depth=0 limit=20000 seed=3 arm=L
+[14:44:02] done oolong_14000042_d0_L20000_s3_L: status=ok score=0.0 secs=84.1 iters=13 subcalls=0 failed=0 trunc_blocks=0 ended_by=default_answer overflow=False max_root_prompt_tokens=4209
+[14:44:02] run oolong_14000042 depth=1 limit=20000 seed=3 arm=lib
+[14:45:26] done oolong_14000042_d1_L20000_s3: status=ok score=0.0 secs=84.1 iters=13 subcalls=0 failed=0 trunc_blocks=0 ended_by=default_answer overflow=False max_root_prompt_tokens=None
+[14:45:26] run oolong_14000042 depth=0 limit=20000 seed=4 arm=P
+[14:45:40] done oolong_14000042_d0_L20000_s4_P: status=ok score=0.0 secs=14.0 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=1662
+[14:45:40] run oolong_14000042 depth=0 limit=20000 seed=4 arm=L
+[14:45:51] done oolong_14000042_d0_L20000_s4_L: status=ok score=0.0 secs=11.5 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=1891
+[14:45:51] run oolong_14000042 depth=1 limit=20000 seed=4 arm=lib
+[14:46:03] done oolong_14000042_d1_L20000_s4: status=ok score=0.0 secs=11.5 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[14:46:03] run oolong_14000034 depth=0 limit=20000 seed=1 arm=P
+[14:47:06] done oolong_14000034_d0_L20000_s1_P: status=ok score=0.0 secs=62.6 iters=8 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=7002
+[14:47:06] run oolong_14000034 depth=0 limit=20000 seed=1 arm=L
+[14:47:30] done oolong_14000034_d0_L20000_s1_L: status=ok score=0.0 secs=24.0 iters=6 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=2491
+[14:47:30] run oolong_14000034 depth=1 limit=20000 seed=1 arm=lib
+[14:47:54] done oolong_14000034_d1_L20000_s1: status=ok score=0.0 secs=24.0 iters=6 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[14:47:54] run oolong_14000034 depth=0 limit=20000 seed=2 arm=P
+[14:49:16] done oolong_14000034_d0_L20000_s2_P: status=ok score=0.0 secs=82.2 iters=13 subcalls=0 failed=0 trunc_blocks=0 ended_by=default_answer overflow=False max_root_prompt_tokens=4387
+[14:49:16] run oolong_14000034 depth=0 limit=20000 seed=2 arm=L
+[14:50:02] done oolong_14000034_d0_L20000_s2_L: status=ok score=0.0 secs=46.6 iters=9 subcalls=14 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=3351
+[14:50:02] run oolong_14000034 depth=1 limit=20000 seed=2 arm=lib
+[14:51:07] done oolong_14000034_d1_L20000_s2: status=ok score=0.0 secs=64.8 iters=9 subcalls=14 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[14:51:07] run oolong_14000034 depth=0 limit=20000 seed=3 arm=P
+[14:51:32] done oolong_14000034_d0_L20000_s3_P: status=ok score=1.0 secs=25.0 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=2221
+[14:51:32] run oolong_14000034 depth=0 limit=20000 seed=3 arm=L
+[14:51:44] done oolong_14000034_d0_L20000_s3_L: status=ok score=0.0 secs=11.5 iters=2 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=2235
+[14:51:44] run oolong_14000034 depth=1 limit=20000 seed=3 arm=lib
+[14:51:55] done oolong_14000034_d1_L20000_s3: status=ok score=0.0 secs=11.5 iters=2 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[14:51:55] run oolong_14000034 depth=0 limit=20000 seed=4 arm=P
+[14:52:11] done oolong_14000034_d0_L20000_s4_P: status=ok score=0.0 secs=16.0 iters=2 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=4645
+[14:52:11] run oolong_14000034 depth=0 limit=20000 seed=4 arm=L
+[14:52:25] done oolong_14000034_d0_L20000_s4_L: status=ok score=0.0 secs=14.0 iters=4 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=1972
+[14:52:25] run oolong_14000034 depth=1 limit=20000 seed=4 arm=lib
+[14:52:39] done oolong_14000034_d1_L20000_s4: status=ok score=0.0 secs=14.0 iters=4 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[14:52:39] run oolong_14000033 depth=0 limit=20000 seed=1 arm=P
+[14:54:09] done oolong_14000033_d0_L20000_s1_P: status=ok score=1.0 secs=90.1 iters=8 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=7163
+[14:54:09] run oolong_14000033 depth=0 limit=20000 seed=1 arm=L
+[14:55:07] done oolong_14000033_d0_L20000_s1_L: status=ok score=1.0 secs=57.6 iters=12 subcalls=14 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=3864
+[14:55:07] run oolong_14000033 depth=1 limit=20000 seed=1 arm=lib
+[14:56:40] done oolong_14000033_d1_L20000_s1: status=ok score=0.0 secs=92.5 iters=12 subcalls=14 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[14:56:40] run oolong_14000033 depth=0 limit=20000 seed=2 arm=P
+[14:58:39] done oolong_14000033_d0_L20000_s2_P: status=ok score=0.0 secs=119.6 iters=12 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=4123
+[14:58:39] run oolong_14000033 depth=0 limit=20000 seed=2 arm=L
+[14:59:52] done oolong_14000033_d0_L20000_s2_L: status=ok score=1.0 secs=72.6 iters=11 subcalls=5 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=4451
+[14:59:52] run oolong_14000033 depth=1 limit=20000 seed=2 arm=lib
+[15:02:17] done oolong_14000033_d1_L20000_s2: status=ok score=0.0 secs=145.0 iters=12 subcalls=19 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[15:02:17] run oolong_14000033 depth=0 limit=20000 seed=3 arm=P
+[15:04:09] done oolong_14000033_d0_L20000_s3_P: status=ok score=0.0 secs=112.6 iters=11 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=6314
+[15:04:09] run oolong_14000033 depth=0 limit=20000 seed=3 arm=L
+[15:04:21] done oolong_14000033_d0_L20000_s3_L: status=ok score=0.0 secs=11.5 iters=2 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=2235
+[15:04:21] run oolong_14000033 depth=1 limit=20000 seed=3 arm=lib
+[15:04:32] done oolong_14000033_d1_L20000_s3: status=ok score=0.0 secs=11.5 iters=2 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[15:04:32] run oolong_14000033 depth=0 limit=20000 seed=4 arm=P
+[15:05:05] done oolong_14000033_d0_L20000_s4_P: status=ok score=1.0 secs=33.0 iters=4 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=5822
+[15:05:05] run oolong_14000033 depth=0 limit=20000 seed=4 arm=L
+[15:06:06] done oolong_14000033_d0_L20000_s4_L: status=ok score=0.0 secs=60.1 iters=13 subcalls=0 failed=0 trunc_blocks=0 ended_by=default_answer overflow=False max_root_prompt_tokens=4095
+[15:06:06] run oolong_14000033 depth=1 limit=20000 seed=4 arm=lib
+[15:07:06] done oolong_14000033_d1_L20000_s4: status=ok score=0.0 secs=60.6 iters=13 subcalls=0 failed=0 trunc_blocks=0 ended_by=default_answer overflow=False max_root_prompt_tokens=None
+[15:07:06] run oolong_14000039 depth=0 limit=20000 seed=1 arm=P
+[15:08:43] done oolong_14000039_d0_L20000_s1_P: status=ok score=0.0 secs=97.1 iters=13 subcalls=0 failed=0 trunc_blocks=0 ended_by=default_answer overflow=False max_root_prompt_tokens=4281
+[15:08:43] run oolong_14000039 depth=0 limit=20000 seed=1 arm=L
+[15:09:49] done oolong_14000039_d0_L20000_s1_L: status=ok score=1.0 secs=66.1 iters=12 subcalls=1 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=3561
+[15:09:49] run oolong_14000039 depth=1 limit=20000 seed=1 arm=lib
+[15:10:58] done oolong_14000039_d1_L20000_s1: status=ok score=0.0 secs=68.9 iters=13 subcalls=2 failed=0 trunc_blocks=0 ended_by=default_answer overflow=False max_root_prompt_tokens=None
+[15:10:58] run oolong_14000039 depth=0 limit=20000 seed=2 arm=P
+[15:11:40] done oolong_14000039_d0_L20000_s2_P: status=ok score=0.0 secs=42.0 iters=7 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=2735
+[15:11:40] run oolong_14000039 depth=0 limit=20000 seed=2 arm=L
+[15:12:06] done oolong_14000039_d0_L20000_s2_L: status=ok score=0.0 secs=25.5 iters=6 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=2498
+[15:12:06] run oolong_14000039 depth=1 limit=20000 seed=2 arm=lib
+[15:12:31] done oolong_14000039_d1_L20000_s2: status=ok score=0.0 secs=25.0 iters=6 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[15:12:31] run oolong_14000039 depth=0 limit=20000 seed=3 arm=P
+[15:13:14] done oolong_14000039_d0_L20000_s3_P: status=ok score=0.0 secs=43.5 iters=6 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=5492
+[15:13:14] run oolong_14000039 depth=0 limit=20000 seed=3 arm=L
+[15:14:00] done oolong_14000039_d0_L20000_s3_L: status=ok score=0.0 secs=45.6 iters=12 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=4190
+[15:14:00] run oolong_14000039 depth=1 limit=20000 seed=3 arm=lib
+[15:14:45] done oolong_14000039_d1_L20000_s3: status=ok score=0.0 secs=45.6 iters=12 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[15:14:45] run oolong_14000039 depth=0 limit=20000 seed=4 arm=P
+[15:15:00] done oolong_14000039_d0_L20000_s4_P: status=ok score=0.0 secs=15.0 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=1701
+[15:15:00] run oolong_14000039 depth=0 limit=20000 seed=4 arm=L
+[15:15:12] done oolong_14000039_d0_L20000_s4_L: status=ok score=0.0 secs=11.5 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=1895
+[15:15:12] run oolong_14000039 depth=1 limit=20000 seed=4 arm=lib
+[15:15:24] done oolong_14000039_d1_L20000_s4: status=ok score=0.0 secs=11.5 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[15:15:24] run oolong_14000060 depth=0 limit=20000 seed=1 arm=P
+[15:15:42] done oolong_14000060_d0_L20000_s1_P: status=ok score=1.0 secs=18.5 iters=4 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=3448
+[15:15:42] run oolong_14000060 depth=0 limit=20000 seed=1 arm=L
+[15:16:00] done oolong_14000060_d0_L20000_s1_L: status=ok score=1.0 secs=18.0 iters=5 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=3417
+[15:16:00] run oolong_14000060 depth=1 limit=20000 seed=1 arm=lib
+[15:16:18] done oolong_14000060_d1_L20000_s1: status=ok score=1.0 secs=18.0 iters=5 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[15:16:18] run oolong_14000060 depth=0 limit=20000 seed=2 arm=P
+[15:16:32] done oolong_14000060_d0_L20000_s2_P: status=ok score=1.0 secs=14.0 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=3026
+[15:16:32] run oolong_14000060 depth=0 limit=20000 seed=2 arm=L
+[15:16:52] done oolong_14000060_d0_L20000_s2_L: status=ok score=1.0 secs=19.5 iters=5 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=4544
+[15:16:52] run oolong_14000060 depth=1 limit=20000 seed=2 arm=lib
+[15:17:11] done oolong_14000060_d1_L20000_s2: status=ok score=1.0 secs=19.5 iters=5 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[15:17:11] run oolong_14000060 depth=0 limit=20000 seed=3 arm=P
+[15:18:15] done oolong_14000060_d0_L20000_s3_P: status=ok score=1.0 secs=64.1 iters=12 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=7781
+[15:18:15] run oolong_14000060 depth=0 limit=20000 seed=3 arm=L
+[15:18:25] done oolong_14000060_d0_L20000_s3_L: status=ok score=1.0 secs=9.5 iters=2 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=2159
+[15:18:25] run oolong_14000060 depth=1 limit=20000 seed=3 arm=lib
+[15:18:34] done oolong_14000060_d1_L20000_s3: status=ok score=1.0 secs=9.5 iters=2 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[15:18:34] run oolong_14000060 depth=0 limit=20000 seed=4 arm=P
+[15:18:58] done oolong_14000060_d0_L20000_s4_P: status=ok score=1.0 secs=24.0 iters=5 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=2252
+[15:18:58] run oolong_14000060 depth=0 limit=20000 seed=4 arm=L
+[15:19:18] done oolong_14000060_d0_L20000_s4_L: status=ok score=1.0 secs=19.5 iters=5 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=4544
+[15:19:18] run oolong_14000060 depth=1 limit=20000 seed=4 arm=lib
+[15:19:37] done oolong_14000060_d1_L20000_s4: status=ok score=1.0 secs=19.5 iters=5 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[15:19:37] run oolong_14000051 depth=0 limit=20000 seed=1 arm=P
+[15:22:17] done oolong_14000051_d0_L20000_s1_P: status=ok score=0.0 secs=159.7 iters=12 subcalls=0 failed=0 trunc_blocks=3 ended_by=answer_ready overflow=False max_root_prompt_tokens=25023
+[15:22:17] run oolong_14000051 depth=0 limit=20000 seed=1 arm=L
+[15:23:20] done oolong_14000051_d0_L20000_s1_L: status=ok score=0.0 secs=63.1 iters=13 subcalls=0 failed=0 trunc_blocks=0 ended_by=default_answer overflow=False max_root_prompt_tokens=3881
+[15:23:20] run oolong_14000051 depth=1 limit=20000 seed=1 arm=lib
+[15:24:23] done oolong_14000051_d1_L20000_s1: status=ok score=0.0 secs=62.6 iters=13 subcalls=0 failed=0 trunc_blocks=0 ended_by=default_answer overflow=False max_root_prompt_tokens=None
+[15:24:23] run oolong_14000051 depth=0 limit=20000 seed=2 arm=P
+[15:26:09] done oolong_14000051_d0_L20000_s2_P: status=ok score=0.0 secs=106.1 iters=12 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=5032
+[15:26:09] run oolong_14000051 depth=0 limit=20000 seed=2 arm=L
+[15:27:02] done oolong_14000051_d0_L20000_s2_L: status=ok score=0.0 secs=53.1 iters=12 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=3961
+[15:27:02] run oolong_14000051 depth=1 limit=20000 seed=2 arm=lib
+[15:27:55] done oolong_14000051_d1_L20000_s2: status=ok score=0.0 secs=53.1 iters=12 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[15:27:55] run oolong_14000051 depth=0 limit=20000 seed=3 arm=P
+[15:28:14] done oolong_14000051_d0_L20000_s3_P: status=ok score=0.0 secs=19.5 iters=4 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=1803
+[15:28:14] run oolong_14000051 depth=0 limit=20000 seed=3 arm=L
+[15:31:19] done oolong_14000051_d0_L20000_s3_L: status=ok score=1.0 secs=184.7 iters=12 subcalls=2716 failed=0 trunc_blocks=1 ended_by=answer_ready overflow=False max_root_prompt_tokens=11086
+[15:31:19] run oolong_14000051 depth=1 limit=20000 seed=3 arm=lib
+[15:46:24] done oolong_14000051_d1_L20000_s3: status=TimeoutExceededError score=0.0 secs=904.7 iters=7 subcalls=388 failed=0 trunc_blocks=1 ended_by=none overflow=False max_root_prompt_tokens=None
+[15:46:24] run oolong_14000051 depth=0 limit=20000 seed=4 arm=P
+[15:48:24] done oolong_14000051_d0_L20000_s4_P: status=ok score=0.0 secs=120.6 iters=12 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=4513
+[15:48:24] run oolong_14000051 depth=0 limit=20000 seed=4 arm=L
+[15:49:23] done oolong_14000051_d0_L20000_s4_L: status=ok score=0.0 secs=58.6 iters=13 subcalls=0 failed=0 trunc_blocks=0 ended_by=default_answer overflow=False max_root_prompt_tokens=4073
+[15:49:23] run oolong_14000051 depth=1 limit=20000 seed=4 arm=lib
+[15:50:22] done oolong_14000051_d1_L20000_s4: status=ok score=0.0 secs=58.6 iters=13 subcalls=0 failed=0 trunc_blocks=0 ended_by=default_answer overflow=False max_root_prompt_tokens=None
+[15:50:22] run oolong_14000032 depth=0 limit=20000 seed=1 arm=P
+[15:53:13] done oolong_14000032_d0_L20000_s1_P: status=ok score=0.0 secs=171.7 iters=7 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=8978
+[15:53:13] run oolong_14000032 depth=0 limit=20000 seed=1 arm=L
+[15:53:36] done oolong_14000032_d0_L20000_s1_L: status=ok score=0.0 secs=22.5 iters=6 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=2451
+[15:53:36] run oolong_14000032 depth=1 limit=20000 seed=1 arm=lib
+[15:53:58] done oolong_14000032_d1_L20000_s1: status=ok score=0.0 secs=22.5 iters=6 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[15:53:58] run oolong_14000032 depth=0 limit=20000 seed=2 arm=P
+[15:54:23] done oolong_14000032_d0_L20000_s2_P: status=ok score=0.0 secs=24.5 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=1626
+[15:54:23] run oolong_14000032 depth=0 limit=20000 seed=2 arm=L
+[15:55:19] done oolong_14000032_d0_L20000_s2_L: status=ok score=1.0 secs=56.1 iters=10 subcalls=14 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=3693
+[15:55:19] run oolong_14000032 depth=1 limit=20000 seed=2 arm=lib
+[15:57:03] done oolong_14000032_d1_L20000_s2: status=ok score=0.0 secs=103.7 iters=11 subcalls=14 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[15:57:03] run oolong_14000032 depth=0 limit=20000 seed=3 arm=P
+[15:58:08] done oolong_14000032_d0_L20000_s3_P: status=ok score=0.0 secs=65.1 iters=12 subcalls=0 failed=0 trunc_blocks=1 ended_by=answer_ready overflow=False max_root_prompt_tokens=13094
+[15:58:08] run oolong_14000032 depth=0 limit=20000 seed=3 arm=L
+[15:58:19] done oolong_14000032_d0_L20000_s3_L: status=ok score=0.0 secs=11.0 iters=2 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=2229
+[15:58:19] run oolong_14000032 depth=1 limit=20000 seed=3 arm=lib
+[15:58:30] done oolong_14000032_d1_L20000_s3: status=ok score=0.0 secs=11.0 iters=2 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[15:58:30] run oolong_14000032 depth=0 limit=20000 seed=4 arm=P
+[15:59:41] done oolong_14000032_d0_L20000_s4_P: status=ok score=0.0 secs=71.1 iters=13 subcalls=0 failed=0 trunc_blocks=0 ended_by=default_answer overflow=False max_root_prompt_tokens=6679
+[15:59:41] run oolong_14000032 depth=0 limit=20000 seed=4 arm=L
+[16:00:32] done oolong_14000032_d0_L20000_s4_L: status=ok score=0.0 secs=51.6 iters=13 subcalls=1 failed=0 trunc_blocks=0 ended_by=default_answer overflow=False max_root_prompt_tokens=3279
+[16:00:32] run oolong_14000032 depth=1 limit=20000 seed=4 arm=lib
+[16:01:49] done oolong_14000032_d1_L20000_s4: status=ok score=0.0 secs=76.8 iters=13 subcalls=1 failed=0 trunc_blocks=0 ended_by=default_answer overflow=False max_root_prompt_tokens=None
+[16:01:49] run oolong_14000058 depth=0 limit=20000 seed=1 arm=P
+[16:02:37] done oolong_14000058_d0_L20000_s1_P: status=ok score=7.593682622316147e-12 secs=48.1 iters=11 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=3310
+[16:02:37] run oolong_14000058 depth=0 limit=20000 seed=1 arm=L
+[16:03:46] done oolong_14000058_d0_L20000_s1_L: status=ok score=7.593682622316147e-12 secs=68.6 iters=11 subcalls=1164 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=4111
+[16:03:46] run oolong_14000058 depth=1 limit=20000 seed=1 arm=lib
+[16:09:36] done oolong_14000058_d1_L20000_s1: status=ok score=2.410836826277219e-15 secs=349.9 iters=11 subcalls=776 failed=0 trunc_blocks=1 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[16:09:36] run oolong_14000058 depth=0 limit=20000 seed=2 arm=P
+[16:09:55] done oolong_14000058_d0_L20000_s2_P: status=ok score=7.593682622316147e-12 secs=19.5 iters=5 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=2122
+[16:09:55] run oolong_14000058 depth=0 limit=20000 seed=2 arm=L
+[16:10:02] done oolong_14000058_d0_L20000_s2_L: status=ok score=7.593682622316147e-12 secs=7.0 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=1853
+[16:10:02] run oolong_14000058 depth=1 limit=20000 seed=2 arm=lib
+[16:10:09] done oolong_14000058_d1_L20000_s2: status=ok score=7.593682622316147e-12 secs=7.0 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[16:10:09] run oolong_14000058 depth=0 limit=20000 seed=3 arm=P
+[16:11:09] done oolong_14000058_d0_L20000_s3_P: status=ok score=7.72332034764704e-27 secs=60.1 iters=8 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=3257
+[16:11:09] run oolong_14000058 depth=0 limit=20000 seed=3 arm=L
+[16:12:14] done oolong_14000058_d0_L20000_s3_L: status=ok score=1.3499880217450927e-11 secs=65.1 iters=10 subcalls=1164 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=4147
+[16:12:14] run oolong_14000058 depth=1 limit=20000 seed=3 arm=lib
+[16:15:31] done oolong_14000058_d1_L20000_s3: status=ok score=1.8204121397765013e-21 secs=196.4 iters=6 subcalls=388 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[16:15:31] run oolong_14000058 depth=0 limit=20000 seed=4 arm=P
+[16:17:25] done oolong_14000058_d0_L20000_s4_P: status=ok score=1.3499880217450927e-11 secs=114.6 iters=12 subcalls=0 failed=0 trunc_blocks=1 ended_by=answer_ready overflow=False max_root_prompt_tokens=9677
+[16:17:25] run oolong_14000058 depth=0 limit=20000 seed=4 arm=L
+[16:18:35] done oolong_14000058_d0_L20000_s4_L: status=ok score=7.593682622316147e-12 secs=69.6 iters=13 subcalls=392 failed=0 trunc_blocks=0 ended_by=default_answer overflow=False max_root_prompt_tokens=4401
+[16:18:35] run oolong_14000058 depth=1 limit=20000 seed=4 arm=lib
+[16:33:42] done oolong_14000058_d1_L20000_s4: status=ok score=7.593682622316147e-12 secs=906.7 iters=13 subcalls=392 failed=229 trunc_blocks=0 ended_by=default_answer overflow=False max_root_prompt_tokens=None
+[16:33:42] run oolong_14000056 depth=0 limit=20000 seed=1 arm=P
+[16:34:39] done oolong_14000056_d0_L20000_s1_P: status=ok score=0.017817948013544083 secs=57.6 iters=9 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=2886
+[16:34:39] run oolong_14000056 depth=0 limit=20000 seed=1 arm=L
+[16:35:50] done oolong_14000056_d0_L20000_s1_L: status=ok score=0.0007525434581650003 secs=71.1 iters=12 subcalls=781 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=3996
+[16:35:50] run oolong_14000056 depth=1 limit=20000 seed=1 arm=lib
+[16:39:11] done oolong_14000056_d1_L20000_s1: status=ok score=4.329684533579714e-24 secs=200.5 iters=10 subcalls=388 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[16:39:11] run oolong_14000056 depth=0 limit=20000 seed=2 arm=P
+[16:40:30] done oolong_14000056_d0_L20000_s2_P: status=ok score=4.2618165776125886e-10 secs=79.1 iters=12 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=4019
+[16:40:30] run oolong_14000056 depth=0 limit=20000 seed=2 arm=L
+[16:40:37] done oolong_14000056_d0_L20000_s2_L: status=ok score=4.2618165776125886e-10 secs=7.0 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=1853
+[16:40:37] run oolong_14000056 depth=1 limit=20000 seed=2 arm=lib
+[16:40:44] done oolong_14000056_d1_L20000_s2: status=ok score=4.2618165776125886e-10 secs=7.0 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[16:40:44] run oolong_14000056 depth=0 limit=20000 seed=3 arm=P
+[16:41:57] done oolong_14000056_d0_L20000_s3_P: status=ok score=1.7878373620688882e-05 secs=73.1 iters=12 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=4894
+[16:41:57] run oolong_14000056 depth=0 limit=20000 seed=3 arm=L
+[16:42:04] done oolong_14000056_d0_L20000_s3_L: status=ok score=4.2618165776125886e-10 secs=7.5 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=2208
+[16:42:04] run oolong_14000056 depth=1 limit=20000 seed=3 arm=lib
+[16:42:12] done oolong_14000056_d1_L20000_s3: status=ok score=4.2618165776125886e-10 secs=7.5 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[16:42:12] run oolong_14000056 depth=0 limit=20000 seed=4 arm=P
+[16:43:56] done oolong_14000056_d0_L20000_s4_P: status=ok score=4.2618165776125886e-10 secs=103.6 iters=12 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=4929
+[16:43:56] run oolong_14000056 depth=0 limit=20000 seed=4 arm=L
+[16:44:04] done oolong_14000056_d0_L20000_s4_L: status=ok score=4.2618165776125886e-10 secs=8.5 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=1853
+[16:44:04] run oolong_14000056 depth=1 limit=20000 seed=4 arm=lib
+[16:44:13] done oolong_14000056_d1_L20000_s4: status=ok score=4.2618165776125886e-10 secs=8.5 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None

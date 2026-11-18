@@ -1,0 +1,6 @@
+second-model redesign (c'): enforced-limit measures (aggregates only; no test, no p-value)
+tasks complete 40, incomplete (excluded) 0; depth-1 runs 160
+h = 9 depth-1 runs with >= 1 limit-blocked sub-call, in 8 tasks; depth-1 runs with wall_secs >= 900 s: 11; with status TimeoutExceededError: 8
+reading of T2 (pre-registered): T2 is the effect of depth 1 under the declared 900 s budget; runs stopped by the limit count with their recorded score, like every other run (h = 9 of 160 depth-1 runs reached the limit, in 8 tasks).
+EXPLORATORY, selected sample (biased; no p-value): T2 = d1 - L on the 32 complete tasks without a depth-1 seed at the limit: -3/64 = -4.6875 points; up / down / tied (0, 5, 27)
+exit code: 0

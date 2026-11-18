@@ -1,4 +1,4 @@
-# Phase 1 summary (draft, 2026-11-01; oracle follow-up added 2026-11-02, noisy-oracle follow-up 2026-11-03, window replication 2026-11-05, H1/H2 2026-11-05)
+# Phase 1 summary (draft, 2026-11-01; oracle follow-up added 2026-11-02, noisy-oracle follow-up 2026-11-03, window replication 2026-11-05, H1/H2 2026-11-05, second model 2026-11-18)
 
 Aggregates only: no dataset text, gold answers, model responses or prompts. Numbers are copied from the result files linked below. Labels: [Src], [Syn], [Hyp], [OQ], [Unv].
 
@@ -43,8 +43,13 @@ A pre-registered follow-up (family "attribution") tested two single features of 
 
 Exploratory and uncorrected: H2 − P +8.125 (p = 0.092), L − H1 +10.625 (p = 0.063), and d1 − H2 +5.0 (p = 0.339; Step A's depth-1 runs against H2, planned in commit `70c7071` before the output was downloaded). These results apply only to trec_coarse at 16K (2 context windows), Qwen3-4B, depth 0. Effects that are exact multiples of 0.25 points are given unrounded; the analysis script prints them with one decimal (Python `round`: 6.25 → 6.2, 8.75 → 8.8, 8.125 → 8.1, 10.625 → 10.6). [Src]/[Syn]
 
+## Follow-up: is the pattern specific to Qwen3-4B? (second model, 2026-11-18)
+A pre-registered follow-up (family "second model (c')") repeated arms P, L and d1 on the same 40 trec_coarse tasks × 4 seeds at 16K with **Qwen3-8B** (non-thinking), with the 900 s task limit enforced at depth 1 (versions 22–24, 480 runs). Base rates were low: P 19.4, L 20.6, d1 16.9 points (Qwen3-4B: 25.0, 41.9, 38.1). Neither test was detected: **T1 = L − P +1.25 points** (p = 0.818) and **T2 = d1 − L −3.75** (p = 0.0625); Holm rejected nothing, and G3 passed (15 tasks). In the rule's words: "no prompt effect ≥ the MDE detected for this model; G2 is not replicated with a second model at this power, and an effect below the MDE may exist". Exploratory and uncorrected: the difference of the two models' T1 was −15.625 points (p = 0.0048), and their T2 was the same (−3.75). [Src] [second-model-cprime.md](second-model-cprime.md)
+
+[Syn] On Qwen3-8B, the depth-0 prompt effect seen with Qwen3-4B was not detected (T1 = +1.25 points), and the exploratory 8B − 4B difference in T1 was −15.625 points (p = 0.0048, uncorrected); the 4B prompt effect may be specific to that model at this setting. The prompt-matched depth effect was −3.75 points on both models, not detected on either. Low 8B base rates (about 20%) and many tied tasks limit both tests; not detected is not evidence of no effect.
+
 ## Limits
-- One small model, one read budget, two input lengths; the papers used GPT-5 and Qwen3-Coder-480B. [Src]
+- One small model, one read budget, two input lengths; the papers used GPT-5 and Qwen3-Coder-480B. A second model of the same family (Qwen3-8B) was run only for the 16K contrasts on trec_coarse ([second-model-cprime.md](second-model-cprime.md)). [Src]
 - Each length uses 40 questions over only **2 context windows**, so tasks are not fully independent and p-values may be too small [Hyp]; results differ by window. At 131K the prompt effect L − P' is 0.0 points in window 1 (22 tasks) and +22.2 in window 2 (18 tasks), while Δ_L is +6.8 and +4.2 ([stepA131k.md](stepA131k.md)). At 16K the prompt effect L − P appeared in both windows (+13.8 and +20.0; [v5-option-h.md](v5-option-h.md)). The window replication added 8 windows at 16K, from other datasets and with a different root instruction (above); there the window means of L − P ranged from −20.0 to +50.0 ([window-replication.md](window-replication.md)). [Src]
 - Low base rates (19–42 points) and many tied tasks (26 of 40 for d1 − L at 131K) weaken the tests. [Src]/[Syn]
 - At 131K the server accepts 65,536 tokens per sub-call, while the library tells the model a sub-call handles about 100k tokens; 7 sub-calls overflowed. [Src]
@@ -56,4 +61,5 @@ Exploratory and uncorrected: H2 − P +8.125 (p = 0.092), L − H1 +10.625 (p = 
 3. Is the 131K prompt effect real but smaller than the test can detect, and how much do the 2 context windows drive it? [OQ]
 4. Should the sub-call window or the library's ~100k-token sentence be aligned before further depth-1 work? [OQ]
 5. Why the sign of the window means varies across the 8 new 16K windows, and whether the exploratory per-dataset differences are real ([window-replication.md](window-replication.md)). [OQ]
-6. Whether to continue Gap 1 (cost about 78.96 GPU-h for the project so far, about 74.07 for Gap 1, as of 2026-11-16, after the read-budget sessions; both include an estimate of 7.60 GPU-h for version 20) or move to Phase 2 is the project lead's and the mentor's decision. [OQ]
+6. Whether to continue Gap 1 (cost about 89.21 GPU-h for the project so far, about 84.32 for Gap 1, as of 2026-11-18, after the second-model main sessions; both include an estimate of 7.60 GPU-h for version 20) or move to Phase 2 is the project lead's and the mentor's decision. [OQ]
+7. Is the pattern specific to Qwen3-4B? Partly answered for one more model (2026-11-18): with Qwen3-8B the 16K prompt effect was not detected (T1 +1.25 points; exploratory 8B − 4B difference −15.625, p = 0.0048, uncorrected), and the prompt-matched depth effect was −3.75 points on both models, not detected on either. The 8B's base rates are low (about 20 points), so the tests are weak; larger models and other model families are untested ([second-model-cprime.md](second-model-cprime.md)). [OQ]

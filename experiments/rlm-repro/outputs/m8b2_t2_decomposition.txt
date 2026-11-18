@@ -1,0 +1,15 @@
+post-hoc, exploratory; descriptive only (no p-values, no tests)
+tasks 40; pairs with both runs 160; runs without trajectory: L 0, d1 0
+pairs: 160; T2 = d1 - L = -3.7500 points (exact -15/4)
+class | pairs | determinism violations | contribution to T2 (points) | d1 better / worse / tied | determinism outcomes
+(a) no sub-call | 114 | 0 | +0.0000 | 0 / 0 / 114 | {'identical': 114}
+(b) any sub-call | 46 | 0 | -3.7500 | 1 / 7 / 38 | {'diverges after the first sub-call iteration': 39, 'no divergence': 7}
+  (b1) single-question sub-call in d1 | 33 | 0 | -2.5000 | 1 / 5 / 27 | {'diverges after the first sub-call iteration': 27, 'no divergence': 6}
+  (b2) other | 13 | 0 | -1.2500 | 0 / 2 / 11 | {'diverges after the first sub-call iteration': 12, 'no divergence': 1}
+sum of the class contributions: -3.7500 (exact -15/4); equals T2: True
+class (b) per dataset | pairs | contribution to T2 (points) | d1 better / worse / tied
+  trec_coarse | 46 | -3.7500 | 1 / 7 / 38
+diagnostic one-sided attempts: 0 pairs with >= 1 attempted sub-call in exactly one arm (0 expected if determinism holds); runs with >= 1 attempt: L 46, d1 46
+diagnostic static vs runtime (d1 runs with a completed sub-call: 45): equal 41, static earlier 4, static later 0, no static call found 0
+RESULT: all checks passed
+exit code: 0

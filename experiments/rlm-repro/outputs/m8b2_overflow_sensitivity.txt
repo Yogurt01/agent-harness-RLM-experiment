@@ -1,0 +1,10 @@
+Exploratory, post-hoc sensitivity. It changes no pre-registered test or reading. Tasks are excluded because a run overflowed the 32,768-token server window, a failure that occurred in one arm only.
+inputs: 3 results file(s), 480 executed rows, model qwen3-8b; runs missing per arm {'P': 0, 'L': 0, 'd1': 0}; complete tasks 40 of 40
+(i) runs with context_overflow true (first executed copies), per arm and per results file:
+  P: 3 of 160 executed runs; per file 1: 3, 2: 0, 3: 0
+  L: 0 of 160 executed runs; per file 1: 0, 2: 0, 3: 0
+  d1: 0 of 160 executed runs; per file 1: 0, 2: 0, 3: 0
+  tasks with >= 1 overflowed run in any arm: 3 (3 of them complete)
+(iii) tasks left: 37 of the 40 complete tasks
+(ii) T1 = L - P without the overflow tasks (37 tasks x 4 seeds): +0.7 points fully correct (exact 25/37), 6 up / 4 down / 27 tied, exact p uncorrected = 1.000000; mean score +0.7 points (no p-value)
+(ii) T2 = d1 - L without the overflow tasks (37 tasks x 4 seeds): -4.1 points fully correct (exact -150/37), 0 up / 5 down / 32 tied, exact p uncorrected = 0.062500; mean score -3.0 points (no p-value)

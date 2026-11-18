@@ -1,0 +1,327 @@
+executed rows 480; rows with another model than qwen3-8b: 0 {}
+runs missing per arm {'P': 0, 'L': 0, 'd1': 0}; complete tasks 40 of 40; rows of tasks outside h40: 0
+{
+ "model": "qwen3-8b",
+ "runs_missing_per_arm": {
+  "P": 0,
+  "L": 0,
+  "d1": 0
+ },
+ "tasks_complete": 40,
+ "tasks_incomplete": [],
+ "duplicate_runs_ignored": {
+  "P": 0,
+  "L": 0,
+  "d1": 0
+ },
+ "after_rerun": false,
+ "fully_correct_points_seed_averaged": {
+  "P": 19.4,
+  "L": 20.6,
+  "d1": 16.9
+ },
+ "fully_correct_per_seed": {
+  "P": {
+   "1": 8,
+   "2": 7,
+   "3": 8,
+   "4": 8
+  },
+  "L": {
+   "1": 10,
+   "2": 9,
+   "3": 8,
+   "4": 6
+  },
+  "d1": {
+   "1": 7,
+   "2": 6,
+   "3": 8,
+   "4": 6
+  }
+ },
+ "confirmatory_T1_L_minus_P": {
+  "effect_fc_points": 1.2,
+  "tasks_up": 7,
+  "tasks_down": 5,
+  "tasks_tied": 28,
+  "p_exact": 0.818359,
+  "effect_mean_score_points": 1.3,
+  "p_mean_score_monte_carlo": 0.634862
+ },
+ "confirmatory_T2_d1_minus_L": {
+  "effect_fc_points": -3.8,
+  "tasks_up": 0,
+  "tasks_down": 5,
+  "tasks_tied": 35,
+  "p_exact": 0.0625,
+  "effect_mean_score_points": -2.8,
+  "p_mean_score_monte_carlo": 0.153279,
+  "exact_points": "-15/4"
+ },
+ "holm_family_second_model": {
+  "d1 - L": {
+   "p": 0.0625,
+   "alpha": 0.025,
+   "rejected": false
+  },
+  "L - P": {
+   "p": 0.818359,
+   "alpha": 0.05,
+   "rejected": false
+  }
+ },
+ "G3": {
+  "tasks_with_completed_subcall_in_ge_2_of_4_seeds": 15,
+  "threshold": 5,
+  "passed": true,
+  "reading_of_T2": "recursion effect"
+ },
+ "registered_reading_T2_by_subcall_accuracy": {
+  "subcall_accuracy_d1": {
+   "single_question_subcalls_with_gold": 13089,
+   "parsable": 7903,
+   "correct": 6181,
+   "parsable_pct": 60.4,
+   "accuracy_pct_among_parsable": 78.2,
+   "d1_runs_with_single_question_subcall": 33,
+   "d1_runs_without_trajectory": 0
+  },
+  "band": {
+   "band": "sub-model like",
+   "four_b_analogue_T2_points": [
+    -3.8,
+    0.0
+   ]
+  },
+  "reference_4b": {
+   "L": 41.9,
+   "d1": 38.1,
+   "q073": 41.9,
+   "q090": 43.1,
+   "oracle": 50.6,
+   "subcall_accuracy_pct": 72.0
+  },
+  "min_parsable": 30,
+  "reading": "T2 not detected; consistent with the 4B mechanism (band sub-model like: the 4B analogue is below the MDE)"
+ },
+ "mde_caveat": "MDE caveat: depth-1 noise is unknown (no reliable earlier depth-1 data); if it equals depth-0 noise, the model-based MDE at 40 tasks x 4 seeds is ~13 points (results/power-mde-16k.md). A non-significant result means \"no effect >= the MDE detected\", not \"no effect\". Qwen3-8B noise is unknown.",
+ "exploratory": {
+  "d1 - P": {
+   "effect_fc_points": -2.5,
+   "tasks_up": 3,
+   "tasks_down": 6,
+   "tasks_tied": 31,
+   "p_exact": 0.492188,
+   "effect_mean_score_points": -1.5
+  },
+  "process_P": {
+   "runs": 160,
+   "status_not_ok": 3,
+   "mean_turns": 7.01,
+   "timeouts": 0,
+   "ran_out_of_turns": 22,
+   "mean_chars_printed_per_turn": 23428.7,
+   "mean_secs_per_run": 52.7,
+   "max_secs_per_run": 344.9,
+   "subcalls_attempted": 0,
+   "subcalls_completed": 0,
+   "subcalls_failed": 0,
+   "subcalls_blocked": 0,
+   "runs_with_completed_subcall": 0,
+   "eventloop_tracebacks_removed": 0,
+   "eventloop_tracebacks_kept": 0
+  },
+  "process_L": {
+   "runs": 160,
+   "status_not_ok": 0,
+   "mean_turns": 8.0,
+   "timeouts": 0,
+   "ran_out_of_turns": 39,
+   "mean_chars_printed_per_turn": 895.7,
+   "mean_secs_per_run": 46.6,
+   "max_secs_per_run": 497.5,
+   "subcalls_attempted": 21033,
+   "subcalls_completed": 0,
+   "subcalls_failed": 0,
+   "subcalls_blocked": 21033,
+   "runs_with_completed_subcall": 0,
+   "eventloop_tracebacks_removed": 0,
+   "eventloop_tracebacks_kept": 0
+  },
+  "process_d1": {
+   "runs": 160,
+   "status_not_ok": 8,
+   "mean_turns": 7.64,
+   "timeouts": 8,
+   "ran_out_of_turns": 36,
+   "mean_chars_printed_per_turn": 1514.7,
+   "mean_secs_per_run": 124.1,
+   "max_secs_per_run": 959.8,
+   "subcalls_attempted": 14436,
+   "subcalls_completed": 12755,
+   "subcalls_failed": 1681,
+   "subcalls_blocked": 0,
+   "runs_with_completed_subcall": 45,
+   "eventloop_tracebacks_removed": 0,
+   "eventloop_tracebacks_kept": 0
+  },
+  "process_extra": {
+   "L": {
+    "runs": 160,
+    "context_overflow_runs": 0,
+    "runs_with_root_call_at_max_tokens": 1,
+    "root_responses_checked": 1280,
+    "root_responses_with_think_tag": 0,
+    "subcall_responses_checked": 0,
+    "subcall_responses_with_think_tag": 0,
+    "status_ok": 160
+   },
+   "P": {
+    "runs": 160,
+    "context_overflow_runs": 3,
+    "runs_with_root_call_at_max_tokens": 2,
+    "root_responses_checked": 1122,
+    "root_responses_with_think_tag": 0,
+    "subcall_responses_checked": 0,
+    "subcall_responses_with_think_tag": 0,
+    "status_ok": 157,
+    "status_BadRequestError": 3
+   },
+   "d1": {
+    "runs": 160,
+    "context_overflow_runs": 0,
+    "runs_with_root_call_at_max_tokens": 0,
+    "root_responses_checked": 1222,
+    "root_responses_with_think_tag": 0,
+    "subcall_responses_checked": 14435,
+    "subcall_responses_with_think_tag": 0,
+    "status_TimeoutExceededError": 8,
+    "status_ok": 152
+   }
+  },
+  "per_window": {
+   "window 12": {
+    "tasks": 20,
+    "P": 23.8,
+    "L": 22.5,
+    "d1": 18.8,
+    "L - P": {
+     "effect_fc_points": -1.2,
+     "tasks_up": 3,
+     "tasks_down": 4,
+     "tasks_tied": 13,
+     "p_exact": 1.0,
+     "effect_mean_score_points": -0.9
+    },
+    "d1 - L": {
+     "effect_fc_points": -3.8,
+     "tasks_up": 0,
+     "tasks_down": 2,
+     "tasks_tied": 18,
+     "p_exact": 0.5,
+     "effect_mean_score_points": -2.9
+    },
+    "subcall_accuracy": {
+     "single_question_subcalls_with_gold": 2744,
+     "parsable": 1890,
+     "correct": 1482,
+     "parsable_pct": 68.9,
+     "accuracy_pct_among_parsable": 78.4,
+     "d1_runs_with_single_question_subcall": 14,
+     "d1_runs_without_trajectory": 0
+    }
+   },
+   "window 13": {
+    "tasks": 20,
+    "P": 15.0,
+    "L": 18.8,
+    "d1": 15.0,
+    "L - P": {
+     "effect_fc_points": 3.8,
+     "tasks_up": 4,
+     "tasks_down": 1,
+     "tasks_tied": 15,
+     "p_exact": 0.375,
+     "effect_mean_score_points": 3.4
+    },
+    "d1 - L": {
+     "effect_fc_points": -3.8,
+     "tasks_up": 0,
+     "tasks_down": 3,
+     "tasks_tied": 17,
+     "p_exact": 0.25,
+     "effect_mean_score_points": -2.8
+    },
+    "subcall_accuracy": {
+     "single_question_subcalls_with_gold": 10345,
+     "parsable": 6013,
+     "correct": 4699,
+     "parsable_pct": 58.1,
+     "accuracy_pct_among_parsable": 78.1,
+     "d1_runs_with_single_question_subcall": 19,
+     "d1_runs_without_trajectory": 0
+    }
+   }
+  },
+  "per_half": {
+   "v2-v4 20": {
+    "tasks": 20,
+    "L - P": {
+     "effect_fc_points": 0.0,
+     "tasks_up": 2,
+     "tasks_down": 2,
+     "tasks_tied": 16,
+     "p_exact": 1.0,
+     "effect_mean_score_points": 0.6
+    },
+    "d1 - L": {
+     "effect_fc_points": 0.0,
+     "tasks_up": 0,
+     "tasks_down": 0,
+     "tasks_tied": 20,
+     "p_exact": 1.0,
+     "effect_mean_score_points": 1.4
+    }
+   },
+   "option-H 20": {
+    "tasks": 20,
+    "L - P": {
+     "effect_fc_points": 2.5,
+     "tasks_up": 5,
+     "tasks_down": 3,
+     "tasks_tied": 12,
+     "p_exact": 0.726562,
+     "effect_mean_score_points": 1.9
+    },
+    "d1 - L": {
+     "effect_fc_points": -7.5,
+     "tasks_up": 0,
+     "tasks_down": 5,
+     "tasks_tied": 15,
+     "p_exact": 0.0625,
+     "effect_mean_score_points": -7.0
+    }
+   }
+  },
+  "comparison_with_qwen3_4b": {
+   "tasks": 40,
+   "four_b": {
+    "P": 25.0,
+    "L": 41.9,
+    "d1": 38.1
+   },
+   "T1_8b_minus_4b_points": -15.6,
+   "T1_p_exact": 0.004762,
+   "T2_8b_minus_4b_points": 0.0,
+   "T2_p_exact": 1.0
+  }
+ }
+}
+
+T1 L - P (40 tasks x 4 seeds): +1.2 points, 7 up / 5 down / 28 tied, exact p = 0.818359, Holm alpha 0.05 -> NOT DETECTED (no effect >= the MDE detected; not 'no effect'); mean score +1.3, p = 0.634862
+T2 d1 - L (40 tasks x 4 seeds): -3.8 points, 0 up / 5 down / 35 tied, exact p = 0.062500, Holm alpha 0.025 -> NOT DETECTED (no effect >= the MDE detected; not 'no effect'); mean score -2.8, p = 0.153279
+T2 exact: -15/4 points (for tools/wrep_t2_decomposition.py --expect-t2)
+G3: 15 tasks -> recursion effect
+single-question sub-call accuracy: 78.2% of 7903 parsable (13089 with gold); band sub-model like; reading: T2 not detected; consistent with the 4B mechanism (band sub-model like: the 4B analogue is below the MDE)
+exit code: 0

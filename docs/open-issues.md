@@ -68,3 +68,8 @@ From the Gap 1 citation search of 2026-10-26 ([reading-list.md](reading-list.md)
   - **How common:** 11 of the 160 Step A-131K depth-1 references ran longer than 900 s (all stopped by the timeout), so the first mechanism can touch a visible share of runs.
 - **Consequence for later designs [Syn]:** a design that reuses depth-1 runs from another session as controls should expect its determinism sample to fail at this length. It can either run its depth-1 controls in the same session, or state in advance how the comparison is read without them. Depth-0 reuse was reproduced in every check so far (16K H1/H2: 20 of 20; 128K: 8 of 8).
 - **No rule is changed by this entry.** The registered rules of earlier experiments stay as written.
+
+## 10. `tools/cprime_limit_analysis.py` labels a fraction as points (recorded 2026-11-18)
+- **Observed [Src]:** in the second-model redesign (c'), the exploratory line of `tools/cprime_limit_analysis.py` printed "T2 = d1 - L on the 32 complete tasks without a depth-1 seed at the limit: -3/64 = -4.6875 points" (`experiments/rlm-repro/outputs/m8b2_cprime_limit_analysis.txt`). The fraction −3/64 is the effect on the 0–1 scale; the value −4.6875 is in points (−75/16 points). The value is right; only the label is inconsistent. An independent scratch cross-check gave −75/16 points on the same 32 tasks (`experiments/rlm-repro/LOG.md`, "Second model, redesign (c'): results recorded").
+- **Not fixed:** the script is registered (sha256 prefix `226863504b5de464`, `docs/gap1-go-stop-rules.md`, "Second model, redesign (c')") and ran once; it is not edited. Records quote the value in points (−4.6875, exact −75/16).
+- A later copy of the script for another design should print the fraction in points.

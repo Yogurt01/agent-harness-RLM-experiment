@@ -1,0 +1,63 @@
+[
+  {
+    "stage": "env",
+    "start": 0.0,
+    "ok": true,
+    "secs": 0.5
+  },
+  {
+    "stage": "internet",
+    "start": 0.5,
+    "ok": true,
+    "secs": 0.1
+  },
+  {
+    "stage": "install",
+    "start": 0.6,
+    "ok": true,
+    "secs": 63.8
+  },
+  {
+    "stage": "download:qwen3-8b",
+    "start": 64.3,
+    "ok": true,
+    "revision": "b968826d9c46dd6066d109eabc6255188de91218",
+    "secs": 77.3
+  },
+  {
+    "stage": "vllm_start:qwen3-8b",
+    "start": 141.6,
+    "ok": true,
+    "secs": 155.0
+  },
+  {
+    "stage": "sanity:qwen3-8b",
+    "start": 296.6,
+    "ok": true,
+    "reply": "42",
+    "usage": {
+      "prompt_tokens": 28,
+      "total_tokens": 31,
+      "completion_tokens": 3,
+      "prompt_tokens_details": null
+    },
+    "think_tags_reply": 0,
+    "think_control": {
+      "think_tags": 1,
+      "usage": {
+        "prompt_tokens": 24,
+        "total_tokens": 40,
+        "completion_tokens": 16,
+        "prompt_tokens_details": null
+      }
+    },
+    "secs": 1.8
+  },
+  {
+    "stage": "worker:m8b2",
+    "start": 298.4,
+    "ok": true,
+    "deadline_in_s": 40801.6,
+    "secs": 10886.1
+  }
+]
