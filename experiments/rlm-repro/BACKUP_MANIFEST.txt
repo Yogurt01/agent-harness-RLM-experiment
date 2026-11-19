@@ -1,16 +1,17 @@
-# BACKUP_MANIFEST.txt — sha256 of every non-regenerable or authored file in experiments/rlm-repro/ (regenerated 2026-11-19T12:17:53+07:00; previous version: BACKUP_MANIFEST-2026-10-22.txt)
+# BACKUP_MANIFEST.txt — sha256 of every non-regenerable or authored file in experiments/rlm-repro/ (regenerated 2026-11-19T16:49:36+07:00; previous version: BACKUP_MANIFEST-2026-10-22.txt)
 # Format: sha256sum (two spaces, path relative to experiments/rlm-repro/). Verify: cd experiments/rlm-repro && sha256sum -c BACKUP_MANIFEST.txt
-# Covered: LOG.md, HANDOFF.md, compare.py, local-env-lock.txt, BACKUP_MANIFEST-2026-10-22.txt, kernel/, kernel_replay/, tools/, outputs/ (all Kaggle results, trajectories, logs, freezes, derived files).
+# Covered: LOG.md, HANDOFF.md, compare.py, local-env-lock.txt, BACKUP_MANIFEST-2026-10-22.txt, kernel/, kernel_labelcheck/, kernel_replay/, tools/, outputs/ (all Kaggle results, trajectories, logs, freezes, derived files).
 # Excluded (regenerable): .venv/, __pycache__/ folders, BACKUP_MANIFEST.txt itself; upstream clones live in ../../third_party/ (d04208a / 973f8d4).
 # Regenerate (from experiments/rlm-repro/): find . -type f -not -path './.venv/*' -not -path '*/__pycache__/*' -not -name BACKUP_MANIFEST.txt | sed 's|^\./||' | LC_ALL=C sort | xargs -d '\n' sha256sum  (then put these header lines back on top)
 7b1e0ae67ea07486b7289a2894b431b2bd0ed9aabd2a24448ed87b82e6f18a53  BACKUP_MANIFEST-2026-10-22.txt
 d9b6fc6eb55fa95c673624472ac9753f9c8ee5027086e0a6536d3afec17e91db  HANDOFF.md
-8cf467643ca39ccdeaecdc1e11ad1c4e0c250650866cec660139382b2f246ad6  LOG.md
+5676c0d8b7531713cb1b61537f9212500d6afa95fc6ebf00153a6f7c0b327bed  LOG.md
 f2ddec6e174c89641591dfeea2d8fc293c00ee0e7f148b82deb4a7834b9c5769  compare.py
 18e651eb770ebcff53ec84c768bfb67dc3f93eca7a6ed317408f03a6e3b151af  kernel/kernel-metadata.json
 1a06e1248dcc126f5977fe82ac7682a25908fb23aba595d76e241d2578b8e77f  kernel/rlm-lock.txt
 a54e461d0b7376dea4a17b0f63679344bc5e1f4b34575e00a1023fd237479241  kernel/run_rlm.py
 66e116289ff944e137793f628fdbdbcd97963613cb1c7f7057c4e8feef02c5e6  kernel/vllm-lock.txt
+778c53b47f310bcfaa5233ccec34431f6cf40666aba176d725daafbdd8b3088d  kernel_labelcheck/labelcheck_src.py
 ba7beb02b812b1b6da2c3b43ef6ab232f6fc7c719a552a1460efcfa966d42b97  kernel_replay/kernel-metadata.json
 2152828c963fd72a0f8630619136f65913442c4527dee4394cbe0d8b9a18f3f3  kernel_replay/replay_spec.json
 9385d7eb68fb56c6d4d841c6d1230d7add3fe8ab8ff22a3640a9004a77da34af  kernel_replay/replay_vllm.py
@@ -3701,6 +3702,12 @@ a3fe930f3e79a492c01d085bfc8542e8fa7bebd0b680e96690e9bc2bf363c960  tools/gap3_fai
 3775fd8f9bfbabc3f8556586f602e26e8621d8104116e8e4a73b8e1427bdb699  tools/h131k_fillin_runs.json
 16f84fc4b06f64e90b9fc8fd5ff3898b906f1a2a35454be8dfc409fb4f90c4e4  tools/h_analysis.py
 f9ce112d100a9620f3cd5b570f91cd5b0c41b01cf262ee884f6b53162a73493b  tools/h_exploratory.py
+fdfbc3dd3bd8bfc776e1bf3bbe22f3376e80f7dbf34077f68cdbfee74f028bde  tools/label_check_analysis.py
+da34a997b9de0e91bda8adbc0a872a9eb5563111d1ff8dda791ad0860c8154e3  tools/labelcheck_build.py
+74fff5aea693d75c417d00b30d25badc0bda83b68e25777ad4fb7899d5425df7  tools/labelcheck_cost.py
+849f1701153d5f375c0933ca48f673fb41d19219ee3a46282fb57092c87dc5d5  tools/labelcheck_prepare.py
+5c9ecab09d7f3b379697e2960e5035f2e0d86059645cf057e561b09037f51826  tools/labelcheck_templates.json
+ce80bad932052b4f2c459e9f057c6454de9b877b356c69154cd6573e3be6d588  tools/labelcheck_units.json
 dc129e1aeca0dc6fbde015983c44811b794e2235408b5893b742db61be13ea55  tools/m8b_analysis.py
 307d2794ce02b702cfdbb0c47f9eff6cb6e3cf5d614e9d6969a73dc8b079596f  tools/m8b_cost.py
 2a2bb984219ba0077cec73fa40fe9c8b1aaa1724cd36f15e490f67c346b929e5  tools/m8b_mock_check.py
@@ -3735,7 +3742,7 @@ b476b28b3c9041b911432578966fb340dbe293acf12b07601132c97afbec0fd5  tools/pclean_e
 bdf6ed65f6366e359da1842a2a74abe07b7740df49f465b67c0749d7e408f59a  tools/pilot_d1_131k_report.py
 e5f544ff8ff8e5b04596fd1c45b418679fcd8fcb7f4bfd1a609b4dd53c7d0a67  tools/pilot_long_report.py
 cf4c8649ffb9e12939e3d1146a59c9d593842f615cb81784d84f07e144c6303c  tools/power_mde.py
-ee55a32f2b4e61d20014a5577dcf751f26e2baf04c64b68f1c24c415fb1a0dd3  tools/prepush_check.py
+491c2d0527853b04b0d246ba9807e41238cf88211a1dbfe94d5b592d8e5f2359  tools/prepush_check.py
 364145abc74184975e7357389013f07519eb3df7d99e2b58a324d49ab960ce27  tools/rb_analysis.py
 f8a3a5d6ed531d3724b50f31a98cc6151aa5e0379d00a9dd576486e2a297d1f3  tools/rb_build.py
 cce0be88abc5ed0c9470e874fae12818b0771eb28a79f38163635dd262640445  tools/rb_cost.py
@@ -3764,12 +3771,13 @@ a3370f1556b57f1467dfb0b2601e907e1ef772e477e4282de03d9de02b1fb628  tools/test_bui
 76c556470ba79c4303ba5690ee6d8ecaffc1e8454542b95ad6d7d2373656a0f0  tools/test_cprime_limit_analysis.py
 9b56bf7308c8f479b4192c613d764ac88aac0fa6088b8557b4ade07733fa83e2  tools/test_cprime_pilot_report.py
 680204e73c23314290f1fe8f7a44bed9ef30b9439075adcbf29a330ebe361783  tools/test_cprime_runner.py
+2781c8ee1f5024bb1559c3dc897418662ef60916addf2af1ca98ea5973f216f6  tools/test_label_check_analysis.py
 57fb0f8f0e8f41d60d8304fcdcfe5d5a7d5c43770a4e92f4497251b762815aa0  tools/test_m8b_overflow_sensitivity.py
 aca115ca73f6a4c2e7bedb71079ef50a125ce570b2caf5f7ec91a26cd00571dc  tools/test_m8b_runner.py
 bf9a938a35139b7a50a2c5e116a6bbffce317a73e9254adab834166b720b87cc  tools/test_noisy_oracle.py
 f84aa0184da3544a874dcef6b47cb5a82638f2c79c2fa687517816a69800fa63  tools/test_oracle.py
 430ee1db8f4ce584a6c04576c8f451f3e10c7db9af41c5554c79779a3c5da7d8  tools/test_pilot8b_report.py
-2b2939337c9055eba002d5aa775a7e8b764a697fc658ee2c72754049ea6fc8ff  tools/test_prepush_check.py
+3aaff030114e7430af4cc6dda5f72e512760935046adbfb58fb394ddc908c616  tools/test_prepush_check.py
 580ff6f4fe2359fb0893c54e5b107c335f5c85a2c0443c8bbb734372c6fab8ba  tools/test_r4_filter.py
 32c746fef68b0d6624860e3a726178dee6cf9ec2c5c989bdf92ced4b3269ad4a  tools/test_rb_analysis.py
 ffafcbafe457e1bde566bead11d5deefb8fe804399fd23ce532cf90578b90f58  tools/test_rb_followup.py

@@ -9,7 +9,8 @@ Scans every version of every file added or changed in the commits a push would s
      machine's Kaggle token (read into memory only; never printed, logged or written);
   3. files over 50 MB;
   4. forbidden file types and paths (PDF, parquet, arrow, archives, bundles, trajectories, results.jsonl, metrics.csv,
-     digest.md, the replay kernel and spec, oolong_val_meta.json, credential files);
+     digest.md, the replay kernel and spec, oolong_val_meta.json, the label-check spec, built kernel and output
+     folder, credential files);
   5. the remote set-up: at most one remote, no credentials in its URL;
   6. commit messages: e-mail addresses, home paths, the local user name, tokens, attribution trailers.
 Output: one line per finding with commit, path and type only, never a matched value. A token assignment whose value is
@@ -38,6 +39,9 @@ FORBIDDEN_PATHS = [
     (re.compile(r"(^|/)metrics\.csv$"), "metrics.csv"), (re.compile(r"(^|/)digest\.md$"), "digest.md"),
     (re.compile(r"(^|/)replay_spec\.json$"), "replay spec"), (re.compile(r"(^|/)kernel_replay/replay_vllm\.py$"), "replay kernel"),
     (re.compile(r"(^|/)oolong_val_meta\.json$"), "oolong_val_meta.json"),
+    (re.compile(r"(^|/)labelcheck_spec\.json$"), "label-check spec"),
+    (re.compile(r"(^|/)labelcheck_vllm\.py$"), "label-check kernel"),
+    (re.compile(r"(^|/)outputs/labelcheck/"), "label-check output"),
     (re.compile(r"(^|/)(\.env(\..*)?|kaggle\.json|access_token|\.netrc)$"), "credential file"),
     (re.compile(r"(?i)\.(pem|key)$"), "key file"),
 ]

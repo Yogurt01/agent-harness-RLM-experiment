@@ -159,7 +159,18 @@ def main():
         code, out = run(r, sg, "--range", "HEAD~1..HEAD")
         check("T13 range whose commits change no file content (0 blobs read): exit 2, not PASS",
               code == 2 and "no blob content was read" in out and "PASS" not in out)
-    check("T14 no run printed a matched value", len(OUTPUTS) == 10 and not any(leaks(o) for o in OUTPUTS))
+
+        r = Repo(base, "labelcheck")  # label-check pilot files (synthetic content), staged and committed by mistake
+        r.write("experiments/rlm-repro/kernel_labelcheck/labelcheck_spec.json", "{}\n")
+        r.write("experiments/rlm-repro/kernel_labelcheck/labelcheck_vllm.py", "x = 1\n")
+        r.write("experiments/rlm-repro/outputs/labelcheck/labelcheck/replies.jsonl", "{}\n")
+        r.commit("add label-check files")
+        code, out = run(r, sg)
+        check("T15 label-check spec, built kernel and output folder block the push",
+              code == 1 and "forbidden file type or path: label-check spec" in out
+              and "forbidden file type or path: label-check kernel" in out
+              and "forbidden file type or path: label-check output" in out)
+    check("T14 no run printed a matched value", len(OUTPUTS) == 11 and not any(leaks(o) for o in OUTPUTS))
     print("ALL PASS" if not FAILS else f"{len(FAILS)} FAILED")
     return 1 if FAILS else 0
 

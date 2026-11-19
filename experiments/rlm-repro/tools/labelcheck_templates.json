@@ -1,0 +1,8 @@
+{
+ "note": "Label-check pilot, check B (PROPOSED 2026-11-19): m = 3 fixed standard instructions, written without reading any prompt, reply or gold label of the pilot. Slots: {item} = the context question (verbatim), {labels} = the dataset's label names, comma-separated, in sorted order. No dataset text in this file.",
+ "templates": [
+  "Classify the question below into exactly one of these categories: {labels}.\n\nQuestion: {item}\n\nAnswer with the category name only.",
+  "Here is a question and a list of possible categories.\nCategories: {labels}\nQuestion: {item}\nWhich single category from the list fits this question best? Reply with that category and nothing else.",
+  "Assign one label to the following item. Use only a label from this list: {labels}.\nItem: {item}\nLabel:"
+ ]
+}

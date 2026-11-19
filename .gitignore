@@ -38,6 +38,11 @@ experiments/rlm-repro/outputs/**/metrics.csv
 experiments/rlm-repro/outputs/replay_v1/vllm.log
 experiments/rlm-repro/kernel_replay/replay_spec.json
 experiments/rlm-repro/kernel_replay/replay_vllm.py
+# label-check pilot (docs/gap1-go-stop-rules.md): request list with dataset text, built kernel (spec embedded),
+# downloaded kernel output (model replies)
+experiments/rlm-repro/kernel_labelcheck/labelcheck_spec.json
+experiments/rlm-repro/kernel_labelcheck/labelcheck_vllm.py
+experiments/rlm-repro/outputs/labelcheck/
 experiments/rlm-repro/tools/oolong_val_meta.json
 # vLLM server logs with per-request logging (prompt prefixes = dataset text), any run under outputs/:
 # runner writes vllm_<model>.log, the replay kernel vllm.log. The v1-v4 logs were written with
