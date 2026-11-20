@@ -1,49 +1,61 @@
-"""Label-check pilot: analysis (PROPOSED 2026-11-19; family "label-check pilot").
+"""Label-check pilot: analysis (PROPOSED 2026-11-19; Amendment 1 PROPOSED 2026-11-20; family "label-check pilot").
 
-Runs ONCE after the kernel output is downloaded. Prints AGGREGATES ONLY: no prompts, questions, label names, replies or
-model text; labels never leave memory (output scanned for label names and questions; a hit stops the script).
+Runs ONCE after the kernel output of both sessions is downloaded. Prints AGGREGATES ONLY: no prompts, questions, label
+names, replies or model text; labels never leave memory (output scanned for label names and questions; a hit stops
+the script).
+
+Checks after Amendment 1 (2026-11-20, before any reply): A same prompt, Qwen3-4B, seeds 1001-1005 (majority voting,
+the baseline); C Qwen3-8B, same prompt and seeds; D other-family model (Mistral-7B-Instruct-v0.3, or the registered
+fallback OLMo-2-1124-7B-Instruct), same prompt and seeds; E Qwen3-4B verifies the original label (template of
+tools/labelcheck_template_e.json), seeds 1001-1005. B is dropped. G: offline gold checker, descriptive.
 
 Order (fixed; nothing later is computed when an earlier step fails):
   1. Inputs: units and request list rebuilt with tools/labelcheck_prepare.py (pinned files); the rebuilt spec must have
-     the registered sha256 (tools/labelcheck_units.json). Replies file: every row's key in the spec, no duplicates.
+     the registered sha256 (tools/labelcheck_units.json). Replies files: every row's key in the spec, no duplicates.
   2. Validity gates (computed before anything else is read): gate4b, the 50 drawn units re-sent to Qwen3-4B with their
      ORIGINAL prompt and seed; parsed label equal to the designated Step A sample's parsed label (unparsable equals
      unparsable) in >= GATE_MIN of 50, every gate request answered. gate8b likewise for Qwen3-8B against the designated
-     S3 sample. gate4b failed: the gate counts are printed, nothing else, exit 3. gate8b failed: check C counts as
-     incomplete; A and B are read.
-  3. Per check X in {A, B, C}: complete = every request of X answered without error (and, for C, gate8b passed); an
-     incomplete check gets p = 1 in Holm and STOP ("incomplete"); the parse rate of its replies is printed. Checked
-     label of a unit = the plurality of X's parsable replies when unique; a tie for the top or no parsable reply keeps
-     the original label (rule fixed before any reply).
-  4. Measures per check (unit level; original = designated sample's parsed label, unparsable counted wrong): accuracy
-     original and checked; fixes b (original wrong -> checked correct) and breaks c (original correct -> checked
-     wrong), their rates; error overlap per parsable reply: P(reply wrong | original wrong) and P(reply wrong |
-     original correct); among units whose original is a parsable wrong label: share of parsable replies equal to it and
-     units whose checked label equals it; unparsable replies; ties; units without a parsable reply.
-  5. Primary test per check: exact McNemar (two-sided binomial on b vs c); Holm over {A, B, C} at ALPHA.
-  6. Answer level (S1 depth-1 runs, the errors-only answer of commit 822da80, tools/subcall_repeat_analysis.py
-     functions unchanged): each run's parsed label of a question replaced by the question's checked label where the
-     check gives a unique plurality (else the run's own label kept); runs whose errors-only answer is fixed (differed
-     from the gold answer, now equal) and broken (equal, now differs); the runs that differ before replacement
-     (the most a check can fix) are printed. Self-check: without replacement the recorded
-     counts are reproduced (S1: argmax 2 of 2, argmin 3 of 3, compare_two 12 of 29, count_one 15 of 16 runs differ).
-  7. Decision per check: GO iff Holm rejects for X, b > c, and fixed - broken >= NET_RUNS_MIN at the answer level;
-     otherwise STOP with the reason. GO = the check goes on to the full method experiment with a root.
+     S3 sample. gate D: every D request answered and >= D_PARSE_MIN of D's replies parsable. gate4b failed: the gate
+     counts are printed, nothing else, exit 3. gate8b failed: C counts as incomplete. gate D failed: D counts as
+     incomplete. The other checks are read.
+  3. Per check X in {A, C, D, E}: complete = every request of X answered without error (and its gate passed); the
+     parse rate of its replies is printed. Checked label of a unit = the plurality of X's parsable replies when unique;
+     a tie for the top or no parsable reply keeps the original label (rule fixed before any reply).
+  4. Label level (descriptive): accuracy original and checked; fixes (original wrong -> checked correct) and breaks
+     (original correct -> checked wrong) with their rates and the exact McNemar p (no Holm, not a decision input);
+     error overlap per parsable reply; repeats of the original wrong label; unparsable replies; ties.
+  5. Answer level (S1 depth-1 runs in rule-resolved tasks, the errors-only answer of commit 822da80, the functions of
+     tools/subcall_repeat_analysis.py unchanged): each run's parsed label of a question replaced by the question's
+     checked label where the check gives a unique plurality (else the run's own label kept); runs FIXED (errors-only
+     answer differed from the gold answer, now equal) and BROKEN (equal, now differs); "important errors" at the line
+     level, with the relevance rule of 822da80 (the gold or the parsed label among the labels the question names):
+     relevant errors corrected and relevant errors introduced. Self-check: without replacement the recorded counts are
+     reproduced (S1: argmax 2 of 2, argmin 3 of 3, compare_two 12 of 29, count_one 15 of 16 runs differ).
+  6. Primary test per check: exact two-sided binomial test of fixed against broken (p = 1/2); Holm over {A, C, D, E}
+     at ALPHA; an incomplete check enters Holm with p = 1.
+  7. Decision per check: GO iff fixed - broken >= NET_RUNS_MIN, Holm rejects, and fixed > broken; otherwise STOP with
+     the reason. GO = the check goes on to the full method experiment with a root.
+  8. G (offline gold checker, descriptive, no test): on the same runs, the checked labels are set to gold under three
+     selection rules that use observable information only: G-all (every single-question label of the run), G-named
+     (only labels whose parsed label is one the task question names), G-random (as many labels per run as G-named,
+     drawn by sha256); number of checks, runs fixed and broken.
 
-Usage (from experiments/rlm-repro/; once):
+Usage (from experiments/rlm-repro/; once, after both sessions):
   .venv/bin/python -I -B tools/label_check_analysis.py --shards '<scratch>/shards19/data/*.parquet' \
-      --replies outputs/labelcheck/labelcheck/replies.jsonl --out outputs/labelcheck_analysis.txt
-Exit codes: 0 done (also when gate8b failed: C STOP); 2 input or self-check error (nothing written); 3 gate4b failed
-(gate counts only).
+      --replies outputs/labelcheck/s1/labelcheck/replies.jsonl outputs/labelcheck/s2/labelcheck/replies.jsonl \
+      --out outputs/labelcheck_analysis.txt
+Exit codes: 0 done; 2 input or self-check error (nothing written); 3 gate4b failed (gate counts only).
 """
 import argparse, hashlib, importlib.machinery, importlib.util, json, math, os, sys
 from collections import Counter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-ALPHA, GATE_MIN, GATE_N, NET_RUNS_MIN = 0.05, 48, 50, 14
-CHECKS = ("A", "B", "C")
+ALPHA, GATE_MIN, GATE_N, NET_RUNS_MIN, D_PARSE_MIN = 0.05, 48, 50, 14, 0.80
+CHECKS = ("A", "C", "D", "E")
+G_SALT = "label-check G-random"
 RECORDED_QB = {"argmax": (2, 2), "argmin": (3, 3), "compare_two": (29, 12), "count_one": (16, 15)}  # runs, differ
-STATUS = "Label-check pilot (family \"label-check pilot\"): label level, offline, no root; not an end-to-end score."
+STATUS = ("Label-check pilot (family \"label-check pilot\", Amendment 1): offline, no root; the answer level is the "
+          "errors-only upper bound, not an end-to-end score.")
 
 
 class Fail(Exception):
@@ -80,13 +92,25 @@ def gate(orig, regen):
             "passed": int(not missing and len(orig) == GATE_N and match >= GATE_MIN)}
 
 
-def mcnemar_exact(b, c):
-    """Two-sided exact McNemar: binomial(b + c, 1/2), p = min(1, 2 P(X <= min(b, c))); 1 when b + c = 0."""
+def d_gate(listed, answered, parsable):
+    """Gate of D (no earlier runs to compare with): every request answered and >= D_PARSE_MIN of the replies
+    parsable."""
+    rate = parsable / answered if answered else 0.0
+    return {"listed": listed, "answered": answered, "parsable": parsable, "parse_rate_pct": round(100 * rate, 1),
+            "passed": int(listed > 0 and answered == listed and rate >= D_PARSE_MIN)}
+
+
+def binom_exact(b, c):
+    """Two-sided exact binomial test of b against c with p = 1/2 (= exact McNemar): min(1, 2 P(X <= min(b, c)));
+    1 when b + c = 0."""
     n = b + c
     if n == 0:
         return 1.0
     k = min(b, c)
     return min(1.0, 2 * sum(math.comb(n, i) for i in range(k + 1)) / 2 ** n)
+
+
+mcnemar_exact = binom_exact
 
 
 def holm(ps, alpha=ALPHA):
@@ -133,6 +157,7 @@ def label_measures(items):
     return {**dict(m),
             "acc_orig_pct": pc(m["orig_correct"], m["units"]), "acc_checked_pct": pc(m["checked_correct"], m["units"]),
             "fix_rate_pct": pc(m["fixes"], m["orig_wrong"]), "break_rate_pct": pc(m["breaks"], m["orig_correct"]),
+            "mcnemar_p_descriptive": round(binom_exact(m["fixes"], m["breaks"]), 6),
             "p_reply_wrong_given_orig_wrong_pct": pc(rw_ow, n_ow),
             "p_reply_wrong_given_orig_correct_pct": pc(rw_oc, n_oc),
             "replies_repeating_orig_wrong_label_pct": pc(same_wrong, n_pw),
@@ -150,14 +175,28 @@ def errors_only_answer(sra, rule, gl, pr, gold_ans):
     return sra.answer_of(rule, lines) == gold_ans
 
 
+def important_changes(sra, rule, gl, before, after):
+    """Line level, in-scope lines only: relevant errors corrected and relevant errors introduced (relevance rule of
+    822da80: the gold label or the wrong label among the labels the question names)."""
+    fixed = broken = 0
+    for d, u, q, lab in gl:
+        if q not in before or not sra.in_scope(rule, d, u):
+            continue
+        p, n = before[q], after.get(q)
+        b_err, a_err = p is not None and p != lab, n is not None and n != lab
+        fixed += b_err and sra.relevant(rule, lab, p) and not a_err
+        broken += (not b_err) and a_err and sra.relevant(rule, lab, n)
+    return fixed, broken
+
+
 def answer_level(sra, tasks_qb, check):
-    """tasks_qb: list of (kind, rule, gl, gold answer, [per-run {question: label}], {question: unit id}); check:
+    """tasks_qb: list of (kind, rule, gl, gold answer, [(run key, {question: label})], {question: unit id}); check:
     {unit id: checked label} (only units whose check gives a unique plurality). Returns per kind: runs, differ before,
-    fixed, broken."""
+    fixed, broken, important errors fixed and introduced."""
     out = {}
     for kind, rule, gl, g_ans, runs, uid in tasks_qb:
         a = out.setdefault(kind, Counter())
-        for pr in runs:
+        for _, pr in runs:
             if not pr:
                 continue
             before = errors_only_answer(sra, rule, gl, pr, g_ans)
@@ -167,28 +206,65 @@ def answer_level(sra, tasks_qb, check):
             a["differ_before"] += not before
             a["fixed"] += (not before) and after
             a["broken"] += before and not after
+            f, b = important_changes(sra, rule, gl, pr, new)
+            a["important_fixed"] += f
+            a["important_broken"] += b
     return out
 
 
-def decide(p_rej, b, c, net_runs, incomplete=None):
-    """incomplete: None, or the reason (requests without a reply; gate8b failed for C)."""
+def g_select(rule, pr, uid, run_key, policy):
+    """The questions a gold checker checks in one run, from observable information only."""
+    named = [q for q, p in pr.items() if p is not None and p in rule["candidates"]]
+    if policy == "G-all":
+        return set(pr)
+    if policy == "G-named":
+        return set(named)
+    order = sorted(pr, key=lambda q: hashlib.sha256(f"{G_SALT}\x1f{run_key}\x1f{uid.get(q, q)}".encode()).hexdigest())
+    return set(order[:len(named)])
+
+
+def g_checker(sra, tasks_qb):
+    """G (descriptive): per policy, checks made, runs, runs whose errors-only answer differs before, fixed, broken."""
+    out = {}
+    for policy in ("G-all", "G-named", "G-random"):
+        a = out.setdefault(policy, Counter())
+        for kind, rule, gl, g_ans, runs, uid in tasks_qb:
+            gold_of = {q: lab for _, _, q, lab in gl}
+            for key, pr in runs:
+                if not pr:
+                    continue
+                sel = g_select(rule, pr, uid, key, policy)
+                new = {q: (gold_of.get(q, p) if q in sel else p) for q, p in pr.items()}
+                before = errors_only_answer(sra, rule, gl, pr, g_ans)
+                after = errors_only_answer(sra, rule, gl, new, g_ans)
+                a["runs"] += 1
+                a["checks"] += len(sel)
+                a["labels"] += len(pr)
+                a["differ_before"] += not before
+                a["fixed"] += (not before) and after
+                a["broken"] += before and not after
+    return out
+
+
+def decide(p_rej, fixed, broken, incomplete=None):
+    """Amendment 1: GO iff net fixed runs >= NET_RUNS_MIN, Holm rejects the binomial test, and fixed > broken."""
     if incomplete:
         return "STOP", f"incomplete ({incomplete})"
+    net = fixed - broken
+    if net < NET_RUNS_MIN:
+        return "STOP", f"answer-level net fixed runs {net} < {NET_RUNS_MIN}"
     if not p_rej:
-        return "STOP", "McNemar not rejected (Holm)"
-    if b <= c:
-        return "STOP", "rejected with breaks >= fixes (the check makes labels worse)"
-    if net_runs < NET_RUNS_MIN:
-        return "STOP", f"label gain detected, but answer-level net fixed runs {net_runs} < {NET_RUNS_MIN}"
-    return "GO", "label gain detected and answer-level net fixed runs >= the threshold"
+        return "STOP", "binomial test of fixed against broken not rejected (Holm)"
+    if fixed <= broken:
+        return "STOP", "fixed <= broken"
+    return "GO", "net fixed runs >= the threshold and the binomial test rejected with fixed > broken"
 
 
 # ---------------------------------------------------------------- analysis
-def analyse(U, refs, req, got, lab, answer_fn):
-    """Steps 2-7 on in-memory inputs. U: {unit: (..., gold [2], ..., original label [5])}; refs: {gate name: {unit:
+def analyse(U, refs, req, got, lab, answer_fn, g_fn=None):
+    """Steps 2-8 on in-memory inputs. U: {unit: (..., gold [2], ..., original label [5])}; refs: {gate name: {unit:
     original label}}; req: request list; got: {key: reply row}; lab(row) -> parsed label or None; answer_fn(checks) ->
-    {kind: Counter(runs, differ_before, fixed, broken)}, with checks = {} giving the baseline. Returns (lines, exit code).
-    gate4b failed: gate counts only, exit 3. gate8b failed: C counts as incomplete (p = 1 in Holm, STOP); A and B read."""
+    {kind: Counter(...)}, with checks = {} giving the baseline; g_fn() -> G counts or None. Returns (lines, exit code)."""
     out = [STATUS, ""]
     g = {}
     for name, ref in refs.items():
@@ -198,71 +274,88 @@ def analyse(U, refs, req, got, lab, answer_fn):
             if r is not None and r.get("error") is None:
                 regen[u] = lab(r)
         g[name] = gate(ref, regen)
-    out.append("## Validity gates (original prompt and seed re-sent; parsed label equal to the original sample's)")
+    xs_d = [x for x in req if x["arm"] == "D"]
+    rows_d = [got[x["key"]] for x in xs_d if x["key"] in got and got[x["key"]].get("error") is None]
+    g["gateD"] = d_gate(len(xs_d), len(rows_d), sum(lab(r) is not None for r in rows_d))
+    out.append("## Validity gates")
     for name in ("gate4b", "gate8b"):
         x = g[name]
-        out.append(f"{name}: units {x['units']}, answered {x['answered']}, matches {x['matches']} "
-                   f"(threshold {GATE_MIN} of {GATE_N}); passed (1 = yes) {x['passed']}")
+        out.append(f"{name} (original prompt and seed re-sent): units {x['units']}, answered {x['answered']}, matches "
+                   f"{x['matches']} (threshold {GATE_MIN} of {GATE_N}); passed (1 = yes) {x['passed']}")
+    x = g["gateD"]
+    out.append(f"gateD (every request answered, parse rate >= {int(100 * D_PARSE_MIN)}%): listed {x['listed']}, "
+               f"answered {x['answered']}, parsable {x['parsable']} ({x['parse_rate_pct']}%); passed (1 = yes) "
+               f"{x['passed']}")
+    served = sorted({r.get("served") for r in rows_d if r.get("served")})
+    out.append(f"D served model(s): {', '.join(served) if served else 'none'}")
     if not g["gate4b"]["passed"]:
         out.append("gate4b failed: by the pre-registered rule nothing else is read.")
         return out, 3
-    if not g["gate8b"]["passed"]:
-        out.append("gate8b failed: by the pre-registered rule check C counts as incomplete (p = 1 in Holm, STOP); "
-                   "A and B are read.")
     ids = sorted(U)
     res, ps, why_inc, checks = {}, {}, {}, {}
     for X in CHECKS:
         xs = [x for x in req if x["arm"] == X]
         why_inc[X] = None
-        if not all(x["key"] in got and got[x["key"]].get("error") is None for x in xs):
+        if not xs or not all(x["key"] in got and got[x["key"]].get("error") is None for x in xs):
             why_inc[X] = "requests without a reply"
         if X == "C" and not g["gate8b"]["passed"]:
             why_inc[X] = "gate8b failed"
+        if X == "D" and not g["gateD"]["passed"]:
+            why_inc[X] = "gate D failed"
         reps = {u: [] for u in ids}
         for x in xs:
             r = got.get(x["key"])
             if r is not None and r.get("error") is None:
                 reps[x["unit"]].append(lab(r))
         res[X] = label_measures([(U[u][2], U[u][5], reps[u]) for u in ids])
-        ps[X] = mcnemar_exact(res[X]["fixes"], res[X]["breaks"]) if why_inc[X] is None else 1.0
         cl = {u: checked_label(U[u][5], reps[u]) for u in ids}
         checks[X] = {u: v[0] for u, v in cl.items() if v[1] == "plurality"}
-    rej = holm(ps)
     base = answer_fn({})
     max_fix = sum(v["differ_before"] for v in base.values())
     n_runs = sum(v["runs"] for v in base.values())
+    tots = {}
+    for X in CHECKS:
+        tot = Counter()
+        for v in (answer_fn(checks[X]).values() if why_inc[X] is None else []):
+            tot.update(v)
+        tots[X] = tot
+        ps[X] = binom_exact(tot["fixed"], tot["broken"]) if why_inc[X] is None else 1.0
+    rej = holm(ps)
     out.append("")
-    out.append(f"## Checks (units {len(ids)}; Holm over {{A, B, C}} at {ALPHA}; GO needs rejection, fixes > breaks and "
-               f"answer-level net fixed runs >= {NET_RUNS_MIN})")
+    out.append(f"## Checks (primary: answer level; Holm over {{A, C, D, E}} at {ALPHA}; GO needs fixed - broken >= "
+               f"{NET_RUNS_MIN}, the binomial test rejected and fixed > broken)")
     out.append(f"Answer level: {n_runs} S1 depth-1 runs with single-question sub-calls in rule-resolved tasks; runs whose "
                f"errors-only answer differs from gold (most runs a check can fix) {max_fix}")
     for X in CHECKS:
-        r = res[X]
-        tot = Counter()
-        for v in answer_fn(checks[X]).values() if why_inc[X] is None else []:
-            tot.update(v)
-        net = tot["fixed"] - tot["broken"]
-        d, why = decide(rej[X], r["fixes"], r["breaks"], net, why_inc[X])
+        r, tot = res[X], tots[X]
         parse = None if not r["replies"] else round(100 * (r["replies"] - r["replies_unparsable"]) / r["replies"], 1)
         out.append(f"{X}: parse rate of replies {parse}% ({r['replies'] - r['replies_unparsable']} of {r['replies']}); "
                    f"incomplete: {why_inc[X] or 'no'}")
-        out.append(f"{X}: measures {json.dumps(r, sort_keys=True)}")
-        out.append(f"{X}: exact McNemar b = {r['fixes']}, c = {r['breaks']}, p = {ps[X]:.6f}; Holm rejected (1 = yes) "
-                   f"{rej[X]}")
+        out.append(f"{X}: label level (descriptive) {json.dumps(r, sort_keys=True)}")
         if why_inc[X] is None:
-            out.append(f"{X}: answer level fixed {tot['fixed']}, broken {tot['broken']}, net {net} of {tot['runs']} runs "
-                       f"(at most {max_fix} can be fixed)")
+            out.append(f"{X}: answer level fixed {tot['fixed']}, broken {tot['broken']}, net "
+                       f"{tot['fixed'] - tot['broken']} of {tot['runs']} runs (at most {max_fix} can be fixed); "
+                       f"important errors corrected {tot['important_fixed']}, introduced {tot['important_broken']}")
+        out.append(f"{X}: exact binomial test of fixed against broken p = {ps[X]:.6f}; Holm rejected (1 = yes) {rej[X]}")
+        d, why = decide(rej[X], tot["fixed"], tot["broken"], why_inc[X])
         out.append(f"{X}: DECISION {d} ({why})")
+    if g_fn is not None:
+        out.append("")
+        out.append("## G: offline gold checker (descriptive, no test; selection from observable information only)")
+        for policy, a in g_fn().items():
+            out.append(f"{policy}: runs {a['runs']}, single-question labels {a['labels']}, checks {a['checks']}; runs "
+                       f"whose errors-only answer differs from gold {a['differ_before']}; fixed {a['fixed']}, broken "
+                       f"{a['broken']}")
     out.append("")
-    out.append("Limits: 747 questions from 2 context windows (not independent; McNemar p-values assume independent "
-               "units); one designated original sample per question (one root's wording); B has 3 replies per unit, A "
-               "and C 5; label level only, offline, no root; the answer level is the errors-only upper bound, not a run "
-               "score.")
+    out.append("Limits: 747 questions from 2 context windows; the 50 runs come from 36 tasks over the same 2 windows, so "
+               "runs are not independent and the binomial p-values are approximate; one designated original sample per "
+               "question (one root's wording); A, C, D and E have 5 replies per unit; offline, no root; the answer level "
+               "is the errors-only upper bound, not a run score.")
     return out, 0
 
 
 def qb_tasks(inp, shards, prep, sra, sa):
-    """S1 rule-resolved tasks for the answer level: (kind, rule, gold lines, gold answer, per-run labels,
+    """S1 rule-resolved tasks for the answer level: (kind, rule, gold lines, gold answer, [(run key, per-run labels)],
     question -> unit id), with the per-run labels built as tools/subcall_repeat_analysis.py builds them."""
     L = inp["labels"]
     import pyarrow.parquet as pq
@@ -300,7 +393,8 @@ def qb_tasks(inp, shards, prep, sra, sa):
         if g_ans is None or g_ans != sra.norm_answer(x["answer"]):
             continue  # S1: none (gold reproduced 36 of 36)
         uid = {q: prep.unit_id(x["context_window_id"], q) for q in tables[t].questions}
-        tasks_qb.append((rule["kind"], rule, gl, g_ans, [per_run.get((t, s)) or {} for s in sra.SEEDS], uid))
+        tasks_qb.append((rule["kind"], rule, gl, g_ans,
+                         [(f"{t}|{s}", per_run.get((t, s)) or {}) for s in sra.SEEDS], uid))
     return tasks_qb
 
 
@@ -309,7 +403,7 @@ def run(a):
     sra = load("subcall_repeat_analysis", os.path.join(HERE, "subcall_repeat_analysis.py"))
     sa = load("strategy_analysis", os.path.join(HERE, "strategy_analysis.py"))
     try:
-        inp = prep.build(a.shards, os.path.join(HERE, "labelcheck_templates.json"))
+        inp = prep.build(a.shards, os.path.join(HERE, "labelcheck_template_e.json"))
         req = prep.requests(inp)
     except prep.Fail as e:
         raise Fail(str(e))
@@ -319,14 +413,15 @@ def run(a):
     L = inp["labels"]
     keys = {x["key"]: x for x in req}
     got = {}
-    for line in (open(a.replies) if not a.self_check_only else []):
-        r = json.loads(line)
-        if r["key"] not in keys:
-            raise Fail("reply row with a key outside the spec")
-        if r["key"] in got:
-            raise Fail("duplicate reply key")
-        got[r["key"]] = r
-    if a.self_check_only:  # steps 1 and the answer-level self-check only; reads no reply
+    for path in ([] if a.self_check_only else a.replies):
+        for line in open(path):
+            r = json.loads(line)
+            if r["key"] not in keys:
+                raise Fail("reply row with a key outside the spec")
+            if r["key"] in got:
+                raise Fail("duplicate reply key")
+            got[r["key"]] = r
+    if a.self_check_only:  # step 1 and the answer-level self-check only; reads no reply, computes no G
         base = answer_level(sra, qb_tasks(inp, a.shards, prep, sra, sa), {})
         ok = {k: (v["runs"], v["differ_before"]) for k, v in base.items()} == RECORDED_QB
         if not ok:
@@ -341,15 +436,16 @@ def run(a):
     tables = inp["s1"][3]
     state = {}
 
-    def answer_fn(checks):
-        if "tasks_qb" not in state:  # built only after the gates (step 6)
+    def tasks():
+        if "tasks_qb" not in state:  # built only after the gates
             state["tasks_qb"] = qb_tasks(inp, a.shards, prep, sra, sa)
             base = answer_level(sra, state["tasks_qb"], {})
             if {k: (v["runs"], v["differ_before"]) for k, v in base.items()} != RECORDED_QB:
                 raise Fail("answer-level self-check: recorded errors-only counts not reproduced")
-        return answer_level(sra, state["tasks_qb"], checks)
+        return state["tasks_qb"]
 
-    lines, code = analyse(U, refs, req, got, lab, answer_fn)
+    lines, code = analyse(U, refs, req, got, lab, lambda checks: answer_level(sra, tasks(), checks),
+                          lambda: g_checker(sra, tasks()))
     text = "\n".join(lines)
     hits = sra.output_scan(text, set(L), {q for T in tables.values() for q in T.questions})
     if hits[0] or hits[1]:
@@ -360,10 +456,10 @@ def run(a):
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--shards", required=True)
-    ap.add_argument("--replies", default="")
+    ap.add_argument("--replies", nargs="+", default=[])
     ap.add_argument("--out", default="")
     ap.add_argument("--self-check-only", action="store_true",
-                    help="inputs and the answer-level self-check only (no reply read, nothing written)")
+                    help="inputs and the answer-level self-check only (no reply read, no G, nothing written)")
     a = ap.parse_args(argv)
     if a.self_check_only:
         try:

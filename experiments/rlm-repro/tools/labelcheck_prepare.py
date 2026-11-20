@@ -1,4 +1,4 @@
-"""Inputs of the label-check pilot (PROPOSED 2026-11-19; family "label-check pilot").
+"""Inputs of the label-check pilot (PROPOSED 2026-11-19; Amendment 1 PROPOSED 2026-11-20; family "label-check pilot").
 
 Offline pilot: single-question sub-call prompts of Step A are sent again to the sub-model (no root). This script builds,
 from existing local files only (no network, no GPU):
@@ -10,7 +10,10 @@ from existing local files only (no network, no GPU):
     its parsed label (tools/strategy_analysis.parse_label, as recorded; None = unparsable);
   - the 8B gate sample: per unit the first S3 (Qwen3-8B, versions 22-24) such sub-call that is not the enforced-limit
     text, for the 50 units drawn for the 8B gate;
-  - the request list of the kernel (gate4b, A, B, gate8b, C) and the B prompts from tools/labelcheck_templates.json.
+  - the request list of the kernel. Amendment 1 (2026-11-20, before any reply): session 1 = gate4b, A, E (Qwen3-4B);
+    session 2 = gate8b, C (Qwen3-8B) and D (the other-family model, key "x"). B is dropped (tools/labelcheck_templates.json
+    is kept as registered but no longer read). E prompts come from tools/labelcheck_template_e.json: {proposed} = the
+    unit's original label; units whose original reply is unparsable get template_no_proposed.
 
 Outputs:
   --spec  <file>   the kernel's request list WITH DATASET TEXT (prompts). Never commit; git-ignored path
@@ -36,11 +39,12 @@ PINNED = {  # reused modules, unchanged
 SHARD = "data/validation-00003-of-00009.parquet"
 EXPECT = {"runs": 160, "tasks": 40, "units": 747, "calls_s1": 10476}  # LOG.md / outputs/subcall_repeat_analysis.txt
 SEEDS_NEW = [1001, 1002, 1003, 1004, 1005]  # A and C: k = 5 new seeds, none of them a Step A seed (1-4)
-SEED_B = 1001  # B: one seed for every phrasing, so B differs from A's first repetition only in the wording
 N_GATE = 50
 GATE_SALT = {"4b": "label-check gate 4b", "8b": "label-check gate 8b"}
 SAMPLING = {"temperature": 0.7, "top_p": 0.8, "top_k": 20, "max_tokens": 1024,
             "chat_template_kwargs": {"enable_thinking": False}}  # kernel/run_rlm.py run_one sub_sampling_args
+SAMPLING_X = {k: v for k, v in SAMPLING.items() if k != "chat_template_kwargs"}  # D: same sampling, no Qwen switch
+SESSION = {"4b": 1, "8b": 2, "x": 2}  # Amendment 1: two Kaggle sessions
 
 
 class Fail(Exception):
@@ -68,10 +72,24 @@ def gate_pick(ids, model, n=N_GATE):
     return sorted(ids, key=lambda u: sha(GATE_SALT[model] + "\x1f" + u))[:n]
 
 
-def fill_template(tpl, item, labels):
+def fill_template(tpl, item, labels, proposed=None):
+    """Fill {labels}, {item} and, when given, {proposed} (each exactly once; {proposed} must be absent otherwise).
+    {item} is filled last, so text inside the item is never treated as a slot."""
     if tpl.count("{item}") != 1 or tpl.count("{labels}") != 1:
         raise Fail("template must hold {item} and {labels} exactly once")
-    return tpl.replace("{labels}", ", ".join(labels)).replace("{item}", item)
+    if tpl.count("{proposed}") != (1 if proposed is not None else 0):
+        raise Fail("{proposed} must occur exactly once when a proposed label is given, else not at all")
+    out = tpl.replace("{labels}", ", ".join(labels))
+    if proposed is not None:
+        out = out.replace("{proposed}", proposed)
+    return out.replace("{item}", item)
+
+
+def e_prompt(tj, item, labels, original):
+    """Check E: verify the original label; an unparsable original (None) gets the variant without {proposed}."""
+    if original is None:
+        return fill_template(tj["template_no_proposed"], item, labels)
+    return fill_template(tj["template"], item, labels, original)
 
 
 def first_samples(runs, tables, rows, labels, sa, cov, limit_text=None):
@@ -142,15 +160,14 @@ def build(shards, templates_path=None):
                 raise Fail(f"S3 has no non-limit sample for {len(missing)} 8B gate units")
             out["gate8b"] = {u: first[u] for u in gate_pick(sorted(out["units"]), "8b")}
     if templates_path:
-        tj = json.load(open(templates_path))
-        out["templates"] = tj["templates"]
+        out["template_e"] = json.load(open(templates_path))
         out["templates_sha256"] = sha(open(templates_path, "rb").read())
     return out
 
 
 def requests(inp):
     """The kernel's request list, in kernel order: per model, gate first; within an arm, repetition-major, units in id
-    order. Each request: key, model ("4b" / "8b"), arm, unit, rep, seed, prompt."""
+    order. Each request: key, session, model ("4b" / "8b" / "x"), arm, unit, rep, seed, prompt."""
     U = inp["units"]
     ids = sorted(U)
     g4 = gate_pick(ids, "4b")
@@ -159,23 +176,27 @@ def requests(inp):
         req.append({"model": "4b", "arm": "gate4b", "unit": u, "rep": 0, "seed": U[u][4], "prompt": U[u][3]})
     for j, s in enumerate(SEEDS_NEW, 1):
         req += [{"model": "4b", "arm": "A", "unit": u, "rep": j, "seed": s, "prompt": U[u][3]} for u in ids]
-    for j, tpl in enumerate(inp["templates"], 1):
-        req += [{"model": "4b", "arm": "B", "unit": u, "rep": j, "seed": SEED_B,
-                 "prompt": fill_template(tpl, U[u][1], inp["labels"])} for u in ids]
+    for j, s in enumerate(SEEDS_NEW, 1):
+        req += [{"model": "4b", "arm": "E", "unit": u, "rep": j, "seed": s,
+                 "prompt": e_prompt(inp["template_e"], U[u][1], inp["labels"], U[u][5])} for u in ids]
     G = inp["gate8b"]
     for u in sorted(G):
         req.append({"model": "8b", "arm": "gate8b", "unit": u, "rep": 0, "seed": G[u][4], "prompt": G[u][3]})
     for j, s in enumerate(SEEDS_NEW, 1):
         req += [{"model": "8b", "arm": "C", "unit": u, "rep": j, "seed": s, "prompt": U[u][3]} for u in ids]
+    for j, s in enumerate(SEEDS_NEW, 1):
+        req += [{"model": "x", "arm": "D", "unit": u, "rep": j, "seed": s, "prompt": U[u][3]} for u in ids]
     for x in req:
         x["key"] = f"{x['arm']}|{x['unit']}|{x['rep']}"
+        x["session"] = SESSION[x["model"]]
     if len({x["key"] for x in req}) != len(req):
         raise Fail("duplicate request key")
     return req
 
 
 def spec_bytes(req):
-    return json.dumps({"format": "label-check spec 1", "sampling": SAMPLING, "requests": req},
+    return json.dumps({"format": "label-check spec 2 (Amendment 1)", "sampling": SAMPLING, "sampling_x": SAMPLING_X,
+                       "requests": req},
                       sort_keys=True, ensure_ascii=True, separators=(",", ":")).encode()
 
 
@@ -185,12 +206,15 @@ def units_record(inp, req, spec_sha):
     g4 = set(gate_pick(ids, "4b"))
     cnt = {}
     for x in req:
-        cnt[f"{x['model']} {x['arm']}"] = cnt.get(f"{x['model']} {x['arm']}", 0) + 1
+        k = f"session {x['session']} {x['model']} {x['arm']}"
+        cnt[k] = cnt.get(k, 0) + 1
     return {
-        "note": "label-check pilot inputs (PROPOSED 2026-11-19); ids are sha256(window id, question) prefixes; no text, no labels",
+        "note": ("label-check pilot inputs (PROPOSED 2026-11-19; Amendment 1 2026-11-20); ids are sha256(window id, "
+                 "question) prefixes; no text, no labels"),
         "units": [[u, U[u][4], sha(U[u][3])[:16], int(u in g4)] for u in ids],
         "gate8b": [[u, g[4], sha(g[3])[:16]] for u, g in sorted(inp["gate8b"].items())],
-        "seeds_new": SEEDS_NEW, "seed_b": SEED_B, "sampling": SAMPLING,
+        "seeds_new": SEEDS_NEW, "sampling": SAMPLING, "sampling_x": SAMPLING_X,
+        "e_units_without_proposed": sum(U[u][5] is None for u in ids),
         "templates_sha256": inp["templates_sha256"], "request_counts": cnt, "requests": len(req),
         "spec_sha256": spec_sha,
     }
@@ -199,7 +223,7 @@ def units_record(inp, req, spec_sha):
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--shards", required=True)
-    ap.add_argument("--templates", default=os.path.join(HERE, "labelcheck_templates.json"))
+    ap.add_argument("--templates", default=os.path.join(HERE, "labelcheck_template_e.json"))
     ap.add_argument("--spec", required=True)
     ap.add_argument("--units", required=True)
     a = ap.parse_args(argv)

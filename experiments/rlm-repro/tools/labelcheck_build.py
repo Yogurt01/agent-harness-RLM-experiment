@@ -1,21 +1,24 @@
-"""Build the label-check kernel folder (PROPOSED 2026-11-19; family "label-check pilot"). Read-only on the
+"""Build the label-check kernel folder of one session (PROPOSED 2026-11-19; Amendment 1 PROPOSED 2026-11-20; family
+"label-check pilot"). Read-only on the
 repository, no network, no push: writes one new folder and prints the push command for the project lead's approved
 push.
 
 Steps; any failure gives an exit code != 0 and no folder is left behind:
-  1. --out does not exist yet;
+  1. --session is 1 or 2; --out does not exist yet;
   2. kernel/run_rlm.py is read FROM COMMIT 5015be1 with git show (its last change; sha256 checked) and the helpers
      HELPERS plus the constant VLLM_LOCK are copied verbatim (ast source segments) into the template
      kernel_labelcheck/labelcheck_src.py (sha256 checked against SRC_SHA);
   3. the spec (tools/labelcheck_prepare.py --spec) must have the sha256 recorded in tools/labelcheck_units.json; it is
      embedded zlib-compressed and base64-encoded (dataset text: the built file is never committed);
-  4. the built file must compile, and its constants are checked (models and revisions, MAX_MODEL_LEN, budget);
+  4. the one line  LC_SESSION = "1"  is set to the session (exactly one occurrence); the built file must compile,
+     and its constants are checked (sessions, budgets, concurrency, the registered model revisions);
   5. kernel-metadata.json: new private kernel bnnguynhu/rlm-label-check, GPU T4, internet on, no sources mounted.
 Prints the sha256 of the built kernel, the cap and the push command
-  kaggle kernels push -p <out> --accelerator NvidiaTeslaT4 --timeout 14400
+  kaggle kernels push -p <out> --accelerator NvidiaTeslaT4 --timeout <10800 for session 1, 18000 for session 2>
 Exit codes: 0 built; 2 usage; 3 git; 4 sha256 mismatch; 5 constants or compile.
 
-Usage (from experiments/rlm-repro/): .venv/bin/python -I tools/labelcheck_build.py --spec <spec> --out <new folder>
+Usage (from experiments/rlm-repro/):
+  .venv/bin/python -I tools/labelcheck_build.py --session <1|2> --spec <spec> --out <new folder>
 """
 import argparse, ast, base64, hashlib, json, os, shutil, subprocess, sys, tempfile, zlib
 
@@ -23,10 +26,12 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
 RUNNER_COMMIT = "5015be101417c372d85293e222232ee848f12b82"
 RUNNER_SHA = "a54e461d0b7376dea4a17b0f63679344bc5e1f4b34575e00a1023fd237479241"
-SRC_SHA = "778c53b47f310bcfaa5233ccec34431f6cf40666aba176d725daafbdd8b3088d"  # the template, pre-registered
+SRC_SHA = "7b28104b4135ff35878bf47ad9d9ac4fc2c738c7cb876eb6309bc86037831a31"  # the template, pre-registered
 HELPERS = ["log", "Timings", "run", "http_json", "start_vllm", "think_tag_count", "sanity_check", "stop"]
 CONSTS = ["VLLM_LOCK"]
-TIMEOUT = 14400
+TIMEOUT = {"1": 10800, "2": 18000}
+REVISIONS = ["cdbee75f17c01a7cc42f958dc650907174af0554", "b968826d9c46dd6066d109eabc6255188de91218",
+             "c170c708c41dac9275d15a8fff4eca08d52bab71", "470b1fba1ae01581f270116362ee4aa1b97f4c84"]
 METADATA = {"id": "bnnguynhu/rlm-label-check", "title": "RLM Label Check", "code_file": "labelcheck_vllm.py",
             "language": "python", "kernel_type": "script", "is_private": "true", "enable_gpu": "true",
             "enable_tpu": "false", "enable_internet": "true", "machine_shape": "NvidiaTeslaT4",
@@ -71,7 +76,7 @@ def extract(text, names, consts):
     return "\n\n\n".join(seg[n] for n in consts + names)
 
 
-def build(spec_path, units_path, src_path):
+def build(spec_path, units_path, src_path, session="1"):
     src = open(src_path).read()
     if sha(src) != SRC_SHA:
         raise Fail(4, "kernel template sha256 differs from the registered value")
@@ -80,8 +85,13 @@ def build(spec_path, units_path, src_path):
     if sha(spec) != want:
         raise Fail(4, "spec sha256 differs from tools/labelcheck_units.json")
     helpers = extract(runner_text(), HELPERS, CONSTS)
+    if session not in TIMEOUT:
+        raise Fail(2, "session must be 1 or 2")
     if src.count("__HELPERS__") != 2 or src.count('"__SPEC_B64__"') != 1:  # docstring mention + slot; one spec slot
         raise Fail(5, "template placeholders")
+    if src.count('\nLC_SESSION = "1"\n') != 1:
+        raise Fail(5, "the session line must occur exactly once")
+    src = src.replace('\nLC_SESSION = "1"\n', f'\nLC_SESSION = "{session}"\n')
     head, tail = src.rsplit("__HELPERS__", 1)
     out = head + helpers + tail
     out = out.replace('"__SPEC_B64__"', '"' + base64.b64encode(zlib.compress(spec, 9)).decode() + '"')
@@ -92,14 +102,21 @@ def build(spec_path, units_path, src_path):
     tree = ast.parse(out)
     consts = {n.targets[0].id: ast.literal_eval(n.value) for n in tree.body if isinstance(n, ast.Assign)
               and len(n.targets) == 1 and getattr(n.targets[0], "id", None) in
-              ("MAX_MODEL_LEN", "KAGGLE_BUDGET_S", "MODEL_ORDER", "CONCURRENCY")}
-    if consts != {"MAX_MODEL_LEN": 32768, "KAGGLE_BUDGET_S": TIMEOUT, "MODEL_ORDER": ["4b", "8b"], "CONCURRENCY": 16}:
+              ("SESSIONS", "BUDGET_S", "PHASE_END_S", "D_KEPT_S", "LC_SESSION", "CONCURRENCY")}
+    want = {"SESSIONS": {"1": ["4b"], "2": ["8b", "x"]}, "BUDGET_S": TIMEOUT, "PHASE_END_S": {"8b": 8500}, "D_KEPT_S": 7000,
+            "LC_SESSION": session, "CONCURRENCY": 16}
+    if consts != want:
         raise Fail(5, f"kernel constants differ: {consts}")
+    models = next(ast.get_source_segment(out, n) for n in tree.body if isinstance(n, ast.Assign)
+                  and getattr(n.targets[0], "id", None) == "MODELS")
+    if any(models.count(r) != 1 for r in REVISIONS):
+        raise Fail(5, "kernel model revisions differ from the registered ones")
     return out
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser()
+    ap.add_argument("--session", required=True, choices=sorted(TIMEOUT))
     ap.add_argument("--spec", required=True)
     ap.add_argument("--units", default=os.path.join(HERE, "labelcheck_units.json"))
     ap.add_argument("--src", default=os.path.join(HERE, "..", "kernel_labelcheck", "labelcheck_src.py"))
@@ -109,7 +126,7 @@ def main(argv=None):
         print("FAIL: --out exists (refusing to overwrite)", file=sys.stderr)
         return 2
     try:
-        text = build(a.spec, a.units, a.src)
+        text = build(a.spec, a.units, a.src, a.session)
     except Fail as e:
         print(f"FAIL: {e}", file=sys.stderr)
         return e.code
@@ -125,10 +142,10 @@ def main(argv=None):
         shutil.rmtree(tmp, ignore_errors=True)
         raise
     k = open(os.path.join(a.out, "labelcheck_vllm.py"), "rb").read()
-    print(f"kernel {a.out}/labelcheck_vllm.py sha256 {sha(k)} ({len(k)} bytes); runner {RUNNER_COMMIT[:7]}; "
-          f"cap {TIMEOUT} s")
+    print(f"session {a.session}: kernel {a.out}/labelcheck_vllm.py sha256 {sha(k)} ({len(k)} bytes); runner "
+          f"{RUNNER_COMMIT[:7]}; cap {TIMEOUT[a.session]} s")
     print(f"push (only with the project lead's approval): kaggle kernels push -p {a.out} --accelerator NvidiaTeslaT4 "
-          f"--timeout {TIMEOUT}")
+          f"--timeout {TIMEOUT[a.session]}")
     return 0
 
 

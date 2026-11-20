@@ -1,0 +1,5 @@
+{
+ "note": "Label-check pilot, Amendment 1, check E (PROPOSED 2026-11-20): verify a proposed label instead of assigning one. Written before any reply of the pilot and without reading any prompt, reply or gold label. Slots: {item} = the context question (verbatim), {labels} = the dataset's label names, comma-separated, in sorted order, {proposed} = the original label (the parsed label of the unit's designated Step A sample). template_no_proposed is used for the units whose original reply is unparsable (no label to verify). No dataset text in this file.",
+ "template": "Here is a question, a list of categories and a proposed category for the question.\nCategories: {labels}\nQuestion: {item}\nProposed category: {proposed}\nCheck the proposed category. If it is correct, reply with it. If it is wrong, reply with the correct category from the list. Reply with the category name only.",
+ "template_no_proposed": "Here is a question and a list of categories. No category was proposed for this question.\nCategories: {labels}\nQuestion: {item}\nReply with the correct category from the list. Reply with the category name only."
+}
