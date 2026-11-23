@@ -4,7 +4,7 @@ repository, no network, no push: writes one new folder and prints the push comma
 push.
 
 Steps; any failure gives an exit code != 0 and no folder is left behind:
-  1. --session is 1 or 2; --out does not exist yet;
+  1. --session is 1, 2 or 3 (Amendment 2: session 3 = D only); --out does not exist yet;
   2. kernel/run_rlm.py is read FROM COMMIT 5015be1 with git show (its last change; sha256 checked) and the helpers
      HELPERS plus the constant VLLM_LOCK are copied verbatim (ast source segments) into the template
      kernel_labelcheck/labelcheck_src.py (sha256 checked against SRC_SHA);
@@ -14,11 +14,11 @@ Steps; any failure gives an exit code != 0 and no folder is left behind:
      and its constants are checked (sessions, budgets, concurrency, the registered model revisions);
   5. kernel-metadata.json: new private kernel bnnguynhu/rlm-label-check, GPU T4, internet on, no sources mounted.
 Prints the sha256 of the built kernel, the cap and the push command
-  kaggle kernels push -p <out> --accelerator NvidiaTeslaT4 --timeout <10800 for session 1, 18000 for session 2>
+  kaggle kernels push -p <out> --accelerator NvidiaTeslaT4 --timeout <10800 for sessions 1 and 3, 18000 for 2>
 Exit codes: 0 built; 2 usage; 3 git; 4 sha256 mismatch; 5 constants or compile.
 
 Usage (from experiments/rlm-repro/):
-  .venv/bin/python -I tools/labelcheck_build.py --session <1|2> --spec <spec> --out <new folder>
+  .venv/bin/python -I tools/labelcheck_build.py --session <1|2|3> --spec <spec> --out <new folder>
 """
 import argparse, ast, base64, hashlib, json, os, shutil, subprocess, sys, tempfile, zlib
 
@@ -26,10 +26,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
 RUNNER_COMMIT = "5015be101417c372d85293e222232ee848f12b82"
 RUNNER_SHA = "a54e461d0b7376dea4a17b0f63679344bc5e1f4b34575e00a1023fd237479241"
-SRC_SHA = "7b28104b4135ff35878bf47ad9d9ac4fc2c738c7cb876eb6309bc86037831a31"  # the template, pre-registered
+SRC_SHA = "94f406297a6337fee3c3a38154c827ea24393fe889e95999ddb8540e7f864375"  # the template, pre-registered
 HELPERS = ["log", "Timings", "run", "http_json", "start_vllm", "think_tag_count", "sanity_check", "stop"]
 CONSTS = ["VLLM_LOCK"]
-TIMEOUT = {"1": 10800, "2": 18000}
+TIMEOUT = {"1": 10800, "2": 18000, "3": 10800}
 REVISIONS = ["cdbee75f17c01a7cc42f958dc650907174af0554", "b968826d9c46dd6066d109eabc6255188de91218",
              "c170c708c41dac9275d15a8fff4eca08d52bab71", "470b1fba1ae01581f270116362ee4aa1b97f4c84"]
 METADATA = {"id": "bnnguynhu/rlm-label-check", "title": "RLM Label Check", "code_file": "labelcheck_vllm.py",
@@ -86,7 +86,7 @@ def build(spec_path, units_path, src_path, session="1"):
         raise Fail(4, "spec sha256 differs from tools/labelcheck_units.json")
     helpers = extract(runner_text(), HELPERS, CONSTS)
     if session not in TIMEOUT:
-        raise Fail(2, "session must be 1 or 2")
+        raise Fail(2, "session must be 1, 2 or 3")
     if src.count("__HELPERS__") != 2 or src.count('"__SPEC_B64__"') != 1:  # docstring mention + slot; one spec slot
         raise Fail(5, "template placeholders")
     if src.count('\nLC_SESSION = "1"\n') != 1:
@@ -102,8 +102,10 @@ def build(spec_path, units_path, src_path, session="1"):
     tree = ast.parse(out)
     consts = {n.targets[0].id: ast.literal_eval(n.value) for n in tree.body if isinstance(n, ast.Assign)
               and len(n.targets) == 1 and getattr(n.targets[0], "id", None) in
-              ("SESSIONS", "BUDGET_S", "PHASE_END_S", "D_KEPT_S", "LC_SESSION", "CONCURRENCY")}
-    want = {"SESSIONS": {"1": ["4b"], "2": ["8b", "x"]}, "BUDGET_S": TIMEOUT, "PHASE_END_S": {"8b": 8500}, "D_KEPT_S": 7000,
+              ("SESSIONS", "BUDGET_S", "PHASE_END_S", "D_KEPT_S", "LC_SESSION", "CONCURRENCY", "GPU_FREE_MIB",
+               "GPU_WAIT_S")}
+    want = {"SESSIONS": {"1": ["4b"], "2": ["8b", "x"], "3": ["x"]}, "BUDGET_S": TIMEOUT, "GPU_FREE_MIB": 1024,
+            "GPU_WAIT_S": 180, "PHASE_END_S": {"8b": 8500}, "D_KEPT_S": 7000,
             "LC_SESSION": session, "CONCURRENCY": 16}
     if consts != want:
         raise Fail(5, f"kernel constants differ: {consts}")

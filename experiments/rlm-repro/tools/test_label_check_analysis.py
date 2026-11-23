@@ -21,7 +21,7 @@ T8  prepare: gate draws fixed, of size 50, different between the models; {propos
     original seed on gate requests and seeds 1001-1005 elsewhere; deterministic spec; no prompt text in the record.
 T9  kernel build and request path: session 1 and 2 kernels build from the template with the pinned runner's helpers
     and differ only in the session line; the embedded spec decodes to the input bytes; a spec whose sha256 differs is
-    refused (exit 4) and so is session 3 (exit 2); the built kernel's run_requests sends the 4B requests with
+    refused (exit 4) and so is session 4 (exit 2); the built kernel's run_requests sends the 4B requests with
     temperature 0.7, top_p 0.8, top_k 20, max_tokens 1024, enable_thinking false and the request's seed, and the D
     requests with the same sampling but without chat_template_kwargs; every reply row records the served model.
 T10 analyse, gate4b passes, gate8b fails: A, D and E are read; C is STOP as incomplete with p = 1 and no answer-level
@@ -29,6 +29,12 @@ T10 analyse, gate4b passes, gate8b fails: A, D and E are read; C is STOP as inco
 T11 analyse, gate4b fails (47 of 50): only the gate lines, no measure, no decision and no G line, exit 3.
 T12 analyse, all gates pass: net 14 GO, net 13 STOP; the most-fixable count of the baseline is printed.
 T13 analyse, gate D: D replies 79% parsable fail the gate (D STOP as incomplete; A, C and E read); 80% pass.
+T15 Amendment 2, kernel stop: stop_server ends a server's whole process tree (a parent with two worker children,
+    real processes, reparenting-safe), then waits for the GPU memory (mock nvidia-smi: busy twice, then free) and logs
+    the reading; a mock that stays busy raises InfraError after GPU_WAIT_S; the session 3 kernel builds (D only).
+T16 Amendment 2, no start on busy GPUs: serve() with GPU memory not free never calls start_vllm (InfraError); after a
+    failed start of the primary whose memory is not released, the fallback is not started; with free memory both
+    starts are tried in order (primary, then fallback) and each start is preceded by a logged GPU check.
 T14 G on a synthetic task: G-all checks every label and fixes the run; G-named checks only labels among the named
     labels; G-random checks as many labels as G-named, chosen deterministically by sha256; a run with two offsetting
     errors is broken when only one of them is checked.
@@ -39,6 +45,7 @@ import base64, importlib.machinery, importlib.util, json, os, shutil, socket, su
 from collections import Counter
 from fractions import Fraction as F
 from math import comb
+from pathlib import Path as Path_
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 FAILS = []
@@ -197,7 +204,7 @@ def main():
         b64 = t1.split('SPEC_B64 = "', 1)[1].split('"', 1)[0]
         decoded = zlib.decompress(base64.b64decode(b64)) == spec
         try:
-            bld.build(sp, up, src, "3")
+            bld.build(sp, up, src, "4")
             bad_session = False
         except bld.Fail as e:
             bad_session = e.code == 2
@@ -330,6 +337,83 @@ def main():
           and gout["G-named"]["checks"] == 5 and gout["G-random"]["checks"] == 5
           and sel3 == {"q2"} and g3["G-named"]["broken"] == 1 and g3["G-all"]["broken"] == 0
           and g3["G-all"]["differ_before"] == 0)
+
+    # T15-T16: Amendment 2 (kernel stop and GPU checks), on a session-3 kernel built from a synthetic spec
+    tmp = tempfile.mkdtemp(prefix="labelcheck-test2-")
+    try:
+        spec = prep.spec_bytes([x for x in req if x["arm"] == "D"][:10])
+        sp, up = os.path.join(tmp, "spec.json"), os.path.join(tmp, "units.json")
+        open(sp, "wb").write(spec)
+        json.dump({"spec_sha256": prep.sha(spec)}, open(up, "w"))
+        t3 = bld.build(sp, up, os.path.join(HERE, "..", "kernel_labelcheck", "labelcheck_src.py"), "3")
+        kp = os.path.join(tmp, "k3.py")
+        open(kp, "w").write(t3)
+        os.environ["RLM_OUT"], os.environ["RLM_TMP"] = tmp, os.path.join(tmp, "t")
+        k = load("labelcheck_k3", kp)
+        k.GPU_POLL_S, k.GPU_WAIT_S, k.STOP_GRACE_S = 0.05, 0.5, 5
+        # a server stand-in: a parent that starts two children which ignore nothing and sleep (like TP workers)
+        code = ("import subprocess, sys, time; "
+                "c = [subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(600)']) for _ in range(2)]; "
+                "time.sleep(600)")
+        proc = subprocess.Popen([sys.executable, "-c", code])
+        time.sleep(1.0)
+        tree = k.process_tree(proc.pid)
+        readings = iter([[11650, 11650], [5000, 0], [0, 0]])
+        k.gpu_memory_used = lambda: next(readings, [0, 0])
+        env = {}
+        k.stop_server(proc, env, "server")
+        time.sleep(0.2)
+        all_gone = len(tree) == 3 and not any(k.alive(p) for p in tree)
+        logged = env["gpu_checks"][-1]["used_mib"] == [0, 0] and env["stops"][0]["processes"] == 3
+        k.gpu_memory_used = lambda: [0, 11650]
+        try:
+            k.wait_gpu_free("after stopping x", {})
+            timed_out = False
+        except k.InfraError as e:
+            timed_out = "not released" in str(e)
+        check("T15 stop_server ends the whole process tree, waits for GPU memory, InfraError on timeout; session 3 builds",
+              all_gone and logged and timed_out and 'LC_SESSION = "3"' in t3 and k.SESSIONS["3"] == ["x"]
+              and k.BUDGET_S["3"] == 10800)
+
+        calls = []
+
+        class P:
+            pid = 999999999
+            def poll(self): return None
+            def wait(self, timeout=None): return 0
+
+        def fake_start(*a, **kw):
+            calls.append(a[2])
+            raise RuntimeError("vLLM exited with code 1")
+        k.start_vllm, k.run = fake_start, (lambda *a, **kw: None)
+        k.sanity_check = lambda served: {}
+        Tm = k.Timings(Path_(tmp) / "timings.json")
+        k.gpu_memory_used = lambda: [0, 11650]          # busy before the first start
+        try:
+            k.serve("x", Path_(tmp), 2, Tm, {})
+            busy_blocked = False
+        except k.InfraError:
+            busy_blocked = calls == []
+        free_then_busy = iter([[0, 0]])                   # free before the primary, then never released
+        k.gpu_memory_used = lambda: next(free_then_busy, [0, 11650])
+        calls.clear()
+        k.stop_server = (lambda proc, env, what, _orig=k.stop_server: _orig(None, env, what))
+        try:
+            k.serve("x", Path_(tmp), 2, Tm, {})
+            no_fallback = False
+        except k.InfraError:
+            no_fallback = calls == ["mistral-7b-instruct-v0.3"]
+        k.gpu_memory_used = lambda: [0, 0]
+        calls.clear()
+        env2 = {}
+        res = k.serve("x", Path_(tmp), 2, Tm, env2)
+        both_tried = (res == (None, None) and calls == ["mistral-7b-instruct-v0.3", "olmo-2-1124-7b-instruct"]
+                      and [c["when"] for c in env2["gpu_checks"]][:2] == ["before starting mistral-7b-instruct-v0.3",
+                                                                       "after stopping mistral-7b-instruct-v0.3"])
+        check("T16 no start on busy GPUs; no fallback start when memory is not released; with free memory both tried",
+              busy_blocked and no_fallback and both_tried)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
 
     print("ALL PASS" if not FAILS else f"{len(FAILS)} FAILED")
     return 1 if FAILS else 0
