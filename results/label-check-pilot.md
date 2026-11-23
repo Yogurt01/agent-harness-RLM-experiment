@@ -63,6 +63,8 @@ The smallest p is 0.226562, and Holm's first threshold is 0.0125. Every check al
 | G-named (labels whose parsed value is one the question names) | 3,066 | 7 | 1 |
 | G-random (as many as G-named, drawn by sha256) | 3,066 | 6 | 0 |
 
+A follow-up offline analysis (pre-registered after these results; added 2026-11-23) ordered whole-run gold checks by each run's observed margin under G-named's budget: [margin-gold-checks.md](margin-gold-checks.md). The results of this pilot are unchanged.
+
 ## Descriptive measures (label level; no test, not a decision input) [Src]
 Over 747 units. An unparsable reply does not vote.
 

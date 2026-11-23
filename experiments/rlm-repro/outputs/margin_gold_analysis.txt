@@ -1,0 +1,22 @@
+Margin-targeted gold checks (family "margin-targeted gold checks"): offline, gold checker, the 50 S1 depth-1 runs of the label-check pilot's answer level; errors-only upper bound, not a run score.
+Runs 50; single-question labels 9251; runs whose errors-only answer differs from gold 32; budget 3066 checks; GO needs net fixed runs >= 14 at the budget end point
+
+M1: at the budget: runs checked 26, checks 2944, fixed 17, broken 0, net 17; checks to reach net 14 on the full order: 1822; random at 2944 checks: fixed 5, broken 1, net 4
+M1: by kind at the budget: argmax runs 1, checks 13, fixed 1, broken 0; argmin runs 0, checks 0, fixed 0, broken 0; compare_two runs 15, checks 182, fixed 6, broken 0; count_one runs 10, checks 2749, fixed 10, broken 0
+M1: curve (checks:fixed/broken after each run): 4:0/0 13:0/0 26:1/0 39:1/0 52:2/0 65:3/0 78:3/0 91:4/0 104:5/0 117:5/0 130:5/0 143:5/0 156:6/0 169:7/0 182:7/0 195:7/0 208:8/0 232:9/0 330:10/0 703:11/0 1076:12/0 1449:13/0 1822:14/0 2196:15/0 2570:16/0 2944:17/0 3318:17/0 3692:18/0 4066:19/0 4440:20/0 4814:21/0 5188:22/0 5198:22/0 5211:23/0 5224:23/0 5597:24/0 5610:25/0 5623:26/0 5636:27/0 5811:28/0 6184:29/0 6558:30/0 6636:30/0 7010:31/0 7383:32/0 7757:32/0 8130:32/0 8503:32/0 8877:32/0 9251:32/0
+M1 against R at the same checks (descriptive): M1 fixed 17, broken 0, net 17; R fixed 5, broken 1, net 4 (2944 checks each)
+M1: DECISION GO (primary rule; net 17 >= 14 with 2944 <= 3066 checks)
+M2: at the budget: runs checked 50, checks 3066, fixed 7, broken 1, net 6; checks to reach net 14 on the full order: not reached; random at 3066 checks: fixed 5, broken 1, net 4
+M2: by kind at the budget: argmax runs 2, checks 24, fixed 2, broken 0; argmin runs 3, checks 919, fixed 3, broken 0; compare_two runs 29, checks 1296, fixed 1, broken 1; count_one runs 16, checks 827, fixed 1, broken 0
+M2: curve (checks:fixed/broken after each run): 0:0/0 0:0/0 1:0/0 2:0/0 4:0/0 6:0/0 8:0/0 11:0/0 14:0/0 17:0/0 20:0/0 24:0/0 28:0/0 32:0/0 37:0/0 42:0/0 48:0/0 60:1/0 76:1/0 108:1/0 142:1/0 177:1/0 213:1/0 252:1/0 301:1/0 362:1/0 424:1/0 507:2/0 595:2/0 687:2/0 781:2/0 887:2/0 890:2/0 896:2/0 908:3/0 1281:4/0 1287:4/0 1293:5/0 1302:5/0 1336:5/0 1510:6/0 1882:7/0 1922:7/0 2015:7/0 2038:7/0 2147:7/1 2319:7/1 2573:7/1 2692:7/1 3066:7/1
+M2: descriptive, no decision (net 6 with 3066 <= 3066 checks)
+M3: at the budget: runs checked 30, checks 2764, fixed 17, broken 0, net 17; checks to reach net 14 on the full order: 1191; random at 2764 checks: fixed 5, broken 1, net 4
+M3: by kind at the budget: argmax runs 2, checks 26, fixed 2, broken 0; argmin runs 3, checks 922, fixed 3, broken 0; compare_two runs 25, checks 1816, fixed 12, broken 0; count_one runs 0, checks 0, fixed 0, broken 0
+M3: curve (checks:fixed/broken after each run): 4:0/0 13:0/0 26:0/0 39:1/0 52:2/0 65:2/0 78:3/0 91:4/0 104:4/0 117:4/0 130:4/0 143:5/0 156:6/0 169:6/0 182:6/0 195:7/0 205:7/0 218:8/0 231:8/0 604:9/0 617:10/0 630:11/0 643:12/0 818:13/0 1191:14/0 1565:15/0 1643:15/0 2017:16/0 2390:17/0 2764:17/0 3137:17/0 3510:17/0 3884:17/0 4258:17/0 4271:18/0 4295:19/0 4393:20/0 4766:21/0 5139:22/0 5512:23/0 5885:24/0 6259:25/0 6633:26/0 7007:27/0 7381:27/0 7755:28/0 8129:29/0 8503:30/0 8877:31/0 9251:32/0
+M3: descriptive, no decision (net 17 with 2764 <= 3066 checks)
+
+O (gold-chosen reference, descriptive): differing runs 32; checks to fix all 989; checks to fix 14 runs: 48; checks by kind (all differing runs): argmax 7; argmin 219; compare_two 214; count_one 549
+O: curve (checks:fixed): 1:1 2:2 4:3 6:4 9:5 12:6 15:7 18:8 22:9 26:10 30:11 35:12 40:13 48:14 58:15 71:16 95:17 122:18 150:19 184:20 223:21 264:22 310:23 367:24 427:25 495:26 566:27 643:28 721:29 806:30 894:31 989:32
+R (random, descriptive) on a grid: 500:2/0 1000:2/0 1500:3/0 2000:5/1 2500:5/1 3000:5/1 3066:5/1 4000:5/1 5000:9/1 6000:12/1 7000:14/1 8000:18/1 9000:25/0
+
+Limits: errors-only upper bound (assumes the root aggregates exactly); 50 runs from 36 tasks over 2 context windows; the rules were written after the pilot's G results were seen (post hoc motivation); only M1 decides (one primary rule, fixed before the run, so no choice among rules can make GO easier); M2, M3, R and O are descriptive; no statistical test.
