@@ -170,7 +170,18 @@ def main():
               code == 1 and "forbidden file type or path: label-check spec" in out
               and "forbidden file type or path: label-check kernel" in out
               and "forbidden file type or path: label-check output" in out)
-    check("T14 no run printed a matched value", len(OUTPUTS) == 11 and not any(leaks(o) for o in OUTPUTS))
+
+        r = Repo(base, "csc")  # checker strength and confidence files (synthetic content), committed by mistake
+        r.write("experiments/rlm-repro/kernel_labelcheck/csc_spec.json", "{}\n")
+        r.write("experiments/rlm-repro/kernel_labelcheck/csc_vllm.py", "x = 1\n")
+        r.write("experiments/rlm-repro/outputs/labelcheck/csc/labelcheck/k_scores.jsonl", "{}\n")
+        r.commit("add checker-strength files")
+        code, out = run(r, sg)
+        check("T16 checker-strength spec, built kernel and output folder block the push",
+              code == 1 and "forbidden file type or path: checker-strength spec" in out
+              and "forbidden file type or path: checker-strength kernel" in out
+              and "forbidden file type or path: label-check output" in out)
+    check("T14 no run printed a matched value", len(OUTPUTS) == 12 and not any(leaks(o) for o in OUTPUTS))
     print("ALL PASS" if not FAILS else f"{len(FAILS)} FAILED")
     return 1 if FAILS else 0
 

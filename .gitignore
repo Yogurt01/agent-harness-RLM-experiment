@@ -43,6 +43,10 @@ experiments/rlm-repro/kernel_replay/replay_vllm.py
 experiments/rlm-repro/kernel_labelcheck/labelcheck_spec.json
 experiments/rlm-repro/kernel_labelcheck/labelcheck_vllm.py
 experiments/rlm-repro/outputs/labelcheck/
+# checker strength and confidence (draft 2026-11-23): request list with dataset text, built kernel (spec embedded);
+# its downloaded output goes to outputs/labelcheck/csc/ (ignored above)
+experiments/rlm-repro/kernel_labelcheck/csc_spec.json
+experiments/rlm-repro/kernel_labelcheck/csc_vllm.py
 experiments/rlm-repro/tools/oolong_val_meta.json
 # vLLM server logs with per-request logging (prompt prefixes = dataset text), any run under outputs/:
 # runner writes vllm_<model>.log, the replay kernel vllm.log. The v1-v4 logs were written with

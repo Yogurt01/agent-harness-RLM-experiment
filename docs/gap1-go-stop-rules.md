@@ -1426,3 +1426,274 @@ G-named chooses labels without regard to how close a run's answer is to changing
   - the self-check failure, and the run-once guard.
 
 **Command (run once, after the approval commit):** `env -u VIRTUAL_ENV .venv/bin/python -I -B tools/margin_gold_analysis.py --shards '<scratch>/shards19/data/*.parquet' --out outputs/margin_gold_analysis.txt` (from `experiments/rlm-repro/`). Exit 0 = done; 2 = input or self-check error.
+
+### Checker strength and confidence (family "checker strength and confidence"; one Kaggle session)
+**Status.** PROPOSED 2026-11-23. Pre-registered by the commit that adds this section with the files under "Tools". Not approved and not run; no Kaggle push. No reply or score of this family exists. The draft was revised by the project lead's decisions of 2026-11-23, which are written into the text below:
+- F's primary and fallback models were swapped.
+- The 85% agreement threshold of gate K was dropped.
+- K-prefix was added as a descriptive measure.
+- The 90% accuracy line of F was added. [doc]
+
+**Reliability statements:** the depth-1 results of v2 and v3 are **unreliable** (batching bug; v2 also a 300 s timeout); none of them is used here. Gap 1 is a hypothesis; novelty is not claimed. [Src] `CLAUDE.md`
+
+**Questions.** This family reuses the label-check pilot's units, designated prompts and answer level. It asks two questions:
+- **F (checker strength):** does a much larger checker, about 32 B parameters and 4-bit quantized, on the designated prompt, fix at least 14 more of the 50 runs than it breaks at the answer level?
+- **K (confidence):** does the sub-model's own confidence in its label, measured without generating text, point a gold checker to the labels that matter?
+  - The primary rule K1 checks the least confident (run, question) pairs first, within the 3,066 checks of G-named.
+
+Both are offline and errors-only upper bounds, not run scores. [Syn]
+
+**Motivation (post hoc) [Src].**
+- **The pilot stopped every check.**
+  - A, C and E: net fixed runs 1, 5 and 2.
+  - D: incomplete, because gate D failed at 63.5% parsable.
+  - 99.0% of D's unparsable replies named several labels inside an explanation ([results/label-check-pilot.md](../results/label-check-pilot.md), "Post hoc (exploratory): D reply formats").
+- **The margin-targeted M1 reached GO, but did not select better than chance.** It got net 17 with 2,944 checks. The runs it checked differ from gold at the base rate (65% against 64%). A random order of whole runs was not tested ([results/margin-gold-checks.md](../results/margin-gold-checks.md), "Reading").
+- **What the G and M1 results imply:** a method needs a checker that is almost always right, and a signal to choose which labels to check.
+- **This design was written after those results were seen.**
+
+**Units and inputs [Src].**
+- **Units:**
+  - The 747 units of the label-check pilot (`tools/labelcheck_prepare.build`, pinned and unchanged): all context questions of 2 trec_coarse windows of S1.
+  - Each has its designated prompt, re-sent verbatim, and its original parsed label; 4 originals are unparsable.
+  - `tools/csc_prepare.py` checks that the unit ids and the designated-prompt sha256 prefixes equal the pilot's record (`tools/labelcheck_units.json`).
+  - It also re-reads the designated sample's reply. Its prompt and parsed label must equal the unit's.
+- **Answer level:** the 50 S1 depth-1 runs, with the errors-only answer of `822da80`. 32 runs differ from gold.
+- **Label set:**
+  - 6 labels, all lower case.
+  - Every one of the 747 designated prompts lists all 6 labels exactly as written in the label set (counted 2026-11-23).
+
+**F — strong checker.**
+- **Model (chosen from Hugging Face metadata only on 2026-11-23; no weights downloaded) [Src]:**
+  - **Primary:** `Qwen/Qwen2.5-32B-Instruct-AWQ` at revision `5c7cb76a268fc6cfbb9c4777eb24ba6e27f9ee6c`.
+    - Apache-2.0; not gated; the official quantization.
+    - AWQ 4-bit, group size 128, GEMM, zero point.
+    - float16; `Qwen2ForCausalLM`; 64 layers, 8 KV heads, head dimension 128.
+    - 5 sharded safetensors files, 19.33 GB.
+    - It has no thinking mode, so the sampling of D applies unchanged.
+  - **Registered fallback:** `stelterlab/Mistral-Small-24B-Instruct-2501-AWQ` at `cbda099649a0188dd888d44f0e4964d8d982dc9a`.
+    - Apache-2.0; not gated.
+    - AWQ 4-bit, group size 128, GEMM, zero point, made with AutoAWQ.
+    - float16; `MistralForCausalLM`; 40 layers; 14.23 GB.
+    - The chat template is the official one of `mistralai/Mistral-Small-24B-Instruct-2501` (same length). It adds a default system message that includes the current date and an instruction to ask for clarification when a request is ambiguous.
+    - Only the HF-format files are downloaded; `params.json` and `tekken.json` are not.
+  - **Excluded:**
+    - `google/gemma-2-27b-it`: gated. Gemma models are also reported to need bf16, which T4 lacks [Unv]. This applies to the Gemma 3 27B AWQ copies as well.
+    - `allenai/OLMo-2-0325-32B-Instruct`: no AWQ or GPTQ copy found on 2026-11-23; the bf16 model is 64.47 GB.
+    - `LGAI-EXAONE/EXAONE-3.5-32B-Instruct-AWQ`: non-commercial license ("other").
+    - `THUDM/GLM-4-32B-0414`: metadata not readable without an account.
+    - `Qwen/Qwen3-32B-AWQ`: needs the Qwen-only `chat_template_kwargs`.
+- **Quantization on T4 [Src]** (vLLM 0.8.5.post1 source, `vllm/model_executor/layers/quantization/`):
+  - The plain `awq` method needs compute capability 7.5 and runs activations in float16 only.
+  - `awq_marlin` and `gptq_marlin` need 8.0; plain `gptq` needs 6.0.
+  - T4 is 7.5, so both models run through the plain `awq` kernels with `--dtype half`.
+  - The pilot's vLLM logs show the V0 engine on T4.
+- **Memory [Syn]:** tensor parallel 2, `--gpu-memory-utilization 0.90`, `--max-model-len 4096`.
+  - Weights per GPU are about 9.7 GB (primary) and 7.1 GB (fallback), of about 13.5 GiB usable.
+  - Prompts: the designated prompts are at most 105 input tokens with the Qwen tokenizer.
+  - Before the probe, the kernel tokenizes every designated prompt with the served template. It stops the phase if the longest prompt + 1,024 output tokens exceeds 4,096.
+- **Requests:** the designated prompt as the only user message; seeds 1001–1005.
+  - Sampling as D: temperature 0.7, top_p 0.8, top_k 20, max_tokens 1,024, no `chat_template_kwargs`.
+  - At most 16 in flight; one retry on a transport error.
+  - 3,735 requests.
+- **Settings the requests do not fix [Src]:** vLLM fills them from the model's `generation_config.json` (`--generation-config auto`, as logged in the pilot).
+  - The primary's file sets `repetition_penalty` 1.05, which therefore applies. Its temperature, top_p and top_k are overridden by the request.
+  - The fallback's file sets only a temperature, which is overridden.
+- **Checked label:** the unique plurality of the parsable replies. A tie, or no parsable reply, keeps the original label (the pilot's rule).
+- **Gate F:** every F request answered without error, exactly one served model (a registered one), and ≥ 80% of the replies parsable by `tools/strategy_analysis.parse_label` (the pilot's gate D). If it fails, F is incomplete and STOP.
+- **Fallback rule (fixed before any reply):**
+  - **When the fallback is tried:** the primary cannot be downloaded, started or sanity-checked (as D); or it fails the **probe**.
+  - **The probe:**
+    - The first 100 F requests (rep 1, the first 100 units in id order; listed in the spec) are sent first.
+    - If fewer than 80% of their replies are parsable, they are set aside in `f_probe_rejected_<model>.jsonl` and never analysed.
+    - The probe checks the reply format only; it reads no gold label.
+    - The server is then stopped with its whole tree, the GPU memory is checked, and the fallback starts from the beginning: download, start, sanity check, probe, every F request.
+  - **The last registered model is kept whatever its probe rate;** gate F then decides.
+  - **No other switch is possible.** Every F row records the served model.
+- **Primary criterion F (decision 1):**
+  - **GO** if gate F passes, fixed − broken ≥ **14** runs, and the **exact two-sided binomial test of fixed against broken** (p = 1/2) rejects at **α = 0.05**, with fixed > broken.
+  - One check, so **no Holm**.
+  - **STOP** otherwise, with the reason printed.
+- **Descriptive measures of F:**
+  - parse rate;
+  - label-level accuracy, fixes, breaks and the McNemar p (`label_measures` of the pilot);
+  - **whether the accuracy of the checked labels reaches 90%** (and the accuracy of F's unique plurality where it exists);
+  - important errors corrected and introduced;
+  - served model; probe rate(s).
+
+**K — confidence of the sub-model (Qwen3-4B-Instruct-2507, revision `cdbee75f…`, the pilot's server settings).**
+- **K-direct scoring, used by the decision (no text is generated for use) [Src]** (`kernel_labelcheck/csc_src.py`, "K scoring"):
+  - U is the designated prompt as the only user message.
+  - P = the token ids of U with the generation prompt, from vLLM's `/tokenize` with the served chat template.
+  - For each label L, written exactly as in the label set and the prompts, T_L = the token ids of U followed by an assistant message whose whole content is L.
+  - P must be a proper prefix of every T_L. Otherwise the unit's row records a prefix error.
+  - Each T_L is sent as its own `/v1/completions` request (6 per unit), with `prompt_logprobs` 1, temperature 0 and max_tokens 1. The one generated token is ignored.
+  - **score(L) = the sum of the log-probabilities of T_L[len(P):]**: the label's tokens, the end-of-turn token, and the newline the template adds after it.
+  - **Multi-token labels:**
+    - score(L) is log P(the whole reply is exactly L), by the chain rule over all its tokens. 2 of the 6 labels have 2 words and 1 has 4.
+    - The end-of-turn token makes the 6 events disjoint.
+    - There is no length normalization.
+  - The kernel stores the 6 raw scores (in the label set's sorted order) and the token counts.
+  - The analysis normalizes them by a softmax over the 6 labels, p(L) = exp(score L) / Σ exp(score). It records per unit the probabilities, the top label and the **margin p₁ − p₂**.
+- **Memory:**
+  - At most **2 units** are in flight.
+  - With prompt log-probabilities, vLLM 0.8.5.post1 (V0) computes a float32 log-softmax over the full vocabulary for every prompt position: about 73 MB per 120-token list, with 151,936 tokens. Its start-up memory profile does not include this ([Src] `vllm/model_executor/layers/sampler.py`, `get_logprobs`; Qwen3-4B-Instruct-2507 `config.json`).
+- **Scoring sanity check (in the kernel, no dataset text):** on the runner's sanity prompt ("What is 17 + 25? Reply with only the number."), the reply "42" must score above "41". The result goes to `env.json`, "k_sanity". If it fails, no K or K-prefix request is sent, and F still runs.
+- **Gate K (decided by the project lead on 2026-11-23):**
+  - The gate passes only if all three hold:
+    - the scoring sanity check passed;
+    - every K request has an answer, with 6 finite scores and no error;
+    - P is a proper prefix of T_L for every label of every unit (no prefix error).
+  - **If the gate fails, K is not read:** neither K-direct nor K-prefix. F is read.
+  - **There is no agreement threshold.** The share of the 743 units with a parsable original label whose top label equals the original label is printed as a **descriptive** number. It comes with the note that the 4B rarely writes a bare label: 65 of the pilot's 3,735 A replies (1.7%) were exactly a label, and the median position of the first label in a reply was 93 characters (counted 2026-11-23).
+- **K-prefix (descriptive only; decides nothing):**
+  - **Cut (fixed) [Src]** (`tools/csc_prepare.py`, `kp_cut`):
+    - For each unit with a parsable original label, take the designated sample's own reply r.
+    - Find the position of the chosen label in r, using the step of `parse_label` that chose it (on the lower-cased reply):
+      1. exactly one label in the reply: the first whole-word match of the label or of its first word;
+      2. exactly one label in bold: the first such match inside the first bold span that holds it;
+      3. exactly one label after "category / answer / label / classification" with "is", ":", "=" or "-": the label word of the first such match.
+    - prefix = r up to that position, without its trailing white space; the white space is scored with the label.
+    - If the reply's character at the position is upper case, every label is scored with its first letter upper case.
+  - **Cuts found:** all 743 units with a parsable original label (13 with an empty prefix, 1 capitalized); prefix length median 94, 95th percentile 301, maximum 1,329 characters.
+  - **Scoring:**
+    - As K-direct, with the assistant message left open (`continue_final_message`).
+    - P′ = the prefix's token ids. For an empty prefix, P′ = P.
+    - T′_L = the token ids of the prefix + white space + L.
+    - score(L) = the sum of the log-probabilities of T′_L[len(P′):]: the white space and the label's tokens, **without an end-of-turn token** (the reply goes on).
+    - P′ must be a proper prefix of every T′_L; the analysis counts the prefix failures.
+    - The same softmax and margin as K-direct.
+  - **Printed:** the units scored and the errors; the AUROCs below; the agreement with the original label; **K1's order and curve with the K-prefix margin (KP-K1)**. Questions without a K-prefix score (4 unparsable originals, and any error) go after all others.
+- **Requests:** K-direct 747 units (4,482 scoring requests); K-prefix 743 units (4,458).
+
+**Offline analysis after the session (`tools/csc_analysis.py`; run once).**
+1. **Inputs and self-checks** (stop on failure):
+   - The units and the request list are rebuilt, with the K-prefix cuts, and the spec sha256 must equal the registered one.
+   - Replies, scores (K and K-prefix rows) and `env.json` are read; keys must be in the spec, with no duplicates.
+   - Reproduced: the recorded errors-only counts; the pilot's G results (9,251 / 32 / 0; 3,066 / 7 / 1; 3,066 / 6 / 0); and M1 of the margin-targeted gold checks (26 runs, 2,944 checks, 17 fixed, 0 broken).
+   - Pinned files are checked by sha256.
+     - Reused unchanged: `tools/label_check_analysis.py`, `tools/margin_gold_analysis.py`, `tools/labelcheck_prepare.py`, `tools/subcall_repeat_analysis.py`, `tools/strategy_analysis.py`.
+     - Also pinned: the new `tools/csc_prepare.py`.
+2. **F**, as above.
+3. **Gate K**, then **K1 (primary decision 2; gold checker; K-direct):**
+   - Every (run, question) pair of the 50 runs (9,251 pairs, unparsable labels included) is ordered by its question's K-direct margin, smallest first.
+   - **The confidence is per question and applies to every run that has the question.** Ties are broken by sha256("csc K1 order", run, unit id).
+   - The first **3,066** pairs get their gold label; the budget is used exactly.
+   - **GO** if fixed − broken **≥ 14** runs at 3,066 checks; **STOP** otherwise. No statistical test (the checker is gold).
+   - Partial checks can break a run whose errors offset each other.
+4. **Descriptive, deciding nothing:**
+   - **K2 (K-direct combined with M1):**
+     - Whole-run checks, as in M1: every label of a run, and the order stops at the first run that does not fit 3,066.
+     - Runs are ordered by M1's observed margin k first.
+     - Then by the run's **expected error rate under K**, largest first: the mean over the run's labels of 1 − p(the run's own parsed label), with an unparsable label counting 1.
+     - Then by sha256("csc K2 order", run).
+     - So K2 replaces M1's tie-break "fewer labels first" with K's confidence.
+   - **W (whole runs in random order; the control M1 lacked):**
+     - Runs are ordered by sha256("csc whole-run random", draw, run), and whole runs are checked until the first run that does not fit N.
+     - Printed at N = 2,944 (M1's checks) and N = 3,066:
+       - draw 0;
+       - over 1,000 draws: the mean, the 5th, 50th and 95th percentiles of net fixed runs, and the shares of draws with net ≥ 14 and with net ≥ 17.
+     - At K1's checks, W draw 0 is printed next to K1.
+   - **R:** pairs at random (`tools/margin_gold_analysis.random_effect`).
+   - **O:** the gold-chosen reference.
+   - K1's curve on a grid of 500 to 9,000 checks; the checks K1 and K2 need for net ≥ 14 on their full orders; K1 and K2 by task kind.
+   - **AUROC** (Mann–Whitney, with ties counted 1/2):
+     - K-direct: of the margin for "original label correct" over the 747 units (565 correct, 182 wrong including the 4 unparsable), and of p(original label) over the 743 parsable units.
+     - K-prefix: the same over its scored units.
+   - Accuracy of K's top label against gold.
+   - The agreement figures above.
+   - K-prefix's KP-K1.
+5. **The output holds aggregates only.** It is scanned for label names and questions and stops on a hit.
+
+**Decision rules (two primary decisions, each reported on its own; both outcomes possible).**
+- **F:** GO or STOP as above.
+  - GO means that a strong checker is worth a method experiment with a root (a separate pre-registration).
+  - STOP means that this checker, in this form, is not taken further.
+- **K1 (K-direct):** GO or STOP as above.
+  - GO means that sub-model confidence is worth a design with a real (non-gold) checker; it is not evidence that such a checker would work.
+  - STOP means that, under this budget, K-direct confidence does not point a perfect checker to enough answer-changing errors.
+- **Why 14:** the threshold of the label-check pilot, the smallest end-to-end effect detected in the family "mechanism" (14 runs of 160; "Why 14 runs" above).
+- **Why 3,066:** the checks of G-named, as in the margin-targeted gold checks.
+- **Families:** F and K1 belong to one family but answer different questions. F has one test at α = 0.05; K1 has no test. No correction is applied across them.
+
+**Limits.**
+- **Upper bound:** the errors-only answer assumes that the root aggregates exactly. K1 uses a perfect checker.
+- **Not independent units:** 50 runs from 36 tasks over 2 context windows; 747 questions from the same 2 windows; the binomial p-value of F is approximate.
+- **One prompt per question:** the confidence is computed on the designated prompt, not on each run's own prompt.
+- **Post hoc motivation:** this design follows the G and M1 results.
+- **F belongs to the Qwen line, like the sub-model.** It is another generation (2.5 against 3) and size (32 B against 4 B). Its errors may be closer to the sub-model's than those of another family's model.
+- **F's repetition penalty:** the primary's `repetition_penalty` 1.05 is applied by vLLM from its generation config.
+- **F is quantized:** a 4-bit model may label differently from its bf16 original. A failure of F is a failure of this quantized checker.
+- **Model-specific defaults:** the fallback's default system message comes with that model and is not equalized.
+- **K-direct scores a bare-label reply,** which the 4B rarely writes. Its margin may not measure the 4B's uncertainty about the label it writes after an explanation.
+- **K-prefix uses the model's own explanation,** up to the label. It is therefore not a signal available before the model answers: a method would need the reply first. It is descriptive only.
+
+**Session, cost and cap [Hyp]** (`tools/csc_cost.py`; it checks the limits below and stops if one fails).
+- **One Kaggle session (new private kernel `bnnguynhu/rlm-checker-strength`):**
+  - install;
+  - **the 4B phase:** download, start, sanity check, scoring sanity check, K-direct (747 units), then K-prefix (743 units);
+  - the 4B server is stopped with its whole tree, and every GPU must use ≤ 1,024 MiB within 180 s (Amendment 2 of the pilot; an infrastructure error starts no further model);
+  - the same check is made before the F start;
+  - **then F** (primary or fallback, the probe, 3,735 requests).
+- **Phase limits:** the 4B phase, install included, ends at most **4,800 s** after the start. At least **22,000 s** are kept for F before the 300 s saving margin.
+- **Estimates:**
+
+| Phase | Point (s) | Upper (s) | Basis |
+|---|---|---|---|
+| Install, 4B download and start | 560 | 1,176 | install 366.2 / 788.8 s; label-check session 1: download 69.4 s, start 124.2 s (upper: twice) |
+| K-direct (4,482 scoring requests) | 718 | 1,436 | label-check session 1 request rate, 6.24 requests/s (each also generated about 94 tokens); upper twice |
+| K-prefix (4,458 scoring requests) | 714 | 1,428 | as K-direct (prefixes add up to about 350 tokens) |
+| F, primary passes the probe | 5,027 | 21,810 | 19.33 GB at 116 MB/s (upper 50 MB/s); start 300 s (900 s); 3,735 × 109.9 tokens at 90 tokens/s (upper 219.8 tokens at 40 tokens/s) |
+| F, primary fails the probe, fallback serves all | – | 19,650 | primary setup and probe at the upper rates, stop 210 s; fallback 14.23 GB at 50 MB/s, start 900 s, 3,735 × 219.8 tokens at 50 tokens/s |
+| **Session** | **7,019 s = 1.95 GPU-h** | **25,850 s = 7.18 GPU-h** | the F upper is the larger of its two paths |
+
+- **The F throughputs are guesses [Hyp]:** there is no measurement of AWQ models on T4. Mistral-7B in fp16 reached a median of 251.0 generation tokens/s with 16 requests running in label-check session 3.
+- **Limit checks:** the 4B phase upper (4,040 s) is within its phase end (4,800 s). The F upper (21,810 s) is within the time kept (22,000 s; 23,700 s are available).
+- **Cap: 8 h** (`--timeout 28800`); the session upper (25,850 s) is within the cap minus the saving margin (28,500 s). Requests not sent before a phase's deadline count as missing; the arm is then incomplete.
+- **Quota** (`kaggle quota`, 2026-11-23 20:34 +07): 0.39 of 30 GPU-h used in the week ending 2026-11-28; 29.61 left.
+
+**Data rules.**
+- **Not committed:** the request list (`kernel_labelcheck/csc_spec.json`, or a scratch path; it holds the designated prompts, the label names and the K-prefix reply prefixes), the built kernel (`csc_vllm.py`, spec embedded) and the downloaded output (`outputs/labelcheck/csc/`: replies, scores, env).
+- **Blocking rules:**
+  - This commit adds the first two to `.gitignore`; the third is already ignored.
+  - It adds the file rules "checker-strength spec" and "checker-strength kernel" to `tools/prepush_check.py`; the output folder falls under "label-check output".
+  - Tested in `tools/test_prepush_check.py` T16.
+- **Prompts on Kaggle:** the prompts and reply prefixes go to Kaggle inside a private kernel, as decided for the pilot on 2026-11-19.
+- **Committed:** the code, the tests and `tools/csc_units.json` (unit ids, prompt sha256 prefixes, request and cut counts, spec sha256; no text, no labels).
+
+**Tools (sha256 as registered; all under `experiments/rlm-repro/`).**
+- **`tools/csc_prepare.py`** `50ffaaf3e1c8df093d07dadee43265e72508acbfe206248a03c16131bd9e02b2`:
+  - units: pinned `tools/labelcheck_prepare.py` `773d5035…`, `tools/labelcheck_units.json` `c6c5f29c…`, `tools/strategy_analysis.py` `aef765f4…`;
+  - designated replies and K-prefix cuts;
+  - K, K-prefix and F requests, and the probe list: 5,225 requests (K 747, K-prefix 743, F 3,735); probe 100;
+  - spec sha256 `b7fef4454dc536d6226c0dd4890e9bb63a4fa3642f7a180e8c5f01e694c9b668` (1,985,391 bytes).
+- **`tools/csc_units.json`** `22715ef3f04fdba278e996c510717306495c3e49f46daacaf10d14d30c14f9aa`: the committed record of the inputs.
+- **`kernel_labelcheck/csc_src.py`** `2957b9b256674a90f3eb36e9ec8c94a179fbc29badce81ef8c9e676f3acb2046`: the kernel template.
+  - Based on `kernel_labelcheck/labelcheck_src.py` after Amendment 2 (`94f40629…`); the stop, GPU check and infrastructure-error code are unchanged.
+  - New: K-direct and K-prefix scoring, the scoring sanity check, the F probe and fallback, and the prompt-length check.
+- **`tools/csc_build.py`** `51d88da73f1bc1d3082eb03889ab08241bff6d0dc6522d79491180c8dae0007e`: the builder.
+  - It copies the helpers verbatim from `kernel/run_rlm.py` of `5015be1`, and `labels_in` and `parse_label` from `tools/strategy_analysis.py`.
+  - It checks every sha256, the constants, and the registered revisions and lengths.
+- **`tools/csc_cost.py`** `b4714d3ef488677343465a598b255a52b2b83e8beb53b7a18d1c0059da69ac46`: the estimate above.
+- **`tools/csc_analysis.py`** `2ced7123708cf5628306c11aa09bb1299ce4ac3a5b2be13aef52a8f16e8f8b59`: steps 1–5.
+  - `--self-check-only` runs step 1 without any reply or score. It passed on 2026-11-23: spec sha256 as registered; recorded counts, G and M1 reproduced.
+- **`tools/test_csc_analysis.py`** `486259c91993ec17d3d4c78daa753edb4bedcccaa9d2461a03ce96c84538b810`: 22 tests on synthetic data, all PASS. They cover:
+  - the normalization, gate K without a threshold, the agreement, and AUROC;
+  - K1's order and exact budget, a partial check breaking a run, K2's order, and W;
+  - F's gate, decision, served-model rule and 90% line;
+  - K and K-prefix not read after a failed sanity check or a missing request;
+  - exactly two decisions, the output scan, the self-check failure and the run-once guard;
+  - the K-prefix cut, for all three steps of `parse_label`;
+  - the builder's refusals;
+  - K-direct and K-prefix scoring against a mock server;
+  - the F probe and fallback with the new model order;
+  - the hand-over of a running server after a failure (with the sanity result recorded);
+  - no start on busy GPUs.
+- **`tools/prepush_check.py`** `b2b8e07bb4fdce7695b4a28fdc84d7c1e4f9dcd346f409682c165c72e5d95853` and **`tools/test_prepush_check.py`** `a57866bfcf2f6227659d7cc5f29d277351da9e35c325b898581660a6eeb74744` (16 tests, all PASS): the two new file rules.
+
+**Commands** (from `experiments/rlm-repro/`):
+- **Prepare:** `env -u VIRTUAL_ENV .venv/bin/python -I -B tools/csc_prepare.py --shards '<scratch>/shards19/data/*.parquet' --spec <scratch>/csc/csc_spec.json --units <scratch>/csc/csc_units.json`. The units file must equal `tools/csc_units.json`.
+- **Build, after approval:** `.venv/bin/python -I tools/csc_build.py --spec <scratch>/csc/csc_spec.json --out ../push_csc-<commit>/`.
+  - Push only with the project lead's approval: `kaggle kernels push -p ../push_csc-<commit>/ --accelerator NvidiaTeslaT4 --timeout 28800`.
+- **Analysis (run once, after the download to `outputs/labelcheck/csc/`):** `env -u VIRTUAL_ENV .venv/bin/python -I -B tools/csc_analysis.py --shards '<scratch>/shards19/data/*.parquet' --replies outputs/labelcheck/csc/labelcheck/replies.jsonl --scores outputs/labelcheck/csc/labelcheck/k_scores.jsonl --env outputs/labelcheck/csc/env.json --out outputs/csc_analysis.txt`.
+  - Exit 0 = decisions printed; 2 = input or self-check error.

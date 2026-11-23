@@ -9,7 +9,8 @@ Scans every version of every file added or changed in the commits a push would s
      machine's Kaggle token (read into memory only; never printed, logged or written);
   3. files over 50 MB;
   4. forbidden file types and paths (PDF, parquet, arrow, archives, bundles, trajectories, results.jsonl, metrics.csv,
-     digest.md, the replay kernel and spec, oolong_val_meta.json, the label-check spec, built kernel and output
+     digest.md, the replay kernel and spec, oolong_val_meta.json, the label-check spec, built kernel and output,
+     the checker-strength spec and built kernel
      folder, credential files);
   5. the remote set-up: at most one remote, no credentials in its URL;
   6. commit messages: e-mail addresses, home paths, the local user name, tokens, attribution trailers.
@@ -42,6 +43,8 @@ FORBIDDEN_PATHS = [
     (re.compile(r"(^|/)labelcheck_spec\.json$"), "label-check spec"),
     (re.compile(r"(^|/)labelcheck_vllm\.py$"), "label-check kernel"),
     (re.compile(r"(^|/)outputs/labelcheck/"), "label-check output"),
+    (re.compile(r"(^|/)csc_spec\.json$"), "checker-strength spec"),
+    (re.compile(r"(^|/)csc_vllm\.py$"), "checker-strength kernel"),
     (re.compile(r"(^|/)(\.env(\..*)?|kaggle\.json|access_token|\.netrc)$"), "credential file"),
     (re.compile(r"(?i)\.(pem|key)$"), "key file"),
 ]
