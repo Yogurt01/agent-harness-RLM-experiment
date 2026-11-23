@@ -1320,7 +1320,7 @@ These come from 16K depth-0 noise; **noise at 131K is unverified** [Unv].
 **GPU-h so far:** session 1 0.48 (quota), session 2 about 0.58 (estimate from the duration).
 
 ### Margin-targeted gold checks (family "margin-targeted gold checks"; offline, 0 GPU-h)
-**Status.** PROPOSED 2026-11-23. Pre-registered by the commit that adds this section with the files under "Tools"; not approved, not run. [doc]
+**Status.** APPROVED 2026-11-23 by the project lead (offline, no GPU). Pre-registered in `08d94d8` (PROPOSED 2026-11-23) with the files under "Tools"; not run at approval. [doc]
 
 **Reliability statements:** the depth-1 results of v2 and v3 are **unreliable** (batching bug; v2 also a 300 s timeout); none of them is used here. Gap 1 is a hypothesis; novelty is not claimed. [Src] `CLAUDE.md`
 
