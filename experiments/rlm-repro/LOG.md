@@ -2265,3 +2265,7 @@ Entries above this section are kept verbatim; their paths refer to the old layou
 - **Amendment 2 [doc]** (`docs/gap1-go-stop-rules.md`; chosen by the project lead, option 2 of the agent's report): kernel fix (stop the server's whole process tree, wait until every GPU uses ≤ 1,024 MiB, at most 180 s, check and log before every start; an infrastructure error stops the session), session 3 = D only with the same spec, seeds, rules and fallback; cap 3 h; Holm over {A, C, D, E} unchanged; analysis command with three replies files; `tools/label_check_analysis.py` unchanged (`25e054eb…`).
 - **Checks [obs]:** `tools/test_label_check_analysis.py` 16 / 16 PASS (new T15, T16); `tools/test_prepush_check.py` 15 / 15 PASS; `--self-check-only` passed; `tools/labelcheck_cost.py` session 3 point 0.84, upper 2.00 GPU-h.
 - **Environment [obs]:** the machine had rebooted (2026-11-21 14:00); the 19 OOLONG shards were downloaded again into the scratch folder at revision `81d2f8d9…` and all 19 match `tools/oolong_inventory.json` (size and sha256).
+
+## Label-check session 3 approved (2026-11-23; 0 GPU-h)
+- **Decision [doc]:** the project lead approved Amendment 2 (`4842259`) and one Kaggle push of session 3 (check D only; cap 3 h, `--timeout 10800`). `docs/decision-log.md`, row of 2026-11-23.
+- **Edited [doc]:** only the heading and status sentence of Amendment 2 in `docs/gap1-go-stop-rules.md` ("APPROVED 2026-11-23 by the project lead; Kaggle session 3 (cap 3 h) approved."); no rule text, tool or test changed. No result of any check has been read.

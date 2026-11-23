@@ -1304,8 +1304,8 @@ These come from 16K depth-0 noise; **noise at 131K is unverified** [Unv].
 
 **Command after both sessions (run once):** `.venv/bin/python -I -B tools/label_check_analysis.py --shards '<scratch>/shards19/data/*.parquet' --replies outputs/labelcheck/s1/labelcheck/replies.jsonl outputs/labelcheck/s2/labelcheck/replies.jsonl --out outputs/labelcheck_analysis.txt` (from `experiments/rlm-repro/`). Exit 0 = decisions printed; 3 = gate4b failed; 2 = input or self-check error.
 
-#### Amendment 2 (2026-11-23, before any result is read) — PROPOSED, not approved
-**Status.** PROPOSED 2026-11-23; not approved. The project lead's approval and the decision-log row will be a separate commit. No Kaggle push before that approval. Amendment 1 and the text above stay as registered; this amendment only adds session 3 and the kernel fix below.
+#### Amendment 2 (2026-11-23, before any result is read) — APPROVED 2026-11-23
+**Status.** APPROVED 2026-11-23 by the project lead; Kaggle session 3 (cap 3 h) approved. Amendment 1 and the text above stay as registered; this amendment only adds session 3 and the kernel fix below.
 
 **What happened [obs].** Session 1 (Kaggle version 1, cap 3 h) and session 2 (version 2, cap 5 h) both ended COMPLETE; their outputs are downloaded to `outputs/labelcheck/s1/` and `outputs/labelcheck/s2/`. They were checked by counts and status only: no label, reply text or accuracy of any check has been read, and the analysis has not been run. Session 1: gate4b 50, A 3,735 and E 3,735 replies, 0 errors; 1,690.4 s; 0.48 GPU-h (quota). Session 2: gate8b 50 and C 3,735 replies, 0 errors; **D 0 of 3,735**; 2,083.3 s; about 0.58 GPU-h, estimated from the session duration because the weekly quota had reset before it was read. D had no reply because of an infrastructure fault of the kernel: after the Qwen3-8B server was stopped, its tensor-parallel worker still held 11.38 GiB on GPU 1, so the start of Mistral-7B-Instruct-v0.3 and then of the fallback OLMo-2-1124-7B-Instruct both ended with "CUDA out of memory" (`outputs/labelcheck/s2/env.json`, `timings.json`, the two vLLM logs). The fault is in the kernel's stop step, not in either model.
 
