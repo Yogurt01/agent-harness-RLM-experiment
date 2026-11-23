@@ -1428,7 +1428,7 @@ G-named chooses labels without regard to how close a run's answer is to changing
 **Command (run once, after the approval commit):** `env -u VIRTUAL_ENV .venv/bin/python -I -B tools/margin_gold_analysis.py --shards '<scratch>/shards19/data/*.parquet' --out outputs/margin_gold_analysis.txt` (from `experiments/rlm-repro/`). Exit 0 = done; 2 = input or self-check error.
 
 ### Checker strength and confidence (family "checker strength and confidence"; one Kaggle session)
-**Status.** PROPOSED 2026-11-23. Pre-registered by the commit that adds this section with the files under "Tools". Not approved and not run; no Kaggle push. No reply or score of this family exists. The draft was revised by the project lead's decisions of 2026-11-23, which are written into the text below:
+**Status.** APPROVED 2026-11-23 by the project lead; one Kaggle session approved (cap as registered: 8 h, `--timeout 28800`). Pre-registered in `7daa038` (PROPOSED 2026-11-23) with the files under "Tools"; no reply or score of this family existed at approval. The draft was revised by the project lead's decisions of 2026-11-23, which are written into the text below:
 - F's primary and fallback models were swapped.
 - The 85% agreement threshold of gate K was dropped.
 - K-prefix was added as a descriptive measure.
