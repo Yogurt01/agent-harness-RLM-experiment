@@ -111,6 +111,32 @@ The script lives in the scratch folder and is not committed. A bug in `parse_lab
 - **Checks need the right targets.** A perfect checker that checks every label fixes all 32 runs. Restricting it to the labels the question names (G-named, 3,066 checks) fixed 7 runs and broke 1, close to a random choice of the same number of labels (6 and 0).
 - These are descriptive readings of one pilot on 2 windows. They are not evidence for or against recursion, and Gap 1 remains a hypothesis [Hyp].
 
+## Post hoc (exploratory): D reply formats
+Added 2026-11-23 after the results above. It is descriptive only and **does not change the registered decision: D stays STOP (incomplete, gate D failed)**. No accuracy, answer-level or decision figure was computed. It answers in part the open question under "Limits" about why D's replies were unparsable.
+
+- **Plan [Src]:** `experiments/rlm-repro/LOG.md`, "Label-check pilot: plan of the D reply format check". It fixed the groups, the variant match and the relaxed parser before any count, and was committed in `75c61a6` before the run.
+- **Tool [Src]:** `tools/labelcheck_d_formats.py` (sha256 `54524a0a…`; 23 tests on synthetic labels, all PASS). It was run once, on 2026-11-23 12:50 +07, with exit 0 and an empty stderr; output in `outputs/labelcheck_d_formats.txt`. Only the script read the replies; no reply text appears here.
+- **Self-checks [Src]:** 3,735 D rows, served model Mistral-7B-Instruct-v0.3, and 2,371 parsable by `parse_label` (as recorded): all passed.
+
+| Group of the 1,364 unparsable replies (fixed order, first match wins) | Replies | Share of unparsable |
+|---|---|---|
+| F1 empty | 0 | 0.0% |
+| F2 length (hit max_tokens) | 0 | 0.0% |
+| F3 several labels, short (≤ 20 words) | 14 | 1.0% |
+| F4 several labels, with an explanation (> 20 words) | 1,350 | 99.0% |
+| F5 one label as a variant (joined word, plural, short form, derived form) | 0 | 0.0% |
+| F6 several variants | 0 | 0.0% |
+| F7 refusal or question | 0 | 0.0% |
+| F8 other | 0 | 0.0% |
+
+**Relaxed parser** (`parse_label`, else the single label of a variant match): 2,371 of 3,735 parsable (63.5%), the same as `parse_label`. The variant rules rescue no reply.
+
+**Reading [Syn]:**
+- Almost all of D's unparsable replies name two or more labels, nearly always inside a longer explanation.
+- None is empty, cut at max_tokens, a refusal or a variant spelling.
+- Under the registered parse rule (exactly one label, else one in bold, else one after "category / answer / label / classification"), such replies cannot be read without a rule that picks one of the named labels. Choosing that rule after the fact would be a new, unregistered analysis.
+- Gate D therefore failed on the answer format of the replies (several labels named), not on empty or cut replies [Syn]. Whether a format instruction or another parse rule would make D usable is an open question [OQ].
+
 ## Verbatim output of the analysis [Src]
 `outputs/labelcheck_analysis.txt` (exit 0; stderr empty):
 

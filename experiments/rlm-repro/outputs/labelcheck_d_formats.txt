@@ -1,0 +1,13 @@
+Label-check pilot, post hoc (exploratory): formats of D's unparsable replies (Mistral-7B-Instruct-v0.3, session 3). Counts only; the registered decision is unchanged (D: STOP, gate D failed).
+D replies listed 3735; parsable by parse_label 2371 (63.5%); unparsable 1364
+Groups of the unparsable replies (fixed order, first match wins):
+  F1 empty: 0 (0.0% of unparsable)
+  F2 length: 0 (0.0% of unparsable)
+  F3 several labels, short: 14 (1.0% of unparsable)
+  F4 several labels, with explanation: 1350 (99.0% of unparsable)
+  F5 one label as a variant: 0 (0.0% of unparsable)
+  F6 several variants: 0 (0.0% of unparsable)
+  F7 refusal or question: 0 (0.0% of unparsable)
+  F8 other: 0 (0.0% of unparsable)
+  F5 by variant kind: V1 word joined to other characters 0; V2 plural 0; V3 short form 0; V4 derived form 0
+Relaxed parser (parse_label, else a single label by the variant match): parsable 2371 of 3735 (63.5%); no accuracy or answer-level figure computed

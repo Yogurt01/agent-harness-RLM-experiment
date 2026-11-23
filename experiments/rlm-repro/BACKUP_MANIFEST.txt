@@ -1,11 +1,11 @@
-# BACKUP_MANIFEST.txt — sha256 of every non-regenerable or authored file in experiments/rlm-repro/ (regenerated 2026-11-23T12:49:51+07:00; previous version: BACKUP_MANIFEST-2026-10-22.txt)
+# BACKUP_MANIFEST.txt — sha256 of every non-regenerable or authored file in experiments/rlm-repro/ (regenerated 2026-11-23T12:51:09+07:00; previous version: BACKUP_MANIFEST-2026-10-22.txt)
 # Format: sha256sum (two spaces, path relative to experiments/rlm-repro/). Verify: cd experiments/rlm-repro && sha256sum -c BACKUP_MANIFEST.txt
 # Covered: LOG.md, HANDOFF.md, compare.py, local-env-lock.txt, BACKUP_MANIFEST-2026-10-22.txt, kernel/, kernel_labelcheck/, kernel_replay/, tools/, outputs/ (all Kaggle results, trajectories, logs, freezes, derived files).
 # Excluded (regenerable): .venv/, __pycache__/ folders, BACKUP_MANIFEST.txt itself; upstream clones live in ../../third_party/ (d04208a / 973f8d4).
 # Regenerate (from experiments/rlm-repro/): find . -type f -not -path './.venv/*' -not -path '*/__pycache__/*' -not -name BACKUP_MANIFEST.txt | sed 's|^\./||' | LC_ALL=C sort | xargs -d '\n' sha256sum  (then put these header lines back on top)
 7b1e0ae67ea07486b7289a2894b431b2bd0ed9aabd2a24448ed87b82e6f18a53  BACKUP_MANIFEST-2026-10-22.txt
 30fe0e80a364f640bfcb483b21934ed7a00b395e6fa88085bca81bf8f355bdf8  HANDOFF.md
-a2f75213f00383cec77dccac8ae2a9e9b3f64758499d535496e7e729ca2bfad7  LOG.md
+0b0bf0779b340f274a5ca87cf632c2719d8ee61dcaf70279b8df10e7ba78153f  LOG.md
 f2ddec6e174c89641591dfeea2d8fc293c00ee0e7f148b82deb4a7834b9c5769  compare.py
 18e651eb770ebcff53ec84c768bfb67dc3f93eca7a6ed317408f03a6e3b151af  kernel/kernel-metadata.json
 1a06e1248dcc126f5977fe82ac7682a25908fb23aba595d76e241d2578b8e77f  kernel/rlm-lock.txt
@@ -751,6 +751,8 @@ e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  outputs/labelc
 09c0cb0da802c53dc10ab4653817332ce0053d0597dd7f317ea330585faabc7e  outputs/labelcheck_analysis.stdout
 09c0cb0da802c53dc10ab4653817332ce0053d0597dd7f317ea330585faabc7e  outputs/labelcheck_analysis.txt
 6195f57d0de73b10c83cca3adc4617a931c732d9f34034c648c5262d6e1e6650  outputs/labelcheck_analysis.when
+55fe80ef8a4fb73daf205a0ca9590944612a2c1ccca342103e6290b674e13147  outputs/labelcheck_d_formats.txt
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  outputs/labelcheck_d_formats_stderr.txt
 30b2c80d89ffe4bdbc5a2e7d561d6f3d7ac0648393cbbccea778bf91719b1784  outputs/logs_last.txt
 16209aca025fd22c4c6e30db03ac5838fd5707b1607f307e01fdaf29b05f60b2  outputs/m8b2_analysis.json
 6e708f1e6546a916a447c76d6ff9a08e80ea40667bdeb53390a65f803cadb8be  outputs/m8b2_analysis.txt
