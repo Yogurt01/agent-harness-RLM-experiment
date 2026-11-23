@@ -1318,3 +1318,111 @@ These come from 16K depth-0 noise; **noise at 131K is unverified** [Unv].
 **Tools after Amendment 2** (sha256; under `experiments/rlm-repro/`): `kernel_labelcheck/labelcheck_src.py` `94f406297a6337fee3c3a38154c827ea24393fe889e95999ddb8540e7f864375`; `tools/labelcheck_build.py` `69266208535f52833d6b99f031011a218d1d4a76dd7ffd58429167c1893c6767` (`--session 1|2|3`); `tools/labelcheck_cost.py` `1619ef0048442f1036bbf08615f54c12399099adce52d1f4a49ed36722b2b0c1`; `tools/test_label_check_analysis.py` `7f3a1e614ed377955120adc5b6284befc8b2d868d214229f087219fc42e7478d` (16 tests, all PASS); unchanged: `tools/label_check_analysis.py` `25e054eb…`, `tools/labelcheck_prepare.py` `773d5035…`, `tools/labelcheck_units.json` `c6c5f29c…`, `tools/labelcheck_template_e.json` `a3526621…`. `--self-check-only` passed.
 
 **GPU-h so far:** session 1 0.48 (quota), session 2 about 0.58 (estimate from the duration).
+
+### Margin-targeted gold checks (family "margin-targeted gold checks"; offline, 0 GPU-h)
+**Status.** PROPOSED 2026-11-23. Pre-registered by the commit that adds this section with the files under "Tools"; not approved, not run. [doc]
+
+**Reliability statements:** the depth-1 results of v2 and v3 are **unreliable** (batching bug; v2 also a 300 s timeout); none of them is used here. Gap 1 is a hypothesis; novelty is not claimed. [Src] `CLAUDE.md`
+
+**Question.** The checker is gold. On the 50 S1 depth-1 runs of the label-check pilot's answer level (errors-only answer of `822da80`), is there a rule that chooses which single-question labels to check and that:
+- uses **only observable information**: the run's parsed labels, the labels the task question names, the task kind, and the run's observed counts;
+- fixes at least **14 more runs than it breaks**;
+- needs at most **3,066 checks**, the checks of G-named?
+
+This is offline and an upper bound, not a run score. **M1 is the only primary rule**; M2, M3, R and O are descriptive. [Syn]
+
+**Motivation (post hoc) [Src].** In the pilot, the gold checker fixed:
+- all 32 fixable runs when it checked every label (G-all, 9,251 checks);
+- 7 runs, with 1 broken, when it checked the labels parsed as a named label (G-named, 3,066 checks);
+- 6 runs, with 0 broken, with the same number of labels chosen at random (G-random) (`experiments/rlm-repro/outputs/labelcheck_analysis.txt`, lines 32–34).
+
+G-named chooses labels without regard to how close a run's answer is to changing. This analysis tests whether choosing by that distance does better. The rules below were written **after** these results were seen.
+
+**Units and inputs [Src].**
+- **Runs:** the 50 runs with at least one single-question label in the 36 rule-resolved tasks: argmax 2, argmin 3, compare_two 29, count_one 16. Of these, 32 have an errors-only answer that differs from gold.
+- **Labels:** 9,251 single-question labels in these runs.
+- **How the inputs are built:** `tools/labelcheck_prepare.build`, with the spec sha256 as registered, and `tools/label_check_analysis.qb_tasks`. Both are unchanged and pinned by sha256.
+- **No pilot reply is read.**
+- **Applying a check:** a checked label takes its gold label, as in G.
+
+**Observable information and the observed margin.**
+- **Observable information of a run:**
+  - its parsed labels (one per question asked in a single-question sub-call);
+  - the candidates, i.e. the labels the task question names (`scope_rule`);
+  - the task kind;
+  - the in-scope lines (their dates and users appear in the context without labels).
+- **Not observable:** the gold labels, the gold answer, and whether the run's answer is right.
+- **Observed counts:** over the in-scope lines whose question the run asked with a parsable label, the number of lines per parsed label. The other lines are not counted (their labels are unknown to a method).
+- **Observed margin k(run):** `tools/subcall_repeat_analysis.k_min` applied to the observed lines instead of the gold ones. It is the fewest single-label changes that can change the run's observed answer:
+  - compare_two: max(1, ⌈|n̂A − n̂B| / 2⌉);
+  - argmax: max(1, ⌈gap to the next candidate / 2⌉); argmin the same, with the gap above the lowest candidate;
+  - **count_one: k = 1 for every run**, because every relevant error (a line of the candidate read as another label, or another label read as the candidate) changes the count. So count_one has no margin to rank by. M3 tests what happens when it is put last.
+
+**Rules (each fixed before it is run; no gold is used to choose).** M1 is the primary rule and alone decides GO or STOP. M2 and M3 are descriptive: M2 shows what checking only the named labels does, and M3 is a sensitivity analysis of the count_one runs, whose observed margin is always 1.
+- **Common to all three:**
+  - Runs are taken in their order, and the selected labels of a run are checked together.
+  - A run is taken only while the cumulative checks stay within 3,066; the order **stops at the first run that does not fit** (no skipping).
+  - Ties are broken by the number of the run's selected labels (fewer first), then by sha256("margin-gold order", run).
+- **M1, margin, whole run:** runs ordered by k ascending; every single-question label of a run is checked. A whole-run gold check corrects every error of the run, so M1 never breaks a run.
+- **M2, margin, named labels:** the same order. In each run, only the labels whose parsed value is a candidate are checked: the labels that can be seen to move a candidate's count.
+  - **Misses are not checked:** a line of a candidate parsed as another label is not selected, because nothing observable singles it out.
+  - In count_one this means only the lines parsed as the candidate are checked.
+  - Partial checks can break a run whose errors offset each other.
+- **M3, margin, count_one last:** as M1, but every count_one run comes after the runs of the other kinds, which keep their order by k.
+
+**Controls (descriptive).**
+- **R, random:** a global order of all 9,251 (run, question) pairs by sha256("margin-gold random", run, unit id); the first N are checked, with N equal to each rule's checks at the budget. It is also printed on a grid of N from 500 to 9,000.
+- **O, gold-chosen reference, which uses gold** (descriptive only):
+  - O covers each of the 32 runs whose errors-only answer differs from gold.
+  - In such a run, O checks exactly the run's **relevant wrong labels on in-scope lines**, under the relevance rule of `822da80`. Correcting all of them makes the answer equal gold (checked by the script).
+  - Runs are ordered by that number, ascending.
+  - Printed: the checks needed to fix 14 runs. This is a lower bound for any checker that corrects every relevant error of the runs it fixes. A checker that corrects only some of them could, in principle, need fewer.
+
+**Measures.**
+- Per rule:
+  - the curve of runs fixed and broken against cumulative checks (one point per run);
+  - at the budget end point: runs checked, checks, fixed, broken and net, in total and by task kind;
+  - the checks needed to reach net ≥ 14 on the full order (descriptive; the full order may exceed the budget);
+  - R at the same number of checks.
+- For M1 also, as its own line (descriptive): the runs M1 fixes and breaks against those R fixes and breaks at M1's checks.
+- For O: its curve, the checks needed to fix 14 runs, and its checks by task kind.
+
+**Decision rule (M1 only; both outcomes possible).**
+- **GO** if, at M1's budget end point (≤ 3,066 checks), M1's fixed − broken **≥ 14 runs**.
+- **STOP** otherwise.
+- The end point is the last run that fits before the first run that does not fit; it is not the best point on the curve.
+- M2, M3, R and O are printed in full and **decide nothing**, whatever their numbers. No GO is claimed for them.
+- There is **no statistical test**: the checker is gold, so the outcome is a count against a threshold.
+- **Why 14:** the same threshold as the label-check pilot, the smallest end-to-end effect detected in the family "mechanism" (14 runs of 160; "Why 14 runs" above).
+- **Why 3,066:** the checks G-named spent. A rule that needs more checks than G-named spends more than the observable-label baseline of the pilot.
+- **What GO means:** a margin-targeted check is worth a design with a real (non-gold) checker. It is not evidence that such a checker would work.
+- **What STOP means:** under this budget, targeting by the observed margin does not reach the threshold even with a perfect checker.
+
+**Limits.**
+- **Upper bound:** the errors-only answer assumes that the root aggregates exactly, with one checked label per question.
+- **Not independent units:** the 50 runs come from 36 tasks over 2 context windows.
+- **Post hoc motivation:** the rules were written after the pilot's G results were seen.
+- **One primary rule:** only M1 decides, so the decision does not depend on choosing the best of several rules after seeing them. M1 was chosen as primary before the run because it uses the observed margin alone and never breaks a run; M2 and M3 vary one element each (which labels; where count_one goes) and are reported as description.
+- **Few runs per kind:** compare_two dominates (29 of 50 runs); argmax and argmin have 5 runs together.
+- **Partial observed counts:** k uses only the lines the run asked about; a method that saw more lines would rank differently.
+- **Perfect checker:** a gold checker is perfect; no real checker in the pilot came close (A, C, D and E all STOP).
+
+**Data rules.** No dataset text, gold label, label name, question or model response is printed or committed. The script scans its output for label names and questions and stops on a hit. It reads the S1 trajectories and the shards locally, as `tools/label_check_analysis.py` does.
+
+**Tools (sha256 as registered; all under `experiments/rlm-repro/`).**
+- **`tools/margin_gold_analysis.py`** `5d8cfd4e964ea82e2a876acf2d61dc4782d8d887f827e8e84686313ba0dd949e`.
+  - Rules M1–M3, controls R and O, measures, and the decision of M1.
+  - Pins `tools/label_check_analysis.py` `25e054eb…`, `tools/labelcheck_prepare.py` `773d5035…`, `tools/subcall_repeat_analysis.py` `b645c726…` and `tools/strategy_analysis.py` `aef765f4…`.
+  - Self-checks: the recorded errors-only counts (argmax 2 of 2, argmin 3 of 3, compare_two 12 of 29, count_one 15 of 16 runs differ) and the pilot's G results (G-all 9,251 / 32 / 0; G-named 3,066 / 7 / 1; G-random 3,066 / 6 / 0) must be reproduced, or it stops.
+  - It refuses to run if its output file exists (it runs once).
+- **`tools/test_margin_gold_analysis.py`** `b5764e409e85315eb13702e6b3ad20dbae959c9cb9de2a71f7d3f74e48291570`: 13 tests (19 checks) on synthetic tasks with the real helper modules, all PASS. They cover:
+  - the observed margin;
+  - M2's selection, which does not check misses;
+  - the orders of M1 and M3;
+  - a whole-run check never breaking, and a partial check breaking when errors offset each other;
+  - the budget stop, with both GO and STOP possible for M1;
+  - only M1 printing a decision, and the line of M1 against R;
+  - O's selection and curve, and the random control;
+  - the self-check failure, and the run-once guard.
+
+**Command (run once, after the approval commit):** `env -u VIRTUAL_ENV .venv/bin/python -I -B tools/margin_gold_analysis.py --shards '<scratch>/shards19/data/*.parquet' --out outputs/margin_gold_analysis.txt` (from `experiments/rlm-repro/`). Exit 0 = done; 2 = input or self-check error.
