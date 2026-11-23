@@ -1,0 +1,36 @@
+Label-check pilot (family "label-check pilot", Amendment 1): offline, no root; the answer level is the errors-only upper bound, not an end-to-end score.
+
+## Validity gates
+gate4b (original prompt and seed re-sent): units 50, answered 50, matches 50 (threshold 48 of 50); passed (1 = yes) 1
+gate8b (original prompt and seed re-sent): units 50, answered 50, matches 50 (threshold 48 of 50); passed (1 = yes) 1
+gateD (every request answered, parse rate >= 80%): listed 3735, answered 3735, parsable 2371 (63.5%); passed (1 = yes) 0
+D served model(s): mistral-7b-instruct-v0.3
+
+## Checks (primary: answer level; Holm over {A, C, D, E} at 0.05; GO needs fixed - broken >= 14, the binomial test rejected and fixed > broken)
+Answer level: 50 S1 depth-1 runs with single-question sub-calls in rule-resolved tasks; runs whose errors-only answer differs from gold (most runs a check can fix) 32
+A: parse rate of replies 99.4% (3713 of 3735); incomplete: no
+A: label level (descriptive) {"acc_checked_pct": 75.4, "acc_orig_pct": 75.6, "break_rate_pct": 2.1, "breaks": 12, "checked_correct": 563, "checked_equals_orig_wrong": 166, "checked_none": 1, "checked_plurality": 744, "checked_tie": 2, "fix_rate_pct": 5.5, "fixes": 10, "mcnemar_p_descriptive": 0.831812, "orig_correct": 565, "orig_parsable_wrong": 178, "orig_wrong": 182, "p_reply_wrong_given_orig_correct_pct": 2.3, "p_reply_wrong_given_orig_wrong_pct": 92.9, "replies": 3735, "replies_repeating_orig_wrong_label_pct": 91.2, "replies_unparsable": 22, "replies_unparsable_pct": 0.6, "units": 747}
+A: answer level fixed 3, broken 2, net 1 of 50 runs (at most 32 can be fixed); important errors corrected 620, introduced 304
+A: exact binomial test of fixed against broken p = 1.000000; Holm rejected (1 = yes) 0
+A: DECISION STOP (answer-level net fixed runs 1 < 14)
+C: parse rate of replies 92.2% (3445 of 3735); incomplete: no
+C: label level (descriptive) {"acc_checked_pct": 72.4, "acc_orig_pct": 75.6, "break_rate_pct": 14.0, "breaks": 79, "checked_correct": 541, "checked_equals_orig_wrong": 114, "checked_none": 3, "checked_plurality": 738, "checked_tie": 6, "fix_rate_pct": 30.2, "fixes": 55, "mcnemar_p_descriptive": 0.046528, "orig_correct": 565, "orig_parsable_wrong": 178, "orig_wrong": 182, "p_reply_wrong_given_orig_correct_pct": 13.6, "p_reply_wrong_given_orig_wrong_pct": 68.3, "replies": 3735, "replies_repeating_orig_wrong_label_pct": 62.9, "replies_unparsable": 290, "replies_unparsable_pct": 7.8, "units": 747}
+C: answer level fixed 8, broken 3, net 5 of 50 runs (at most 32 can be fixed); important errors corrected 700, introduced 605
+C: exact binomial test of fixed against broken p = 0.226562; Holm rejected (1 = yes) 0
+C: DECISION STOP (answer-level net fixed runs 5 < 14)
+D: parse rate of replies 63.5% (2371 of 3735); incomplete: gate D failed
+D: label level (descriptive) {"acc_checked_pct": 65.9, "acc_orig_pct": 75.6, "break_rate_pct": 23.7, "breaks": 134, "checked_correct": 492, "checked_equals_orig_wrong": 94, "checked_none": 73, "checked_plurality": 660, "checked_tie": 14, "fix_rate_pct": 33.5, "fixes": 61, "mcnemar_p_descriptive": 0.0, "orig_correct": 565, "orig_parsable_wrong": 178, "orig_wrong": 182, "p_reply_wrong_given_orig_correct_pct": 19.5, "p_reply_wrong_given_orig_wrong_pct": 61.0, "replies": 3735, "replies_repeating_orig_wrong_label_pct": 48.4, "replies_unparsable": 1364, "replies_unparsable_pct": 36.5, "units": 747}
+D: exact binomial test of fixed against broken p = 1.000000; Holm rejected (1 = yes) 0
+D: DECISION STOP (incomplete (gate D failed))
+E: parse rate of replies 98.0% (3660 of 3735); incomplete: no
+E: label level (descriptive) {"acc_checked_pct": 74.7, "acc_orig_pct": 75.6, "break_rate_pct": 7.3, "breaks": 41, "checked_correct": 558, "checked_equals_orig_wrong": 129, "checked_none": 13, "checked_plurality": 734, "fix_rate_pct": 18.7, "fixes": 34, "mcnemar_p_descriptive": 0.488683, "orig_correct": 565, "orig_parsable_wrong": 178, "orig_wrong": 182, "p_reply_wrong_given_orig_correct_pct": 7.6, "p_reply_wrong_given_orig_wrong_pct": 80.8, "replies": 3735, "replies_repeating_orig_wrong_label_pct": 71.5, "replies_unparsable": 75, "replies_unparsable_pct": 2.0, "units": 747}
+E: answer level fixed 4, broken 2, net 2 of 50 runs (at most 32 can be fixed); important errors corrected 696, introduced 442
+E: exact binomial test of fixed against broken p = 0.687500; Holm rejected (1 = yes) 0
+E: DECISION STOP (answer-level net fixed runs 2 < 14)
+
+## G: offline gold checker (descriptive, no test; selection from observable information only)
+G-all: runs 50, single-question labels 9251, checks 9251; runs whose errors-only answer differs from gold 32; fixed 32, broken 0
+G-named: runs 50, single-question labels 9251, checks 3066; runs whose errors-only answer differs from gold 32; fixed 7, broken 1
+G-random: runs 50, single-question labels 9251, checks 3066; runs whose errors-only answer differs from gold 32; fixed 6, broken 0
+
+Limits: 747 questions from 2 context windows; the 50 runs come from 36 tasks over the same 2 windows, so runs are not independent and the binomial p-values are approximate; one designated original sample per question (one root's wording); A, C, D and E have 5 replies per unit; offline, no root; the answer level is the errors-only upper bound, not a run score.
