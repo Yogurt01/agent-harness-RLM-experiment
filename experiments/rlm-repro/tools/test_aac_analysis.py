@@ -156,6 +156,17 @@ def main():
     d_lo = A.c1_decide([13] * 1000)
     check(f"T7d C1 rule D-1: mean >= 14 and 5th percentile >= 0 -> GO {d_go}; mean >= 14 but 5th percentile < 0 -> STOP "
           f"{d_p5}; mean < 14 -> STOP {d_lo}", d_go[2] and not d_p5[2] and d_p5[0] >= 14 and not d_lo[2])
+    nets = [15] * 960 + [-1] * 40
+    e_go = A.c1_decide(nets, [1] * 1000)
+    e_m0 = A.c1_decide(nets, [0] * 1000)
+    e_p5 = A.c1_decide(nets, [3] * 940 + [-1] * 60)
+    e_ii = A.c1_decide([20] * 940 + [-1] * 60, [2] * 1000)
+    check(f"T7e C1 amended rule (iii): (i) and (ii) met and d > 0 throughout -> GO {e_go[2]}; (i) and (ii) met but mean d "
+          f"= 0 -> STOP {e_m0[2]}; (i) and (ii) met, mean d {e_p5[3]:.2f} > 0 but 5th percentile of d {e_p5[4]} < 0 -> STOP "
+          f"{e_p5[2]}; (i) and (iii) met but (ii) not -> STOP {e_ii[2]}",
+          e_go[2] and not e_m0[2] and not e_p5[2] and e_p5[3] > 0 and not e_ii[2] and e_ii[3] > 0)
+    check("T7f C1 report: the d line and the three conditions in the decision line",
+          any(l.startswith("C1: d = net(C1) - net(substitution only)") for l in lines) and "(iii) mean d" in lines[-1])
 
     # ------------------------------------------------ T8-T10: B1 risks and contributions against brute force
     ok1 = ok2 = True
@@ -206,6 +217,11 @@ def main():
     check(f"T12 B1 report: fixed {s['fixed']} after the first check of the near-tie run; the decision line follows the "
           f"threshold (net {s['net']} < 14 -> STOP)", s["fixed"] >= 1 and "DECISION STOP" in bl[-1]
           and s["curve"][0][0] == 1)
+    check(f"T12b B1 amended rule: net 15 > W 95th percentile 14 -> GO {A.b1_decide(15, 14)}; net 15 = W 95th percentile "
+          f"-> STOP {A.b1_decide(15, 15)}; net 20 below W 95th percentile 22 -> STOP {A.b1_decide(20, 22)}; net 13 -> "
+          f"STOP {A.b1_decide(13, 5)}; the decision line states both conditions",
+          A.b1_decide(15, 14) and not A.b1_decide(15, 15) and not A.b1_decide(20, 22) and not A.b1_decide(13, 5)
+          and "(ii) net" in bl[-1] and "W's 95th percentile" in bl[-1])
     text = A.report(mg, lca, sra, csc, its, sorted({u for it in its for u in it["uid"].values()}), LABS, tab, draws=3)
     check("T13 report on synthetic runs: both decision lines, exactly two decisions, the limits line",
           text.count("DECISION") == 2 and "C1: DECISION" in text and "B1: DECISION" in text and "Limits:" in text)

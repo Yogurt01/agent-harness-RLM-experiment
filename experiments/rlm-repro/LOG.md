@@ -2364,3 +2364,7 @@ Entries above this section are kept verbatim; their paths refer to the old layou
   - Two primary rules of two directions, each decided on its own; no statistical test; thresholds set after the earlier results were seen.
 - **Tools [doc]:** `tools/aac_analysis.py` (`--self-check-only` passed: errors-only counts, G, M1 and K1 reproduced; no rule computed) and `tools/test_aac_analysis.py` (**19 / 19 checks pass** on synthetic data).
 - **Not done [doc]:** no push; the analysis has not been run.
+
+## Aggregate-aware correction: decision rules amended (2026-11-25, before any rule was computed; 0 GPU-h)
+- **Amendment [doc]** (project lead; `docs/gap1-go-stop-rules.md`, "Aggregate-aware correction", "Amendment of the decision rules"; still PROPOSED): C1 GO needs, over 1,000 draws at m = 200, (i) mean net ≥ 14, (ii) 5th percentile of the net ≥ 0 and (iii) for d = net(C1) − net(substitution only), mean d > 0 and 5th percentile of d ≥ 0, so that a GO comes from the matrix correction; B1 GO needs (i) net ≥ 14 at 3,066 checks and (ii) that net above the 95th percentile of W (whole runs in random order, 1,000 draws) at the same checks, unlike M1.
+- **Tools [doc]:** `tools/aac_analysis.py` `9b8449e8…`, `tools/test_aac_analysis.py` `4a3f6ef6…` (22 / 22 checks pass; new T7e, T7f, T12b); `--self-check-only` passed. `tools/test_cb.py` 21 / 21 and `tools/test_prepush_check.py` 16 / 16 still pass.

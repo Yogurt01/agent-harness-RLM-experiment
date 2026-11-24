@@ -26,8 +26,11 @@ confusion matrix.
     rounded to the nearest integer (halves up); the task's rule (tools/subcall_repeat_analysis.answer_of) then gives
     the answer: count_one the rounded count; compare_two the comparison of the two rounded counts; argmax / argmin the
     unique top candidate (a tie gives no answer, which is wrong).
-  - GO iff, over the 1,000 draws at m = M_C1 = 200, the mean of (fixed - broken) is >= NET_MIN = 14 AND its 5th
-    percentile (nearest rank: the 50th smallest of 1,000) is >= 0; else STOP.
+  - GO iff, over the 1,000 draws at m = M_C1 = 200: (i) the mean of (fixed - broken) is >= NET_MIN = 14; (ii) its 5th
+    percentile (nearest rank: the 50th smallest of 1,000) is >= 0; (iii) for d = net(C1) - net(substitution only, the
+    same m questions, no correction) per draw, the mean of d is > 0 and its 5th percentile is >= 0 (amendment of
+    2026-11-25: the GO must come from the matrix correction, not only from the gold labels of the m questions); else
+    STOP.
   - Descriptive: the same for m in (50, 100, 200, 400, 747) (747: every question checked, so every line is gold);
     5th / 50th / 95th percentiles of the net; by task kind at m = 200; runs whose result changed; the mean number of
     (run, question) pairs whose label the m checks replace; at m = 200 the substitution alone (no correction); the
@@ -45,7 +48,9 @@ B1 (direction (b), primary rule of that direction): checks targeted by the risk 
     without a parsable label) contribute 0.
   - Order: every (run, question) pair of the 50 runs (9,251) by contribution, largest first, ties by
     sha256(SALT_B1, run, unit). The first 3,066 pairs (BUDGET, the checks of G-named) get their gold label.
-  - GO iff fixed - broken >= 14 at 3,066 checks; else STOP.
+  - GO iff (i) fixed - broken >= 14 at 3,066 checks and (ii) that net is above the 95th percentile of W (whole runs in
+    random order, 1,000 draws; tools/csc_analysis.w_dist) at the same checks (amendment of 2026-11-25: the GO must come
+    from the choice of labels, unlike M1's); else STOP.
   - Descriptive: the curve on a grid, the checks needed for net >= 14 on the full order, by kind at the budget, R
     (random pairs, tools/margin_gold_analysis.random_effect) and W (whole runs in random order, 1,000 draws;
     tools/csc_analysis.w_at / w_dist) at the same checks.
@@ -257,9 +262,21 @@ def c1_all(lca, sra, items, units, labels, draws=DRAWS, m_grid=M_GRID):
     return res, {"kinds": kinds, "sub_only": sub_only, "covered": covered, "bound": bound}
 
 
-def c1_decide(nets):
+def c1_decide(nets, dvals=None):
+    """Amended rule (2026-11-25): GO iff (i) mean net >= NET_MIN, (ii) 5th percentile of the net >= 0 and (iii) for
+    d = net(C1) - net(substitution only) per draw, mean d > 0 and 5th percentile of d >= 0. Returns (mean, p05, go,
+    mean d, p05 d)."""
     mean, p05 = sum(nets) / len(nets), pct(nets, .05)
-    return mean, p05, mean >= NET_MIN and p05 >= 0
+    if dvals is None:
+        return mean, p05, mean >= NET_MIN and p05 >= 0
+    dm, dp = sum(dvals) / len(dvals), pct(dvals, .05)
+    return mean, p05, mean >= NET_MIN and p05 >= 0 and dm > 0 and dp >= 0, dm, dp
+
+
+def b1_decide(net, w_p95):
+    """Amended rule (2026-11-25): GO iff net >= NET_MIN at the budget and net > the 95th percentile of W (whole runs in
+    random order, 1,000 draws) at the same checks."""
+    return net >= NET_MIN and net > w_p95
 
 
 def pct(v, q):
@@ -459,10 +476,14 @@ def c1_lines(res, extra, draws):
     out.append(f"C1 correction only with the matrix of all 747 questions (no substitution; the 'true matrix' bound, "
                f"descriptive): fixed {bd['fixed']}, broken {bd['broken']}, net {bd['fixed'] - bd['broken']}")
     nets = [x["fixed"] - x["broken"] for x, _ in res[M_C1]]
-    mean, p05, go = c1_decide(nets)
-    out.append(f"C1: DECISION {'GO' if go else 'STOP'} (over {draws} draws at m = {M_C1}: mean net {mean:.2f} "
-               f"{'>=' if mean >= NET_MIN else '<'} {NET_MIN}; 5th percentile of the net {p05} "
-               f"{'>=' if p05 >= 0 else '<'} 0)")
+    dvals = [n - s for n, s in zip(nets, so)]
+    mean, p05, go, dm, dp = c1_decide(nets, dvals)
+    out.append(f"C1: d = net(C1) - net(substitution only) per draw at m = {M_C1}: mean {dm:.2f}, 5th / 50th / 95th "
+               f"percentile {dp} / {pct(dvals, .5)} / {pct(dvals, .95)}")
+    out.append(f"C1: DECISION {'GO' if go else 'STOP'} (over {draws} draws at m = {M_C1}: (i) mean net {mean:.2f} "
+               f"{'>=' if mean >= NET_MIN else '<'} {NET_MIN}; (ii) 5th percentile of the net {p05} "
+               f"{'>=' if p05 >= 0 else '<'} 0; (iii) mean d {dm:.2f} {'>' if dm > 0 else '<='} 0 and 5th percentile of d "
+               f"{dp} {'>=' if dp >= 0 else '<'} 0)")
     return out, mean
 
 
@@ -485,13 +506,16 @@ def b1_lines(mg, lca, sra, csc, items, pairs, risks, runs_w, contrib):
                                                              if n <= len(cv)))
     r = mg.random_effect(lca, sra, items, s["checks"])
     w0, wd = csc.w_at(runs_w, s["checks"], 0), csc.w_dist(runs_w, s["checks"])
-    out.append(f"B1 against the controls at {s['checks']} checks (descriptive): R fixed {r['fixed']}, broken "
+    out.append(f"B1 against the controls at {s['checks']} checks (R descriptive; W's 95th percentile enters the "
+               f"decision): R fixed {r['fixed']}, broken "
                f"{r['broken']}; W draw 0 runs {w0['runs']}, checks {w0['checks']}, fixed {w0['fixed']}; W over "
                f"{csc.W_DRAWS} draws net mean {wd['mean']}, 5th / 50th / 95th percentile {wd['p05']} / {wd['p50']} / "
                f"{wd['p95']}, share with net >= {NET_MIN} {wd['share_net_ge_14']}; K1 (recorded) fixed "
                f"{RECORDED_K1['fixed']}, broken {RECORDED_K1['broken']}")
-    out.append(f"B1: DECISION {'GO' if s['net'] >= NET_MIN else 'STOP'} (net {s['net']} "
-               f"{'>=' if s['net'] >= NET_MIN else '<'} {NET_MIN} with {s['checks']} <= {BUDGET} checks)")
+    go = b1_decide(s["net"], wd["p95"])
+    out.append(f"B1: DECISION {'GO' if go else 'STOP'} ((i) net {s['net']} {'>=' if s['net'] >= NET_MIN else '<'} "
+               f"{NET_MIN} with {s['checks']} <= {BUDGET} checks; (ii) net {s['net']} "
+               f"{'>' if s['net'] > wd['p95'] else '<='} W's 95th percentile {wd['p95']} at the same checks)")
     return out, s
 
 
