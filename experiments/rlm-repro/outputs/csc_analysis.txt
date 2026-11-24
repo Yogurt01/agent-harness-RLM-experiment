@@ -1,0 +1,36 @@
+Checker strength and confidence (family "checker strength and confidence"): offline, no root; the answer level is the errors-only upper bound, not an end-to-end score; K1 uses a gold checker.
+units 747; answer-level runs 50, of which differ from gold 32; budget 3066 checks; GO needs net fixed runs >= 14
+
+## F: strong checker (primary decision 1)
+gate F (every request answered, parse rate >= 80%): listed 3735, answered 3735, parsable 3201 (85.7%); passed (1 = yes) 1
+F served model(s): qwen2.5-32b-instruct-awq
+F: label level (descriptive) {"acc_checked_pct": 81.5, "acc_orig_pct": 75.6, "break_rate_pct": 6.7, "breaks": 38, "checked_correct": 609, "checked_equals_orig_wrong": 93, "checked_none": 26, "checked_plurality": 718, "checked_tie": 3, "fix_rate_pct": 45.1, "fixes": 82, "mcnemar_p_descriptive": 7.3e-05, "orig_correct": 565, "orig_parsable_wrong": 178, "orig_wrong": 182, "p_reply_wrong_given_orig_correct_pct": 6.1, "p_reply_wrong_given_orig_wrong_pct": 51.0, "replies": 3735, "replies_repeating_orig_wrong_label_pct": 48.0, "replies_unparsable": 534, "replies_unparsable_pct": 14.3, "units": 747}
+F: accuracy of the checked labels 81.5% (>= 90.0%: no); accuracy of F's unique plurality where it exists 587 of 718 (81.8%) (descriptive)
+F: answer level fixed 5, broken 3, net 2 of 50 runs; important errors corrected 934, introduced 344
+F: exact two-sided binomial test of fixed against broken p = 0.726562 (level 0.05, no Holm)
+F: DECISION STOP (answer-level net fixed runs 2 < 14)
+
+## K: confidence of the sub-model (gate, then primary decision 2: K1)
+gate K (scoring sanity check passed, every K request answered with 6 finite scores, no prefix failure): sanity 1; listed 747, answered 747, errors 0 (prefix failures 0); passed (1 = yes) 1
+K (descriptive, no threshold): top label equal to the original label 605 of 743 (81.4%); K scores a bare-label reply, which the 4B rarely writes (65 of the pilot's 3,735 A replies (1.7%) were exactly a label), so this agreement is not expected to be high
+K (descriptive): units 747, original label correct 565; AUROC of the confidence margin for 'original label correct' 0.655; AUROC of K's probability of the original label (units 743) 0.671; K's top label equal to gold 500 of 747 (66.9%)
+K1: at the budget: checks 3066, fixed 10, broken 1, net 9; checks to reach net 14 on the full order: 4671
+K1: by kind at the budget: argmax runs touched 2, checks 6, fixed 1, broken 0; argmin runs touched 3, checks 314, fixed 3, broken 0; compare_two runs touched 29, checks 1064, fixed 6, broken 1; count_one runs touched 16, checks 1682, fixed 0, broken 0
+K1: curve (checks:fixed/broken) 500:1/0 1000:5/1 1500:5/1 2000:8/1 2500:9/1 2944:9/1 3000:9/1 3066:10/1 4000:12/1 5000:15/1 6000:17/1 7000:18/1 8000:18/1 9000:26/1
+K1 against the controls at 3066 checks (descriptive): R fixed 5, broken 1; W (draw 0) runs 22, checks 2971, fixed 14
+K1: DECISION STOP (primary decision 2; net 9 < 14 with 3066 <= 3066 checks)
+K2 (descriptive, no decision; whole runs by observed margin, then K's expected error rate): runs checked 15, checks 2791, fixed 9, broken 0, net 9; checks to reach net 14: 4300
+K2: by kind at the budget: argmax runs 0, checks 0, fixed 0; argmin runs 0, checks 0, fixed 0; compare_two runs 6, checks 65, fixed 1; count_one runs 9, checks 2726, fixed 8
+
+## K-prefix (descriptive only, no decision): scored at the cut of the designated sample's own reply
+KP: listed 743 rows; scored 260 units; errors 483 (prefix failures 0)
+KP: units 260, original label correct 196; AUROC of the margin 0.789; AUROC of p(original label) (units 260) 0.789; top label equal to the original label 259 of 260
+KP-K1 (K1's order with the K-prefix margin; questions without a K-prefix score last): at the budget checks 3066, fixed 2, broken 0, net 2; checks to reach net 14: 6902
+KP-K1: curve (checks:fixed/broken) 500:1/0 1000:1/0 1500:2/0 2000:2/0 2500:2/0 2944:2/0 3000:2/0 3066:2/0 4000:5/0 5000:7/0 6000:10/0 7000:14/0 8000:16/0 9000:25/0
+
+## Controls (descriptive, no decision)
+at 2944 checks: W draw 0 runs 21, checks 2597, fixed 14; W over 1000 draws net mean 9.94, 5th / 50th / 95th percentile 6 / 10 / 14, share with net >= 14 0.065, share with net >= 17 (M1's net) 0.005; R fixed 5, broken 1
+at 3066 checks: W draw 0 runs 22, checks 2971, fixed 14; W over 1000 draws net mean 10.28, 5th / 50th / 95th percentile 7 / 10 / 14, share with net >= 14 0.085, share with net >= 17 (M1's net) 0.006; R fixed 5, broken 1
+O (gold-chosen reference): checks to fix 14 runs 48; to fix all 32 989
+
+Limits: errors-only upper bound (assumes the root aggregates exactly); 50 runs from 36 tasks over 2 context windows; the confidence is computed on the designated prompt, not on each run's prompt; post hoc motivation (after the G and M1 results); F is a 4-bit quantized model of the Qwen line, like the sub-model (another generation and size), with the repetition penalty 1.05 of its generation config; two primary decisions (F and K1), each reported on its own; K1 uses a gold checker; K-prefix uses the model's own explanation, so it is not a signal available before the model answers.
