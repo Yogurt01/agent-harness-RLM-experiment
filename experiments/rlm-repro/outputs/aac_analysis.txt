@@ -1,0 +1,24 @@
+Aggregate-aware correction (family "aggregate-aware correction"): offline, gold checker, the 50 S1 depth-1 runs; the answer level is the errors-only upper bound, not a run score; two primary rules (C1, direction (c); B1, direction (b)), each with its own decision.
+units 747; runs 50, of which differ from gold 32; single-question labels 9251; GO needs net fixed runs >= 14
+
+## C1: gold checks of m questions plus count correction with a confusion matrix (direction (c); primary rule of that direction)
+C1 m = 50 (descriptive): over 1000 draws mean fixed 4.25, broken 2.53, net 1.72; net 5th / 50th / 95th percentile -2 / 2 / 5; runs whose result changed mean 6.78; (run, question) pairs replaced by gold mean 620.1
+C1 m = 100 (descriptive): over 1000 draws mean fixed 4.66, broken 2.26, net 2.40; net 5th / 50th / 95th percentile -1 / 2 / 6; runs whose result changed mean 6.92; (run, question) pairs replaced by gold mean 1239.8
+C1 m = 200 (primary): over 1000 draws mean fixed 5.64, broken 2.01, net 3.63; net 5th / 50th / 95th percentile 1 / 4 / 7; runs whose result changed mean 7.65; (run, question) pairs replaced by gold mean 2477.7
+C1 m = 400 (descriptive): over 1000 draws mean fixed 7.70, broken 1.59, net 6.12; net 5th / 50th / 95th percentile 3 / 6 / 11; runs whose result changed mean 9.29; (run, question) pairs replaced by gold mean 4955.0
+C1 m = 747 (every question checked: every line gold, descriptive): over 1000 draws mean fixed 32.00, broken 0.00, net 32.00; net 5th / 50th / 95th percentile 32 / 32 / 32; runs whose result changed mean 32.00; (run, question) pairs replaced by gold mean 9251.0
+C1 m = 200, by kind (sums over the 1000 draws): argmax fixed 330, broken 0; argmin fixed 911, broken 0; compare_two fixed 3728, broken 2009; count_one fixed 670, broken 0
+C1 m = 200, substitution only (the same draws, no correction; descriptive): mean fixed 3.21, broken 0.19, net 3.02; net 5th / 50th / 95th percentile 1 / 3 / 5
+C1 correction only with the matrix of all 747 questions (no substitution; the 'true matrix' bound, descriptive): fixed 4, broken 1, net 3
+C1: d = net(C1) - net(substitution only) per draw at m = 200: mean 0.61, 5th / 50th / 95th percentile -3 / 1 / 4
+C1: DECISION STOP (over 1000 draws at m = 200: (i) mean net 3.63 < 14; (ii) 5th percentile of the net 1 >= 0; (iii) mean d 0.61 > 0 and 5th percentile of d -3 < 0)
+
+## B1: checks targeted by the risk that the observed answer flips (direction (b); primary rule of that direction)
+B1: run risk (K-direct model) 5th / 50th / 95th percentile 0.000 / 0.511 / 1.000; pairs with a contribution above 0 1237 of 9251
+B1: at the budget: checks 3066, fixed 16, broken 2, net 14; checks to reach net 14 on the full order: 2554
+B1: by kind at the budget: argmax runs touched 2, checks 6, fixed 1, broken 0; argmin runs touched 3, checks 174, fixed 1, broken 0; compare_two runs touched 29, checks 2134, fixed 11, broken 2; count_one runs touched 16, checks 752, fixed 3, broken 0
+B1: curve (checks:fixed/broken) 500:10/0 1000:11/1 1500:13/2 2000:14/2 2500:15/2 3000:15/2 3066:16/2 4000:16/2 5000:15/2 6000:16/2 7000:23/2 8000:23/1 9000:25/0
+B1 against the controls at 3066 checks (R descriptive; W's 95th percentile enters the decision): R fixed 5, broken 1; W draw 0 runs 22, checks 2971, fixed 14; W over 1000 draws net mean 10.28, 5th / 50th / 95th percentile 7 / 10 / 14, share with net >= 14 0.085; K1 (recorded) fixed 10, broken 1
+B1: DECISION STOP ((i) net 14 >= 14 with 3066 <= 3066 checks; (ii) net 14 <= W's 95th percentile 14 at the same checks)
+
+Limits: errors-only upper bound (assumes the root aggregates exactly); 50 runs from 36 tasks over 2 context windows; post hoc motivation (after G, M1 and checker strength and confidence); K-direct has an AUROC of 0.655 for 'original label correct', and B1's independence model ignores the correlation of errors within a run; C1 uses gold labels to estimate the correction, and its matrix is estimated from the same runs it corrects; C1 counts a check per question (applied to every run that asked it), B1 per (run, question) pair; the checker is gold; two primary rules of two directions, each decided on its own, no statistical test.
