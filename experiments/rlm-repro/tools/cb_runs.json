@@ -1,0 +1,33 @@
+{
+ "note": "clean depth-0 baseline run lists (2026-11-25); ids only; samples drawn by sha256 (tools/cb_prepare.py docstring)",
+ "determinism_sample_d1": [
+  "oolong_14000052_d1_L20000_s4",
+  "oolong_14000058_d1_L20000_s3",
+  "oolong_14000014_d1_L20000_s4",
+  "oolong_14000055_d1_L20000_s3",
+  "oolong_14000048_d1_L20000_s4",
+  "oolong_14000058_d1_L20000_s1",
+  "oolong_14000016_d1_L20000_s4",
+  "oolong_14000018_d1_L20000_s2",
+  "oolong_14000017_d1_L20000_s3",
+  "oolong_14000040_d1_L20000_s3"
+ ],
+ "determinism_sample_L": [
+  "oolong_14000038_d0_L20000_s1_L",
+  "oolong_14000027_d0_L20000_s3_L",
+  "oolong_14000034_d0_L20000_s3_L",
+  "oolong_14000028_d0_L20000_s1_L",
+  "oolong_14000014_d0_L20000_s3_L",
+  "oolong_14000056_d0_L20000_s2_L",
+  "oolong_14000020_d0_L20000_s2_L",
+  "oolong_14000061_d0_L20000_s1_L",
+  "oolong_14000041_d0_L20000_s1_L",
+  "oolong_14000012_d0_L20000_s3_L"
+ ],
+ "source_d1": "outputs/stepA/results.jsonl (Kaggle version 7)",
+ "source_L": "outputs/v5/results.jsonl (version 5)",
+ "n_source": {
+  "d1": 160,
+  "L": 160
+ }
+}

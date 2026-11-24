@@ -1697,3 +1697,129 @@ Both are offline and errors-only upper bounds, not run scores. [Syn]
   - Push only with the project lead's approval: `kaggle kernels push -p ../push_csc-<commit>/ --accelerator NvidiaTeslaT4 --timeout 28800`.
 - **Analysis (run once, after the download to `outputs/labelcheck/csc/`):** `env -u VIRTUAL_ENV .venv/bin/python -I -B tools/csc_analysis.py --shards '<scratch>/shards19/data/*.parquet' --replies outputs/labelcheck/csc/labelcheck/replies.jsonl --scores outputs/labelcheck/csc/labelcheck/k_scores.jsonl --env outputs/labelcheck/csc/env.json --out outputs/csc_analysis.txt`.
   - Exit 0 = decisions printed; 2 = input or self-check error.
+
+### Clean depth-0 baseline (family "clean baseline"; one Kaggle session)
+**Status.** PROPOSED 2026-11-25; not approved. No Kaggle push before the project lead has reviewed this text and approved the push. The commit that adds this section is the pre-registration time; no L0 run precedes it. [doc]
+- **Decisions of the project lead on the draft (2026-11-25) [doc]:** L0 deletes the identity sentence and the text of the addendum tied to sub-calls, and keeps its general advice verbatim (revised the same day: the first draft also deleted that advice); T1 is read as recursion together with its sub-call text, with no reading conditioned on T2 and no extra arm; the fallback session re-runs L0; the reply is cited as "the mentor's reply R9". Still PROPOSED as a whole.
+
+**Reliability statements:** the depth-1 results of v2 and v3 are **unreliable** (batching bug; v2 also a 300 s timeout); none of them is used here. Gap 1 is a hypothesis; novelty is not claimed. [Src] `CLAUDE.md`
+
+**Why (the mentor's reply R9, relayed by the project lead on 2026-11-25) [doc].**
+- The depth-0 baseline must be controlled first. Step A's test 2 (d1 − L) compares sub-calls that work with sub-calls that are advertised but cannot be used: arm L has the library's full prompt, which describes `llm_query`, `llm_query_batched`, `rlm_query` and `rlm_query_batched`, and a REPL in which the runner refuses every call with an error string. It is not a comparison of recursion with no recursion.
+- [Src] arm L at depth 0 attempted 12,721 blocked sub-calls in v5 ([results/attr-h1h2.md](../results/attr-h1h2.md)).
+
+**Question.** At 16K with Qwen3-4B, does depth 1 score differently from a depth-0 baseline whose prompt and REPL contain no sub-calls at all (T1)? And does advertising sub-calls that are blocked cost or help at depth 0 (T2)? [Syn]
+
+**Arm L0 (new; depth 0).**
+- **Prompt:** arm L's system prompt (the library's `RLM_SYSTEM_PROMPT` with `ORCHESTRATOR_ADDENDUM`, exactly the depth-1 prompt) with exactly the text about sub-calls **deleted**. Nothing is added or reworded; everything else, including general advice that does not depend on sub-calls, is kept byte for byte and in place. The deletions are a fixed list in the runner (`L0_DELETE_TEMPLATE`, `L0_DELETE_ADDENDUM`), applied to the installed library's text at run time:
+
+| # | Source (`rlm/utils/prompts.py` at d04208a) | Deleted passage | Characters |
+|---|---|---|---|
+| 1 | system prompt, line 1 (identity) | "a Recursive Language Model (RLM): " (the line then reads "You are a language model with a prompt, …") | 34 |
+| 2 | system prompt, line 2 | ", which has access to LLM calls as a function" | 45 |
+| 3 | system prompt, REPL list | the three lines on `llm_query`, `llm_query_batched` and `rlm_query` / `rlm_query_batched` | 531 |
+| 4 | system prompt, read-budget line | ", so for longer payloads slice `context` and pass slices through `llm_query` rather than `print`-ing them whole" (the line then reads "REPL outputs over ~20K characters are truncated. The REPL is NOT a Jupyter cell — …") | 111 |
+| 5 | addendum, paragraph 1 | "As an RLM, you should act as an orchestrator, not a solver." (59) with the paragraph separator after it (2 line breaks) | 61 |
+| 6 | addendum, paragraph 2 | "sub-LLM / " (the plan "decomposes into REPL steps") | 10 |
+| 7 | addendum, paragraph 2 | " and which sub-LLM call (if any) it issues" | 42 |
+| 8 | addendum, paragraph 3 | " Push every long-context operation … into `llm_query` / `llm_query_batched` calls instead of pulling that text into your own message stream." | 304 |
+| 9 | addendum, paragraph 3 | " — sub-LMs are for when the raw text won't fit or the question needs semantic interpretation" (the parenthesis then ends "… just read it directly.)") | 92 |
+| 10 | addendum, paragraph 3 | ": if you want a recap, ask `llm_query` for a 1–2 sentence summary and `print` only that" (the sentence then ends "… the same way raw `context` does.") | 87 |
+| 11 | addendum, paragraph 3 | " Aggregate the small results back in the REPL." | 46 |
+| 12 | addendum, paragraphs 4–6 | the paragraphs on what sub-LLMs see, the sub-call budget (~100K characters per prompt, ~20 prompts per batch), and "Reserve your own tokens … Delegate everything else.", each with the separator before it | 1,744 |
+
+  - **Kept in paragraph 3, verbatim and in place (general advice):** "Your own context window is small." (33 characters); the parenthesis "(Conversely: if a Python keyword / regex search over `context` would already pin the answer, or if a single visible passage already contains it, just read it directly" (166) with its closing ".)"; "Long REPL stdout pollutes history the same way raw `context` does" (65) with its full stop. Paragraph 3 of L0 thus reads: "Your own context window is small. (Conversely: if … just read it directly.) Long REPL stdout pollutes history the same way raw `context` does." Its word "Conversely" referred to the deleted sentence; it is kept because nothing is reworded.
+  - **Why row 11 is deleted:** "Aggregate the small results back in the REPL." closes the paragraph that tells the model to push work into `llm_query` / `llm_query_batched` calls and follows the advice to ask `llm_query` for a recap; its "small results" are the sub-call results, so it belongs to the sub-call text.
+  - **Kept elsewhere:** the `context`, `SHOW_VARS` and `answer` items, the REPL and `print` rules, the probing strategy, the turn rule, and the planning-and-verification part of paragraph 2 (plan the turns, print a sample, verify, submit a best inference before running out of turns).
+  - **Totals [Src]** (`tools/test_cb.py` C1–C3, with the installed library): arm L 5,357 characters, sha256 prefix `64ba1c0e5543f4f4` (= v5 and Step A); **arm L0 2,250 characters**, sha256 `1638694f9c02a7c17491d066b3dc7aeba1ceafccfdc28553b0e50816dc566af5` (`L0_FINAL_SHA256`); **3,107 characters deleted** in the 12 passages (34 + 45 + 531 + 111 + 61 + 10 + 42 + 304 + 92 + 87 + 46 + 1,744). L0 equals L with exactly these passages deleted.
+  - **Line breaks are counted with their passage:** row 3 holds three whole lines with their 3 line breaks; row 5 is the 59-character sentence plus the 2 line breaks of the separator "\n\n" after it; row 12 holds the separators before paragraphs 4, 5 and 6 (6 line breaks). The other rows contain no line break.
+  - **No sub-call term left:** the case-insensitive pattern `L0_FORBIDDEN` (`llm_query`, `rlm_query`, sub-LLM, sub-LM, sub-call, LLM call, recursi…, RLM, orchestrat…, delegat…, batched, sub-model) finds 0 matches in L0 and 41 in L.
+  - A missing or repeated passage, a different final prompt or a remaining match aborts the run.
+- **Metadata user message:** the sentence " Each sub-LLM call can handle roughly ~100k tokens at once." is removed (59 characters), by the runtime patch of arm P' (unchanged); nothing else changes.
+- **REPL:** none of `llm_query`, `llm_query_batched`, `rlm_query` and `rlm_query_batched` is defined. A runtime patch of `LocalREPL.setup` and `_restore_scaffold` drops the four names from the REPL's globals (no library file is edited; CLAUDE.md rule 3). A function the model defines itself under one of these names stays in its own namespace.
+- **Process measure (counts only):** per L0 run, the code blocks and iterations whose stderr reports "NameError: name '<one of the four>' is not defined" (`subcall_name_error_blocks`, `subcall_name_error_iters`), next to the existing count of such calls written in code (`code_mentions_llm_query`). As with any error in a code block, the block's new variables are lost.
+
+**Design (as Step A and v5 except the new arm).** Qwen3-4B-Instruct-2507 at `cdbee75…`; the 40 option-H tasks (task set `h40`) × seeds 1–4 = **160 new L0 runs**, scored; 20,000-character cut, 12 iterations, root `max_tokens` 2,048, 900 s per task (checked between iterations), temperature 0.7 / top_p 0.8 / top_k 20, `--max-model-len 32768`, R9 off (client timeout 600 s; the library's 300 s socket timeout), depth-1 patches R4–R8, the v5 shard (validation-00003, revision `81d2f8d9…`, sha256 check fatal). Run order task-major; per task and seed: the sampled L run (if any), L0, the sampled d1 run (if any).
+
+**Reuse of d1 and L, and the determinism sample.**
+- **d1 = Step A** (version 7) and **L = v5 arm L** (version 5) are reused only if all 20 runs of a determinism sample, re-run in the same session, reproduce their sources.
+- **Sample** (`tools/cb_prepare.py`, rule in its docstring, fixed before the draw): the 160 Step A run ids ordered by sha256("clean-baseline sample d1", run id), first 10; the 160 v5 arm-L ids ordered by sha256("clean-baseline sample L", run id), first 10. Ids only, in `tools/cb_runs.json`.
+  - d1: `oolong_14000052_d1_L20000_s4`, `…14000058_…_s3`, `…14000014_…_s4`, `…14000055_…_s3`, `…14000048_…_s4`, `…14000058_…_s1`, `…14000016_…_s4`, `…14000018_…_s2`, `…14000017_…_s3`, `…14000040_…_s3`. They made 0 to 392 completed sub-calls in Step A (5 of them about 388, in batches); 37 to 254 s.
+  - L: `oolong_14000038_d0_L20000_s1_L`, `…14000027_…_s3_L`, `…14000034_…_s3_L`, `…14000028_…_s1_L`, `…14000014_…_s3_L`, `…14000056_…_s2_L`, `…14000020_…_s2_L`, `…14000061_…_s1_L`, `…14000041_…_s1_L`, `…14000012_…_s3_L`.
+- **Identical** means the same final response, iterations, attempted sub-calls and score, and the same root response in every trajectory iteration (the noisy-oracle rule).
+- **If any sampled run differs, or is missing after the re-run step, the results are not read with the reused rows.** The registered fallback is **one further session**, approved in advance with this pre-registration, with its own cap:
+  - d1 sample failed (L passed): variant `cb-full-d1`: all 160 d1 runs and all 160 L0 runs (output `cb2/`; cap 41,400 s);
+  - L sample failed (with or without d1): variant `cb-full-d1-L`: all 160 d1, 160 L and 160 L0 runs (output `cb2/`; cap 41,400 s).
+  - The analysis then uses `--cb2 … --full` (and `--full-L`): d1, L0 (and L) come from that session only; L comes from v5 when the L sample passed. The first session's L0 rows are compared with the fallback's, descriptively.
+- **Precedents [Src]:** the noisy-oracle sample reproduced Step A 10/10 at depth 1 with a later runner; the H1/H2 sample reproduced v5 P and L 20/20; the read-budget sample at 131K did not (2 of 11 depth-1 runs differed: a 900 s timing boundary and a batched sub-call reply). Five of the sampled d1 runs made about 388 sub-calls each, in batches, so the d1 sample may fail [Hyp].
+
+**Confirmatory tests (family "clean baseline"; separate from every other family).**
+- **T1 (primary) = d1 − L0:** depth 1 against a depth 0 that differs from L only in the text tied to sub-calls: the identity "a Recursive Language Model (RLM)", the claim that the REPL has access to LLM calls, the four sub-call functions and their descriptions, the clause on passing slices through `llm_query`, the orchestrator sentence, the sub-LLM clauses of the plan, the advice to push work into sub-calls and to aggregate their results, the paragraphs on what sub-LLMs see, the sub-call budget and delegation, and the metadata sentence on sub-LLM capacity; and in the REPL functions themselves. Recursion cannot be offered without this text, so T1 measures **recursion together with its sub-call text**.
+- **T2 (secondary) = L − L0:** the cost (or benefit) of sub-calls that are advertised but blocked.
+- Per task, fully correct averaged over the 4 seeds; exact two-sided paired sign-flip permutation test with the task as the unit (G1). Mean score secondary (Monte Carlo, 200,000 flips, seed 20261026).
+- **Unit, sides and the smallest attainable p [Src]/[Syn]:** the flipped unit is the task; each test uses all complete tasks (40 when the data are complete), not only the G3 tasks. A task whose difference is 0 contributes nothing (`stepa_analysis.exact_p`), so with k tasks that differ the smallest two-sided p is 2 / 2^k: 0.0625 (k = 5), 0.03125 (6), 0.015625 (7). Holm rejects when p < its level (`oracle_analysis.holm`): the first test needs **k ≥ 7** differing tasks to be rejectable at 0.025, the second k ≥ 6 at 0.05. G3 is a use condition on sub-call use, not the size of the test; it does not limit the tests. In the dry runs 21 tasks differed in T1 (16 up, 5 down) and 25 in T2 (21 up, 4 down), which is why their p values (0.010267, 0.000328) are far below these floors; they are Step A's recorded Δ_P and G2.
+- **Holm over {T1, T2}:** the smaller p at 0.025, the other at 0.05 only if the first is rejected.
+- **Use condition (G3, as Step A):** T1 is read as a recursion effect only if ≥ 5 of the 40 tasks have ≥ 1 completed sub-call in ≥ 2 of 4 seeds in the d1 rows used; otherwise "availability, not use". Step A met it with 31 tasks.
+
+**Pre-registered readings.**
+- **T1:**
+  - **Detected increase:** depth 1 (recursion together with its sub-call text: sub-calls available and working, library prompt) scores higher than a depth-0 baseline whose prompt and REPL hold no sub-calls: in this setting, recursion with its sub-call text beats no recursion.
+  - **Detected decrease:** recursion together with its sub-call text scores lower than the depth-0 baseline without sub-calls.
+  - **Not detected:** no difference ≥ the MDE between recursion (with its sub-call text) and a no-recursion baseline.
+- **T2:**
+  - **Detected decrease (L < L0):** advertising sub-calls that are blocked costs score at depth 0.
+  - **Detected increase (L > L0):** the prompt that advertises sub-calls, with the calls blocked, scores higher than the clean prompt; the deleted text helps at depth 0 although no sub-call can run.
+  - **Not detected:** no cost or benefit ≥ the MDE from advertising blocked sub-calls.
+- **T2 = L − L0 keeps its meaning:** the cost (or benefit) of the sub-call text and functions when the calls are blocked. L0 differs from L by a bundle tied to sub-calls (the deleted text, the metadata sentence and the absent functions); T2 does not separate its parts. [Syn]
+- **MDE caveat:** about 13 points at 40 × 4 if depth-1 noise equals 16K depth-0 noise ([results/power-mde-16k.md](../results/power-mde-16k.md)); depth-1 noise is unverified. Not detected ≠ no effect.
+- **Set after results were seen [doc]:** this design, its MDE note (about 13 points, computed from v5's data) and its tests were written after the results of v5 (G2 +16.9 points), Step A (d1 − L −3.8, d1 − P +13.1) and H1/H2 were known.
+
+**Exploratory (no confirmatory claim; uncorrected).** L0 − P (v5 P); d1 − L recomputed (Step A's test 2, −3.8 recorded, for reference); process measures per arm (turns, runs out of turns, characters printed, seconds per run, sub-call counts); L0's attempts at the absent functions (runs and code blocks with the NameError, calls written in code); results per context window (2 windows).
+
+**Data rules (as for H1/H2).** A run counts with its recorded score whatever its status; the first executed copy of a run id is used. Listed runs not executed (missing or `skipped_budget`) are re-run in **one** further session (approval needed); the analysis then uses `--after-rerun`; without it the script refuses incomplete data (exit 2). A sampled run still missing after that counts as failing the determinism check. Tasks still incomplete are excluded and reported. **The analysis runs once.**
+
+**Runner (built, not committed as a kernel; `tools/cb_build.py`).**
+- Source: the registered runner of `5015be1` (`kernel/run_rlm.py`, sha256 `a54e461d…`, session line `"b131k"`: Qwen3-4B, R9 off, no thinking control), read with `git show`; `kernel/` stays unchanged.
+- Edits (each anchor must occur exactly once): **E0** `MAX_MODEL_LEN` 32768 (as v5 and Step A; `"b131k"` used 65536); **E1** the arm-L0 definitions (deletion lists, `l0_system_prompt`, `no_subcall_functions`, `subcall_name_errors`); **E2** arm L0 in `run_one`; **E3** the metadata patch and the REPL patch for L0; **E4** the L0 process counts; **E5** the session block (`CB_SESSION`, the samples of `tools/cb_runs.json`, `cb_session_phases`). Reverting E5…E0 gives the registered runner byte for byte (`tools/test_cb.py` A2).
+- **Variants** (differ only in the line `CB_SESSION = "…"`; one phase each: configs `20000:1…4`, depths 0 and 1, arms `L,L0`, task set h40, scored, default start guard 900 + 120 s; kernel `bnnguynhu/rlm-feasibility`, the metadata of `5015be1`):
+
+| Variant | Runs | Output | Cap (`--timeout`) | sha256 of `run_rlm.py` |
+|---|---|---|---|---|
+| `cb-main` | 10 L + 10 d1 (sample) + 160 L0 = 180 | `cb/` | 28,800 s (8 h) | `1005c3c395ea063b8c3d8574fdc66784ecf319983f35c97d1717a20146a2326e` |
+| `cb-full-d1` (fallback) | 160 d1 + 160 L0 | `cb2/` | 41,400 s | `00ce2b9d163ff7062bbd6e1d67a7bca672aa4859205de5d3f742d6ab19a2e003` |
+| `cb-full-d1-L` (fallback) | 160 L + 160 d1 + 160 L0 | `cb2/` | 41,400 s | `606baf6ccd313db0ea5c6ade620e16c5a1ebcf64551a7e19a26767b14bcf90de` |
+
+- Output downloaded to `outputs/cb/` (fallback `outputs/cb2/`); rows, trajectories and the vLLM log are git-ignored by the existing rules (checked with `git check-ignore`).
+
+**Checks before any GPU run [Src].** `tools/test_cb.py`: **21 / 21 pass** (2026-11-25; checks A1–A3, B1–B2, C1–C5, D1, E1–E4, F1, G1–G4, H1):
+- A: the builds, the pinned sha256, the edits only, one-line differences between variants;
+- B: constants of every variant (model and revision, 32768 also as `start_vllm`'s default, R9 off, client 600 s / socket 300 s, no thinking control, cap, phase, run lists of 180 / 320 / 480) and the run order (the worker's loop: per task and seed L, L0, d1);
+- C: the prompts (table above), the metadata sentence, an abort on a changed library text;
+- D: the L0 REPL (no function before or after a block, a call gives a NameError that is counted, the model's own function works, the patch is undone);
+- E: **mock dry run** (the built `cb-main` runner's own worker command, `tools/mock_openai.py`, the local 16K shard; one L, one L0 and one d1 run of the first task): exit 0; the L and d1 rows and request bodies are identical to those of the registered `5015be1` runner; the L0 requests carry the L0 system prompt and a metadata message without the sentence; the L0 row records 0 sub-calls, 1 NameError block and a score;
+- F: `tools/cb_prepare.py` rebuilds `tools/cb_runs.json`;
+- G: analysis dry runs: stand-ins (L0 := v5 P, the sampled rows = their sources) give T1 = +13.1 points, p = 0.010267 (= Step A's recorded Δ_P) and T2 = +16.9, p = 0.000328 (= G2), G3 31 tasks; incomplete data exit 2; one sampled d1 row changed exit 3 with `cb-full-d1` named; a bad `--full` exit 2; stand-in fallback rows reproduce T1;
+- H: `tools/cb_cost.py`, every check passes.
+
+**Tools (sha256 as registered; all under `experiments/rlm-repro/`).** `tools/cb_prepare.py` `3b3748df5b4c0a8b1e788a92808e2fbb68ba1a1bd0e5bd1565d569d517e8a564`; `tools/cb_runs.json` `4acfebd4494d38018bf88d9dad2d28eec7116c642bed9add80aeeab31b5243f2`; `tools/cb_build.py` `4b28684f3a0ee01a450646868eebef9ec6b31208f2e883738437d80a48de713f`; `tools/cb_cost.py` `1c410cee04ff5a3af9c986889b3a78680d2c39e61567c3014a43241e6a8db4d5`; `tools/cb_analysis.py` `1985992ffb825c7a4552174b7146c2ceac192f9f90da7c6dc0c8eba283bb5917`; `tools/test_cb.py` `b2010f8099e27dfbcdfd063e70b4e6b0d77910affe2fac03075bda2aeebe308a`.
+
+**Analysis script** `tools/cb_analysis.py`, written before any L0 run; reuses `tools/stepa_analysis.py` (`8f9993b9…`) and `tools/oracle_analysis.py` (`511d81fc…`), pinned and unchanged. Command after the download (from `experiments/rlm-repro/`): `python3 -I -B tools/cb_analysis.py --v5 outputs/v5/results.jsonl --stepa outputs/stepA/results.jsonl --cb outputs/cb/cb/results.jsonl --shard <scratch>/shards19/data/validation-00003-of-00009.parquet --json outputs/cb_analysis.json > outputs/cb_analysis.txt` (fallback: add `--cb2 outputs/cb2/cb2/results.jsonl --full` and, if the L sample failed, `--full-L`). Exit 0 done; 2 incomplete data; 3 determinism check failed (the fallback variant is named).
+
+**Cost (measured times) [Src]/[Hyp]** (`tools/cb_cost.py`; 100,000 repetitions, seed 20261125).
+- **Measured:** setup of version 16 933.3 s; mean seconds per run v5 P 46.2, L 61.5, H1 72.5, H2 39.6, Step A d1 87.7.
+- **Models [Hyp]:** an L0 run takes as long as the v5 L run of the same task and seed (point); sensitivity: the slowest of P, L, H1 and H2 of the same task and seed (max; mean 115.3 s, a pessimistic bound).
+
+| Session | L0 model, time scale | Point GPU-h | Resampled p50 / p90 / p99 | All runs start |
+|---|---|---|---|---|
+| `cb-main` (cap 8 h) | point, ×1.0 | **3.52** | 3.50 / 3.87 / 4.23 | 100.0% |
+| `cb-main` | point, ×1.5 | 5.11 | 5.08 / 5.64 / 6.18 | 100.0% |
+| `cb-main` | max, ×1.0 | 5.91 | 5.88 / 6.50 / 7.07 | 100.0% |
+| `cb-full-d1` (cap 11.5 h) | point, ×1.0 | 6.97 | 6.93 / 7.77 / 8.56 | 100.0% |
+| `cb-full-d1-L` (cap 11.5 h) | point, ×1.0 | 9.71 | 9.63 / 10.83 / 11.26 | 95.3% (skipped runs go to the re-run step) |
+
+- **How the scale works [Src]:** the factor multiplies the run times only; the setup (933.3 s) and the saving margin (300 s) are not scaled. Sum of run times at ×1.0: 11,450.7 s. Point at ×1.5 = (933.3 + 1.5 × 11,450.7 + 300) / 3,600 = **5.11** GPU-h, not 1.5 × 3.52 = 5.28. The 6.18 of the same row is the 99th percentile of the resampled distribution at ×1.5, not a point estimate.
+- **Cap:** `cb-main` 8 h (at most 8.0 GPU-h); a fallback session at most 11.5 GPU-h.
+  - **Check of the 8 h cap:** it holds the point model up to ×1.5 at the 99th percentile (6.18) and ×2.0 at the 90th (7.40), and the slowest-arm model at the 99th (7.07), with every run started in 100% of repetitions; at ×2.0 every run starts in 96.5% (at the 99th percentile 9 runs are skipped and go to the re-run step). The cap bounds the GPU-h charged; 28.23 h were left in the week.
+- **Quota [Src]:** `kaggle quota`, 2026-11-25 00:57 +07: 1.77 of 30 GPU-h used in the week ending 2026-11-28, 28.23 left; the cap of `cb-main` fits.
+
+**Limits.** One model (Qwen3-4B), one length (16K), one read budget, trec_coarse only (2 context windows). The reuse of d1 and L assumes the determinism the sample checks. L0 removes a bundle of text and the functions together. Some deleted text is framing rather than a description of a call, and it is deleted because it is tied to sub-calls: the identity "a Recursive Language Model" (keeping it would leave a sub-call term in L0), the orchestrator sentence, "Aggregate the small results back in the REPL.", and "Reserve your own tokens for high-level decisions". Its own effect is part of T1 and T2 and is not measured separately. The kept "Conversely" now refers to a deleted sentence [doc]. The comparison stays depth 1 against depth 0 with the same model; the root's own code and the 12-turn cap are unchanged. [Syn]
