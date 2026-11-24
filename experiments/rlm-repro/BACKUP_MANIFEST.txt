@@ -1,11 +1,11 @@
-# BACKUP_MANIFEST.txt — sha256 of every non-regenerable or authored file in experiments/rlm-repro/ (regenerated 2026-11-24T12:24:16+07:00; previous version: BACKUP_MANIFEST-2026-10-22.txt)
+# BACKUP_MANIFEST.txt — sha256 of every non-regenerable or authored file in experiments/rlm-repro/ (regenerated 2026-11-25T01:35:57+07:00; previous version: BACKUP_MANIFEST-2026-10-22.txt)
 # Format: sha256sum (two spaces, path relative to experiments/rlm-repro/). Verify: cd experiments/rlm-repro && sha256sum -c BACKUP_MANIFEST.txt
 # Covered: LOG.md, HANDOFF.md, compare.py, local-env-lock.txt, BACKUP_MANIFEST-2026-10-22.txt, kernel/, kernel_labelcheck/, kernel_replay/, tools/, outputs/ (all Kaggle results, trajectories, logs, freezes, derived files).
 # Excluded (regenerable): .venv/, __pycache__/ folders, BACKUP_MANIFEST.txt itself; upstream clones live in ../../third_party/ (d04208a / 973f8d4).
 # Regenerate (from experiments/rlm-repro/): find . -type f -not -path './.venv/*' -not -path '*/__pycache__/*' -not -name BACKUP_MANIFEST.txt | sed 's|^\./||' | LC_ALL=C sort | xargs -d '\n' sha256sum  (then put these header lines back on top)
 7b1e0ae67ea07486b7289a2894b431b2bd0ed9aabd2a24448ed87b82e6f18a53  BACKUP_MANIFEST-2026-10-22.txt
-3686c917b83879717a4b5536e83a7c72180d7eccdc92bd10c54434216003d703  HANDOFF.md
-286bd103b75bab0684fda00be5c9896dcf8075cf83e4ad7c97a83490ffa4677e  LOG.md
+6d7d6158f0afaef92f06acaaff578046fc87a938b7962fa1afa7ce918e4e6ab5  HANDOFF.md
+a608a3ccfad69754791caed97bdac0d0207e56287383871c9cccf399d8d00747  LOG.md
 f2ddec6e174c89641591dfeea2d8fc293c00ee0e7f148b82deb4a7834b9c5769  compare.py
 18e651eb770ebcff53ec84c768bfb67dc3f93eca7a6ed317408f03a6e3b151af  kernel/kernel-metadata.json
 1a06e1248dcc126f5977fe82ac7682a25908fb23aba595d76e241d2578b8e77f  kernel/rlm-lock.txt
@@ -3721,6 +3721,7 @@ ac33d346977f5923dbb7e016a80e086c20991b054be27cf71783ec5bf6015922  outputs/wrep/w
 0e54f50e713f04911dd382df01ef78ca583983ce8a9ea4c032d32feacdf78f11  outputs/wrep_analysis.txt
 59027203a8fc712570077efc346092bcde25c6533bb0169569e73452ff4f9cb4  outputs/wrep_kernel.log
 547331560c3124c2439fb465d916e566bf9c57dd0889c4d0983de734ba176e55  outputs/wrep_t2_decomposition.txt
+986f6f44d911e04f8ec71222a7c70cbf681d15a9fb53ab8b0378c05121aa81fd  tools/aac_analysis.py
 525d247daba2589f3fc722a061fd6406b73984e062db54e1069fe17f5013772e  tools/attr_analysis.py
 174baf85865a33f30a0c54bd5011d084031c47d1415c713d6f97fae6a215eb91  tools/attr_cost.py
 a9319a3887feb2cb8ebb5a176bed81e46e38a34db5ac6cff14509ea80628bb74  tools/attr_d1h2.py
@@ -3734,6 +3735,11 @@ f46f7a5841f9bb9f1eecc708b73050c94dbdbabb8f87cc2053bed543154dcb0c  tools/attr_run
 e4a0c77935ccbee87b8b3cbf87f267a081bf771c9fdf83b05ba78abb5b4fb6b1  tools/build_push_dir.py
 be92b4f4c47307e54217ea4395239f838ab9a58ca2d93816385d0f86d832ebfb  tools/build_replay_kernel.py
 3b4918ded5fbb48a1eb82e8a63eb5896e475791ea362e0808fee218a8619b7e5  tools/build_replay_spec.py
+1985992ffb825c7a4552174b7146c2ceac192f9f90da7c6dc0c8eba283bb5917  tools/cb_analysis.py
+4b28684f3a0ee01a450646868eebef9ec6b31208f2e883738437d80a48de713f  tools/cb_build.py
+1c410cee04ff5a3af9c986889b3a78680d2c39e61567c3014a43241e6a8db4d5  tools/cb_cost.py
+3b3748df5b4c0a8b1e788a92808e2fbb68ba1a1bd0e5bd1565d569d517e8a564  tools/cb_prepare.py
+4acfebd4494d38018bf88d9dad2d28eec7116c642bed9add80aeeab31b5243f2  tools/cb_runs.json
 779b1eb931b55b2748e5fa515fef07735778dedabe8355bed64c2db097de001f  tools/check_batched_logging.py
 9782f597dddf13bf9384f00380d99d536fc899a4a211796aeaa52bab8c1b63e6  tools/coverage_analysis.py
 4c9432524a970ae0ced8b2e3a3a111070d672a78a72d2a96e38ad8ebca41a67b  tools/cprime_build.py
@@ -3820,9 +3826,11 @@ f4c2edc58d04d26e7dac0b02c47eb48bffc922d81f4ba2da4b589e5126a701cc  tools/scan_dat
 1695a798570cc51cb2cf431f20ac960622dc50fd1c21ade3d71aa4022ad7d66f  tools/stepa_exploratory.py
 aef765f4dde34702f7d1d489ae19703e44e8ea1d1c511ac0a5bc9825317f274e  tools/strategy_analysis.py
 b645c726e5c94898d23dbd03a3b11b0a24405d0bbfba522f8d58ac00f0a36ae2  tools/subcall_repeat_analysis.py
+60f3b1fc0f15ebbc9b1c3333b40edf8b3d0369888366c20beee1fc4093507fbe  tools/test_aac_analysis.py
 e721bf45aaf93c62652e97a5f77e1390fbf915ce808fce143292407e699e7c1c  tools/test_attr_runner.py
 5370e430d463176d954123b45dfa191ec804e294b6dc9800a70c0992d9c7ad3b  tools/test_b131k_runner.py
 a3370f1556b57f1467dfb0b2601e907e1ef772e477e4282de03d9de02b1fb628  tools/test_build_push_dir.py
+b2010f8099e27dfbcdfd063e70b4e6b0d77910affe2fac03075bda2aeebe308a  tools/test_cb.py
 76c556470ba79c4303ba5690ee6d8ecaffc1e8454542b95ad6d7d2373656a0f0  tools/test_cprime_limit_analysis.py
 9b56bf7308c8f479b4192c613d764ac88aac0fa6088b8557b4ade07733fa83e2  tools/test_cprime_pilot_report.py
 680204e73c23314290f1fe8f7a44bed9ef30b9439075adcbf29a330ebe361783  tools/test_cprime_runner.py

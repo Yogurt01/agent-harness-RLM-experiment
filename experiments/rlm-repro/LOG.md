@@ -2356,3 +2356,11 @@ Entries above this section are kept verbatim; their paths refer to the old layou
   - **Session:** variant `cb-main` (180 runs; sha256 `1005c3c3…`), cap 8 h; estimate 3.52 GPU-h (point), 5.11 with run times ×1.5 (setup and saving not scaled), 5.91 with the slowest-arm model (`tools/cb_cost.py`). Quota: 1.77 of 30 GPU-h used (week ending 2026-11-28).
   - **Tools:** `tools/cb_prepare.py`, `tools/cb_runs.json`, `tools/cb_build.py` (from the runner of `5015be1`, edits E0–E5), `tools/cb_cost.py`, `tools/cb_analysis.py`, `tools/test_cb.py`: **21 / 21 checks pass**, with a mock dry run in which the L and d1 rows and requests equal those of the registered runner.
 - **Correction [doc]:** the agent's draft report of 2026-11-25 gave 22 / 22 for `tools/test_cb.py`; the suite has 21 checks (its summary line had been counted). No such count was committed.
+
+## Aggregate-aware correction: pre-registration (2026-11-25, PROPOSED, before any rule was computed; offline, 0 GPU-h)
+- **Design [doc]** (`docs/gap1-go-stop-rules.md`, "Aggregate-aware correction"; PROPOSED; revised by the project lead's decisions of 2026-11-25):
+  - **C1 (direction (c)):** m = 200 questions checked by gold (sha256 draws, 1,000, nested across m; cost m checks); their labels are replaced by gold in every run; a confusion matrix from the checked questions (add-one smoothing) corrects the counts of the remaining parsed lines (least squares with t ≥ 0 and the observed total; rounding halves up). **GO iff the mean net over the 1,000 draws ≥ 14 and its 5th percentile ≥ 0** (D-1).
+  - **B1 (direction (b)):** the 3,066 (run, question) pairs with the largest contribution to the risk (K-direct model, independent lines) that the observed answer flips, gold checker; GO iff net ≥ 14 at 3,066 checks.
+  - Two primary rules of two directions, each decided on its own; no statistical test; thresholds set after the earlier results were seen.
+- **Tools [doc]:** `tools/aac_analysis.py` (`--self-check-only` passed: errors-only counts, G, M1 and K1 reproduced; no rule computed) and `tools/test_aac_analysis.py` (**19 / 19 checks pass** on synthetic data).
+- **Not done [doc]:** no push; the analysis has not been run.
