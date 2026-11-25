@@ -1,0 +1,273 @@
+# tools/: index by experiment
+
+**The files in this folder are not moved or renamed:** the registered commands, the pinned sha256 values and the tools that load each other use these paths (for example `tools/csc_analysis.py` pins `tools/label_check_analysis.py`). A file marked "imported or run by" is loaded or started by the tools named; one marked "read by" is a data file they read.
+
+Pre-registrations are sections of [docs/gap1-go-stop-rules.md](../../../docs/gap1-go-stop-rules.md); results are files in [results/](../../../results/). Groups follow the file-name prefixes. Shards for the commands: `../rlm-cache/shards19/data/*.parquet` (from the repository root; HANDOFF.md, Conventions).
+
+## Option H (v5)
+Pre-registration: G2: option H (depth 0, prompt P vs. L, 40 tasks × 4 seeds). Results: v5-option-h.md.
+
+| File | Purpose | Used by |
+|---|---|---|
+| `h_analysis.py` | pre-registered analysis of option H (L − P) | – |
+| `h_exploratory.py` | exploratory process measures per arm of option H | – |
+| `oolong_pick_v5.json` | the 40 option-H tasks (task set h40) and the 10 held-out tasks | read by `pclean_analysis.py`, `stepa_analysis.py`, `test_m8b_runner.py`; do not move |
+
+## Arm P'
+Pre-registration: Arm P' ("P-clean"). Results: pclean.md.
+
+| File | Purpose | Used by |
+|---|---|---|
+| `pclean_analysis.py` | pre-registered analysis of arm P' (P' − P) | – |
+| `pclean_exploratory.py` | exploratory confidence intervals for arm P' | – |
+
+## Step A
+Pre-registration: G3: Step A (depth 1, bug-free, 40 tasks × 4 seeds). Results: stepA-depth1.md.
+
+| File | Purpose | Used by |
+|---|---|---|
+| `stepa_analysis.py` | pre-registered analysis of Step A (d1 − d0(L)); its reading, exact sign-flip and process functions are reused widely | imported or run by `attr_analysis.py`, `attr_d1h2.py`, `b131k_analysis.py`, `cb_analysis.py`, `h131k_analysis.py`, `m8b_analysis.py`, `m8b_overflow_sensitivity.py`, `noisy_analysis.py`, `noisy_exploratory.py`, `oracle_analysis.py`, `pclean_analysis.py`, `rb_analysis.py`, `rb_followup.py`, `robustness_ci.py`, `stepa131k_analysis.py`, `stepa_exploratory.py`, `test_rb_followup.py`, `test_rb_runner.py`, `test_robustness_ci.py`, `wrep_analysis.py`; do not move |
+| `stepa_exploratory.py` | exploratory analyses of Step A (bootstrap intervals, per subset) | imported or run by `pclean_exploratory.py`, `robustness_ci.py`, `test_robustness_ci.py`; do not move |
+
+## Long-input and depth-1 pilots (excluded from analyses)
+Pre-registration: G4: memory check; Option H at 131K (H-131K) and depth-1 pilot at 131K. Results: pilot-long.md.
+
+| File | Purpose | Used by |
+|---|---|---|
+| `pilot_long_report.py` | report of the long-input depth-0 pilot (no scores) | – |
+| `pilot_d1_131k_report.py` | report of the depth-1 pilot at 131K (no scores) | – |
+| `oolong_pick_pilot_long.json` | tasks of the long-input pilot | – |
+| `oolong_pick_pilot_d1.json` | tasks of the depth-1 pilot (16K) | – |
+
+## 128K / 131K (b131k, stepa131k, h131k)
+Pre-registration: Option H at 131K (H-131K); Step A at 131K (Step A-131K) and H-131K fill-in runs; Step A-131K re-run session; 131K prompt effect on new windows. Results: h131k.md; stepA131k-partial.md; stepA131k.md (131K prompt effect on new windows: push postponed 2026-11-09, not run).
+
+| File | Purpose | Used by |
+|---|---|---|
+| `h131k_analysis.py` | pre-registered analysis of option H at 131K | – |
+| `h131k_exploratory.py` | exploratory binding counts of H-131K | – |
+| `h131k_fillin_runs.json` | run ids of the H-131K fill-in runs | – |
+| `oolong_pick_h131k.json` | the 40 tasks at 131K (task set h131k) | read by `rb_analysis.py`, `rb_followup.py`, `rb_prepare.py`, `stepa131k_analysis.py`, `stepa131k_exploratory.py`, `test_rb_analysis.py`, `test_rb_runner.py`, `test_robustness_ci.py`; do not move |
+| `stepa131k_analysis.py` | pre-registered analysis of Step A at 131K | imported or run by `rb_analysis.py`, `rb_followup.py`, `robustness_ci.py`, `stepa131k_exploratory.py`, `test_rb_runner.py`, `test_robustness_ci.py`; do not move |
+| `stepa131k_exploratory.py` | exploratory analyses of Step A at 131K | – |
+| `stepa131k_rerun2_prepare.py` | run list of the second Step A-131K re-run session | – |
+| `stepa131k_rerun_runs.json` | run ids of the Step A-131K re-run | read by `stepa131k_rerun2_prepare.py`; do not move |
+| `b131k_analysis.py` | pre-registered analysis of the 131K prompt effect on new windows (not run) | – |
+| `b131k_cost.py` | cost model of the 131K prompt-effect session | imported or run by `rb_cost.py`; do not move |
+| `b131k_mock_check.py` | mock dry run of the b131k session | – |
+| `b131k_pick.py` | task draw of the 131K prompt-effect experiment | – |
+| `b131k_pick.json` | drawn windows and tasks of the 131K prompt-effect experiment | read by `b131k_analysis.py`, `test_b131k_runner.py`; do not move |
+
+## Oracle
+Pre-registration: Oracle sub-call experiment. Results: oracle.md.
+
+| File | Purpose | Used by |
+|---|---|---|
+| `oracle_analysis.py` | analysis of the oracle sub-call experiment; its Holm, row and trajectory readers are reused | imported or run by `attr_analysis.py`, `cb_analysis.py`, `noisy_analysis.py`, `rb_analysis.py`, `rb_prepare.py`; do not move |
+| `oracle_mock_check.py` | check of the oracle mock dry run | imported or run by `noisy_mock_check.py`; do not move |
+| `oracle_secondary_tasks.json` | the 18 tasks of the oracle's secondary test | read by `noisy_analysis.py`, `noisy_exploratory.py`, `oracle_analysis.py`; do not move |
+
+## Noisy oracle
+Pre-registration: Noisy-oracle dose-response experiment. Results: noisy-oracle.md.
+
+| File | Purpose | Used by |
+|---|---|---|
+| `noisy_analysis.py` | pre-registered analysis of the noisy-oracle experiment | imported or run by `rb_analysis.py`, `test_rb_analysis.py`; do not move |
+| `noisy_exploratory.py` | exploratory follow-up of the noisy oracle | – |
+| `noisy_mock_check.py` | check of the noisy-oracle mock dry run | – |
+| `noisy_prepare.py` | preparation: wrong-label weights and run lists from Step A | imported or run by `test_noisy_oracle.py`; do not move |
+| `noisy_confusion.json` | wrong-label weights by label index | read by `noisy_prepare.py`, `test_noisy_oracle.py`; do not move |
+| `noisy_runs.json` | affected runs and the determinism sample | read by `noisy_analysis.py`, `noisy_exploratory.py`, `noisy_prepare.py`, `test_noisy_oracle.py`; do not move |
+
+## Window replication
+Pre-registration: Window replication. Results: window-replication.md; window-inventory.md; wrep-t2-decomposition.md.
+
+| File | Purpose | Used by |
+|---|---|---|
+| `wrep_analysis.py` | pre-registered analysis of the window replication | imported or run by `b131k_analysis.py`, `m8b_analysis.py`, `m8b_overflow_sensitivity.py`; do not move |
+| `wrep_cost.py` | cost estimate of the window-replication session | – |
+| `wrep_t2_decomposition.py` | post hoc decomposition of T2 = d1 − L | imported or run by `test_wrep_t2_decomposition.py`; do not move |
+| `window_pick.py` | draw of the 8 new windows and their tasks | – |
+| `window_pick.json` | drawn windows and tasks | read by `b131k_analysis.py`, `test_wrep_runner.py`, `wrep_analysis.py`, `wrep_t2_decomposition.py`; do not move |
+| `window_format_check.py` | format check of candidate windows (counts only) | – |
+| `window_overlap.py` | instance overlap between trec_coarse windows (counts only) | – |
+
+## H1/H2 (attribution)
+Pre-registration: One-feature prompt variants H1 and H2. Results: attr-h1h2.md.
+
+| File | Purpose | Used by |
+|---|---|---|
+| `attr_analysis.py` | pre-registered analysis of H1 − P and L − H2 | – |
+| `attr_cost.py` | cost estimate of the H1/H2 session | – |
+| `attr_d1h2.py` | planned exploratory contrast d1 − H2 | – |
+| `attr_prepare.py` | run list of the H1/H2 session | – |
+| `attr_runs.json` | new run ids and the determinism sample | read by `attr_analysis.py`, `attr_cost.py`, `attr_d1h2.py`, `attr_prepare.py`, `test_attr_runner.py`; do not move |
+
+## Qwen3-8B (m8b, cprime)
+Pre-registration: Second model, Qwen3-8B at 16K; Second model, redesign (c'). Results: second-model-cprime.md (the first design stopped after its pilot, version 17; LOG.md).
+
+| File | Purpose | Used by |
+|---|---|---|
+| `m8b_analysis.py` | pre-registered analysis of the second model (also run for (c')) | imported or run by `m8b_overflow_sensitivity.py`, `test_m8b_overflow_sensitivity.py`; do not move |
+| `m8b_cost.py` | cost model and session rule of the second model | imported or run by `cprime_cost.py`, `cprime_pilot_report.py`, `pilot8b_report.py`, `test_cprime_pilot_report.py`; do not move |
+| `m8b_mock_check.py` | mock dry run of the second-model sessions | – |
+| `m8b_overflow_sensitivity.py` | post hoc context-overflow sensitivity of (c') | imported or run by `test_m8b_overflow_sensitivity.py`; do not move |
+| `m8b_pick_h40.json` | h40 windows for the second model | read by `m8b_prepare.py`; do not move |
+| `m8b_pilot.json` | pilot tasks and run ids of the second model | read by `cprime_prepare.py`, `m8b_cost.py`, `m8b_prepare.py`, `pilot8b_report.py`, `test_m8b_runner.py`, `test_pilot8b_report.py`; do not move |
+| `m8b_prepare.py` | task lists of the second model | imported or run by `cprime_prepare.py`; do not move |
+| `pilot8b_report.py` | report of the second-model pilot and its pilot → main rules | imported or run by `cprime_pilot_report.py`, `test_pilot8b_report.py`; do not move |
+| `cprime_build.py` | builder of the (c') runner variants | imported or run by `build_push_dir.py`, `test_cprime_runner.py`; do not move |
+| `cprime_cost.py` | cost model and pilot → main rule of (c') | imported or run by `cprime_pilot_report.py`, `test_cprime_pilot_report.py`; do not move |
+| `cprime_limit_analysis.py` | enforced-limit measures of the (c') main sessions | imported or run by `test_cprime_limit_analysis.py`; do not move |
+| `cprime_pilot.json` | pilot tasks of (c') | read by `cprime_cost.py`, `cprime_pilot_report.py`, `cprime_prepare.py`, `test_cprime_pilot_report.py`, `test_cprime_runner.py`; do not move |
+| `cprime_pilot_report.py` | report of the (c') pilot | imported or run by `test_cprime_pilot_report.py`; do not move |
+| `cprime_prepare.py` | pilot task list of (c') | – |
+
+## Read budget (rb, rba)
+Pre-registration: Read budget × depth at 128K (131,072 tokens); Amendment (2026-11-13): enforced depth-1 limit and data rules after session 1. Results: read-budget-128k.md.
+
+| File | Purpose | Used by |
+|---|---|---|
+| `rb_analysis.py` | pre-registered analysis of the read-budget experiment | imported or run by `rb_followup.py`, `robustness_ci.py`, `test_rb_analysis.py`, `test_rb_followup.py`, `test_rb_runner.py`, `test_robustness_ci.py`; do not move |
+| `rb_build.py` | builder of the rb runner variants | imported or run by `build_push_dir.py`, `rba_build.py`, `test_rb_runner.py`; do not move |
+| `rb_cost.py` | cost model of the read-budget experiment | – |
+| `rb_followup.py` | descriptive and exploratory follow-up | imported or run by `test_rb_followup.py`; do not move |
+| `rb_prepare.py` | run lists of the read-budget experiment | – |
+| `rb_runs.json` | run lists and determinism samples | read by `rb_analysis.py`, `rb_build.py`, `rb_cost.py`, `rb_followup.py`, `rb_prepare.py`, `rb_sample_divergence.py`, `rba_prepare.py`, `test_rb_analysis.py`, `test_rb_runner.py`, `test_rb_sample_divergence.py`, `test_rba_runner.py`; do not move |
+| `rb_sample_divergence.py` | post hoc diagnosis of the differing sampled runs | imported or run by `test_rb_sample_divergence.py`; do not move |
+| `rba_build.py` | builder of the amended (rba) runner variants | imported or run by `build_push_dir.py`, `test_rba_runner.py`; do not move |
+| `rba_prepare.py` | run lists of the amended sessions | – |
+| `rba_runs.json` | parameters of the amended sessions | read by `rba_build.py`, `rba_prepare.py`; do not move |
+
+## Sub-call repeat
+Pre-registration: none (post hoc; LOG.md, "Sub-call repeat and error-relevance analysis planned"). Results: subcall-repeat-relevance.md.
+
+| File | Purpose | Used by |
+|---|---|---|
+| `subcall_repeat_analysis.py` | repeated questions and error relevance of single-question sub-calls; its scope rules, answer and k_min are reused by the label-check family | imported or run by `aac_analysis.py`, `csc_analysis.py`, `label_check_analysis.py`, `labelcheck_prepare.py`, `margin_gold_analysis.py`, `test_aac_analysis.py`, `test_csc_analysis.py`, `test_label_check_analysis.py`, `test_margin_gold_analysis.py`, `test_subcall_repeat_analysis.py`; do not move |
+
+## Label-check pilot (labelcheck)
+Pre-registration: Label-check pilot (family "label-check pilot"), with Amendments 1 and 2. Results: label-check-pilot.md.
+
+| File | Purpose | Used by |
+|---|---|---|
+| `label_check_analysis.py` | analysis of the pilot (checks A, C, D, E and G); its errors-only answer and G checker are reused | imported or run by `aac_analysis.py`, `csc_analysis.py`, `margin_gold_analysis.py`, `test_aac_analysis.py`, `test_csc_analysis.py`, `test_label_check_analysis.py`, `test_margin_gold_analysis.py`; do not move |
+| `labelcheck_build.py` | builder of the pilot's kernel folders | imported or run by `test_label_check_analysis.py`; do not move |
+| `labelcheck_cost.py` | GPU-h estimate of the pilot sessions | – |
+| `labelcheck_d_formats.py` | post hoc formats of D's unparsable replies | imported or run by `test_labelcheck_d_formats.py`; do not move |
+| `labelcheck_prepare.py` | inputs of the pilot (units, designated prompts, spec) | imported or run by `aac_analysis.py`, `csc_analysis.py`, `csc_prepare.py`, `label_check_analysis.py`, `margin_gold_analysis.py`, `test_label_check_analysis.py`; do not move |
+| `labelcheck_template_e.json` | template of check E | read by `label_check_analysis.py`, `labelcheck_prepare.py`, `margin_gold_analysis.py`; do not move |
+| `labelcheck_templates.json` | templates of the dropped check B | – |
+| `labelcheck_units.json` | committed record of the pilot's inputs (ids and hashes only) | read by `csc_prepare.py`, `label_check_analysis.py`, `labelcheck_build.py`, `margin_gold_analysis.py`; do not move |
+
+## Margin-gold
+Pre-registration: Margin-targeted gold checks. Results: margin-gold-checks.md.
+
+| File | Purpose | Used by |
+|---|---|---|
+| `margin_gold_analysis.py` | M1, M2, M3, R and O with a gold checker; its items, effect and random-pair functions are reused | imported or run by `aac_analysis.py`, `csc_analysis.py`, `test_aac_analysis.py`, `test_csc_analysis.py`, `test_margin_gold_analysis.py`; do not move |
+
+## Checker strength (csc)
+Pre-registration: Checker strength and confidence. Results: checker-strength-confidence.md.
+
+| File | Purpose | Used by |
+|---|---|---|
+| `csc_analysis.py` | analysis of F, K1 and the descriptive measures; its K table, pair curve and W functions are reused | imported or run by `aac_analysis.py`, `test_aac_analysis.py`, `test_csc_analysis.py`; do not move |
+| `csc_build.py` | builder of the csc kernel folder | imported or run by `test_csc_analysis.py`; do not move |
+| `csc_cost.py` | GPU-h estimate of the csc session | – |
+| `csc_prepare.py` | inputs of the csc session (K, K-prefix and F requests) | imported or run by `aac_analysis.py`, `csc_analysis.py`, `test_csc_analysis.py`; do not move |
+| `csc_units.json` | committed record of the csc inputs (ids and hashes only) | read by `csc_analysis.py`, `csc_build.py`; do not move |
+
+## Aggregate-aware (aac)
+Pre-registration: Aggregate-aware correction (with the amendment of the decision rules). Results: aggregate-aware-correction.md.
+
+| File | Purpose | Used by |
+|---|---|---|
+| `aac_analysis.py` | C1 (count correction) and B1 (flip-risk targeted checks) | imported or run by `test_aac_analysis.py`; do not move |
+
+## Clean baseline (cb)
+Pre-registration: Clean depth-0 baseline. Results: results pending (fallback session cb-full-d1, version 26).
+
+| File | Purpose | Used by |
+|---|---|---|
+| `cb_analysis.py` | pre-registered analysis (T1 = d1 − L0, T2 = L − L0) with the determinism gate | imported or run by `test_cb.py`; do not move |
+| `cb_build.py` | builder of the cb runner variants (cb-main, cb-full-d1, cb-full-d1-L) | imported or run by `test_cb.py`; do not move |
+| `cb_cost.py` | GPU-h estimate of the cb sessions | imported or run by `test_cb.py`; do not move |
+| `cb_prepare.py` | draw of the determinism sample | imported or run by `test_cb.py`; do not move |
+| `cb_runs.json` | the determinism sample (10 d1, 10 L) | read by `cb_analysis.py`, `cb_build.py`, `cb_cost.py`, `test_cb.py`; do not move |
+
+## v1–v4 and replay R1
+Pre-registration: v4: decision rule fixed in LOG.md; R1: none. Results: v4-truncation-sweep.md; replay-v1-event-loop.md.
+
+| File | Purpose | Used by |
+|---|---|---|
+| `v4_decision.py` | applies the v4 decision rule to the v4 metrics | – |
+| `oolong_pick.json` | the 5 tasks of v1 | – |
+| `oolong_pick_v2.json` | the 20 tasks of v2–v4 | – |
+| `build_replay_kernel.py` | assembles the replay kernel (R1) | – |
+| `build_replay_spec.py` | builds the replay spec from v3 trajectories (R1) | – |
+| `replay_batches.py` | replays a run's sub-call sequence against the mock server | – |
+| `replay_sweep.sh` | sensitivity sweep of replay_batches.py | – |
+| `check_batched_logging.py` | mock check that repeated batched calls are logged | – |
+| `mock_list_prompts.py` | mock reproduction of two Step A-131K sub-call error types | – |
+
+## Cross-experiment exploratory analyses
+Pre-registration: none (post hoc; each planned in LOG.md). Results: coverage-analysis.md; mechanism-analysis.md; robustness-ci.md; power-mde-16k.md.
+
+| File | Purpose | Used by |
+|---|---|---|
+| `coverage_analysis.py` | information-access analysis of trajectories | imported or run by `strategy_analysis.py`, `test_noisy_oracle.py`, `wrep_analysis.py`; do not move |
+| `strategy_analysis.py` | root code strategies and sub-call label accuracy; its parse_label is the shared label parser | imported or run by `aac_analysis.py`, `csc_analysis.py`, `csc_build.py`, `csc_prepare.py`, `label_check_analysis.py`, `labelcheck_d_formats.py`, `labelcheck_prepare.py`, `m8b_analysis.py`, `margin_gold_analysis.py`, `noisy_prepare.py`, `oracle_analysis.py`, `subcall_repeat_analysis.py`, `test_csc_analysis.py`, `test_labelcheck_d_formats.py`, `test_oracle.py`, `test_subcall_repeat_analysis.py`, `wrep_analysis.py`; do not move |
+| `gap3_failure_modes.py` | counts of small-model failure modes (gap 3) | – |
+| `power_mde.py` | power / MDE analysis at 16K | – |
+| `robustness_ci.py` | 95% intervals across finished experiments | imported or run by `test_robustness_ci.py`; do not move |
+| `findings_values.py` | unrounded values for the claims ledger of docs/findings-16k-outline.md | imported or run by `robustness_ci.py`, `test_robustness_ci.py`; do not move |
+
+## Tests (runner and tools)
+Pre-registration: the section of the tested experiment. Results: –.
+
+| File | Purpose | Used by |
+|---|---|---|
+| `test_aac_analysis.py` | tests of aac_analysis | – |
+| `test_attr_runner.py` | tests of attr_runner | – |
+| `test_b131k_runner.py` | tests of b131k_runner | – |
+| `test_build_push_dir.py` | tests of build_push_dir | – |
+| `test_cb.py` | tests of cb | – |
+| `test_cprime_limit_analysis.py` | tests of cprime_limit_analysis | – |
+| `test_cprime_pilot_report.py` | tests of cprime_pilot_report | – |
+| `test_cprime_runner.py` | tests of cprime_runner | imported or run by `test_rb_runner.py`, `test_rba_runner.py`; do not move |
+| `test_csc_analysis.py` | tests of csc_analysis | – |
+| `test_label_check_analysis.py` | tests of label_check_analysis | – |
+| `test_labelcheck_d_formats.py` | tests of labelcheck_d_formats | – |
+| `test_m8b_overflow_sensitivity.py` | tests of m8b_overflow_sensitivity | – |
+| `test_m8b_runner.py` | tests of m8b_runner | – |
+| `test_margin_gold_analysis.py` | tests of margin_gold_analysis | – |
+| `test_noisy_oracle.py` | tests of the runner (kernel/run_rlm.py) | – |
+| `test_oracle.py` | tests of the runner (kernel/run_rlm.py) | – |
+| `test_pilot8b_report.py` | tests of pilot8b_report | – |
+| `test_prepush_check.py` | tests of prepush_check | – |
+| `test_r4_filter.py` | tests of the runner (kernel/run_rlm.py) | – |
+| `test_rb_analysis.py` | tests of rb_analysis | imported or run by `test_rb_followup.py`; do not move |
+| `test_rb_followup.py` | tests of rb_followup | – |
+| `test_rb_runner.py` | tests of rb_runner | imported or run by `test_rba_runner.py`; do not move |
+| `test_rb_sample_divergence.py` | tests of rb_sample_divergence | – |
+| `test_rba_runner.py` | tests of rba_runner | – |
+| `test_robustness_ci.py` | tests of robustness_ci | – |
+| `test_subcall_errors.py` | tests of the runner (kernel/run_rlm.py) | – |
+| `test_subcall_repeat_analysis.py` | tests of subcall_repeat_analysis | – |
+| `test_wrep_runner.py` | tests of wrep_runner | – |
+| `test_wrep_t2_decomposition.py` | tests of wrep_t2_decomposition | – |
+
+## Shared / infrastructure
+Pre-registration: –. Results: –.
+
+| File | Purpose | Used by |
+|---|---|---|
+| `prepush_check.py` | pre-push check (docs/data-and-privacy.md); required before every push | imported or run by `test_prepush_check.py`; do not move |
+| `build_push_dir.py` | builds the Kaggle push folder of the earlier registered runner variants | imported or run by `test_build_push_dir.py`, `test_rb_runner.py`, `test_rba_runner.py`; do not move |
+| `mock_openai.py` | scripted OpenAI-compatible mock server for dry runs | imported or run by `b131k_mock_check.py`, `m8b_mock_check.py`, `mock_list_prompts.py`, `test_b131k_runner.py`, `test_cb.py`, `test_cprime_runner.py`, `test_label_check_analysis.py`, `test_m8b_runner.py`, `test_rb_runner.py`, `test_rba_runner.py`, `test_subcall_errors.py`; do not move |
+| `oolong_inventory.py` | inventory of oolong-synth at the pinned revision (counts and ids) | – |
+| `oolong_inventory.json` | the inventory, with the LFS sha256 of every shard (used to check the shards) | read by `b131k_pick.py`, `labelcheck_d_formats.py`, `subcall_repeat_analysis.py`, `test_b131k_runner.py`, `test_wrep_runner.py`, `window_pick.py`; do not move |
+| `oolong_meta.py` | reads metadata columns of validation shards to pick tasks | – |
+| `oolong_val_meta.json` | validation metadata (local, git-ignored) | read by `m8b_prepare.py`, `power_mde.py`, `prepush_check.py`, `stepa131k_exploratory.py`, `stepa_exploratory.py`, `test_rb_analysis.py`; do not move |
+| `scan_dataset_text.py` | finds verbatim OOLONG text in project files | – |
