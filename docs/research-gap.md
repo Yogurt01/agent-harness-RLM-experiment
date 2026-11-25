@@ -1,5 +1,7 @@
 # Research gaps in Recursive Language Models
 
+**Status (2026-11-26):** partly superseded; see [results/method-phase-summary.md](../results/method-phase-summary.md) and [docs/method-prior-work.md](method-prior-work.md).
+
 **Status:** revised 2026-10-26. The original analysis (selection of C1, written before the Kaggle runs) is preserved verbatim in the first commit of this repository; this version corrects it against the runs v1–v4 and replay R1 and removes links to an external note collection that is not part of the repository.
 
 **Labels.** [Src] supported by a source, with a locator; [Syn] synthesis across sources; [Hyp] hypothesis; [OQ] open question; [Unv] unverified.

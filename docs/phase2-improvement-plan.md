@@ -1,5 +1,7 @@
 # Phase 2: candidate methods that might improve RLMs
 
+**Status (2026-11-26):** partly superseded; see [results/method-phase-summary.md](../results/method-phase-summary.md) and [docs/method-prior-work.md](method-prior-work.md).
+
 **Status.** Everything in this file is a **hypothesis [Hyp]**: no candidate has been run, and none is a finding. Phase 2 is **conditional on Phase 1** ([phase1-evidence-plan.md](phase1-evidence-plan.md)): its prerequisites (bug-free depth 1, sub-call logging, seeds) and its results decide which candidates are worth testing. Labels: [Src] source with locator, [Syn] synthesis, [Hyp] hypothesis, [OQ] open question, [Unv] unverified.
 
 **Shared test design [Syn], unless stated otherwise:** Qwen3-4B-Instruct-2507 on Kaggle T4 ×2 (the model where sub-calls are frequent, 9/20 depth-1 runs in v3 [Src] `LOG.md:440`), the same 20 OOLONG trec_coarse tasks at 16K, seeds 1–2, method off vs. on. Seeded runs are identical until the method first changes something, so each pair isolates the method's effect [Src] `LOG.md:313, 447`. Primary outcome: the failure count the method targets; secondary: fully correct count out of 20, turns, time. Decision thresholds as in Phase 1 §4 (≥ 4 tasks for a score claim). Costs use observed per-run times (depth 0 ≈ 45 s, depth 1 ≈ 110 s) and are estimates.
