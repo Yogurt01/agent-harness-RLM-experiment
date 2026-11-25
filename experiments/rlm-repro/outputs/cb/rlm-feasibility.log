@@ -1,0 +1,420 @@
+[{"stream_name":"stdout","time":1.156131775,"data":"[19:52:18] === stage env start\n"}
+,{"stream_name":"stdout","time":1.565686542,"data":"Tue Nov 24 19:52:18 2026       \n"}
+,{"stream_name":"stdout","time":1.565712894,"data":"+-----------------------------------------------------------------------------------------+\n"}
+,{"stream_name":"stdout","time":1.56571795,"data":"| NVIDIA-SMI 580.178.04             Driver Version: 580.178.04     CUDA Version: 13.0     |\n"}
+,{"stream_name":"stdout","time":1.565721302,"data":"+-----------------------------------------+------------------------+----------------------+\n"}
+,{"stream_name":"stdout","time":1.565724978,"data":"| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |\n"}
+,{"stream_name":"stdout","time":1.565728319,"data":"| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |\n"}
+,{"stream_name":"stdout","time":1.565731676,"data":"|                                         |                        |               MIG M. |\n"}
+,{"stream_name":"stdout","time":1.5657353550000002,"data":"|=========================================+========================+======================|\n"}
+,{"stream_name":"stdout","time":1.565738839,"data":"|   0  Tesla T4                       Off |   00000000:00:04.0 Off |                    0 |\n"}
+,{"stream_name":"stdout","time":1.565741959,"data":"| N/A   51C    P8              9W /   70W |       0MiB /  15360MiB |      0%      Default |\n"}
+,{"stream_name":"stdout","time":1.5657451930000001,"data":"|                                         |                        |                  N/A |\n"}
+,{"stream_name":"stdout","time":1.565748715,"data":"+-----------------------------------------+------------------------+----------------------+\n"}
+,{"stream_name":"stdout","time":1.565752236,"data":"|   1  Tesla T4                       Off |   00000000:00:05.0 Off |                    0 |\n"}
+,{"stream_name":"stdout","time":1.565755712,"data":"| N/A   48C    P8              9W /   70W |       0MiB /  15360MiB |      0%      Default |\n"}
+,{"stream_name":"stdout","time":1.5657588709999999,"data":"|                                         |                        |                  N/A |\n"}
+,{"stream_name":"stdout","time":1.565762122,"data":"+-----------------------------------------+------------------------+----------------------+\n"}
+,{"stream_name":"stdout","time":1.565765456,"data":"\n"}
+,{"stream_name":"stdout","time":1.565768609,"data":"+-----------------------------------------------------------------------------------------+\n"}
+,{"stream_name":"stdout","time":1.5657718680000001,"data":"| Processes:                                                                              |\n"}
+,{"stream_name":"stdout","time":1.565775243,"data":"|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |\n"}
+,{"stream_name":"stdout","time":1.5657788959999999,"data":"|        ID   ID                                                               Usage      |\n"}
+,{"stream_name":"stdout","time":1.565782554,"data":"|=========================================================================================|\n"}
+,{"stream_name":"stdout","time":1.565786091,"data":"|  No running processes found                                                             |\n"}
+,{"stream_name":"stdout","time":1.565790696,"data":"+-----------------------------------------------------------------------------------------+\n"}
+,{"stream_name":"stdout","time":1.56579449,"data":"\n"}
+,{"stream_name":"stdout","time":1.603381358,"data":"[19:52:19] === stage env ok in 0.4s\n"}
+,{"stream_name":"stdout","time":1.6034035260000001,"data":"[19:52:19] === stage internet start\n"}
+,{"stream_name":"stdout","time":1.7736180529999999,"data":"[19:52:19] === stage internet ok in 0.2s\n"}
+,{"stream_name":"stdout","time":1.773719872,"data":"[19:52:19] === stage install start\n"}
+,{"stream_name":"stdout","time":1.773728408,"data":"[19:52:19] $ /usr/bin/python3 -m pip install -q uv\n"}
+,{"stream_name":"stdout","time":7.568169921,"data":"   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 17.6/17.6 MB 7.8 MB/s eta 0:00:00\n"}
+,{"stream_name":"stdout","time":10.28361745,"data":"[19:52:27] $ /usr/bin/python3 -m uv venv /kaggle/temp/vllm-env --python 3.12 -q\n"}
+,{"stream_name":"stdout","time":10.755585248,"data":"[19:52:28] $ /usr/bin/python3 -m uv pip install -q --python /kaggle/temp/vllm-env/bin/python -r /kaggle/temp/vllm-lock.txt\n"}
+,{"stream_name":"stdout","time":329.811868481,"data":"[19:57:47] $ /usr/bin/python3 -m uv venv /kaggle/temp/rlm-env --python 3.12 -q\n"}
+,{"stream_name":"stdout","time":329.984667566,"data":"[19:57:47] $ /usr/bin/python3 -m uv pip install -q --python /kaggle/temp/rlm-env/bin/python -r /kaggle/temp/rlm-lock.txt\n"}
+,{"stream_name":"stdout","time":333.377576294,"data":"[19:57:51] === stage install ok in 331.6s\n"}
+,{"stream_name":"stdout","time":333.378015425,"data":"[19:57:51] === stage download:qwen3-4b-instruct-2507 start\n"}
+,{"stream_name":"stdout","time":333.378253009,"data":"[19:57:51] $ /kaggle/temp/rlm-env/bin/python -c import sys; from huggingface_hub import snapshot_download; snapshot_download(sys.argv[1], local_dir=sys.argv[2], revision=sys.argv[3], allow_patterns=['*.json','*.safetensors','*.txt','*.model','tokenizer*']) Qwen/Qwen3-4B-Instruct-2507 /kaggle/temp/models/qwen3-4b-instruct-2507 cdbee75f17c01a7cc42f958dc650907174af0554\n"}
+,{"stream_name":"stderr","time":334.888281142,"data":"\rFetching 10 files:   0%|          | 0/10 [00:00\u003c?, ?it/s]Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stderr","time":371.915655038,"data":"\rFetching 10 files:  10%|█         | 1/10 [00:00\u003c00:01,  8.93it/s]\rFetching 10 files:  30%|███       | 3/10 [00:00\u003c00:00,  9.98it/s]\rFetching 10 files:  70%|███████   | 7/10 [00:00\u003c00:00, 11.28it/s]\rFetching 10 files:  80%|████████  | 8/10 [00:19\u003c00:00, 11.28it/s]\rFetching 10 files:  90%|█████████ | 9/10 [00:37\u003c00:06,  6.00s/it]\rFetching 10 files: 100%|██████████| 10/10 [00:37\u003c00:00,  3.71s/it]\n"}
+,{"stream_name":"stdout","time":372.009873559,"data":"[19:58:29] === stage download:qwen3-4b-instruct-2507 ok in 38.6s\n"}
+,{"stream_name":"stdout","time":372.010946017,"data":"[19:58:29] === stage vllm_start:qwen3-4b-instruct-2507 start\n"}
+,{"stream_name":"stdout","time":372.010968279,"data":"[19:58:29] $ /kaggle/temp/vllm-env/bin/python -m vllm.entrypoints.openai.api_server --model /kaggle/temp/models/qwen3-4b-instruct-2507 --served-model-name qwen3-4b-instruct-2507 --dtype half --tensor-parallel-size 2 --max-model-len 32768 --gpu-memory-utilization 0.90 --port 8000 --seed 0 --max-log-len 80\n"}
+,{"stream_name":"stdout","time":492.030458563,"data":"[20:00:29] === stage vllm_start:qwen3-4b-instruct-2507 ok in 120.0s\n"}
+,{"stream_name":"stdout","time":492.030525743,"data":"[20:00:29] === stage sanity:qwen3-4b-instruct-2507 start\n"}
+,{"stream_name":"stdout","time":493.194557465,"data":"[20:00:30] === stage sanity:qwen3-4b-instruct-2507 ok in 1.2s\n"}
+,{"stream_name":"stdout","time":493.194588797,"data":"[20:00:30] === stage worker:cb start\n"}
+,{"stream_name":"stdout","time":493.1946005,"data":"[20:00:30] $ /kaggle/temp/rlm-env/bin/python /kaggle/temp/run_rlm.py --worker --base-url http://127.0.0.1:8000/v1 --model qwen3-4b-instruct-2507 --out /kaggle/working/cb --deadline 1795578438.8020627 --configs 20000:1,20000:2,20000:3,20000:4 --depths 0,1 --arms L,L0 --task-set h40 --only-run-ids oolong_14000038_d0_L20000_s1_L,oolong_14000027_d0_L20000_s3_L,oolong_14000034_d0_L20000_s3_L,oolong_14000028_d0_L20000_s1_L,oolong_14000014_d0_L20000_s3_L,oolong_14000056_d0_L20000_s2_L,oolong_14000020_d0_L20000_s2_L,oolong_14000061_d0_L20000_s1_L,oolong_14000041_d0_L20000_s1_L,oolong_14000012_d0_L20000_s3_L,oolong_14000052_d1_L20000_s4,oolong_14000058_d1_L20000_s3,oolong_14000014_d1_L20000_s4,oolong_14000055_d1_L20000_s3,oolong_14000048_d1_L20000_s4,oolong_14000058_d1_L20000_s1,oolong_14000016_d1_L20000_s4,oolong_14000018_d1_L20000_s2,oolong_14000017_d1_L20000_s3,oolong_14000040_d1_L20000_s3,oolong_14000046_d0_L20000_s1_L0,oolong_14000046_d0_L20000_s2_L0,oolong_14000046_d0_L20000_s3_L0,oolong_14000046_d0_L20000_s4_L0,oolong_14000025_d0_L20000_s1_L0,oolong_14000025_d0_L20000_s2_L0,oolong_14000025_d0_L20000_s3_L0,oolong_14000025_d0_L20000_s4_L0,oolong_14000016_d0_L20000_s1_L0,oolong_14000016_d0_L20000_s2_L0,oolong_14000016_d0_L20000_s3_L0,oolong_14000016_d0_L20000_s4_L0,oolong_14000061_d0_L20000_s1_L0,oolong_14000061_d0_L20000_s2_L0,oolong_14000061_d0_L20000_s3_L0,oolong_14000061_d0_L20000_s4_L0,oolong_14000059_d0_L20000_s1_L0,oolong_14000059_d0_L20000_s2_L0,oolong_14000059_d0_L20000_s3_L0,oolong_14000059_d0_L20000_s4_L0,oolong_14000055_d0_L20000_s1_L0,oolong_14000055_d0_L20000_s2_L0,oolong_14000055_d0_L20000_s3_L0,oolong_14000055_d0_L20000_s4_L0,oolong_14000020_d0_L20000_s1_L0,oolong_14000020_d0_L20000_s2_L0,oolong_14000020_d0_L20000_s3_L0,oolong_14000020_d0_L20000_s4_L0,oolong_14000013_d0_L20000_s1_L0,oolong_14000013_d0_L20000_s2_L0,oolong_14000013_d0_L20000_s3_L0,oolong_14000013_d0_L20000_s4_L0,oolong_14000031_d0_L20000_s1_L0,oolong_14000031_d0_L20000_s2_L0,oolong_14000031_d0_L20000_s3_L0,oolong_14000031_d0_L20000_s4_L0,oolong_14000029_d0_L20000_s1_L0,oolong_14000029_d0_L20000_s2_L0,oolong_14000029_d0_L20000_s3_L0,oolong_14000029_d0_L20000_s4_L0,oolong_14000028_d0_L20000_s1_L0,oolong_14000028_d0_L20000_s2_L0,oolong_14000028_d0_L20000_s3_L0,oolong_14000028_d0_L20000_s4_L0,oolong_14000021_d0_L20000_s1_L0,oolong_14000021_d0_L20000_s2_L0,oolong_14000021_d0_L20000_s3_L0,oolong_14000021_d0_L20000_s4_L0,oolong_14000019_d0_L20000_s1_L0,oolong_14000019_d0_L20000_s2_L0,oolong_14000019_d0_L20000_s3_L0,oolong_14000019_d0_L20000_s4_L0,oolong_14000049_d0_L20000_s1_L0,oolong_14000049_d0_L20000_s2_L0,oolong_14000049_d0_L20000_s3_L0,oolong_14000049_d0_L20000_s4_L0,oolong_14000018_d0_L20000_s1_L0,oolong_14000018_d0_L20000_s2_L0,oolong_14000018_d0_L20000_s3_L0,oolong_14000018_d0_L20000_s4_L0,oolong_14000041_d0_L20000_s1_L0,oolong_14000041_d0_L20000_s2_L0,oolong_14000041_d0_L20000_s3_L0,oolong_14000041_d0_L20000_s4_L0,oolong_14000014_d0_L20000_s1_L0,oolong_14000014_d0_L20000_s2_L0,oolong_14000014_d0_L20000_s3_L0,oolong_14000014_d0_L20000_s4_L0,oolong_14000057_d0_L20000_s1_L0,oolong_14000057_d0_L20000_s2_L0,oolong_14000057_d0_L20000_s3_L0,oolong_14000057_d0_L20000_s4_L0,oolong_14000050_d0_L20000_s1_L0,oolong_14000050_d0_L20000_s2_L0,oolong_14000050_d0_L20000_s3_L0,oolong_14000050_d0_L20000_s4_L0,oolong_14000052_d0_L20000_s1_L0,oolong_14000052_d0_L20000_s2_L0,oolong_14000052_d0_L20000_s3_L0,oolong_14000052_d0_L20000_s4_L0,oolong_14000022_d0_L20000_s1_L0,oolong_14000022_d0_L20000_s2_L0,oolong_14000022_d0_L20000_s3_L0,oolong_14000022_d0_L20000_s4_L0,oolong_14000053_d0_L20000_s1_L0,oolong_14000053_d0_L20000_s2_L0,oolong_14000053_d0_L20000_s3_L0,oolong_14000053_d0_L20000_s4_L0,oolong_14000027_d0_L20000_s1_L0,oolong_14000027_d0_L20000_s2_L0,oolong_14000027_d0_L20000_s3_L0,oolong_14000027_d0_L20000_s4_L0,oolong_14000045_d0_L20000_s1_L0,oolong_14000045_d0_L20000_s2_L0,oolong_14000045_d0_L20000_s3_L0,oolong_14000045_d0_L20000_s4_L0,oolong_14000023_d0_L20000_s1_L0,oolong_14000023_d0_L20000_s2_L0,oolong_14000023_d0_L20000_s3_L0,oolong_14000023_d0_L20000_s4_L0,oolong_14000038_d0_L20000_s1_L0,oolong_14000038_d0_L20000_s2_L0,oolong_14000038_d0_L20000_s3_L0,oolong_14000038_d0_L20000_s4_L0,oolong_14000035_d0_L20000_s1_L0,oolong_14000035_d0_L20000_s2_L0,oolong_14000035_d0_L20000_s3_L0,oolong_14000035_d0_L20000_s4_L0,oolong_14000040_d0_L20000_s1_L0,oolong_14000040_d0_L20000_s2_L0,oolong_14000040_d0_L20000_s3_L0,oolong_14000040_d0_L20000_s4_L0,oolong_14000017_d0_L20000_s1_L0,oolong_14000017_d0_L20000_s2_L0,oolong_14000017_d0_L20000_s3_L0,oolong_14000017_d0_L20000_s4_L0,oolong_14000012_d0_L20000_s1_L0,oolong_14000012_d0_L20000_s2_L0,oolong_14000012_d0_L20000_s3_L0,oolong_14000012_d0_L20000_s4_L0,oolong_14000048_d0_L20000_s1_L0,oolong_14000048_d0_L20000_s2_L0,oolong_14000048_d0_L20000_s3_L0,oolong_14000048_d0_L20000_s4_L0,oolong_14000042_d0_L20000_s1_L0,oolong_14000042_d0_L20000_s2_L0,oolong_14000042_d0_L20000_s3_L0,oolong_14000042_d0_L20000_s4_L0,oolong_14000034_d0_L20000_s1_L0,oolong_14000034_d0_L20000_s2_L0,oolong_14000034_d0_L20000_s3_L0,oolong_14000034_d0_L20000_s4_L0,oolong_14000033_d0_L20000_s1_L0,oolong_14000033_d0_L20000_s2_L0,oolong_14000033_d0_L20000_s3_L0,oolong_14000033_d0_L20000_s4_L0,oolong_14000039_d0_L20000_s1_L0,oolong_14000039_d0_L20000_s2_L0,oolong_14000039_d0_L20000_s3_L0,oolong_14000039_d0_L20000_s4_L0,oolong_14000060_d0_L20000_s1_L0,oolong_14000060_d0_L20000_s2_L0,oolong_14000060_d0_L20000_s3_L0,oolong_14000060_d0_L20000_s4_L0,oolong_14000051_d0_L20000_s1_L0,oolong_14000051_d0_L20000_s2_L0,oolong_14000051_d0_L20000_s3_L0,oolong_14000051_d0_L20000_s4_L0,oolong_14000032_d0_L20000_s1_L0,oolong_14000032_d0_L20000_s2_L0,oolong_14000032_d0_L20000_s3_L0,oolong_14000032_d0_L20000_s4_L0,oolong_14000058_d0_L20000_s1_L0,oolong_14000058_d0_L20000_s2_L0,oolong_14000058_d0_L20000_s3_L0,oolong_14000058_d0_L20000_s4_L0,oolong_14000056_d0_L20000_s1_L0,oolong_14000056_d0_L20000_s2_L0,oolong_14000056_d0_L20000_s3_L0,oolong_14000056_d0_L20000_s4_L0\n"}
+,{"stream_name":"stderr","time":494.208541072,"data":"Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stdout","time":495.252758192,"data":"[20:00:32] data: data/validation-00003-of-00009.parquet revision=81d2f8d9349f6ff329d695f9be494051e9f05cb9 sha256=ad294595113adc6c2bb7bbe5ef696ebddc8f32c045d7b7e4f7fd595a7f424a67 matches_expected=True bytes=773810\n"}
+,{"stream_name":"stdout","time":495.252846511,"data":"[20:00:32] 40 tasks x depths [0, 1] x arms ['L', 'L0']\n"}
+,{"stream_name":"stdout","time":495.253923775,"data":"[20:00:32] run oolong_14000046 depth=0 limit=20000 seed=1 arm=L0\n"}
+,{"stream_name":"stdout","time":501.507981817,"data":"[20:00:39] done oolong_14000046_d0_L20000_s1_L0: status=ok score=0.0 secs=6.2 iters=5 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=976\n"}
+,{"stream_name":"stdout","time":501.508045994,"data":"[20:00:39] run oolong_14000046 depth=0 limit=20000 seed=2 arm=L0\n"}
+,{"stream_name":"stdout","time":554.068673489,"data":"[20:01:31] done oolong_14000046_d0_L20000_s2_L0: status=ok score=0.0 secs=52.6 iters=6 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=2490\n"}
+,{"stream_name":"stdout","time":554.068713272,"data":"[20:01:31] run oolong_14000046 depth=0 limit=20000 seed=3 arm=L0\n"}
+,{"stream_name":"stdout","time":559.082562709,"data":"[20:01:36] done oolong_14000046_d0_L20000_s3_L0: status=ok score=0.0 secs=5.0 iters=5 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=972\n"}
+,{"stream_name":"stdout","time":559.082598519,"data":"[20:01:36] run oolong_14000046 depth=0 limit=20000 seed=4 arm=L0\n"}
+,{"stream_name":"stdout","time":564.098337239,"data":"[20:01:41] done oolong_14000046_d0_L20000_s4_L0: status=ok score=0.0 secs=5.0 iters=5 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=976\n"}
+,{"stream_name":"stdout","time":564.099626836,"data":"[20:01:41] run oolong_14000025 depth=0 limit=20000 seed=1 arm=L0\n"}
+,{"stream_name":"stdout","time":620.161156829,"data":"[20:02:37] done oolong_14000025_d0_L20000_s1_L0: status=ok score=1.0 secs=56.1 iters=6 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=3082\n"}
+,{"stream_name":"stdout","time":620.161211934,"data":"[20:02:37] run oolong_14000025 depth=0 limit=20000 seed=2 arm=L0\n"}
+,{"stream_name":"stdout","time":697.245293797,"data":"[20:03:54] done oolong_14000025_d0_L20000_s2_L0: status=ok score=1.0 secs=77.1 iters=7 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=4575\n"}
+,{"stream_name":"stdout","time":697.245330744,"data":"[20:03:54] run oolong_14000025 depth=0 limit=20000 seed=3 arm=L0\n"}
+,{"stream_name":"stdout","time":757.313626101,"data":"[20:04:54] done oolong_14000025_d0_L20000_s3_L0: status=ok score=0.0 secs=60.1 iters=8 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=3936\n"}
+,{"stream_name":"stdout","time":757.313672044,"data":"[20:04:54] run oolong_14000025 depth=0 limit=20000 seed=4 arm=L0\n"}
+,{"stream_name":"stdout","time":878.945827434,"data":"[20:06:56] done oolong_14000025_d0_L20000_s4_L0: status=ok score=1.0 secs=121.6 iters=12 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=6146\n"}
+,{"stream_name":"stdout","time":878.945916847,"data":"[20:06:56] run oolong_14000016 depth=0 limit=20000 seed=1 arm=L0\n"}
+,{"stream_name":"stdout","time":896.471520581,"data":"[20:07:14] done oolong_14000016_d0_L20000_s1_L0: status=ok score=1.0090689833159348e-08 secs=17.5 iters=6 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=1739\n"}
+,{"stream_name":"stdout","time":896.471563943,"data":"[20:07:14] run oolong_14000016 depth=0 limit=20000 seed=2 arm=L0\n"}
+,{"stream_name":"stdout","time":926.007883294,"data":"[20:07:43] done oolong_14000016_d0_L20000_s2_L0: status=ok score=5.669611187465115e-08 secs=29.5 iters=4 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=2725\n"}
+,{"stream_name":"stdout","time":926.007914827,"data":"[20:07:43] run oolong_14000016 depth=0 limit=20000 seed=3 arm=L0\n"}
+,{"stream_name":"stdout","time":934.523741895,"data":"[20:07:52] done oolong_14000016_d0_L20000_s3_L0: status=ok score=1.0090689833159348e-08 secs=8.5 iters=5 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=1331\n"}
+,{"stream_name":"stdout","time":934.523958866,"data":"[20:07:52] run oolong_14000016 depth=0 limit=20000 seed=4 arm=L0\n"}
+,{"stream_name":"stdout","time":945.542222897,"data":"[20:08:03] done oolong_14000016_d0_L20000_s4_L0: status=ok score=1.0090689833159348e-08 secs=11.0 iters=5 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=1418\n"}
+,{"stream_name":"stdout","time":945.542255867,"data":"[20:08:03] run oolong_14000016 depth=1 limit=20000 seed=4 arm=lib\n"}
+,{"stream_name":"stdout","time":991.505726872,"data":"[20:08:49] done oolong_14000016_d1_L20000_s4: status=ok score=0.5625 secs=46.0 iters=5 subcalls=1 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None\n"}
+,{"stream_name":"stdout","time":991.505757973,"data":"[20:08:49] run oolong_14000061 depth=0 limit=20000 seed=1 arm=L\n"}
+,{"stream_name":"stdout","time":1026.045864572,"data":"[20:09:23] done oolong_14000061_d0_L20000_s1_L: status=ok score=1.0 secs=34.5 iters=4 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=3147\n"}
+,{"stream_name":"stdout","time":1026.045902623,"data":"[20:09:23] run oolong_14000061 depth=0 limit=20000 seed=1 arm=L0\n"}
+,{"stream_name":"stdout","time":1035.061995516,"data":"[20:09:32] done oolong_14000061_d0_L20000_s1_L0: status=ok score=1.0 secs=9.0 iters=5 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=1500\n"}
+,{"stream_name":"stdout","time":1035.062036293,"data":"[20:09:32] run oolong_14000061 depth=0 limit=20000 seed=2 arm=L0\n"}
+,{"stream_name":"stdout","time":1065.600012118,"data":"[20:10:03] done oolong_14000061_d0_L20000_s2_L0: status=ok score=1.0 secs=30.5 iters=4 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=2412\n"}
+,{"stream_name":"stdout","time":1065.600159585,"data":"[20:10:03] run oolong_14000061 depth=0 limit=20000 seed=3 arm=L0\n"}
+,{"stream_name":"stdout","time":1073.616726093,"data":"[20:10:11] done oolong_14000061_d0_L20000_s3_L0: status=ok score=1.0 secs=8.0 iters=5 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=1507\n"}
+,{"stream_name":"stdout","time":1073.616755137,"data":"[20:10:11] run oolong_14000061 depth=0 limit=20000 seed=4 arm=L0\n"}
+,{"stream_name":"stdout","time":1099.148214744,"data":"[20:10:36] done oolong_14000061_d0_L20000_s4_L0: status=ok score=1.0 secs=25.5 iters=5 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=1543\n"}
+,{"stream_name":"stdout","time":1099.148273579,"data":"[20:10:36] run oolong_14000059 depth=0 limit=20000 seed=1 arm=L0\n"}
+,{"stream_name":"stdout","time":1113.169856469,"data":"[20:10:50] done oolong_14000059_d0_L20000_s1_L0: status=ok score=0.0 secs=14.0 iters=6 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=1459\n"}
+,{"stream_name":"stdout","time":1113.169911364,"data":"[20:10:50] run oolong_14000059 depth=0 limit=20000 seed=2 arm=L0\n"}
+,{"stream_name":"stdout","time":1134.199054903,"data":"[20:11:11] done oolong_14000059_d0_L20000_s2_L0: status=ok score=1.0 secs=21.0 iters=6 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=2000\n"}
+,{"stream_name":"stdout","time":1134.19909882,"data":"[20:11:11] run oolong_14000059 depth=0 limit=20000 seed=3 arm=L0\n"}
+,{"stream_name":"stdout","time":1151.222902259,"data":"[20:11:28] done oolong_14000059_d0_L20000_s3_L0: status=ok score=1.0 secs=17.0 iters=6 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=1890\n"}
+,{"stream_name":"stdout","time":1151.222993539,"data":"[20:11:28] run oolong_14000059 depth=0 limit=20000 seed=4 arm=L0\n"}
+,{"stream_name":"stdout","time":1165.243853154,"data":"[20:11:42] done oolong_14000059_d0_L20000_s4_L0: status=ok score=0.0 secs=14.0 iters=4 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=1133\n"}
+,{"stream_name":"stdout","time":1165.243890944,"data":"[20:11:42] run oolong_14000055 depth=0 limit=20000 seed=1 arm=L0\n"}
+,{"stream_name":"stdout","time":1207.292874454,"data":"[20:12:24] done oolong_14000055_d0_L20000_s1_L0: status=ok score=0.002378408954200495 secs=42.0 iters=12 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=5009\n"}
+,{"stream_name":"stdout","time":1207.292913883,"data":"[20:12:24] run oolong_14000055 depth=0 limit=20000 seed=2 arm=L0\n"}
+,{"stream_name":"stdout","time":1225.818694937,"data":"[20:12:43] done oolong_14000055_d0_L20000_s2_L0: status=ok score=0.0003174792714133595 secs=18.5 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=1579\n"}
+,{"stream_name":"stdout","time":1225.818865622,"data":"[20:12:43] run oolong_14000055 depth=0 limit=20000 seed=3 arm=L0\n"}
+,{"stream_name":"stdout","time":1234.334342552,"data":"[20:12:51] done oolong_14000055_d0_L20000_s3_L0: status=ok score=0.0003174792714133595 secs=8.5 iters=5 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=1226\n"}
+,{"stream_name":"stdout","time":1234.334516249,"data":"[20:12:51] run oolong_14000055 depth=1 limit=20000 seed=3 arm=lib\n"}
+,{"stream_name":"stdout","time":1321.462697358,"data":"[20:14:19] done oolong_14000055_d1_L20000_s3: status=ok score=0.0003174792714133595 secs=87.1 iters=7 subcalls=1 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None\n"}
+,{"stream_name":"stdout","time":1321.462739657,"data":"[20:14:19] run oolong_14000055 depth=0 limit=20000 seed=4 arm=L0\n"}
+,{"stream_name":"stdout","time":1398.047569808,"data":"[20:15:35] done oolong_14000055_d0_L20000_s4_L0: status=ok score=0.5625 secs=76.6 iters=13 subcalls=0 failed=0 trunc_blocks=0 ended_by=default_answer overflow=False max_root_prompt_tokens=4188\n"}
+,{"stream_name":"stdout","time":1398.048679861,"data":"[20:15:35] run oolong_14000020 depth=0 limit=20000 seed=1 arm=L0\n"}
+,{"stream_name":"stdout","time":1435.091544065,"data":"[20:16:12] done oolong_14000020_d0_L20000_s1_L0: status=ok score=7.533931929047496e-05 secs=37.0 iters=7 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=2830\n"}
+,{"stream_name":"stdout","time":1435.091574335,"data":"[20:16:12] run oolong_14000020 depth=0 limit=20000 seed=2 arm=L\n"}
+,{"stream_name":"stdout","time":1513.67929058,"data":"[20:17:31] done oolong_14000020_d0_L20000_s2_L: status=ok score=5.656829153421092e-06 secs=78.6 iters=8 subcalls=776 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=4934\n"}
+,{"stream_name":"stdout","time":1513.679348026,"data":"[20:17:31] run oolong_14000020 depth=0 limit=20000 seed=2 arm=L0\n"}
+,{"stream_name":"stdout","time":1534.707051401,"data":"[20:17:52] done oolong_14000020_d0_L20000_s2_L0: status=ok score=1.7918771160383575e-07 secs=21.0 iters=4 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=2205\n"}
+,{"stream_name":"stdout","time":1534.707132804,"data":"[20:17:52] run oolong_14000020 depth=0 limit=20000 seed=3 arm=L0\n"}
+,{"stream_name":"stdout","time":1601.284593615,"data":"[20:18:58] done oolong_14000020_d0_L20000_s3_L0: status=ok score=0.0010033912775533338 secs=66.6 iters=10 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=4794\n"}
+,{"stream_name":"stdout","time":1601.284627567,"data":"[20:18:58] run oolong_14000020 depth=0 limit=20000 seed=4 arm=L0\n"}
+,{"stream_name":"stdout","time":1632.320241859,"data":"[20:19:29] done oolong_14000020_d0_L20000_s4_L0: status=ok score=1.793900414783884e-08 secs=31.0 iters=7 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=2428\n"}
+,{"stream_name":"stdout","time":1632.320297454,"data":"[20:19:29] run oolong_14000013 depth=0 limit=20000 seed=1 arm=L0\n"}
+,{"stream_name":"stdout","time":1686.880797458,"data":"[20:20:24] done oolong_14000013_d0_L20000_s1_L0: status=ok score=0.0 secs=54.6 iters=9 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=3775\n"}
+,{"stream_name":"stdout","time":1686.88083229,"data":"[20:20:24] run oolong_14000013 depth=0 limit=20000 seed=2 arm=L0\n"}
+,{"stream_name":"stdout","time":1713.413458462,"data":"[20:20:51] done oolong_14000013_d0_L20000_s2_L0: status=ok score=1.0 secs=26.5 iters=6 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=3226\n"}
+,{"stream_name":"stdout","time":1713.413529814,"data":"[20:20:51] run oolong_14000013 depth=0 limit=20000 seed=3 arm=L0\n"}
+,{"stream_name":"stdout","time":1722.429850896,"data":"[20:21:00] done oolong_14000013_d0_L20000_s3_L0: status=ok score=1.0 secs=9.0 iters=5 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=1144\n"}
+,{"stream_name":"stdout","time":1722.429938002,"data":"[20:21:00] run oolong_14000013 depth=0 limit=20000 seed=4 arm=L0\n"}
+,{"stream_name":"stdout","time":1741.4566437,"data":"[20:21:19] done oolong_14000013_d0_L20000_s4_L0: status=ok score=1.0 secs=19.0 iters=9 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=1729\n"}
+,{"stream_name":"stdout","time":1741.456787234,"data":"[20:21:19] run oolong_14000031 depth=0 limit=20000 seed=1 arm=L0\n"}
+,{"stream_name":"stdout","time":1792.516105948,"data":"[20:22:10] done oolong_14000031_d0_L20000_s1_L0: status=ok score=1.0 secs=51.1 iters=7 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=3232\n"}
+,{"stream_name":"stdout","time":1792.516218101,"data":"[20:22:10] run oolong_14000031 depth=0 limit=20000 seed=2 arm=L0\n"}
+,{"stream_name":"stdout","time":1913.147568206,"data":"[20:24:10] done oolong_14000031_d0_L20000_s2_L0: status=ok score=0.0 secs=120.6 iters=13 subcalls=0 failed=0 trunc_blocks=0 ended_by=default_answer overflow=False max_root_prompt_tokens=6040\n"}
+,{"stream_name":"stdout","time":1913.147625207,"data":"[20:24:10] run oolong_14000031 depth=0 limit=20000 seed=3 arm=L0\n"}
+,{"stream_name":"stdout","time":1937.680000333,"data":"[20:24:35] done oolong_14000031_d0_L20000_s3_L0: status=ok score=0.0 secs=24.5 iters=6 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=1889\n"}
+,{"stream_name":"stdout","time":1937.680039771,"data":"[20:24:35] run oolong_14000031 depth=0 limit=20000 seed=4 arm=L0\n"}
+,{"stream_name":"stdout","time":1992.240767111,"data":"[20:25:29] done oolong_14000031_d0_L20000_s4_L0: status=ok score=0.0 secs=54.6 iters=6 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=3598\n"}
+,{"stream_name":"stdout","time":1992.240903794,"data":"[20:25:29] run oolong_14000029 depth=0 limit=20000 seed=1 arm=L0\n"}
+,{"stream_name":"stdout","time":2039.792342694,"data":"[20:26:17] done oolong_14000029_d0_L20000_s1_L0: status=ok score=0.0 secs=47.5 iters=6 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=3093\n"}
+,{"stream_name":"stdout","time":2039.792403876,"data":"[20:26:17] run oolong_14000029 depth=0 limit=20000 seed=2 arm=L0\n"}
+,{"stream_name":"stdout","time":2070.836271868,"data":"[20:26:48] done oolong_14000029_d0_L20000_s2_L0: status=ok score=1.0 secs=31.0 iters=4 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=2543\n"}
+,{"stream_name":"stdout","time":2070.836367808,"data":"[20:26:48] run oolong_14000029 depth=0 limit=20000 seed=3 arm=L0\n"}
+,{"stream_name":"stdout","time":2085.859108444,"data":"[20:27:03] done oolong_14000029_d0_L20000_s3_L0: status=ok score=0.0 secs=15.0 iters=4 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=1382\n"}
+,{"stream_name":"stdout","time":2085.859147889,"data":"[20:27:03] run oolong_14000029 depth=0 limit=20000 seed=4 arm=L0\n"}
+,{"stream_name":"stdout","time":2117.397340504,"data":"[20:27:35] done oolong_14000029_d0_L20000_s4_L0: status=ok score=0.0 secs=31.5 iters=5 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=2214\n"}
+,{"stream_name":"stdout","time":2117.397648416,"data":"[20:27:35] run oolong_14000028 depth=0 limit=20000 seed=1 arm=L\n"}
+,{"stream_name":"stdout","time":2146.433067594,"data":"[20:28:04] done oolong_14000028_d0_L20000_s1_L: status=ok score=1.0 secs=29.0 iters=3 subcalls=14 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=2665\n"}
+,{"stream_name":"stdout","time":2146.433672538,"data":"[20:28:04] run oolong_14000028 depth=0 limit=20000 seed=1 arm=L0\n"}
+,{"stream_name":"stdout","time":2201.997578622,"data":"[20:28:59] done oolong_14000028_d0_L20000_s1_L0: status=ok score=0.0 secs=55.6 iters=5 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=3236\n"}
+,{"stream_name":"stdout","time":2201.997644546,"data":"[20:28:59] run oolong_14000028 depth=0 limit=20000 seed=2 arm=L0\n"}
+,{"stream_name":"stdout","time":2252.055754485,"data":"[20:29:49] done oolong_14000028_d0_L20000_s2_L0: status=ok score=0.0 secs=50.1 iters=6 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=2660\n"}
+,{"stream_name":"stdout","time":2252.055831361,"data":"[20:29:49] run oolong_14000028 depth=0 limit=20000 seed=3 arm=L0\n"}
+,{"stream_name":"stdout","time":2277.08706562,"data":"[20:30:14] done oolong_14000028_d0_L20000_s3_L0: status=ok score=0.0 secs=25.0 iters=5 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=1939\n"}
+,{"stream_name":"stdout","time":2277.087095198,"data":"[20:30:14] run oolong_14000028 depth=0 limit=20000 seed=4 arm=L0\n"}
+,{"stream_name":"stdout","time":2320.639142841,"data":"[20:30:58] done oolong_14000028_d0_L20000_s4_L0: status=ok score=1.0 secs=43.6 iters=6 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=3174\n"}
+,{"stream_name":"stdout","time":2320.640688437,"data":"[20:30:58] run oolong_14000021 depth=0 limit=20000 seed=1 arm=L0\n"}
+,{"stream_name":"stdout","time":2354.681497313,"data":"[20:31:32] done oolong_14000021_d0_L20000_s1_L0: status=ok score=0.0005644075936237503 secs=34.0 iters=9 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=2463\n"}
+,{"stream_name":"stdout","time":2354.681575417,"data":"[20:31:32] run oolong_14000021 depth=0 limit=20000 seed=2 arm=L0\n"}
+,{"stream_name":"stdout","time":2385.718291435,"data":"[20:32:03] done oolong_14000021_d0_L20000_s2_L0: status=ok score=1.0461748739648563e-40 secs=31.0 iters=4 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=2573\n"}
+,{"stream_name":"stdout","time":2385.71837731,"data":"[20:32:03] run oolong_14000021 depth=0 limit=20000 seed=3 arm=L0\n"}
+,{"stream_name":"stdout","time":2396.236536905,"data":"[20:32:13] done oolong_14000021_d0_L20000_s3_L0: status=ok score=3.192757330023075e-09 secs=10.5 iters=6 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=1331\n"}
+,{"stream_name":"stdout","time":2396.23657755,"data":"[20:32:13] run oolong_14000021 depth=0 limit=20000 seed=4 arm=L0\n"}
+,{"stream_name":"stdout","time":2451.817011428,"data":"[20:33:09] done oolong_14000021_d0_L20000_s4_L0: status=ok score=0.0 secs=55.6 iters=13 subcalls=0 failed=0 trunc_blocks=0 ended_by=default_answer overflow=False max_root_prompt_tokens=4240\n"}
+,{"stream_name":"stdout","time":2451.817062173,"data":"[20:33:09] run oolong_14000019 depth=0 limit=20000 seed=1 arm=L0\n"}
+,{"stream_name":"stdout","time":2466.838973513,"data":"[20:33:24] done oolong_14000019_d0_L20000_s1_L0: status=ok score=4.2522083905988365e-08 secs=15.0 iters=5 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=1668\n"}
+,{"stream_name":"stdout","time":2466.839000732,"data":"[20:33:24] run oolong_14000019 depth=0 limit=20000 seed=2 arm=L0\n"}
+,{"stream_name":"stdout","time":2675.56103711,"data":"[20:36:53] done oolong_14000019_d0_L20000_s2_L0: status=ok score=0.0010033912775533338 secs=208.7 iters=7 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=10802\n"}
+,{"stream_name":"stdout","time":2675.561074322,"data":"[20:36:53] run oolong_14000019 depth=0 limit=20000 seed=3 arm=L0\n"}
+,{"stream_name":"stdout","time":2704.598131997,"data":"[20:37:22] done oolong_14000019_d0_L20000_s3_L0: status=ok score=3.178377532566913e-05 secs=29.0 iters=5 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=2221\n"}
+,{"stream_name":"stdout","time":2704.598673666,"data":"[20:37:22] run oolong_14000019 depth=0 limit=20000 seed=4 arm=L0\n"}
+,{"stream_name":"stdout","time":2716.618642389,"data":"[20:37:34] done oolong_14000019_d0_L20000_s4_L0: status=ok score=2.394567997517306e-09 secs=12.0 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=1134\n"}
+,{"stream_name":"stdout","time":2716.618731604,"data":"[20:37:34] run oolong_14000049 depth=0 limit=20000 seed=1 arm=L0\n"}
+,{"stream_name":"stdout","time":2723.13241628,"data":"[20:37:40] done oolong_14000049_d0_L20000_s1_L0: status=ok score=1.0 secs=6.5 iters=5 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=1037\n"}
+,{"stream_name":"stdout","time":2723.132450662,"data":"[20:37:40] run oolong_14000049 depth=0 limit=20000 seed=2 arm=L0\n"}
+,{"stream_name":"stdout","time":2804.729165913,"data":"[20:39:02] done oolong_14000049_d0_L20000_s2_L0: status=ok score=1.0 secs=81.6 iters=8 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=5273\n"}
+,{"stream_name":"stdout","time":2804.729304204,"data":"[20:39:02] run oolong_14000049 depth=0 limit=20000 seed=3 arm=L0\n"}
+,{"stream_name":"stdout","time":3065.990116952,"data":"[20:43:23] done oolong_14000049_d0_L20000_s3_L0: status=ok score=1.0 secs=261.3 iters=13 subcalls=0 failed=0 trunc_blocks=0 ended_by=default_answer overflow=False max_root_prompt_tokens=10311\n"}
+,{"stream_name":"stdout","time":3065.990165748,"data":"[20:43:23] run oolong_14000049 depth=0 limit=20000 seed=4 arm=L0\n"}
+,{"stream_name":"stdout","time":3072.502918836,"data":"[20:43:30] done oolong_14000049_d0_L20000_s4_L0: status=ok score=1.0 secs=6.5 iters=5 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=1037\n"}
+,{"stream_name":"stdout","time":3072.503645394,"data":"[20:43:30] run oolong_14000018 depth=0 limit=20000 seed=1 arm=L0\n"}
+,{"stream_name":"stdout","time":3103.539322424,"data":"[20:44:01] done oolong_14000018_d0_L20000_s1_L0: status=ok score=1.345425311087913e-08 secs=31.0 iters=13 subcalls=0 failed=0 trunc_blocks=0 ended_by=default_answer overflow=False max_root_prompt_tokens=2084\n"}
+,{"stream_name":"stdout","time":3103.539647194,"data":"[20:44:01] run oolong_14000018 depth=0 limit=20000 seed=2 arm=L0\n"}
+,{"stream_name":"stdout","time":3134.080092745,"data":"[20:44:31] done oolong_14000018_d0_L20000_s2_L0: status=ok score=0.013363461010158062 secs=30.5 iters=5 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=2586\n"}
+,{"stream_name":"stdout","time":3134.080132748,"data":"[20:44:31] run oolong_14000018 depth=1 limit=20000 seed=2 arm=lib\n"}
+,{"stream_name":"stdout","time":3289.370810376,"data":"[20:47:07] done oolong_14000018_d1_L20000_s2: status=ok score=5.708130842634562e-14 secs=155.3 iters=5 subcalls=388 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None\n"}
+,{"stream_name":"stdout","time":3289.370858364,"data":"[20:47:07] run oolong_14000018 depth=0 limit=20000 seed=3 arm=L0\n"}
+,{"stream_name":"stdout","time":3301.38982913,"data":"[20:47:19] done oolong_14000018_d0_L20000_s3_L0: status=ok score=1.345425311087913e-08 secs=12.0 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=935\n"}
+,{"stream_name":"stdout","time":3301.389865859,"data":"[20:47:19] run oolong_14000018 depth=0 limit=20000 seed=4 arm=L0\n"}
+,{"stream_name":"stdout","time":3327.92323326,"data":"[20:47:45] done oolong_14000018_d0_L20000_s4_L0: status=ok score=0.013363461010158062 secs=26.5 iters=4 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=1911\n"}
+,{"stream_name":"stdout","time":3327.923325602,"data":"[20:47:45] run oolong_14000041 depth=0 limit=20000 seed=1 arm=L\n"}
+,{"stream_name":"stdout","time":3408.51492386,"data":"[20:49:06] done oolong_14000041_d0_L20000_s1_L: status=ok score=1.0 secs=80.6 iters=9 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=5561\n"}
+,{"stream_name":"stdout","time":3408.515446244,"data":"[20:49:06] run oolong_14000041 depth=0 limit=20000 seed=1 arm=L0\n"}
+,{"stream_name":"stdout","time":3416.530999522,"data":"[20:49:14] done oolong_14000041_d0_L20000_s1_L0: status=ok score=0.0 secs=8.0 iters=5 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=1105\n"}
+,{"stream_name":"stdout","time":3416.531072462,"data":"[20:49:14] run oolong_14000041 depth=0 limit=20000 seed=2 arm=L0\n"}
+,{"stream_name":"stdout","time":3444.565930134,"data":"[20:49:42] done oolong_14000041_d0_L20000_s2_L0: status=ok score=0.0 secs=28.0 iters=4 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=2463\n"}
+,{"stream_name":"stdout","time":3444.565978897,"data":"[20:49:42] run oolong_14000041 depth=0 limit=20000 seed=3 arm=L0\n"}
+,{"stream_name":"stdout","time":3453.580834575,"data":"[20:49:51] done oolong_14000041_d0_L20000_s3_L0: status=ok score=0.0 secs=9.0 iters=5 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=1153\n"}
+,{"stream_name":"stdout","time":3453.580919291,"data":"[20:49:51] run oolong_14000041 depth=0 limit=20000 seed=4 arm=L0\n"}
+,{"stream_name":"stdout","time":3513.149795094,"data":"[20:50:50] done oolong_14000041_d0_L20000_s4_L0: status=ok score=1.0 secs=59.6 iters=9 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=3486\n"}
+,{"stream_name":"stdout","time":3513.149851941,"data":"[20:50:50] run oolong_14000014 depth=0 limit=20000 seed=1 arm=L0\n"}
+,{"stream_name":"stdout","time":3551.193534893,"data":"[20:51:28] done oolong_14000014_d0_L20000_s1_L0: status=ok score=1.0 secs=38.0 iters=6 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=2720\n"}
+,{"stream_name":"stdout","time":3551.193610974,"data":"[20:51:28] run oolong_14000014 depth=0 limit=20000 seed=2 arm=L0\n"}
+,{"stream_name":"stdout","time":3583.237492456,"data":"[20:52:00] done oolong_14000014_d0_L20000_s2_L0: status=ok score=0.0 secs=32.0 iters=5 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=2833\n"}
+,{"stream_name":"stdout","time":3583.237565295,"data":"[20:52:00] run oolong_14000014 depth=0 limit=20000 seed=3 arm=L\n"}
+,{"stream_name":"stdout","time":3632.29256895,"data":"[20:52:49] done oolong_14000014_d0_L20000_s3_L: status=ok score=0.0 secs=49.1 iters=3 subcalls=388 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=4018\n"}
+,{"stream_name":"stdout","time":3632.292597422,"data":"[20:52:49] run oolong_14000014 depth=0 limit=20000 seed=3 arm=L0\n"}
+,{"stream_name":"stdout","time":3659.828032243,"data":"[20:53:17] done oolong_14000014_d0_L20000_s3_L0: status=ok score=1.0 secs=27.5 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=1173\n"}
+,{"stream_name":"stdout","time":3659.828144794,"data":"[20:53:17] run oolong_14000014 depth=0 limit=20000 seed=4 arm=L0\n"}
+,{"stream_name":"stdout","time":3699.874015362,"data":"[20:53:57] done oolong_14000014_d0_L20000_s4_L0: status=ok score=0.0 secs=40.0 iters=5 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=2390\n"}
+,{"stream_name":"stdout","time":3699.874067786,"data":"[20:53:57] run oolong_14000014 depth=1 limit=20000 seed=4 arm=lib\n"}
+,{"stream_name":"stdout","time":3745.446969943,"data":"[20:54:43] done oolong_14000014_d1_L20000_s4: status=ok score=1.0 secs=45.6 iters=2 subcalls=388 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None\n"}
+,{"stream_name":"stdout","time":3745.447007063,"data":"[20:54:43] run oolong_14000057 depth=0 limit=20000 seed=1 arm=L0\n"}
+,{"stream_name":"stdout","time":3771.980115637,"data":"[20:55:09] done oolong_14000057_d0_L20000_s1_L0: status=ok score=0.056313514709472656 secs=26.5 iters=4 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=2053\n"}
+,{"stream_name":"stdout","time":3771.980170822,"data":"[20:55:09] run oolong_14000057 depth=0 limit=20000 seed=2 arm=L0\n"}
+,{"stream_name":"stdout","time":3811.024601907,"data":"[20:55:48] done oolong_14000057_d0_L20000_s2_L0: status=ok score=0.0031712119389339932 secs=39.0 iters=7 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=3067\n"}
+,{"stream_name":"stdout","time":3811.025143055,"data":"[20:55:48] run oolong_14000057 depth=0 limit=20000 seed=3 arm=L0\n"}
+,{"stream_name":"stdout","time":3839.061890071,"data":"[20:56:16] done oolong_14000057_d0_L20000_s3_L0: status=ok score=3.181966398799364e-06 secs=28.0 iters=5 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=2142\n"}
+,{"stream_name":"stdout","time":3839.061919204,"data":"[20:56:16] run oolong_14000057 depth=0 limit=20000 seed=4 arm=L0\n"}
+,{"stream_name":"stdout","time":3949.68820546,"data":"[20:58:07] done oolong_14000057_d0_L20000_s4_L0: status=ok score=4.2522083905988365e-08 secs=110.6 iters=11 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=5564\n"}
+,{"stream_name":"stdout","time":3949.688293664,"data":"[20:58:07] run oolong_14000050 depth=0 limit=20000 seed=1 arm=L0\n"}
+,{"stream_name":"stdout","time":3963.20904592,"data":"[20:58:20] done oolong_14000050_d0_L20000_s1_L0: status=ok score=1.0 secs=13.5 iters=5 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=1324\n"}
+,{"stream_name":"stdout","time":3963.209241199,"data":"[20:58:20] run oolong_14000050 depth=0 limit=20000 seed=2 arm=L0\n"}
+,{"stream_name":"stdout","time":3983.237963849,"data":"[20:58:40] done oolong_14000050_d0_L20000_s2_L0: status=ok score=1.0 secs=20.0 iters=4 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=2103\n"}
+,{"stream_name":"stdout","time":3983.238017155,"data":"[20:58:40] run oolong_14000050 depth=0 limit=20000 seed=3 arm=L0\n"}
+,{"stream_name":"stdout","time":3992.2580859,"data":"[20:58:49] done oolong_14000050_d0_L20000_s3_L0: status=ok score=1.0 secs=9.0 iters=5 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=1138\n"}
+,{"stream_name":"stdout","time":3992.258140979,"data":"[20:58:49] run oolong_14000050 depth=0 limit=20000 seed=4 arm=L0\n"}
+,{"stream_name":"stdout","time":4010.282016455,"data":"[20:59:07] done oolong_14000050_d0_L20000_s4_L0: status=ok score=1.0 secs=18.0 iters=6 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=1530\n"}
+,{"stream_name":"stdout","time":4010.282049767,"data":"[20:59:07] run oolong_14000052 depth=0 limit=20000 seed=1 arm=L0\n"}
+,{"stream_name":"stdout","time":4073.856355278,"data":"[21:00:11] done oolong_14000052_d0_L20000_s1_L0: status=ok score=1.0 secs=63.6 iters=9 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=3488\n"}
+,{"stream_name":"stdout","time":4073.856397889,"data":"[21:00:11] run oolong_14000052 depth=0 limit=20000 seed=2 arm=L0\n"}
+,{"stream_name":"stdout","time":4129.919533646,"data":"[21:01:07] done oolong_14000052_d0_L20000_s2_L0: status=ok score=1.0 secs=56.1 iters=6 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=3603\n"}
+,{"stream_name":"stdout","time":4129.919586935,"data":"[21:01:07] run oolong_14000052 depth=0 limit=20000 seed=3 arm=L0\n"}
+,{"stream_name":"stdout","time":4138.435969267,"data":"[21:01:16] done oolong_14000052_d0_L20000_s3_L0: status=ok score=0.0 secs=8.5 iters=5 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=1141\n"}
+,{"stream_name":"stdout","time":4138.436006295,"data":"[21:01:16] run oolong_14000052 depth=0 limit=20000 seed=4 arm=L0\n"}
+,{"stream_name":"stdout","time":4161.966786313,"data":"[21:01:39] done oolong_14000052_d0_L20000_s4_L0: status=ok score=1.0 secs=23.5 iters=8 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=1862\n"}
+,{"stream_name":"stdout","time":4161.966818451,"data":"[21:01:39] run oolong_14000052 depth=1 limit=20000 seed=4 arm=lib\n"}
+,{"stream_name":"stdout","time":4197.510694236,"data":"[21:02:15] done oolong_14000052_d1_L20000_s4: status=ok score=1.0 secs=35.5 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None\n"}
+,{"stream_name":"stdout","time":4197.510746904,"data":"[21:02:15] run oolong_14000022 depth=0 limit=20000 seed=1 arm=L0\n"}
+,{"stream_name":"stdout","time":4208.528385902,"data":"[21:02:26] done oolong_14000022_d0_L20000_s1_L0: status=ok score=0.0 secs=11.0 iters=5 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=1181\n"}
+,{"stream_name":"stdout","time":4208.528415677,"data":"[21:02:26] run oolong_14000022 depth=0 limit=20000 seed=2 arm=L0\n"}
+,{"stream_name":"stdout","time":4214.040705581,"data":"[21:02:31] done oolong_14000022_d0_L20000_s2_L0: status=ok score=0.0 secs=5.5 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=910\n"}
+,{"stream_name":"stdout","time":4214.040740254,"data":"[21:02:31] run oolong_14000022 depth=0 limit=20000 seed=3 arm=L0\n"}
+,{"stream_name":"stdout","time":4249.585093612,"data":"[21:03:07] done oolong_14000022_d0_L20000_s3_L0: status=ok score=1.0 secs=35.5 iters=9 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=2788\n"}
+,{"stream_name":"stdout","time":4249.585140637,"data":"[21:03:07] run oolong_14000022 depth=0 limit=20000 seed=4 arm=L0\n"}
+,{"stream_name":"stdout","time":4266.107856021,"data":"[21:03:23] done oolong_14000022_d0_L20000_s4_L0: status=ok score=1.0 secs=16.5 iters=5 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=1752\n"}
+,{"stream_name":"stdout","time":4266.107883892,"data":"[21:03:23] run oolong_14000053 depth=0 limit=20000 seed=1 arm=L0\n"}
+,{"stream_name":"stdout","time":4452.806857261,"data":"[21:06:30] done oolong_14000053_d0_L20000_s1_L0: status=ok score=7.568017374869511e-09 secs=186.7 iters=7 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=7913\n"}
+,{"stream_name":"stdout","time":4452.806958905,"data":"[21:06:30] run oolong_14000053 depth=0 limit=20000 seed=2 arm=L0\n"}
+,{"stream_name":"stdout","time":4495.355549158,"data":"[21:07:13] done oolong_14000053_d0_L20000_s2_L0: status=ok score=0.0017838067156503712 secs=42.5 iters=6 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=3048\n"}
+,{"stream_name":"stdout","time":4495.3555932,"data":"[21:07:13] run oolong_14000053 depth=0 limit=20000 seed=3 arm=L0\n"}
+,{"stream_name":"stdout","time":4571.937830675,"data":"[21:08:29] done oolong_14000053_d0_L20000_s3_L0: status=ok score=5.663216564269376e-07 secs=76.6 iters=9 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=4045\n"}
+,{"stream_name":"stdout","time":4571.937902856,"data":"[21:08:29] run oolong_14000053 depth=0 limit=20000 seed=4 arm=L0\n"}
+,{"stream_name":"stdout","time":4638.512374119,"data":"[21:09:36] done oolong_14000053_d0_L20000_s4_L0: status=ok score=0.13348388671875 secs=66.6 iters=10 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=3898\n"}
+,{"stream_name":"stdout","time":4638.51241444,"data":"[21:09:36] run oolong_14000027 depth=0 limit=20000 seed=1 arm=L0\n"}
+,{"stream_name":"stdout","time":4731.112925425,"data":"[21:11:08] done oolong_14000027_d0_L20000_s1_L0: status=ok score=1.0 secs=92.6 iters=7 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=5370\n"}
+,{"stream_name":"stdout","time":4731.112952883,"data":"[21:11:08] run oolong_14000027 depth=0 limit=20000 seed=2 arm=L0\n"}
+,{"stream_name":"stdout","time":4771.160177627,"data":"[21:11:48] done oolong_14000027_d0_L20000_s2_L0: status=ok score=0.0 secs=40.0 iters=7 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=2810\n"}
+,{"stream_name":"stdout","time":4771.160220705,"data":"[21:11:48] run oolong_14000027 depth=0 limit=20000 seed=3 arm=L\n"}
+,{"stream_name":"stdout","time":4797.693841541,"data":"[21:12:15] done oolong_14000027_d0_L20000_s3_L: status=ok score=0.0 secs=26.5 iters=3 subcalls=5 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=2533\n"}
+,{"stream_name":"stdout","time":4797.693879026,"data":"[21:12:15] run oolong_14000027 depth=0 limit=20000 seed=3 arm=L0\n"}
+,{"stream_name":"stdout","time":4840.744018444,"data":"[21:12:58] done oolong_14000027_d0_L20000_s3_L0: status=ok score=0.0 secs=43.0 iters=8 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=2815\n"}
+,{"stream_name":"stdout","time":4840.744047899,"data":"[21:12:58] run oolong_14000027 depth=0 limit=20000 seed=4 arm=L0\n"}
+,{"stream_name":"stdout","time":4874.783998611,"data":"[21:13:32] done oolong_14000027_d0_L20000_s4_L0: status=ok score=0.0 secs=34.0 iters=7 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=2645\n"}
+,{"stream_name":"stdout","time":4874.784028318,"data":"[21:13:32] run oolong_14000045 depth=0 limit=20000 seed=1 arm=L0\n"}
+,{"stream_name":"stdout","time":4879.795225971,"data":"[21:13:37] done oolong_14000045_d0_L20000_s1_L0: status=ok score=0.0 secs=5.0 iters=5 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=981\n"}
+,{"stream_name":"stdout","time":4879.795269091,"data":"[21:13:37] run oolong_14000045 depth=0 limit=20000 seed=2 arm=L0\n"}
+,{"stream_name":"stdout","time":4900.822480596,"data":"[21:13:58] done oolong_14000045_d0_L20000_s2_L0: status=ok score=1.0 secs=21.0 iters=4 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=2191\n"}
+,{"stream_name":"stdout","time":4900.822578687,"data":"[21:13:58] run oolong_14000045 depth=0 limit=20000 seed=3 arm=L0\n"}
+,{"stream_name":"stdout","time":4905.833993413,"data":"[21:14:03] done oolong_14000045_d0_L20000_s3_L0: status=ok score=0.0 secs=5.0 iters=5 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=981\n"}
+,{"stream_name":"stdout","time":4905.834026226,"data":"[21:14:03] run oolong_14000045 depth=0 limit=20000 seed=4 arm=L0\n"}
+,{"stream_name":"stdout","time":4929.364173206,"data":"[21:14:27] done oolong_14000045_d0_L20000_s4_L0: status=ok score=0.0 secs=23.5 iters=5 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=1844\n"}
+,{"stream_name":"stdout","time":4929.364216572,"data":"[21:14:27] run oolong_14000023 depth=0 limit=20000 seed=1 arm=L0\n"}
+,{"stream_name":"stdout","time":4973.414193188,"data":"[21:15:11] done oolong_14000023_d0_L20000_s1_L0: status=ok score=0.0 secs=44.0 iters=6 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=3008\n"}
+,{"stream_name":"stdout","time":4973.414228388,"data":"[21:15:11] run oolong_14000023 depth=0 limit=20000 seed=2 arm=L0\n"}
+,{"stream_name":"stdout","time":5015.463190764,"data":"[21:15:53] done oolong_14000023_d0_L20000_s2_L0: status=ok score=0.0 secs=42.0 iters=5 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=2960\n"}
+,{"stream_name":"stdout","time":5015.463272194,"data":"[21:15:53] run oolong_14000023 depth=0 limit=20000 seed=3 arm=L0\n"}
+,{"stream_name":"stdout","time":5039.995074515,"data":"[21:16:17] done oolong_14000023_d0_L20000_s3_L0: status=ok score=0.0 secs=24.5 iters=6 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=2784\n"}
+,{"stream_name":"stdout","time":5039.995670189,"data":"[21:16:17] run oolong_14000023 depth=0 limit=20000 seed=4 arm=L0\n"}
+,{"stream_name":"stdout","time":5059.5208067,"data":"[21:16:37] done oolong_14000023_d0_L20000_s4_L0: status=ok score=0.0 secs=19.5 iters=4 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=1727\n"}
+,{"stream_name":"stdout","time":5059.521724341,"data":"[21:16:37] run oolong_14000038 depth=0 limit=20000 seed=1 arm=L\n"}
+,{"stream_name":"stdout","time":5151.62059005,"data":"[21:18:09] done oolong_14000038_d0_L20000_s1_L: status=ok score=1.0 secs=92.1 iters=7 subcalls=20 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=6088\n"}
+,{"stream_name":"stdout","time":5151.620657856,"data":"[21:18:09] run oolong_14000038 depth=0 limit=20000 seed=1 arm=L0\n"}
+,{"stream_name":"stdout","time":5177.653649922,"data":"[21:18:35] done oolong_14000038_d0_L20000_s1_L0: status=ok score=1.0 secs=26.0 iters=6 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=1823\n"}
+,{"stream_name":"stdout","time":5177.65375823,"data":"[21:18:35] run oolong_14000038 depth=0 limit=20000 seed=2 arm=L0\n"}
+,{"stream_name":"stdout","time":5223.202933085,"data":"[21:19:20] done oolong_14000038_d0_L20000_s2_L0: status=ok score=0.0 secs=45.5 iters=7 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=3912\n"}
+,{"stream_name":"stdout","time":5223.203203558,"data":"[21:19:20] run oolong_14000038 depth=0 limit=20000 seed=3 arm=L0\n"}
+,{"stream_name":"stdout","time":5239.225788462,"data":"[21:19:36] done oolong_14000038_d0_L20000_s3_L0: status=ok score=0.0 secs=16.0 iters=5 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=1436\n"}
+,{"stream_name":"stdout","time":5239.225894656,"data":"[21:19:36] run oolong_14000038 depth=0 limit=20000 seed=4 arm=L0\n"}
+,{"stream_name":"stdout","time":5282.274694137,"data":"[21:20:19] done oolong_14000038_d0_L20000_s4_L0: status=ok score=0.0 secs=43.0 iters=9 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=3100\n"}
+,{"stream_name":"stdout","time":5282.274796144,"data":"[21:20:19] run oolong_14000035 depth=0 limit=20000 seed=1 arm=L0\n"}
+,{"stream_name":"stdout","time":5320.821212819,"data":"[21:20:58] done oolong_14000035_d0_L20000_s1_L0: status=ok score=1.0 secs=38.5 iters=5 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=2325\n"}
+,{"stream_name":"stdout","time":5320.821260016,"data":"[21:20:58] run oolong_14000035 depth=0 limit=20000 seed=2 arm=L0\n"}
+,{"stream_name":"stdout","time":5351.356611541,"data":"[21:21:29] done oolong_14000035_d0_L20000_s2_L0: status=ok score=1.0 secs=30.5 iters=4 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=2436\n"}
+,{"stream_name":"stdout","time":5351.356667545,"data":"[21:21:29] run oolong_14000035 depth=0 limit=20000 seed=3 arm=L0\n"}
+,{"stream_name":"stdout","time":5377.889560138,"data":"[21:21:55] done oolong_14000035_d0_L20000_s3_L0: status=ok score=1.0 secs=26.5 iters=4 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=2337\n"}
+,{"stream_name":"stdout","time":5377.889615107,"data":"[21:21:55] run oolong_14000035 depth=0 limit=20000 seed=4 arm=L0\n"}
+,{"stream_name":"stdout","time":5412.430897185,"data":"[21:22:30] done oolong_14000035_d0_L20000_s4_L0: status=ok score=1.0 secs=34.5 iters=4 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=2241\n"}
+,{"stream_name":"stdout","time":5412.432671659,"data":"[21:22:30] run oolong_14000040 depth=0 limit=20000 seed=1 arm=L0\n"}
+,{"stream_name":"stdout","time":5418.94563635,"data":"[21:22:36] done oolong_14000040_d0_L20000_s1_L0: status=ok score=1.0 secs=6.5 iters=5 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=1035\n"}
+,{"stream_name":"stdout","time":5418.94574196,"data":"[21:22:36] run oolong_14000040 depth=0 limit=20000 seed=2 arm=L0\n"}
+,{"stream_name":"stdout","time":5442.977431034,"data":"[21:23:00] done oolong_14000040_d0_L20000_s2_L0: status=ok score=1.0 secs=24.0 iters=4 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=2321\n"}
+,{"stream_name":"stdout","time":5442.977461686,"data":"[21:23:00] run oolong_14000040 depth=0 limit=20000 seed=3 arm=L0\n"}
+,{"stream_name":"stdout","time":5449.490927906,"data":"[21:23:07] done oolong_14000040_d0_L20000_s3_L0: status=ok score=1.0 secs=6.5 iters=5 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=1035\n"}
+,{"stream_name":"stdout","time":5449.490996757,"data":"[21:23:07] run oolong_14000040 depth=1 limit=20000 seed=3 arm=lib\n"}
+,{"stream_name":"stdout","time":5666.780274788,"data":"[21:26:44] done oolong_14000040_d1_L20000_s3: status=ok score=0.0 secs=217.3 iters=8 subcalls=388 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None\n"}
+,{"stream_name":"stdout","time":5666.780315688,"data":"[21:26:44] run oolong_14000040 depth=0 limit=20000 seed=4 arm=L0\n"}
+,{"stream_name":"stdout","time":5673.294341542,"data":"[21:26:50] done oolong_14000040_d0_L20000_s4_L0: status=ok score=1.0 secs=6.5 iters=5 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=1034\n"}
+,{"stream_name":"stdout","time":5673.29436825,"data":"[21:26:50] run oolong_14000017 depth=0 limit=20000 seed=1 arm=L0\n"}
+,{"stream_name":"stdout","time":5685.312118116,"data":"[21:27:02] done oolong_14000017_d0_L20000_s1_L0: status=ok score=5.676013031152133e-09 secs=12.0 iters=4 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=1336\n"}
+,{"stream_name":"stdout","time":5685.312150012,"data":"[21:27:02] run oolong_14000017 depth=0 limit=20000 seed=2 arm=L0\n"}
+,{"stream_name":"stdout","time":5730.865972242,"data":"[21:27:48] done oolong_14000017_d0_L20000_s2_L0: status=ok score=1.7918771160383575e-07 secs=45.6 iters=4 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=3152\n"}
+,{"stream_name":"stdout","time":5730.86608676,"data":"[21:27:48] run oolong_14000017 depth=0 limit=20000 seed=3 arm=L0\n"}
+,{"stream_name":"stdout","time":5746.387935354,"data":"[21:28:04] done oolong_14000017_d0_L20000_s3_L0: status=ok score=5.676013031152133e-09 secs=15.5 iters=7 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=1501\n"}
+,{"stream_name":"stdout","time":5746.387968842,"data":"[21:28:04] run oolong_14000017 depth=1 limit=20000 seed=3 arm=lib\n"}
+,{"stream_name":"stdout","time":5809.728769229,"data":"[21:29:07] done oolong_14000017_d1_L20000_s3: status=ok score=0.0005644075936237503 secs=63.3 iters=6 subcalls=392 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None\n"}
+,{"stream_name":"stdout","time":5809.728810105,"data":"[21:29:07] run oolong_14000017 depth=0 limit=20000 seed=4 arm=L0\n"}
+,{"stream_name":"stdout","time":5859.286490738,"data":"[21:29:56] done oolong_14000017_d0_L20000_s4_L0: status=ok score=7.542438871228123e-06 secs=49.6 iters=9 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=3027\n"}
+,{"stream_name":"stdout","time":5859.286552446,"data":"[21:29:56] run oolong_14000012 depth=0 limit=20000 seed=1 arm=L0\n"}
+,{"stream_name":"stdout","time":5907.342383716,"data":"[21:30:44] done oolong_14000012_d0_L20000_s1_L0: status=ok score=0.0 secs=48.1 iters=5 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=2263\n"}
+,{"stream_name":"stdout","time":5907.34241198,"data":"[21:30:44] run oolong_14000012 depth=0 limit=20000 seed=2 arm=L0\n"}
+,{"stream_name":"stdout","time":5932.875473444,"data":"[21:31:10] done oolong_14000012_d0_L20000_s2_L0: status=ok score=0.0 secs=25.5 iters=4 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=2432\n"}
+,{"stream_name":"stdout","time":5932.875608241,"data":"[21:31:10] run oolong_14000012 depth=0 limit=20000 seed=3 arm=L\n"}
+,{"stream_name":"stdout","time":5969.419956012,"data":"[21:31:47] done oolong_14000012_d0_L20000_s3_L: status=ok score=0.0 secs=36.5 iters=3 subcalls=20 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=3151\n"}
+,{"stream_name":"stdout","time":5969.419991891,"data":"[21:31:47] run oolong_14000012 depth=0 limit=20000 seed=3 arm=L0\n"}
+,{"stream_name":"stdout","time":5986.946138189,"data":"[21:32:04] done oolong_14000012_d0_L20000_s3_L0: status=ok score=0.0 secs=17.5 iters=2 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=756\n"}
+,{"stream_name":"stdout","time":5986.946217902,"data":"[21:32:04] run oolong_14000012 depth=0 limit=20000 seed=4 arm=L0\n"}
+,{"stream_name":"stdout","time":6002.470544788,"data":"[21:32:20] done oolong_14000012_d0_L20000_s4_L0: status=ok score=0.0 secs=15.5 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=1072\n"}
+,{"stream_name":"stdout","time":6002.470586219,"data":"[21:32:20] run oolong_14000048 depth=0 limit=20000 seed=1 arm=L0\n"}
+,{"stream_name":"stdout","time":6065.543410628,"data":"[21:33:23] done oolong_14000048_d0_L20000_s1_L0: status=ok score=1.0 secs=63.1 iters=10 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=4214\n"}
+,{"stream_name":"stdout","time":6065.543448062,"data":"[21:33:23] run oolong_14000048 depth=0 limit=20000 seed=2 arm=L0\n"}
+,{"stream_name":"stdout","time":6139.121803608,"data":"[21:34:36] done oolong_14000048_d0_L20000_s2_L0: status=ok score=1.0 secs=73.6 iters=6 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=4342\n"}
+,{"stream_name":"stdout","time":6139.122702118,"data":"[21:34:36] run oolong_14000048 depth=0 limit=20000 seed=3 arm=L0\n"}
+,{"stream_name":"stdout","time":6145.636353498,"data":"[21:34:43] done oolong_14000048_d0_L20000_s3_L0: status=ok score=1.0 secs=6.5 iters=5 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=1029\n"}
+,{"stream_name":"stdout","time":6145.637664968,"data":"[21:34:43] run oolong_14000048 depth=0 limit=20000 seed=4 arm=L0\n"}
+,{"stream_name":"stdout","time":6151.64979151,"data":"[21:34:49] done oolong_14000048_d0_L20000_s4_L0: status=ok score=1.0 secs=6.0 iters=5 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=1029\n"}
+,{"stream_name":"stdout","time":6151.650689283,"data":"[21:34:49] run oolong_14000048 depth=1 limit=20000 seed=4 arm=lib\n"}
+,{"stream_name":"stdout","time":6264.598290642,"data":"[21:36:42] done oolong_14000048_d1_L20000_s4: status=ok score=1.0 secs=112.9 iters=13 subcalls=3 failed=0 trunc_blocks=0 ended_by=default_answer overflow=False max_root_prompt_tokens=None\n"}
+,{"stream_name":"stdout","time":6264.598333217,"data":"[21:36:42] run oolong_14000042 depth=0 limit=20000 seed=1 arm=L0\n"}
+,{"stream_name":"stdout","time":6274.113437206,"data":"[21:36:51] done oolong_14000042_d0_L20000_s1_L0: status=ok score=0.0 secs=9.5 iters=5 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=1181\n"}
+,{"stream_name":"stdout","time":6274.113526639,"data":"[21:36:51] run oolong_14000042 depth=0 limit=20000 seed=2 arm=L0\n"}
+,{"stream_name":"stdout","time":6291.137513355,"data":"[21:37:08] done oolong_14000042_d0_L20000_s2_L0: status=ok score=1.0 secs=17.0 iters=4 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=2036\n"}
+,{"stream_name":"stdout","time":6291.13762181,"data":"[21:37:08] run oolong_14000042 depth=0 limit=20000 seed=3 arm=L0\n"}
+,{"stream_name":"stdout","time":6390.740375713,"data":"[21:38:48] done oolong_14000042_d0_L20000_s3_L0: status=ok score=1.0 secs=99.6 iters=10 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=5186\n"}
+,{"stream_name":"stdout","time":6390.740471319,"data":"[21:38:48] run oolong_14000042 depth=0 limit=20000 seed=4 arm=L0\n"}
+,{"stream_name":"stdout","time":6404.258736823,"data":"[21:39:01] done oolong_14000042_d0_L20000_s4_L0: status=ok score=0.0 secs=13.5 iters=4 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=1228\n"}
+,{"stream_name":"stdout","time":6404.259664438,"data":"[21:39:01] run oolong_14000034 depth=0 limit=20000 seed=1 arm=L0\n"}
+,{"stream_name":"stdout","time":6441.302097366,"data":"[21:39:38] done oolong_14000034_d0_L20000_s1_L0: status=ok score=1.0 secs=37.0 iters=6 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=2760\n"}
+,{"stream_name":"stdout","time":6441.30212967,"data":"[21:39:38] run oolong_14000034 depth=0 limit=20000 seed=2 arm=L0\n"}
+,{"stream_name":"stdout","time":6457.825542282,"data":"[21:39:55] done oolong_14000034_d0_L20000_s2_L0: status=ok score=1.0 secs=16.5 iters=4 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=1437\n"}
+,{"stream_name":"stdout","time":6457.825590904,"data":"[21:39:55] run oolong_14000034 depth=0 limit=20000 seed=3 arm=L\n"}
+,{"stream_name":"stdout","time":6505.879596283,"data":"[21:40:43] done oolong_14000034_d0_L20000_s3_L: status=ok score=1.0 secs=48.1 iters=4 subcalls=5 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=3788\n"}
+,{"stream_name":"stdout","time":6505.879640034,"data":"[21:40:43] run oolong_14000034 depth=0 limit=20000 seed=3 arm=L0\n"}
+,{"stream_name":"stdout","time":6574.454024777,"data":"[21:41:52] done oolong_14000034_d0_L20000_s3_L0: status=ok score=1.0 secs=68.6 iters=4 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=3401\n"}
+,{"stream_name":"stdout","time":6574.455621155,"data":"[21:41:52] run oolong_14000034 depth=0 limit=20000 seed=4 arm=L0\n"}
+,{"stream_name":"stdout","time":6615.998786321,"data":"[21:42:33] done oolong_14000034_d0_L20000_s4_L0: status=ok score=1.0 secs=41.5 iters=8 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=3231\n"}
+,{"stream_name":"stdout","time":6615.998831117,"data":"[21:42:33] run oolong_14000033 depth=0 limit=20000 seed=1 arm=L0\n"}
+,{"stream_name":"stdout","time":6643.534341509,"data":"[21:43:01] done oolong_14000033_d0_L20000_s1_L0: status=ok score=0.0 secs=27.5 iters=6 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=2051\n"}
+,{"stream_name":"stdout","time":6643.534374498,"data":"[21:43:01] run oolong_14000033 depth=0 limit=20000 seed=2 arm=L0\n"}
+,{"stream_name":"stdout","time":6666.064055585,"data":"[21:43:23] done oolong_14000033_d0_L20000_s2_L0: status=ok score=0.0 secs=22.5 iters=4 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=2043\n"}
+,{"stream_name":"stdout","time":6666.064099813,"data":"[21:43:23] run oolong_14000033 depth=0 limit=20000 seed=3 arm=L0\n"}
+,{"stream_name":"stdout","time":6781.193789521,"data":"[21:45:18] done oolong_14000033_d0_L20000_s3_L0: status=ok score=0.0 secs=115.1 iters=11 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=6325\n"}
+,{"stream_name":"stdout","time":6781.193842025,"data":"[21:45:18] run oolong_14000033 depth=0 limit=20000 seed=4 arm=L0\n"}
+,{"stream_name":"stdout","time":6800.220331622,"data":"[21:45:37] done oolong_14000033_d0_L20000_s4_L0: status=ok score=0.0 secs=19.0 iters=4 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=1531\n"}
+,{"stream_name":"stdout","time":6800.220644843,"data":"[21:45:37] run oolong_14000039 depth=0 limit=20000 seed=1 arm=L0\n"}
+,{"stream_name":"stdout","time":6832.760873945,"data":"[21:46:10] done oolong_14000039_d0_L20000_s1_L0: status=ok score=1.0 secs=32.5 iters=7 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=2453\n"}
+,{"stream_name":"stdout","time":6832.76097001,"data":"[21:46:10] run oolong_14000039 depth=0 limit=20000 seed=2 arm=L0\n"}
+,{"stream_name":"stdout","time":6855.791425542,"data":"[21:46:33] done oolong_14000039_d0_L20000_s2_L0: status=ok score=1.0 secs=23.0 iters=4 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=2165\n"}
+,{"stream_name":"stdout","time":6855.791462629,"data":"[21:46:33] run oolong_14000039 depth=0 limit=20000 seed=3 arm=L0\n"}
+,{"stream_name":"stdout","time":6928.368388929,"data":"[21:47:46] done oolong_14000039_d0_L20000_s3_L0: status=ok score=0.0 secs=72.6 iters=9 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=3880\n"}
+,{"stream_name":"stdout","time":6928.368522369,"data":"[21:47:46] run oolong_14000039 depth=0 limit=20000 seed=4 arm=L0\n"}
+,{"stream_name":"stdout","time":6956.403252966,"data":"[21:48:14] done oolong_14000039_d0_L20000_s4_L0: status=ok score=0.0 secs=28.0 iters=9 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=2194\n"}
+,{"stream_name":"stdout","time":6956.403288165,"data":"[21:48:14] run oolong_14000060 depth=0 limit=20000 seed=1 arm=L0\n"}
+,{"stream_name":"stdout","time":6964.418088707,"data":"[21:48:22] done oolong_14000060_d0_L20000_s1_L0: status=ok score=0.0 secs=8.0 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=954\n"}
+,{"stream_name":"stdout","time":6964.418144997,"data":"[21:48:22] run oolong_14000060 depth=0 limit=20000 seed=2 arm=L0\n"}
+,{"stream_name":"stdout","time":6983.944432309,"data":"[21:48:41] done oolong_14000060_d0_L20000_s2_L0: status=ok score=1.0 secs=19.5 iters=5 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=3366\n"}
+,{"stream_name":"stdout","time":6983.944472361,"data":"[21:48:41] run oolong_14000060 depth=0 limit=20000 seed=3 arm=L0\n"}
+,{"stream_name":"stdout","time":7015.985099418,"data":"[21:49:13] done oolong_14000060_d0_L20000_s3_L0: status=ok score=0.0 secs=32.0 iters=4 subcalls=0 failed=0 trunc_blocks=1 ended_by=answer_ready overflow=False max_root_prompt_tokens=9158\n"}
+,{"stream_name":"stdout","time":7015.985126277,"data":"[21:49:13] run oolong_14000060 depth=0 limit=20000 seed=4 arm=L0\n"}
+,{"stream_name":"stdout","time":7043.520445548,"data":"[21:49:41] done oolong_14000060_d0_L20000_s4_L0: status=ok score=1.0 secs=27.5 iters=4 subcalls=0 failed=0 trunc_blocks=1 ended_by=answer_ready overflow=False max_root_prompt_tokens=9741\n"}
+,{"stream_name":"stdout","time":7043.520482095,"data":"[21:49:41] run oolong_14000051 depth=0 limit=20000 seed=1 arm=L0\n"}
+,{"stream_name":"stdout","time":7057.54162721,"data":"[21:49:55] done oolong_14000051_d0_L20000_s1_L0: status=ok score=1.0 secs=14.0 iters=5 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=1348\n"}
+,{"stream_name":"stdout","time":7057.541748467,"data":"[21:49:55] run oolong_14000051 depth=0 limit=20000 seed=2 arm=L0\n"}
+,{"stream_name":"stdout","time":7073.564615485,"data":"[21:50:11] done oolong_14000051_d0_L20000_s2_L0: status=ok score=1.0 secs=16.0 iters=5 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=2045\n"}
+,{"stream_name":"stdout","time":7073.565646912,"data":"[21:50:11] run oolong_14000051 depth=0 limit=20000 seed=3 arm=L0\n"}
+,{"stream_name":"stdout","time":7088.586212914,"data":"[21:50:26] done oolong_14000051_d0_L20000_s3_L0: status=ok score=0.0 secs=15.0 iters=7 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=1525\n"}
+,{"stream_name":"stdout","time":7088.586627733,"data":"[21:50:26] run oolong_14000051 depth=0 limit=20000 seed=4 arm=L0\n"}
+,{"stream_name":"stdout","time":7122.628591051,"data":"[21:51:00] done oolong_14000051_d0_L20000_s4_L0: status=ok score=1.0 secs=34.0 iters=9 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=2695\n"}
+,{"stream_name":"stdout","time":7122.628666203,"data":"[21:51:00] run oolong_14000032 depth=0 limit=20000 seed=1 arm=L0\n"}
+,{"stream_name":"stdout","time":7138.150281931,"data":"[21:51:15] done oolong_14000032_d0_L20000_s1_L0: status=ok score=0.0 secs=15.5 iters=4 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=1405\n"}
+,{"stream_name":"stdout","time":7138.150314119,"data":"[21:51:15] run oolong_14000032 depth=0 limit=20000 seed=2 arm=L0\n"}
+,{"stream_name":"stdout","time":7168.686523337,"data":"[21:51:46] done oolong_14000032_d0_L20000_s2_L0: status=ok score=1.0 secs=30.5 iters=5 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=2659\n"}
+,{"stream_name":"stdout","time":7168.68656152,"data":"[21:51:46] run oolong_14000032 depth=0 limit=20000 seed=3 arm=L0\n"}
+,{"stream_name":"stdout","time":7183.206258088,"data":"[21:52:00] done oolong_14000032_d0_L20000_s3_L0: status=ok score=0.0 secs=14.5 iters=5 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=1423\n"}
+,{"stream_name":"stdout","time":7183.206295691,"data":"[21:52:00] run oolong_14000032 depth=0 limit=20000 seed=4 arm=L0\n"}
+,{"stream_name":"stdout","time":7207.236176606,"data":"[21:52:24] done oolong_14000032_d0_L20000_s4_L0: status=ok score=1.0 secs=24.0 iters=5 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=1865\n"}
+,{"stream_name":"stdout","time":7207.236311833,"data":"[21:52:24] run oolong_14000058 depth=0 limit=20000 seed=1 arm=L0\n"}
+,{"stream_name":"stdout","time":7234.269117332,"data":"[21:52:51] done oolong_14000058_d0_L20000_s1_L0: status=ok score=7.593682622316147e-12 secs=27.0 iters=13 subcalls=0 failed=0 trunc_blocks=0 ended_by=default_answer overflow=False max_root_prompt_tokens=2077\n"}
+,{"stream_name":"stdout","time":7234.269167873,"data":"[21:52:51] run oolong_14000058 depth=1 limit=20000 seed=1 arm=lib\n"}
+,{"stream_name":"stdout","time":7323.610455738,"data":"[21:54:21] done oolong_14000058_d1_L20000_s1: status=ok score=7.593682622316147e-12 secs=89.3 iters=8 subcalls=2 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None\n"}
+,{"stream_name":"stdout","time":7323.610538802,"data":"[21:54:21] run oolong_14000058 depth=0 limit=20000 seed=2 arm=L0\n"}
+,{"stream_name":"stdout","time":7373.674306164,"data":"[21:55:11] done oolong_14000058_d0_L20000_s2_L0: status=ok score=5.676013031152133e-09 secs=50.1 iters=5 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=3313\n"}
+,{"stream_name":"stdout","time":7373.674400892,"data":"[21:55:11] run oolong_14000058 depth=0 limit=20000 seed=3 arm=L0\n"}
+,{"stream_name":"stdout","time":7384.191872295,"data":"[21:55:21] done oolong_14000058_d0_L20000_s3_L0: status=ok score=7.593682622316147e-12 secs=10.5 iters=6 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=1330\n"}
+,{"stream_name":"stdout","time":7384.191905554,"data":"[21:55:21] run oolong_14000058 depth=1 limit=20000 seed=3 arm=lib\n"}
+,{"stream_name":"stdout","time":7501.160951354,"data":"[21:57:18] done oolong_14000058_d1_L20000_s3: status=ok score=0.004228282585245324 secs=117.0 iters=3 subcalls=388 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None\n"}
+,{"stream_name":"stdout","time":7501.161052244,"data":"[21:57:18] run oolong_14000058 depth=0 limit=20000 seed=4 arm=L0\n"}
+,{"stream_name":"stdout","time":7576.744389675,"data":"[21:58:34] done oolong_14000058_d0_L20000_s4_L0: status=ok score=0.0017838067156503712 secs=75.6 iters=8 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=4258\n"}
+,{"stream_name":"stdout","time":7576.744442742,"data":"[21:58:34] run oolong_14000056 depth=0 limit=20000 seed=1 arm=L0\n"}
+,{"stream_name":"stdout","time":8252.430887369,"data":"[22:09:50] done oolong_14000056_d0_L20000_s1_L0: status=ok score=4.2618165776125886e-10 secs=675.7 iters=13 subcalls=0 failed=0 trunc_blocks=0 ended_by=default_answer overflow=False max_root_prompt_tokens=18523\n"}
+,{"stream_name":"stdout","time":8252.430931813,"data":"[22:09:50] run oolong_14000056 depth=0 limit=20000 seed=2 arm=L\n"}
+,{"stream_name":"stdout","time":8348.03181636,"data":"[22:11:25] done oolong_14000056_d0_L20000_s2_L: status=ok score=7.568017374869511e-09 secs=95.6 iters=6 subcalls=388 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=5553\n"}
+,{"stream_name":"stdout","time":8348.03188417,"data":"[22:11:25] run oolong_14000056 depth=0 limit=20000 seed=2 arm=L0\n"}
+,{"stream_name":"stdout","time":8379.07047902,"data":"[22:11:56] done oolong_14000056_d0_L20000_s2_L0: status=ok score=0.010022595757618546 secs=31.0 iters=5 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=2696\n"}
+,{"stream_name":"stdout","time":8379.070561527,"data":"[22:11:56] run oolong_14000056 depth=0 limit=20000 seed=3 arm=L0\n"}
+,{"stream_name":"stdout","time":8391.592999051,"data":"[22:12:09] done oolong_14000056_d0_L20000_s3_L0: status=ok score=4.2618165776125886e-10 secs=12.5 iters=6 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=1422\n"}
+,{"stream_name":"stdout","time":8391.593062887,"data":"[22:12:09] run oolong_14000056 depth=0 limit=20000 seed=4 arm=L0\n"}
+,{"stream_name":"stdout","time":8421.630625978,"data":"[22:12:39] done oolong_14000056_d0_L20000_s4_L0: status=ok score=1.3776910703251947e-29 secs=30.0 iters=7 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=2277\n"}
+,{"stream_name":"stdout","time":8421.895298318,"data":"[22:12:39] === stage worker:cb ok in 7928.7s\n"}
+,{"stream_name":"stderr","time":8428.766694466,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":8428.766725163,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":8429.157566454,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":8429.157600499,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":8430.333967167,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":8431.908700509,"data":"[NbConvertApp] Writing 776123 bytes to __results__.html\n"}
+]
