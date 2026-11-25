@@ -16,23 +16,23 @@ Labels: [Src] source with locator, [Syn], [Hyp], [OQ], [Unv]. No dataset text, g
 - **Threshold:** every primary rule needs net (fixed − broken) ≥ 14; rules with a model checker also need an exact binomial test.
 
 ## Main table (answer level)
-Direction: (b) targeting which labels to check and (c) correcting the aggregate, as defined in [docs/gap1-go-stop-rules.md](../docs/gap1-go-stop-rules.md), "Aggregate-aware correction", "Why"; (a) a stronger or different checker is the agent's reading of the remaining direction [Unv]: the report that defines (a)–(c) (Report #09) is not in this repository. "–" = reference or control, not a method.
-
-| Rule | Direction | Checker | Checks or budget | Fixed / broken / net | Against controls | Decision | Source |
+| Rule | Origin | Checker | Checks or budget | Fixed / broken / net | Against controls | Decision | Source |
 |---|---|---|---|---|---|---|---|
-| A: same prompt, Qwen3-4B, 5 seeds | (a) [Unv] | Qwen3-4B | 747 questions × 5 replies | 3 / 2 / 1 | – | **STOP** (net 1 < 14) | [label-check-pilot.md](label-check-pilot.md), "Primary criterion" |
-| C: Qwen3-8B | (a) [Unv] | Qwen3-8B | 747 × 5 | 8 / 3 / 5 | – | **STOP** (net 5 < 14) | same |
-| D: Mistral-7B (other family) | (a) [Unv] | Mistral-7B-Instruct-v0.3 | 747 × 5 | not computed (incomplete) | – | **STOP** (gate D failed: 63.5% parsable) | same; "Validity gates" |
-| E: Qwen3-4B verifies its label | (a) [Unv] | Qwen3-4B | 747 × 5 | 4 / 2 / 2 | – | **STOP** (net 2 < 14) | same |
-| G-all | – (reference) | gold | 9,251 labels | 32 / 0 / 32 | – | descriptive | [label-check-pilot.md](label-check-pilot.md), "G" |
-| G-named | (b) | gold | 3,066 labels | 7 / 1 / 6 | G-random 6 / 0 | descriptive | same |
-| G-random | – (control) | gold | 3,066 labels | 6 / 0 / 6 | – | descriptive | same |
-| M1: whole runs by observed margin | (b) | gold | 2,944 labels (26 runs) | 17 / 0 / 17 | R 5 / 1; W at 2,944: mean 9.94, 95th percentile 14, share ≥ 17 0.005 | **GO** (net 17 ≥ 14) | [margin-gold-checks.md](margin-gold-checks.md), "Primary rule M1"; W: [checker-strength-confidence.md](checker-strength-confidence.md), "Descriptive results" |
-| F: Qwen2.5-32B-Instruct-AWQ | (a) [Unv] | Qwen2.5-32B (4-bit) | 747 × 5 | 5 / 3 / 2 (p = 0.727) | – | **STOP** (net 2 < 14) | [checker-strength-confidence.md](checker-strength-confidence.md), "Primary decisions" |
-| K1: least confident pairs (K-direct) | (b) | gold | 3,066 pairs | 10 / 1 / 9 | R 5 / 1; W draw 0: 14 fixed at 2,971 checks, 95th percentile 14 | **STOP** (net 9 < 14) | same; "Descriptive results" |
-| C1: 200 gold questions + matrix correction | (c) | gold | 200 questions (about 2,478 labels replaced) | mean 5.64 / 2.01 / 3.63 (1,000 draws) | substitution only 3.21 / 0.19 / 3.02; d mean 0.61, 5th percentile −3; true matrix alone 4 / 1 / 3 | **STOP** ((i) 3.63 < 14; (iii) 5th percentile of d −3 < 0) | [aggregate-aware-correction.md](aggregate-aware-correction.md), "C1" |
-| B1: flip-risk targeted pairs (K-direct) | (b) | gold | 3,066 pairs | 16 / 2 / 14 | W 95th percentile 14 (mean 10.28); R 5 / 1; with ties broken as written: net 12 | **STOP** ((ii) 14 not above 14) | [aggregate-aware-correction.md](aggregate-aware-correction.md), "B1", "Cross-check" |
-| O: gold-chosen relevant wrong labels | – (reference, uses gold) | gold | 48 labels for 14 runs; 989 for all 32 | 32 / 0 / 32 (at 989) | – | descriptive (lower bound on the checks needed) | [margin-gold-checks.md](margin-gold-checks.md), "Descriptive" |
+| A: same prompt, Qwen3-4B, 5 seeds | Mentor 2026-11-20 | Qwen3-4B | 747 questions × 5 replies | 3 / 2 / 1 | – | **STOP** (net 1 < 14) | [label-check-pilot.md](label-check-pilot.md), "Primary criterion" |
+| C: Qwen3-8B | Mentor 2026-11-20 | Qwen3-8B | 747 × 5 | 8 / 3 / 5 | – | **STOP** (net 5 < 14) | same |
+| D: Mistral-7B (other family) | Mentor 2026-11-20 | Mistral-7B-Instruct-v0.3 | 747 × 5 | not computed (incomplete) | – | **STOP** (gate D failed: 63.5% parsable) | same; "Validity gates" |
+| E: Qwen3-4B verifies its label | Mentor 2026-11-20 | Qwen3-4B | 747 × 5 | 4 / 2 / 2 | – | **STOP** (net 2 < 14) | same |
+| G-all | Mentor 2026-11-20 (gold oracle) | gold | 9,251 labels | 32 / 0 / 32 | – | descriptive | [label-check-pilot.md](label-check-pilot.md), "G" |
+| G-named | Mentor 2026-11-20 (gold oracle) | gold | 3,066 labels | 7 / 1 / 6 | G-random 6 / 0 | descriptive | same |
+| G-random | Mentor 2026-11-20 (gold oracle) | gold | 3,066 labels | 6 / 0 / 6 | – | descriptive | same |
+| M1: whole runs by observed margin | Report #09 (b) (named in its Plan) | gold | 2,944 labels (26 runs) | 17 / 0 / 17 | R 5 / 1; W at 2,944: mean 9.94, 95th percentile 14, share ≥ 17 0.005 | **GO** (net 17 ≥ 14) | [margin-gold-checks.md](margin-gold-checks.md), "Primary rule M1"; W: [checker-strength-confidence.md](checker-strength-confidence.md), "Descriptive results" |
+| F: Qwen2.5-32B-Instruct-AWQ | Report #09 (a) | Qwen2.5-32B (4-bit) | 747 × 5 | 5 / 3 / 2 (p = 0.727) | – | **STOP** (net 2 < 14) | [checker-strength-confidence.md](checker-strength-confidence.md), "Primary decisions" |
+| K1: least confident pairs (K-direct) | Report #09 (b) | gold | 3,066 pairs | 10 / 1 / 9 | R 5 / 1; W draw 0: 14 fixed at 2,971 checks, 95th percentile 14 | **STOP** (net 9 < 14) | same; "Descriptive results" |
+| C1: 200 gold questions + matrix correction | Report #09 (c) | gold | 200 questions (about 2,478 labels replaced) | mean 5.64 / 2.01 / 3.63 (1,000 draws) | substitution only 3.21 / 0.19 / 3.02; d mean 0.61, 5th percentile −3; true matrix alone 4 / 1 / 3 | **STOP** ((i) 3.63 < 14; (iii) 5th percentile of d −3 < 0) | [aggregate-aware-correction.md](aggregate-aware-correction.md), "C1" |
+| B1: flip-risk targeted pairs (K-direct) | Report #09 (b) | gold | 3,066 pairs | 16 / 2 / 14 | W 95th percentile 14 (mean 10.28); R 5 / 1; with ties broken as written: net 12 | **STOP** ((ii) 14 not above 14) | [aggregate-aware-correction.md](aggregate-aware-correction.md), "B1", "Cross-check" |
+| O: gold-chosen relevant wrong labels | reference (uses gold) | gold | 48 labels for 14 runs; 989 for all 32 | 32 / 0 / 32 (at 989) | – | descriptive (lower bound on the checks needed) | [margin-gold-checks.md](margin-gold-checks.md), "Descriptive" |
+
+Origin (as defined by the project lead, 2026-11-26): "Mentor 2026-11-20" = the mentor's suggestions for the pilot (majority voting as a baseline, a model of another family, another way of doing the task, a gold or human checker as an oracle); "Report #09 (a)" = a much stronger checker (a larger model or a human annotator); "Report #09 (b)" = choosing the labels to check by how close the answer is to flipping; "Report #09 (c)" = a statistical correction of the counts instead of fixing single labels.
 
 ## Label level and confidence
 | Check | Parse rate of replies | Accuracy original → checked | Fixes (fix rate) | Breaks (break rate) | Source |
