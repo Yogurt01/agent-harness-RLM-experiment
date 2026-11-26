@@ -77,3 +77,6 @@ Thumbs.db
 .vscode/
 .ipynb_checkpoints/
 .claude/settings.local.json
+# clean depth-0 baseline: stderr of the failed first analysis run (2026-11-26) holds a local home path in its traceback;
+# kept on disk and in the backup manifest, never committed (results/clean-depth0-baseline.md, "Limits")
+experiments/rlm-repro/outputs/cb_analysis.attempt1.stderr

@@ -186,7 +186,7 @@ Pre-registration: Aggregate-aware correction (with the amendment of the decision
 | `aac_analysis.py` | C1 (count correction) and B1 (flip-risk targeted checks) | imported or run by `test_aac_analysis.py`; do not move |
 
 ## Clean baseline (cb)
-Pre-registration: Clean depth-0 baseline. Results: results pending (fallback session cb-full-d1, version 26).
+Pre-registration: Clean depth-0 baseline. Results: clean-depth0-baseline.md.
 
 | File | Purpose | Used by |
 |---|---|---|
