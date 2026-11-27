@@ -196,6 +196,13 @@ Pre-registration: Clean depth-0 baseline. Results: clean-depth0-baseline.md.
 | `cb_prepare.py` | draw of the determinism sample | imported or run by `test_cb.py`; do not move |
 | `cb_runs.json` | the determinism sample (10 d1, 10 L) | read by `cb_analysis.py`, `cb_build.py`, `cb_cost.py`, `test_cb.py`; do not move |
 
+## Decomposition strategies
+Pre-registration: Decomposition strategies (post hoc, descriptive; plan committed before the run). Results: decomposition-strategies.md.
+
+| File | Purpose | Used by |
+|---|---|---|
+| `decomposition_analysis.py` | strategies of the depth-1 roots per run, label accuracy, count errors, errors-only answer and within-task contrasts | imported or run by `test_decomposition_analysis.py`; do not move |
+
 ## v1–v4 and replay R1
 Pre-registration: v4: decision rule fixed in LOG.md; R1: none. Results: v4-truncation-sweep.md; replay-v1-event-loop.md.
 
@@ -233,6 +240,7 @@ Pre-registration: the section of the tested experiment. Results: –.
 | `test_b131k_runner.py` | tests of b131k_runner | – |
 | `test_build_push_dir.py` | tests of build_push_dir | – |
 | `test_cb.py` | tests of cb | – |
+| `test_decomposition_analysis.py` | tests of decomposition_analysis | – |
 | `test_cprime_limit_analysis.py` | tests of cprime_limit_analysis | – |
 | `test_cprime_pilot_report.py` | tests of cprime_pilot_report | – |
 | `test_cprime_runner.py` | tests of cprime_runner | imported or run by `test_rb_runner.py`, `test_rba_runner.py`; do not move |
