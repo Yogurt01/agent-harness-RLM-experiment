@@ -15,6 +15,9 @@ D8 end to end on synthetic sources S1-S4 (full run): strategy table, aligned acc
    within-task pairs, the S1-S4 cross-check, the sensitivity line, output written once.
 D9 refusals (exit 2, nothing written): existing --out, a pinned module that differs, a recorded number not
    reproduced, a label name in the output (self-check-only vocabulary scan).
+D10 (added 2026-11-27 with the self-check fix) S3 has enforced-limit text also on a chunk and a no-context sub-call:
+   the self-check compares only single-question sub-calls with gold (recorded 1), so the run passes; the chunk's
+   limit reply is counted as such and excluded from the reply types.
 
 Usage (from experiments/rlm-repro/): env -u VIRTUAL_ENV .venv/bin/python -I -B tools/test_decomposition_analysis.py
 """
@@ -144,6 +147,9 @@ def build(tmp, s3_limit=False):
                 calls = list(calls)
                 if variant == "S3" and seed == "2" and s3_limit:
                     calls[5] = (calls[5][0], sra.LIMIT_TEXT)
+                if variant == "S3" and seed == "4" and s3_limit:  # D10: limit text on a chunk and a no-context sub-call
+                    calls[0] = (calls[0][0], sra.LIMIT_TEXT)
+                    calls[2] = (calls[2][0], sra.LIMIT_TEXT)
                 rid = f"r{seed}"
                 resp = "final " + seed + ("x" if variant == "S4" and seed == "4" else "")
                 f.write(json.dumps({"task_id": "oolong_9001", "seed": int(seed), "depth": 1, "arm": "lib", "status": "ok",
@@ -226,6 +232,9 @@ with tempfile.TemporaryDirectory() as tmp:
     s3 = text.split("## S3:")[1].split("## S1 vs S4")[0]
     r3 = {l.split(" | ")[0]: l.split(" | ") for l in s3.splitlines() if " | " in l}
     check("D8 S3 limit text excluded from the new accuracy", json.loads(r3["i_per_question"][7])["with_gold"] == 5)
+    check("D10 limit text on chunk and no-context sub-calls: self-check passes on the single-question count",
+          code == 0 and json.loads(r3["combined"][6]) == {"limit_text": 1, "whole_context:counts": 1}
+          and json.loads(r3["combined"][5]) == {"no_context_question": 1, "per_chunk": 1, "whole_context": 1})
     check("D8 S1 vs S4", "identical runs 3 (same strategy and score: 3); differing runs 1: same coarse strategy 1" in text)
     check("D8 output has no label name or question", not any(w in text.lower() for w in LABS) and not any(q in text for q in QS))
     code2, text2 = run_main(["--shards", "x", "--out", out])

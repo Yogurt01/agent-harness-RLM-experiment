@@ -339,7 +339,6 @@ def process_run(run, ctx, sra, sa, cov, gold_on):
         rec["kinds"][kind] += 1
         reply = c.get("response") if isinstance(c.get("response"), str) else ""
         limit = reply == sra.LIMIT_TEXT
-        rec["limit"] += limit
         if kind == "no_context_question":
             rec["q0_with_items"] += bool(item_lines(prompt, T.hits, T.questions, allq)[0])
         if kind == "per_question":
@@ -350,6 +349,7 @@ def process_run(run, ctx, sra, sa, cov, gold_on):
                 continue
             lab = sa.parse_label(reply.lower(), labels)
             rec["rec"][0] += 1; rec["rec"][1] += lab is not None; rec["rec"][2] += lab is not None and lab == g.lower()
+            rec["limit"] += limit  # self-check: enforced-limit replies of single-question sub-calls with gold (as recorded)
             if limit:
                 continue
             rec["q1"].append((g.lower(), lab))
