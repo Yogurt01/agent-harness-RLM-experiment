@@ -1917,3 +1917,86 @@ Both are offline and errors-only upper bounds, not run scores. [Syn]
 **Limits.** Post hoc; the strategy is chosen by the root (confounded with task difficulty); 2 context windows (S1, S4, S3); one model per source; S4 repeats S1; small strategy groups (S1: ii 13, iii 6, combined 6 runs); within-task contrasts small and unadjusted; alignment and count parsing cover only part of the replies (shares printed); the errors-only answer is an upper bound that assumes exact aggregation by the root.
 
 **Deviation (2026-11-27) [doc].** The first run (2026-11-27 21:56:22 +07) stopped at a self-check (exit 2, "S3: recorded single-question counts not reproduced"; nothing written, no result produced): the script counted the enforced-limit replies of every sub-call kind (1,680 = 1,567 single-question + 40 per-chunk + 73 no-context) instead of the single-question sub-calls with gold only (the recorded 1,567). With the project lead's approval only that count was changed (the counter moved into the single-question branch; no classification rule, threshold or measure changed): `tools/decomposition_analysis.py` `24a37af271987870d74f8ba8abbd610e06c4d1faeb40643cd640d48f2df3e05b` → `3ef26562e115bf95ff38655db195f4f5fa12fd0741d6e3b3d0c6d3a9ca3830e0`; `tools/test_decomposition_analysis.py` `f73176878208e0d89fa42ce4bc83cddf91f2cb929095ff4dac5a63ca8d633eec` → `9bfd9d9d1785c59c3a4350182285b75485bef15f6ec931a517203aab0e7d7619` (new check D10: limit text on a chunk and a no-context sub-call; **36 / 36 pass**; the old script fails D8 on it); `--self-check-only` passed. The first run's files are kept as `outputs/decomposition_analysis.attempt1.{stdout,stderr,exit,when}`; the analysis is re-run once with the command above.
+
+### Sub-call formats (offline replay; family "sub-call formats"; one Kaggle session) — REGISTERED 2026-11-27
+**Status.** REGISTERED 2026-11-27 (drafted the same day; the project lead's review of the draft settled the five open points below and added descriptive measures and limits; no criterion, gate or answer-level rule changed). No reply of any arm existed at registration.
+
+**Reliability statements:** the depth-1 results of v2 and v3 are **unreliable**; none of them is used here. Gap 1 is a hypothesis; novelty is not claimed. [Src] `CLAUDE.md`
+
+**Why [doc].** The mentor's reply of 2026-11-27: change how the root splits the work so that the answer depends less on single labels. In the decomposition analysis ([results/decomposition-strategies.md](../results/decomposition-strategies.md)) none of the formats the roots chose made the answer robust: per-question labels were 72.0% accurate and the errors-only answer differed from gold in 32 of 50 S1 runs; per-chunk line labels were not more accurate (65.5% on aligned items). This experiment asks whether a sub-call format fixed by us, rather than written by the root, labels the same questions well enough to change answers, before any root is asked to use it.
+
+**Units and answer level [Src].** As the label-check pilot: the 747 single-question units of S1 (Step A, Qwen3-4B-Instruct-2507, trec_coarse 16K; `tools/labelcheck_prepare.py`, unchanged) and the 50 S1 depth-1 runs in rule-resolved tasks with the errors-only answer of `822da80`. Per arm, the label of each question a run asked is replaced by the arm's judgement in every run; FIXED = errors-only answer differed from gold and now equals it; BROKEN = the reverse. **At most 32 runs can be fixed** (errors-only answer ≠ gold in 32 of 50).
+
+**Arms** (Qwen3-4B-Instruct-2507; fixed prompts, not the root's; the templates hold the label names and live only in the git-ignored file `kernel_labelcheck/sf_templates.json`, sha256 `e118facc…`; only the sha256 is committed):
+
+| Arm | Format | Requests | Judgement per unit |
+|---|---|---|---|
+| **R3** (definitions) | one multi-class prompt per unit with a one-sentence definition per label (written 2026-11-27 before any reply, without reading gold or any dataset example); seeds 1001–1005; the pilot's A sampling | 747 × 5 = 3,735 | plurality of the 5 parsed replies when unique, else the original label (the pilot's rule) |
+| **R2** (symmetric binary) | the same template for every label c: "does this question belong to category c? yes / no" (the category list is shown in every prompt); **scored, not generated**: log-probabilities of the whole replies "yes" and "no", as K-direct | 747 × 6 = 4,482 (8,964 scorings) | p_c = softmax over {yes, no} for each label |
+| **R1-keyed** (numbered batches) | 10 questions per call, numbered; one label per number in the fixed form "<number>: <category>"; units ordered by sha256("sub-call formats R1 order", unit) and cut into 75 batches (74 of 10, 1 of 7), the same batches for every seed; seeds 1001–1005 | 75 × 5 = 375 | per unit 5 item labels (a missing or unreadable item counts as unparsable); plurality as R3; no parsable item keeps the original label |
+
+**Answer-level rule per question type** (S1's rule-resolved kinds; other kinds do not occur in S1 and stop the analysis):
+
+| Question type | R3 and R1-keyed | R2 |
+|---|---|---|
+| count_one (12 tasks) | count of the target over the in-scope lines with the replaced labels | count = Σ 1[p_target > 0.5] over the asked lines, + the gold labels of the lines not asked |
+| compare_two (21) | compare the two counts with the replaced labels | A and B counted **independently**: Σ 1[p_A > 0.5] and Σ 1[p_B > 0.5] (a line can count for both or for neither) |
+| argmax / argmin (1 / 2) | as the task's rule | each asked line's label = argmax_c p_c (ties: the first label in the fixed order of the label list in the templates and the spec, recorded only by their sha256), then the task's rule |
+
+Lines the run did not ask keep their gold label; asked lines without a complete judgement (R2 vector missing; R3 / R1 without a unique plurality) keep the run's own label (the errors-only rule).
+
+**Decision per arm (primary).** **GO** iff fixed − broken **≥ 14** **and** the exact two-sided binomial test of fixed against broken (p = 1/2) is rejected under **Holm over {R1-keyed, R2, R3} at α = 0.05**; STOP otherwise. Each arm is decided on its own.
+
+**Gates (before the answer level; a failed gate = arm incomplete, p = 1 in Holm, STOP).** R3: every request answered and **≥ 80% of the replies parsable** (`tools/strategy_analysis.parse_label`). R1-keyed: every request answered and **≥ 80% of the 3,735 items parsable**. R2: the kernel's scoring sanity checks passed ("42" above "41", as K-direct; "yes" above "no" for "Is 17 + 25 equal to 42?" and "no" above "yes" for "… equal to 41?") and every R2 request scored.
+
+**Descriptive (no decision).** Label accuracy and label-level fixes / breaks (`label_check_analysis.label_measures`) for R3 and R1-keyed; R2's argmax accuracy, binary-decision accuracy and the units with 0, 1 or ≥ 2 labels above 0.5; the **signed net count error per label index** over the 747 units (judged count − gold count; original labels for reference), i.e. one-directional bias; runs whose errors-only answer differs from gold after each arm (32 of 50 with the original labels); fixed / broken by question type.
+- **Added at registration (descriptive only; no criterion changed).** Labels are reported as indices g0–g5 of the sorted label set only.
+  - **R2, per label index:** recall and false-positive rate of 1[p_c > 0.5] against gold over the 747 units; the mean p_c over the units with gold = c and with gold ≠ c.
+  - **R2, per compare_two label pair (A, B)** as the tasks name them: recall_A − recall_B and FPR_A − FPR_B (points), with the number of tasks; the two counts' errors cancel only when both gaps are 0.
+  - **R2:** units counted for ≥ 2 labels and units counted for none (every p_c ≤ 0.5); ties of argmax_c p_c (broken by the label order) over all units and over the units asked in argmax / argmin tasks.
+  - **R1-keyed:** replies whose numbered lines differ in number from the batch's questions; items not readable (and among them items with no line for their number).
+  - **All three arms:** the signed net count error per label index (above), unchanged.
+
+**Self-checks (stop on failure; exit 2, nothing written).** Pinned and unchanged: `tools/sf_prepare.py`, `labelcheck_prepare.py`, `label_check_analysis.py`, `subcall_repeat_analysis.py`, `strategy_analysis.py` and the pilot's session-1 replies (`c1654f04…`); the rebuilt spec and the templates have the sha256 of `tools/sf_units.json`; (a) the answer-level baseline reproduces the recorded errors-only counts (50 runs, 32 differ, per kind); (b) **the pilot's A and E are reproduced** from its replies (fixed / broken 3 / 2 and 4 / 2); (c) gold labels through the label path and gold one-hot vectors through the R2 path both give 32 / 0 (G-all). `--self-check-only` passed on 2026-11-27 (a, b, c).
+
+**Session and cost [Src: `tools/sf_cost.py`].** One Kaggle session on a new private kernel `bnnguynhu/rlm-subcall-formats` (T4 × 2): install, Qwen3-4B, the scoring sanity checks, R2 (ends at most 3,600 s after the start), then R3 and R1-keyed (generated; `CONCURRENCY` 16), saving 300 s before the cap. Estimates from measured times on the same model: overhead 481.7 s (label-check session 1); R2 from K-direct's 0.0841 s per scored candidate; R3 from the pilot's 3.24 ms per completion token and arm A's 351,943 tokens; R1-keyed at 10 tokens per item.
+
+| Part | Point (s) | Upper bound (s) |
+|---|---|---|
+| overhead | 482 | 482 |
+| R2 (8,964 scorings) | 754 | 1,508 (× 2) |
+| R3 (3,735 requests) | 1,140 | 3,419 (× 3) |
+| R1-keyed (375 requests) | 121 | 363 (× 3) |
+| **session** | **2,496 = 0.69 GPU-h** | **5,772 = 1.60 GPU-h** |
+
+Cap **10,800 s (3 h, `--timeout 10800`)**, 1.87 × the upper bound.
+
+**R2 phase end at 3,600 s (a stop rule for sending R2, not a monitoring mark) [doc].** The kernel gives the R2 requests the deadline t0 + 3,600 s (t0 = the session start, install included; `PHASE_END_S["r2"]`). A request not yet started when the deadline has passed is not sent (counted as `skipped_deadline` in env.json); requests in flight finish, and every row already scored is kept in `sf_scores.jsonl`. R3 and R1-keyed then start as planned. A skipped R2 request leaves R2 incomplete: its gate ("every R2 request scored") fails, so R2 is STOP (p = 1 in Holm) and gets no answer-level result; the rows already scored enter only the descriptive lines. The estimate puts R2's end at about 1,236 s (upper bound about 1,990 s). Quota (`kaggle quota`, read-only, 2026-11-27 15:19 UTC): 9.80 of 30 GPU-h used, 20.20 remaining; refresh 2026-11-28 00:00 UTC.
+
+**Tools and inputs (sha256 as registered; the tools' docstrings keep the word DRAFT of their drafting day).**
+- `tools/sf_analysis.py` `a6a0a172e9a3715fc7825973f257bd1e23b2091f4d0b1d2e222b9a3b98b8ecfb` (reuses `label_check_analysis.py`: checked_label, answer_level, errors_only_answer, binom_exact, holm, decide, label_measures);
+- `kernel_labelcheck/sf_templates.json` `e118faccc24acfbd3a7021bd21253cb65401a588f25c1d38c2a3a1817ff1ef0f` (git-ignored: label names and definitions; never committed);
+- `kernel_labelcheck/sf_spec.json` `d7059ab536bdc879f546d09ea348ec4d4078cdb2cf0465cdacd303523581bffb` (git-ignored: dataset text);
+- `tools/sf_units.json` `870ed28240964c2b671b45e4098c9b27fa8c3ccfb4c9def79feab2048041923e` (unit ids, the R1 batches as ids, counts, the spec and templates sha256; no text, no labels);
+- the built kernel `sf_vllm.py` `a784c8e1f30f2a822eac88cd58182ad332fe48a169d81f266a4df37804624a40` (585,836 bytes; built by `tools/sf_build.py` from the template and the spec; git-ignored);
+- `tools/sf_prepare.py` `2eb0ee1812b62abfb2b1bd18b4452aa2310e0cd4abc4a4980101278c34ddd0c3`; `kernel_labelcheck/sf_src.py` `de6171196748e2610fcf882325c0fdf389073b247cb9b7462490a6bd54031422` (from `csc_src.py`, with the Amendment-2 stop of the whole process tree, the GPU-memory checks by nvidia-smi and the infrastructure rule unchanged); `tools/sf_build.py` `84194a3118dab28587c6669d2b4d8d4df733ce57fc9aaeff526bc3a83001b93a` (runner helpers from `5015be1`; checks the constants and the model revision); `tools/sf_cost.py` `683a8a5032807e1deacca535db2e260eb6acc7979cb5bccc122364198423e0aa`;
+- `tools/test_sf.py` `6f272fcae3dbad26dda4c242f63216117a643cdb2c2e6e3c2f19420a2105faed`: **13 / 13 pass** (template filling, batches and request list, R1 parsing, R2 probabilities and answer rules against `answer_of`, the R2 answer level, gates, the descriptive measures, the builder, the kernel against a mock server including a failed sanity check, and an end-to-end run with the real units and synthetic session rows in a deleted temporary folder: gold replies give 32 / 0 and GO for each arm with every descriptive line at its gold value; unreadable R3 replies fail R3's gate). `--self-check-only` passed (32 of 50; A 3 / 2; E 4 / 2; gold 32 / 0).
+
+**Command** (from `experiments/rlm-repro/`; once, after the session): `env -u VIRTUAL_ENV .venv/bin/python -I -B tools/sf_analysis.py --shards '../../../rlm-cache/shards19/data/*.parquet' --scores outputs/labelcheck/sf/labelcheck/sf_scores.jsonl --replies outputs/labelcheck/sf/labelcheck/replies.jsonl --env outputs/labelcheck/sf/env.json --out outputs/sf_analysis.txt`, with stdout, stderr and exit code kept in `outputs/`.
+
+**Limits.**
+- Fixed prompts instead of the root's own: an upper bound for an intervention the root would have to adopt itself.
+- The answer level assumes exact aggregation by the root (errors-only upper bound).
+- 50 runs from 36 tasks over 2 context windows (runs not independent, binomial p approximate); one model.
+- Post hoc motivation: the threshold 14 and the units were fixed after the pilot, G, M1, the checker-strength and the decomposition results were known.
+- Prior evidence, in the sources found (no novelty claimed; [docs/method-prior-work.md](method-prior-work.md), "Sub-call formats: prior evidence"; the sources were relayed by the project lead and not read by the agent [Unv]):
+  - Yes / no questions can bias a model towards "no" (Braun 2025, arXiv 2509.08480), so the 0.5 threshold may undercount; R2's errors cancel in a comparison only when the two labels' recall and FPR are equal, which a shared template does not ensure.
+  - With 7–8B models, label definitions sometimes help and sometimes hurt, and small models rely on label names more than on definitions (Halterman & Keith, arXiv 2407.10747; Mohammadi 2025, arXiv 2509.02452; Mishra 2026, arXiv 2611.09457, not peer reviewed).
+  - A one-label-per-numbered-item format loses little accuracy with 7–8B models (Wang, Kodner & Rambow, arXiv 2406.10786), but it has not been tried below 7B.
+
+**Decisions on the open points (project lead, 2026-11-27) [doc].**
+1. R2 shows the label list in every prompt: agreed (the list is the same for every label, so the design stays symmetric).
+2. R1-keyed uses one batching for all 5 seeds: agreed (consistent with R3; only the sampling differs).
+3. Threshold 0.5; argmax / argmin ties go to the label that comes first in the fixed order of the templates: agreed. The order is the order of the label list in the templates (and the spec), recorded only by their sha256.
+4. New private kernel `bnnguynhu/rlm-subcall-formats`: agreed.
+5. Cap 10,800 s: agreed.

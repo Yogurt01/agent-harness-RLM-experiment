@@ -70,3 +70,11 @@ Each ingredient of idea (iv) appears in a separate source: closeness-dependent a
 
 ## Relevance to our data [Syn]
 The project's post-hoc sub-call analysis ([results/subcall-repeat-relevance.md](../results/subcall-repeat-relevance.md)) finds that re-asking the same prompt mostly repeats the same label and that errors concentrate in a few label pairs, which is the systematic-labeller case for which the sources searched prescribe an independent signal treated as ground truth. The same analysis finds that only part of the label errors can change an aggregated answer, which is the premise of idea (iv). Both findings are exploratory and come from one model family at 16K.
+
+## Sub-call formats: prior evidence
+Added 2026-11-27 for the pre-registration "Sub-call formats" (`docs/gap1-go-stop-rules.md`). The sources were relayed by the project lead from the vault's prior-evidence notes; the agent has not read them [Unv]. No number is taken from a figure; novelty is not claimed ("in the sources found").
+- **Binary yes / no prompts:** yes / no questions can bias a model towards "no" (Braun 2025, arXiv 2509.08480), so a 0.5 threshold may undercount; in a comparison of two counts the errors cancel only when the two labels' recall and false-positive rate are equal, which a shared template does not ensure.
+- **Label definitions:** with 7–8B models, adding label definitions sometimes helps and sometimes hurts, and small models rely on the label names more than on the definitions (Halterman & Keith, arXiv 2407.10747; Mohammadi 2025, arXiv 2509.02452; Mishra 2026, arXiv 2611.09457, not peer reviewed).
+- **Numbered batches:** a one-label-per-numbered-item format loses little accuracy with 7–8B models (Wang, Kodner & Rambow, arXiv 2406.10786); it has not been tried below 7B in these sources.
+- **Batch size:** grouping 5 items per call changed 9–16% of the decisions with Qwen3-4B and Qwen3-8B (Xie & Alanwar 2026, arXiv 2610.40241).
+- **Count correction:** the Rogan–Gladen correction of Dobi 2026 (arXiv 2602.18518) corrects a binary prevalence for the labeller's sensitivity r and specificity f, which need gold labels to estimate; a multi-class form is a direction not yet tried here.

@@ -47,6 +47,11 @@ experiments/rlm-repro/outputs/labelcheck/
 # its downloaded output goes to outputs/labelcheck/csc/ (ignored above)
 experiments/rlm-repro/kernel_labelcheck/csc_spec.json
 experiments/rlm-repro/kernel_labelcheck/csc_vllm.py
+# sub-call formats (draft 2026-11-27): templates with label names and definitions, request list with dataset text,
+# built kernel (spec embedded); its downloaded output goes to outputs/labelcheck/sf/ (ignored above)
+experiments/rlm-repro/kernel_labelcheck/sf_templates.json
+experiments/rlm-repro/kernel_labelcheck/sf_spec.json
+experiments/rlm-repro/kernel_labelcheck/sf_vllm.py
 experiments/rlm-repro/tools/oolong_val_meta.json
 # vLLM server logs with per-request logging (prompt prefixes = dataset text), any run under outputs/:
 # runner writes vllm_<model>.log, the replay kernel vllm.log. The v1-v4 logs were written with
