@@ -30,9 +30,12 @@ Labels: [Src] source with locator, [Syn], [Hyp], [OQ], [Unv]. No dataset text, g
 | K1: least confident pairs (K-direct) | Report #09 (b) | gold | 3,066 pairs | 10 / 1 / 9 | R 5 / 1; W draw 0: 14 fixed at 2,971 checks, 95th percentile 14 | **STOP** (net 9 < 14) | same; "Descriptive results" |
 | C1: 200 gold questions + matrix correction | Report #09 (c) | gold | 200 questions (about 2,478 labels replaced) | mean 5.64 / 2.01 / 3.63 (1,000 draws) | substitution only 3.21 / 0.19 / 3.02; d mean 0.61, 5th percentile −3; true matrix alone 4 / 1 / 3 | **STOP** ((i) 3.63 < 14; (iii) 5th percentile of d −3 < 0) | [aggregate-aware-correction.md](aggregate-aware-correction.md), "C1" |
 | B1: flip-risk targeted pairs (K-direct) | Report #09 (b) | gold | 3,066 pairs | 16 / 2 / 14 | W 95th percentile 14 (mean 10.28); R 5 / 1; with ties broken as written: net 12 | **STOP** ((ii) 14 not above 14) | [aggregate-aware-correction.md](aggregate-aware-correction.md), "B1", "Cross-check" |
+| R1-keyed: numbered batches of 10 (fixed prompt) | Mentor 2026-11-27 | Qwen3-4B | 747 units × 5 seeds (75 batches) | 15 / 1 / 14 (p = 0.000519) | – | **GO** (net 14 ≥ 14; Holm rejected) | [subcall-formats.md](subcall-formats.md), "Results" |
+| R3: label definitions (fixed prompt) | Mentor 2026-11-27 | Qwen3-4B | 747 × 5 | 11 / 1 / 10 (p = 0.006348) | – | **STOP** (net 10 < 14) | same |
+| R2: symmetric yes / no, scored (fixed prompt) | Mentor 2026-11-27 | Qwen3-4B (scoring) | 747 × 6 labels (not sent) | not computed (incomplete) | – | **STOP** (scoring sanity check failed; R2 not sent) | same; "Session" |
 | O: gold-chosen relevant wrong labels | reference (uses gold) | gold | 48 labels for 14 runs; 989 for all 32 | 32 / 0 / 32 (at 989) | – | descriptive (lower bound on the checks needed) | [margin-gold-checks.md](margin-gold-checks.md), "Descriptive" |
 
-Origin (as defined by the project lead, 2026-11-26): "Mentor 2026-11-20" = the mentor's suggestions for the pilot (majority voting as a baseline, a model of another family, another way of doing the task, a gold or human checker as an oracle); "Report #09 (a)" = a much stronger checker (a larger model or a human annotator); "Report #09 (b)" = choosing the labels to check by how close the answer is to flipping; "Report #09 (c)" = a statistical correction of the counts instead of fixing single labels.
+Origin (as defined by the project lead, 2026-11-26): "Mentor 2026-11-20" = the mentor's suggestions for the pilot (majority voting as a baseline, a model of another family, another way of doing the task, a gold or human checker as an oracle); "Report #09 (a)" = a much stronger checker (a larger model or a human annotator); "Report #09 (b)" = choosing the labels to check by how close the answer is to flipping; "Report #09 (c)" = a statistical correction of the counts instead of fixing single labels. "Mentor 2026-11-27" = the mentor's reply of 2026-11-27: change how the root splits the work so that the answer depends less on single labels (rows added 2026-11-28; these formats are fixed by us, not chosen by a root).
 
 ## Label level and confidence
 | Check | Parse rate of replies | Accuracy original → checked | Fixes (fix rate) | Breaks (break rate) | Source |
@@ -42,6 +45,8 @@ Origin (as defined by the project lead, 2026-11-26): "Mentor 2026-11-20" = the m
 | D | 63.5% | 75.6% → 65.9% | 61 (33.5%) | 134 (23.7%) | same |
 | E | 98.0% | 75.6% → 74.7% | 34 (18.7%) | 41 (7.3%) | same |
 | F | 85.7% | 75.6% → 81.5% (not ≥ 90%) | 82 (45.1%) | 38 (6.7%) | [checker-strength-confidence.md](checker-strength-confidence.md), "F at the label level" |
+| R3 | 100.0% | 75.6% → 83.7% | 106 (58.2%) | 46 (8.1%) | [subcall-formats.md](subcall-formats.md), "Results" |
+| R1-keyed | 88.9% of items | 75.6% → 80.6% | 99 (54.4%) | 62 (11.0%) | same |
 
 | Confidence score | Units | AUROC of the margin ("original label correct") | AUROC of p(original label) | Source |
 |---|---|---|---|---|

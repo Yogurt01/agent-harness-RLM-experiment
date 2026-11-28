@@ -1,0 +1,35 @@
+Sub-call formats (family "sub-call formats"): offline replay with fixed prompts, no root; the answer level is the errors-only upper bound, not an end-to-end score.
+
+## Self-checks
+(a) answer-level baseline: runs 50, errors-only answer differs from gold 32 (per kind as recorded): reproduced
+(b) pilot A fixed / broken 3 / 2, E 4 / 2: reproduced
+(c) gold through the R2 path 32 / 0 and the label path 32 / 0: as G-all
+
+## Gates
+R1-keyed: {"answered": 375, "items": 3735, "listed": 375, "parsable_items": 3321, "parse_rate_pct": 88.9, "passed": 1}
+R2: {"answered": 0, "items": 0, "listed": 4482, "parsable_items": 0, "parse_rate_pct": 0.0, "passed": 0, "sanity_passed": 0}
+R3: {"answered": 3735, "items": 3735, "listed": 3735, "parsable_items": 3735, "parse_rate_pct": 100.0, "passed": 1}
+
+## Arms (primary: answer level; Holm over {R1-keyed, R2, R3} at 0.05; GO needs fixed - broken >= 14 and the binomial test rejected)
+Answer level: 50 S1 depth-1 runs in rule-resolved tasks; errors-only answer differs from gold in 32 (most runs an arm can fix)
+R1-keyed: answer level fixed 15, broken 1, net 14 of 50 runs; errors-only answer differs from gold after the arm in 18 runs
+R1-keyed: by question type {"argmax": {"runs": 2, "fixed": 2, "broken": 0}, "argmin": {"runs": 3, "fixed": 2, "broken": 0}, "compare_two": {"runs": 29, "fixed": 10, "broken": 0}, "count_one": {"runs": 16, "fixed": 1, "broken": 1}}
+R1-keyed: exact binomial test p = 0.000519; Holm rejected (1 = yes) 1
+R1-keyed: DECISION GO (net fixed runs >= the threshold and the binomial test rejected with fixed > broken)
+R2: exact binomial test p = 1.000000; Holm rejected (1 = yes) 0
+R2: DECISION STOP (incomplete (gate failed))
+R3: answer level fixed 11, broken 1, net 10 of 50 runs; errors-only answer differs from gold after the arm in 22 runs
+R3: by question type {"argmax": {"runs": 2, "fixed": 0, "broken": 0}, "argmin": {"runs": 3, "fixed": 1, "broken": 0}, "compare_two": {"runs": 29, "fixed": 8, "broken": 0}, "count_one": {"runs": 16, "fixed": 2, "broken": 1}}
+R3: exact binomial test p = 0.006348; Holm rejected (1 = yes) 1
+R3: DECISION STOP (answer-level net fixed runs 10 < 14)
+
+## Descriptive (no decision)
+R3: label level {"acc_checked_pct": 83.7, "acc_orig_pct": 75.6, "break_rate_pct": 8.1, "breaks": 46, "checked_correct": 625, "checked_equals_orig_wrong": 60, "checked_plurality": 747, "fix_rate_pct": 58.2, "fixes": 106, "mcnemar_p_descriptive": 1e-06, "orig_correct": 565, "orig_parsable_wrong": 178, "orig_wrong": 182, "p_reply_wrong_given_orig_correct_pct": 8.2, "p_reply_wrong_given_orig_wrong_pct": 41.5, "replies": 3735, "replies_repeating_orig_wrong_label_pct": 32.7, "replies_unparsable": 0, "replies_unparsable_pct": 0.0, "units": 747}
+R1-keyed: label level {"acc_checked_pct": 80.6, "acc_orig_pct": 75.6, "break_rate_pct": 11.0, "breaks": 62, "checked_correct": 602, "checked_equals_orig_wrong": 65, "checked_none": 73, "checked_plurality": 674, "fix_rate_pct": 54.4, "fixes": 99, "mcnemar_p_descriptive": 0.004403, "orig_correct": 565, "orig_parsable_wrong": 178, "orig_wrong": 182, "p_reply_wrong_given_orig_correct_pct": 12.5, "p_reply_wrong_given_orig_wrong_pct": 39.7, "replies": 3735, "replies_repeating_orig_wrong_label_pct": 30.0, "replies_unparsable": 414, "replies_unparsable_pct": 11.1, "units": 747}
+R1-keyed: replies 375; replies whose numbered lines differ in number from the batch's questions 0; items 3735, of which not readable 414 (no line for the number 0)
+signed net count error per label index (original; 747 units; judged - gold): [-10, 43, 90, -70, -62, 5]
+signed net count error per label index (R3; 747 units; judged - gold): [4, 16, 45, -7, -58, 0]
+signed net count error per label index (R1-keyed; 747 units; judged - gold): [22, 27, 1, -21, -33, 4]
+signed net count error per label index (R2; 747 units; judged - gold): [-78, -135, -155, -120, -136, -123]
+
+Limits: fixed prompts instead of the root's own prompts (an upper bound for an intervention the root would have to use itself); the answer level assumes exact aggregation by the root (errors-only upper bound); 50 runs from 36 tasks over 2 context windows; post hoc motivation.

@@ -196,6 +196,17 @@ Pre-registration: Clean depth-0 baseline. Results: clean-depth0-baseline.md.
 | `cb_prepare.py` | draw of the determinism sample | imported or run by `test_cb.py`; do not move |
 | `cb_runs.json` | the determinism sample (10 d1, 10 L) | read by `cb_analysis.py`, `cb_build.py`, `cb_cost.py`, `test_cb.py`; do not move |
 
+## Sub-call formats (sf)
+Pre-registration: Sub-call formats (offline replay; family "sub-call formats"). Results: subcall-formats.md.
+
+| File | Purpose | Used by |
+|---|---|---|
+| `sf_prepare.py` | inputs of the session (R2, R3 and R1-keyed requests from the pilot's units; the templates file is git-ignored) | imported or run by `sf_analysis.py`, `test_sf.py`; do not move |
+| `sf_build.py` | builder of the sub-call formats kernel folder | imported or run by `test_sf.py`; do not move |
+| `sf_cost.py` | GPU-h estimate of the session | – |
+| `sf_analysis.py` | pre-registered analysis (R1-keyed, R2, R3; errors-only answer level) | imported or run by `test_sf.py`; do not move |
+| `sf_units.json` | committed record of the inputs (unit ids, R1 batches as ids, counts, spec and templates sha256) | read by `sf_analysis.py`, `sf_build.py`, `sf_cost.py`; do not move |
+
 ## Decomposition strategies
 Pre-registration: Decomposition strategies (post hoc, descriptive; plan committed before the run). Results: decomposition-strategies.md.
 
@@ -261,6 +272,7 @@ Pre-registration: the section of the tested experiment. Results: –.
 | `test_rb_sample_divergence.py` | tests of rb_sample_divergence | – |
 | `test_rba_runner.py` | tests of rba_runner | – |
 | `test_robustness_ci.py` | tests of robustness_ci | – |
+| `test_sf.py` | tests of sf_prepare, sf_analysis, sf_build and the kernel template | – |
 | `test_subcall_errors.py` | tests of the runner (kernel/run_rlm.py) | – |
 | `test_subcall_repeat_analysis.py` | tests of subcall_repeat_analysis | – |
 | `test_wrep_runner.py` | tests of wrep_runner | – |
