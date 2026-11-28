@@ -76,15 +76,17 @@ Labels: [Src] source with locator, [Syn], [Hyp], [OQ], [Unv]. No dataset text, g
 - The Holm-adjusted p values are recomputed from the printed raw p (the script prints raw p and the Holm decision). Fixed + broken + unchanged = 50 for each arm.
 - **Errors-only answer ≠ gold after the arm:** R1-keyed **18** of 50, R3 **22** of 50 (32 of 50 with the original labels; 32 − fixed + broken).
 
-**By question type (runs; fixed / broken):**
+**By question type (runs; runs whose errors-only answer differs from gold before any arm, i.e. the runs an arm can fix; fixed / broken):**
 
-| Question type | Runs | R1-keyed | R3 |
-|---|---|---|---|
-| argmax | 2 | 2 / 0 | 0 / 0 |
-| argmin | 3 | 2 / 0 | 1 / 0 |
-| compare_two | 29 | 10 / 0 | 8 / 0 |
-| count_one | 16 | 1 / 1 | 2 / 1 |
-| total | 50 | 15 / 1 | 11 / 1 |
+| Question type | Runs | Fixable | R1-keyed | R3 |
+|---|---|---|---|---|
+| argmax | 2 | 2 | 2 / 0 | 0 / 0 |
+| argmin | 3 | 3 | 2 / 0 | 1 / 0 |
+| compare_two | 29 | 12 | 10 / 0 | 8 / 0 |
+| count_one | 16 | 15 | 1 / 1 | 2 / 1 |
+| total | 50 | 32 | 15 / 1 | 11 / 1 |
+
+Fixable counts: `tools/label_check_analysis.RECORDED_QB` (the recorded errors-only baseline, reproduced by self-check (a)).
 
 **Label level (747 units; descriptive; original accuracy 75.6%):**
 
@@ -93,7 +95,7 @@ Labels: [Src] source with locator, [Syn], [Hyp], [OQ], [Unv]. No dataset text, g
 | R3 | **83.7%** | 106 (58.2% of 182 wrong) | 46 (8.1% of 565 correct) | 0 | 0 of 3,735 |
 | R1-keyed | **80.6%** | 99 (54.4%) | 62 (11.0%) | 73 | 414 of 3,735 items (11.1%) |
 
-**Signed net count error per label index** (747 units; judged count − gold count; descriptive):
+**Signed net count error per label index** (descriptive): over the **747 units, each counted once** (not once per run in which it occurs); per label index, the units judged with that label minus the units whose gold label it is:
 
 | Labels | g0 | g1 | g2 | g3 | g4 | g5 |
 |---|---|---|---|---|---|---|
@@ -101,7 +103,8 @@ Labels: [Src] source with locator, [Syn], [Hyp], [OQ], [Unv]. No dataset text, g
 | R3 | +4 | +16 | +45 | −7 | −58 | 0 |
 | R1-keyed | +22 | +27 | +1 | −21 | −33 | +4 |
 
-The printed R2 line (−78, −135, −155, −120, −136, −123) is minus the gold count per label: R2 has no judgement, so the line cannot be interpreted.
+- **Sums:** the original row sums to −4 because 4 of the 747 units have an unparsable original label (they count for no label: 182 wrong originals, of which 178 parsable). R3 and R1-keyed give every unit a label (the plurality or, failing it, the original), so their rows sum to 0.
+- The printed R2 line (−78, −135, −155, −120, −136, −123) is minus the gold count per label: R2 has no judgement, so the line cannot be interpreted.
 
 **R1-keyed descriptive measures:**
 - Replies whose numbered lines differ in number from the batch's questions: **0 of 375**.
@@ -110,12 +113,37 @@ The printed R2 line (−78, −135, −155, −120, −136, −123) is minus the
 **R2 descriptive measures** (recall and FPR per label, compare_two pair gaps, units counted for ≥ 2 labels or for none, ties of argmax): **not computed**, because no R2 vector exists (the script prints them only when a vector exists).
 
 ## Reading [Syn]
-1. **Numbered batches of 10 reached the threshold exactly** (net 14; 15 fixed, 1 broken). Most fixes came from compare_two runs (10 of 29) and the argmax / argmin runs (4 of 5); count_one runs, which need exact counts, gained nothing net (1 / 1).
+1. **Numbered batches of 10 reached the threshold exactly** (net 14; 15 fixed, 1 broken). Most fixes came from compare_two runs: 10 fixed of the 29 compare_two runs, i.e. 10 of the 12 fixable ones. The argmax / argmin runs gave 4 fixed of 5 runs, all 5 fixable. count_one runs, which need exact counts, gained nothing net: 1 fixed and 1 broken of 16 runs, 15 of them fixable.
 2. **Definitions gave the most accurate labels but fewer fixed runs.** R3 reached 83.7% label accuracy against 80.6% for R1-keyed, but fixed 11 runs against 15.
    - Label accuracy and answer-level fixes do not order the arms the same way.
    - R1-keyed's 73 units without a parsable item keep the original label, and its errors are spread differently across labels: its signed count errors are smaller than R3's for g2 and g4 and larger for g0, g1 and g3.
 3. **Both generated formats reduce the one-directional count bias of the original labels for most label indices:** R3 for all six, R1-keyed for five (g0 grows from −10 to +22); e.g. g2 +90 → +45 / +1, g3 −70 → −7 / −21. g4 stays undercounted in all three (−62, −58, −33).
 4. **R2 was not tested.** The 4B model answered "yes" to a false arithmetic statement with near certainty in the scoring sanity check, which is the failure the check was meant to catch; the binary format remains untested.
+
+## Exploratory (post hoc) [Src]
+**POST HOC, descriptive only; no test and no decision.** Requested by the project lead on 2026-11-28 after the registered result was read. `tools/sf_exploratory.py` (output `outputs/sf_exploratory.txt`) recomputes, from the replies already recorded, each check's label accuracy, the signed net count error per label index (747 units, each once), its sum of absolute values and the answer-level fixed / broken (errors-only answer, 50 runs). Its self-check reproduces every recorded label accuracy and fixed / broken (A, E, F, R3, R1-keyed) and the recorded signed errors. A and E: label-check pilot (Qwen3-4B, the root's prompt re-sent; E verifies the original label); F: checker strength and confidence (Qwen2.5-32B-Instruct-AWQ).
+
+| Check | Label accuracy | Signed net count error g0–g5 | Sum of absolute errors | Fixed / broken | Fixed − broken |
+|---|---|---|---|---|---|
+| original | 75.6% | −10, +43, +90, −70, −62, +5 | 280 | – | – |
+| A | 75.4% | −9, +44, +92, −69, −65, +6 | 285 | 3 / 2 | 1 |
+| E | 74.7% | −3, +21, +112, −74, −59, +3 | 272 | 4 / 2 | 2 |
+| F | 81.5% | −4, +37, +26, −50, −11, +2 | 130 | 5 / 3 | 2 |
+| R3 | 83.7% | +4, +16, +45, −7, −58, 0 | 130 | 11 / 1 | 10 |
+| R1-keyed | 80.6% | +22, +27, +1, −21, −33, +4 | 108 | 15 / 1 | 14 |
+
+**Listing: sum of absolute errors against fixed − broken** (ascending sum; no regression, no test):
+
+| Check | Sum of absolute errors | Fixed − broken |
+|---|---|---|
+| R1-keyed | 108 | 14 |
+| F | 130 | 2 |
+| R3 | 130 | 10 |
+| E | 272 | 2 |
+| A | 285 | 1 |
+| original (reference) | 280 | – (32 of 50 runs differ from gold) |
+
+[Syn] F and R3 have the same sum of absolute errors (130) but differ in fixed − broken (2 against 10). The unit-level net error over all 747 units does not order the checks the same way as the answer level; the answer level depends on which units the runs ask and on the labels each task compares.
 
 ## Limits
 - **Upper bound:**

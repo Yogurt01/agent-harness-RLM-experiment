@@ -206,6 +206,7 @@ Pre-registration: Sub-call formats (offline replay; family "sub-call formats"). 
 | `sf_cost.py` | GPU-h estimate of the session | – |
 | `sf_analysis.py` | pre-registered analysis (R1-keyed, R2, R3; errors-only answer level) | imported or run by `test_sf.py`; do not move |
 | `sf_units.json` | committed record of the inputs (unit ids, R1 batches as ids, counts, spec and templates sha256) | read by `sf_analysis.py`, `sf_build.py`, `sf_cost.py`; do not move |
+| `sf_exploratory.py` | post hoc comparison of label checks (A, E, F, R3, R1-keyed): label accuracy, signed count errors, answer level | – |
 
 ## Decomposition strategies
 Pre-registration: Decomposition strategies (post hoc, descriptive; plan committed before the run). Results: decomposition-strategies.md.
