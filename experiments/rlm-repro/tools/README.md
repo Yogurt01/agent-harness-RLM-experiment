@@ -201,12 +201,23 @@ Pre-registration: Sub-call formats (offline replay; family "sub-call formats"). 
 
 | File | Purpose | Used by |
 |---|---|---|
-| `sf_prepare.py` | inputs of the session (R2, R3 and R1-keyed requests from the pilot's units; the templates file is git-ignored) | imported or run by `sf_analysis.py`, `test_sf.py`; do not move |
+| `sf_prepare.py` | inputs of the session (R2, R3 and R1-keyed requests from the pilot's units; the templates file is git-ignored) | imported or run by `rk_prepare.py`, `sf_analysis.py`, `test_rk.py`, `test_sf.py`; do not move |
 | `sf_build.py` | builder of the sub-call formats kernel folder | imported or run by `test_sf.py`; do not move |
 | `sf_cost.py` | GPU-h estimate of the session | – |
-| `sf_analysis.py` | pre-registered analysis (R1-keyed, R2, R3; errors-only answer level) | imported or run by `test_sf.py`; do not move |
-| `sf_units.json` | committed record of the inputs (unit ids, R1 batches as ids, counts, spec and templates sha256) | read by `sf_analysis.py`, `sf_build.py`, `sf_cost.py`; do not move |
+| `sf_analysis.py` | pre-registered analysis (R1-keyed, R2, R3; errors-only answer level) | imported or run by `rk_analysis.py`, `test_rk.py`, `test_sf.py`; do not move |
+| `sf_units.json` | committed record of the inputs (unit ids, R1 batches as ids, counts, spec and templates sha256) | read by `rk_prepare.py`, `sf_analysis.py`, `sf_build.py`, `sf_cost.py`; do not move |
 | `sf_exploratory.py` | post hoc comparison of label checks (A, E, F, R3, R1-keyed): label accuracy, signed count errors, answer level | – |
+
+## R1-keyed robustness (rk)
+Pre-registration: R1-keyed robustness (offline replay; family "sub-call formats"). Results: none yet.
+
+| File | Purpose | Used by |
+|---|---|---|
+| `rk_prepare.py` | inputs of the session (three new batchings P1-P3 of the S1 units; S2 and S3 units, batches and rule-resolved tasks) | imported or run by `rk_analysis.py`, `test_rk.py`; do not move |
+| `rk_build.py` | builder of the R1-keyed robustness kernel folder | imported or run by `test_rk.py`; do not move |
+| `rk_cost.py` | GPU-h estimate of the session (from version 1 of the sub-call formats kernel) | – |
+| `rk_analysis.py` | pre-registered analysis (ROBUST / NOT ROBUST over P1-P3; S2 and S3 descriptive) | imported or run by `test_rk.py`; do not move |
+| `rk_units.json` | committed record of the inputs (partition seeds, batches as unit ids, counts, spec and templates sha256) | read by `rk_analysis.py`, `rk_build.py`, `rk_cost.py`; do not move |
 
 ## Decomposition strategies
 Pre-registration: Decomposition strategies (post hoc, descriptive; plan committed before the run). Results: decomposition-strategies.md.
@@ -273,6 +284,7 @@ Pre-registration: the section of the tested experiment. Results: –.
 | `test_rb_sample_divergence.py` | tests of rb_sample_divergence | – |
 | `test_rba_runner.py` | tests of rba_runner | – |
 | `test_robustness_ci.py` | tests of robustness_ci | – |
+| `test_rk.py` | tests of rk_prepare, rk_analysis, rk_build and the kernel template | – |
 | `test_sf.py` | tests of sf_prepare, sf_analysis, sf_build and the kernel template | – |
 | `test_subcall_errors.py` | tests of the runner (kernel/run_rlm.py) | – |
 | `test_subcall_repeat_analysis.py` | tests of subcall_repeat_analysis | – |

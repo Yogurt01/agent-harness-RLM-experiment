@@ -52,6 +52,10 @@ experiments/rlm-repro/kernel_labelcheck/csc_vllm.py
 experiments/rlm-repro/kernel_labelcheck/sf_templates.json
 experiments/rlm-repro/kernel_labelcheck/sf_spec.json
 experiments/rlm-repro/kernel_labelcheck/sf_vllm.py
+# R1-keyed robustness (draft 2026-11-29): request list with dataset text and label names, built kernel (spec
+# embedded); its downloaded output goes to outputs/labelcheck/rk/ (ignored above)
+experiments/rlm-repro/kernel_labelcheck/rk_spec.json
+experiments/rlm-repro/kernel_labelcheck/rk_vllm.py
 experiments/rlm-repro/tools/oolong_val_meta.json
 # vLLM server logs with per-request logging (prompt prefixes = dataset text), any run under outputs/:
 # runner writes vllm_<model>.log, the replay kernel vllm.log. The v1-v4 logs were written with

@@ -2001,3 +2001,65 @@ Cap **10,800 s (3 h, `--timeout 10800`)**, 1.87 × the upper bound.
 3. Threshold 0.5; argmax / argmin ties go to the label that comes first in the fixed order of the templates: agreed. The order is the order of the label list in the templates (and the spec), recorded only by their sha256.
 4. New private kernel `bnnguynhu/rlm-subcall-formats`: agreed.
 5. Cap 10,800 s: agreed.
+
+### R1-keyed robustness (offline replay; family "sub-call formats"; one Kaggle session) — REGISTERED 2026-11-29
+**Status.** REGISTERED 2026-11-29 (drafted the same day on the project lead's order of 2026-11-29). No reply of P1, P2, P3 or S2 existed at registration. **Disclosure:** S3 sends no request and reuses version 1's replies (see S2 and S3 below), so its descriptive line could be computed from existing files: it was seen once while the end-to-end test ran on the real inputs (2026-11-29): S3 fixed 3, broken 0 of 19 runs whose errors-only answer differs from gold. It is descriptive and enters no decision.
+
+**Reliability statements:** the depth-1 results of v2 and v3 are **unreliable**; none of them is used here. Gap 1 is a hypothesis; novelty is not claimed. [Src] `CLAUDE.md`
+
+**Why [doc].** In "Sub-call formats" R1-keyed (numbered batches of 10) was GO at net 14 = the threshold (fixed 15, broken 1; [results/subcall-formats.md](../results/subcall-formats.md)) with one fixed batching of the 747 units. Before any root is asked to use the format (a later step with a root, not registered), this session checks whether the result holds when the same units are batched differently. This is a robustness check designed after the result was seen.
+
+**Units and answer level [Src].** As "Sub-call formats": the 747 S1 units (`tools/sf_prepare.py`, unchanged) and the 50 S1 depth-1 runs in rule-resolved tasks with the errors-only answer of `822da80`; FIXED = errors-only answer differed from gold and now equals it, BROKEN = the reverse; **at most 32 runs can be fixed**.
+
+**Arms** (Qwen3-4B-Instruct-2507 at cdbee75; **the R1-keyed format unchanged**: template `r1_template` of the git-ignored `kernel_labelcheck/sf_templates.json` `e118facc…`, `tools/sf_prepare.r1_prompt`, `tools/sf_analysis.parse_r1`, the plurality rule and the original-label rule of `tools/label_check_analysis.checked_label`, all pinned and not edited; seeds 1001–1005; the pilot's A sampling):
+
+| Arm | Units | Batching | Requests |
+|---|---|---|---|
+| **P1**, **P2**, **P3** | the 747 S1 units | units ordered by sha256(unit id + "\x1f" + partition seed), partition seeds 1, 2, 3 (the original order key is sha256("sub-call formats R1 order" + "\x1f" + unit id)); cut into 74 batches of 10 + 1 of 7; the same batching for every seed; checked: no partition equals the original batching or another partition | 3 × 75 × 5 = **1,125** |
+| **S2** (descriptive) | the 1,346 S2 units (Qwen3-4B, four datasets, version 15) | the original procedure, per dataset (one label set per batch): 136 batches | 136 × 5 = 680 |
+| **S3** (descriptive) | the 747 S3 units (Qwen3-8B, trec_coarse, versions 22–24) | the original procedure: equal to version 1's 75 batches | **0** (version 1's 375 R1-keyed replies reused; the prompts are identical, checked) |
+
+The session sends 1,805 requests (1,125 + 680).
+
+**Gate per partition (as R1-keyed).** Every request answered and **≥ 80% of the 3,735 items parsable**. A partition that fails its gate gets no answer-level result.
+
+**Decision (both results allowed).** Per partition: fixed, broken, net = fixed − broken, and the exact two-sided binomial test of fixed against broken (p = 1/2; `label_check_analysis.binom_exact`; no Holm). **ROBUST** iff all three partitions pass their gate, **the median of net over P1–P3 is ≥ 14**, and **every partition has p < 0.05 with fixed > broken**; **NOT ROBUST** otherwise (the reason printed). The clause "with fixed > broken" fixes the direction of the two-sided test (a significant excess of broken runs is not robustness). Consequences: ROBUST → a session with a root ("Keyed batches with a root") may be proposed for a push, which needs its own approval; NOT ROBUST → no session with a root is pushed, and the result is reported back.
+
+**Descriptive (no decision; labels as indices g0–g5).** Per partition: fixed / broken; label accuracy and label-level measures (`label_check_analysis.label_measures`); the signed net count error per label index over the 747 units (judged − gold) and the sum of its absolute values; fixed, broken and fixable (errors-only answer differs before) by question group, comparison (compare_two + argmax + argmin) against count_one, and by question type; R1-keyed reply details (numbered lines differing in number from the batch, unreadable items). Over the four batchings (original + P1–P3): the units whose checked label is the same in all four. The original batching's line (version 1) is printed for reference.
+
+**S2 and S3 [Src: `outputs/subcall_repeat_analysis.txt`, section 5].** Both have single-question sub-calls with a gold label in the format of S1 (the same runner; 5,789 and 13,089 such sub-calls, S3 with 1,567 enforced-limit replies skipped as there), so R1-keyed is added on both, **descriptive only**: units, gate figures, label accuracy (original and checked), runs, runs whose errors-only answer differs from gold, fixed, broken, by question type.
+- **S2:** 30 rule-resolved tasks; **28 runs** with single-question sub-calls, **9 fixable** (argmax 1 of 3, argmin 0 of 2, compare_two 3 of 14, count_one 4 of 7, most_user_label 1 of 1, two_user 0 of 1). Sent in this session. The template's wording "questions" is kept although not all S2 items are questions.
+- **S3:** 36 rule-resolved tasks; **31 runs**, **19 fixable** (argmin 0 of 1, compare_two 3 of 13, count_one 16 of 17). Its units are exactly the 747 S1 units and its original batching equals version 1's batches, so version 1's R1-keyed replies are its replies; the labels come from Qwen3-4B while S3's runs used Qwen3-8B.
+
+**R2 diagnosis (descriptive only; no R2 arm; no dataset text, no label names) [doc].** Before the arms, for the two yes / no sanity prompts of "Sub-call formats" ("Is 17 + 25 equal to 42? …", "… equal to 41? …") and the K-direct sanity prompt ("What is 17 + 25? …") as control: (a) a greedy chat completion (temperature 0, at most 8 tokens, no sampling switches) with the top-10 log-probabilities of the first token, once with token ids and once with token strings; each id also detokenized; (b) the prompt tokens after the chat template (count against the completion's prompt_tokens, and the last 6 ids with their text); (c) the K-direct scoring of the candidates exactly as in "Sub-call formats", with the scored token ids T_c[len(P):] and their text. Results in `env.json` "r2_diag". Failures are recorded and never block the arms.
+
+**Self-checks (stop on failure; exit 2, nothing written).** Pinned and unchanged: `tools/rk_prepare.py`, `sf_analysis.py`, `label_check_analysis.py`, `subcall_repeat_analysis.py`, `strategy_analysis.py` and version 1's replies (`46032c60…`); the rebuilt spec and the templates have the sha256 of `tools/rk_units.json`; (a) the S1 errors-only baseline (50 runs, 32 differ, per kind); (b) **version 1's R1-keyed with the original batching and version 1's replies: fixed / broken 15 / 1, label accuracy 80.6%, signed errors [22, 27, 1, −21, −33, 4]**; (c) the S2 and S3 baselines per question type as recorded; (d) gold labels through the label path fix every differing run and break none (S1, S2, S3). `--self-check-only` passed (2026-11-29).
+
+**Session and cost [Src: `tools/rk_cost.py`, from the measured times of version 1 of `bnnguynhu/rlm-subcall-formats`].** One Kaggle session on a new private kernel `bnnguynhu/rlm-r1keyed-robustness`, GPU as `rlm-subcall-formats` (T4 × 2, `--accelerator NvidiaTeslaT4`): install, Qwen3-4B, the runner's sanity check, the R2 diagnosis, then P1, P2, P3, S2 (generated; `CONCURRENCY` 16), saving 300 s before the cap. The kernel records its own sha256 and size (`env.json` "kernel_file") and the spec's sha256.
+
+| Part | Point (s) | Upper bound (s) |
+|---|---|---|
+| fixed (version 1's measured start 254.4 s + end 3.7 s) | 258 | 258 |
+| R2 diagnosis | 30 | 30 |
+| P1, P2, P3 (375 requests each; version 1's R1-keyed 66.7 s per 375 = 0.1779 s per request) | 3 × 67 | 3 × 200 (× 3) |
+| S2 (680 requests) | 121 | 363 (× 3) |
+| **session** | **609 = 0.17 GPU-h** | **1,251 = 0.35 GPU-h** |
+
+Cap **3,600 s (1 h, `--timeout 3600`)**, 2.88 × the upper bound. Quota (`kaggle quota`, read-only, 2026-11-29 14:33 UTC): 0.00 of 30 GPU-h used; refresh 2026-12-05 00:00 UTC.
+
+**Tools and inputs (sha256 as registered; the tools' docstrings keep the word DRAFT of their drafting day).**
+- `tools/rk_prepare.py` `348071680eac17f39082184d4691c63dec31fa331669588140658566203f9108` (reuses `sf_prepare.py` and the construction of `subcall_repeat_analysis.py`);
+- `tools/rk_analysis.py` `f11c005aba125e48495503aa574c28aaf69133ddedd700f7cbf36e5d8d8478de`;
+- `tools/rk_units.json` `97a7800b9ae55c0a34450ec6195aa14fa27cc1f04b4df862a40c65d5531995ef` (partition seeds, every batch as unit ids, counts, the spec, templates and `sf_units.json` sha256; no text, no labels);
+- `kernel_labelcheck/rk_spec.json` `e76c9b602bb3a2d1ed8a4d3a7f2e8ea0b6dad51458d93b295e189433e066d709` (git-ignored: dataset text, label names);
+- `kernel_labelcheck/rk_src.py` `516683351c45c0ad9b2e1fbfc7ead8456231f6aeac1b3b7a66711592d0367824` (from `sf_src.py`: the server stop with its whole process tree, the GPU-memory checks, the infrastructure rule, the generation path and the K-direct scoring functions unchanged; R2 removed; diagnosis and kernel-file record added); `tools/rk_build.py` `6d7e82df54f4694f4497abf28543a6b2a3de174695c4eb28410c4a3428131d12` (runner helpers from `5015be1`; checks the constants, the model revision and the metadata); `tools/rk_cost.py` `4bd47db4c82408eaf924b234020d2cc7eeab3c34e67b8b2e03e9fa9f8c724111`;
+- the built kernel `rk_vllm.py` `7c68e4279b5604805d15c0bbf957120bc4bd2b701c4c5b4c6b904827f5bec5e6` (1,144,405 bytes; git-ignored);
+- `tools/test_rk.py` `a6570eb38d2d350840d00781ebb5abf1406bea89232e9c0af7e1f3f987f1544c`: **12 / 12 pass** (partitions; request list and prompts equal to `sf_prepare.r1_prompt`; item parsing and gate counts; every branch of the decision; question groups and agreement; the builder; the kernel against a mock server: the diagnosis records, the kernel-file hash, the arm order, and the arms still sent when every diagnosis call fails; end to end with the real units and synthetic rows: gold items give 32 / 0 in every partition and ROBUST, an unreadable partition fails its gate, the original labels re-given give NOT ROBUST; refusals).
+
+**Command** (from `experiments/rlm-repro/`; once, after the session): `env -u VIRTUAL_ENV .venv/bin/python -I -B tools/rk_analysis.py --shards '../../../rlm-cache/shards19/data/*.parquet' --replies outputs/labelcheck/rk/labelcheck/replies.jsonl --out outputs/rk_analysis.txt`, with stdout, stderr and exit code kept in `outputs/`.
+
+**Limits.**
+- As "Sub-call formats": fixed prompts instead of the root's own (an upper bound for an intervention the root would have to adopt itself); the answer level assumes exact aggregation by the root (errors-only upper bound); 50 runs from 36 tasks over 2 context windows (runs not independent, binomial p approximate); one model.
+- This is a robustness check designed after the result was seen; the threshold 14 is the original one and the original result sits exactly at it.
+- Three partitions sample batch composition only; the seeds, template and sampling are the original ones, so session-to-session variation of the same prompts is not measured.
+- S2: the template says "questions" for items that are not all questions; S3: Qwen3-4B labels on Qwen3-8B runs; both descriptive.
