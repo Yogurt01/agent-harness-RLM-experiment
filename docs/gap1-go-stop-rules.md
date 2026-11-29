@@ -2003,6 +2003,7 @@ Cap **10,800 s (3 h, `--timeout 10800`)**, 1.87 × the upper bound.
 5. Cap 10,800 s: agreed.
 
 ### R1-keyed robustness (offline replay; family "sub-call formats"; one Kaggle session) — REGISTERED 2026-11-29
+**Approved by project lead 2026-11-29, commit 47fede3** (one Kaggle push of the session approved with it: kernel `bnnguynhu/rlm-r1keyed-robustness`, `--timeout 3600`).
 **Status.** REGISTERED 2026-11-29 (drafted the same day on the project lead's order of 2026-11-29). No reply of P1, P2, P3 or S2 existed at registration. **Disclosure:** S3 sends no request and reuses version 1's replies (see S2 and S3 below), so its descriptive line could be computed from existing files: it was seen once while the end-to-end test ran on the real inputs (2026-11-29): S3 fixed 3, broken 0 of 19 runs whose errors-only answer differs from gold. It is descriptive and enters no decision.
 
 **Reliability statements:** the depth-1 results of v2 and v3 are **unreliable**; none of them is used here. Gap 1 is a hypothesis; novelty is not claimed. [Src] `CLAUDE.md`
