@@ -8,8 +8,11 @@ Steps; any failure gives an exit code != 0 and no folder is left behind:
   2. kernel/run_rlm.py is read FROM COMMIT 5015be1 with git show (sha256 checked) and the helpers HELPERS plus the
      constant VLLM_LOCK are copied verbatim (ast source segments) into the template kernel_labelcheck/rk_src.py
      (sha256 checked against SRC_SHA); the cap TIMEOUT fills __CAP__;
-  3. the spec (tools/rk_prepare.py --spec) must have the sha256 recorded in tools/rk_units.json; it is embedded
-     zlib-compressed and base64-encoded (dataset text: the built file is never committed);
+  3. the spec (tools/rk_prepare.py --spec) must have the sha256 recorded in tools/rk_units.json; Amendment 1
+     (2026-11-29): it is embedded in compact form (compact_spec: every distinct prompt once, requests refer to it by
+     index), checked to expand back to the registered bytes, then zlib-compressed and base64-encoded, with the
+     registered sha256 as SPEC_SHA256 (the kernel checks its expansion against it); dataset text: the built file is
+     never committed;
   4. the built file must compile, and its constants are checked (session, budget, arms, concurrency, GPU checks, the
      diagnosis settings, the registered model revision and length);
   5. kernel-metadata.json: new private kernel bnnguynhu/rlm-r1keyed-robustness, GPU T4 (as rlm-subcall-formats),
@@ -27,7 +30,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
 RUNNER_COMMIT = "5015be101417c372d85293e222232ee848f12b82"
 RUNNER_SHA = "a54e461d0b7376dea4a17b0f63679344bc5e1f4b34575e00a1023fd237479241"
-SRC_SHA = "516683351c45c0ad9b2e1fbfc7ead8456231f6aeac1b3b7a66711592d0367824"  # the template (draft value; re-checked at registration)
+SRC_SHA = "57ec36aa6749df79d90ce9ca20c130dbb0da56de01e0564e9d8dfe472aac7c68"  # the template (Amendment 1, 2026-11-29)
 HELPERS = ["log", "Timings", "run", "http_json", "start_vllm", "think_tag_count", "sanity_check", "stop"]
 CONSTS = ["VLLM_LOCK"]
 TIMEOUT = 3600
@@ -78,6 +81,32 @@ def extract(text, names, consts=()):
     return "\n\n\n".join(seg[n] for n in consts + names)
 
 
+def serialise(obj):
+    """tools/rk_prepare.spec_bytes's serialisation."""
+    return json.dumps(obj, sort_keys=True, ensure_ascii=True, separators=(",", ":")).encode()
+
+
+def compact_spec(spec_b):
+    """Amendment 1: the spec with every distinct prompt stored once ("texts", in order of first use) and each request's
+    "prompt" replaced by "prompt_ref"; refused unless expanding it gives back exactly spec_b."""
+    spec = json.loads(spec_b)
+    texts, ref = [], {}
+    reqs = []
+    for r in spec["requests"]:
+        p = r["prompt"]
+        if p not in ref:
+            ref[p] = len(texts)
+            texts.append(p)
+        reqs.append({**{k: v for k, v in r.items() if k != "prompt"}, "prompt_ref": ref[p]})
+    compact = {**{k: v for k, v in spec.items() if k != "requests"}, "requests": reqs, "texts": texts}
+    back = {**{k: v for k, v in compact.items() if k != "texts"},
+            "requests": [{**{k: v for k, v in r.items() if k != "prompt_ref"}, "prompt": texts[r["prompt_ref"]]}
+                         for r in reqs]}
+    if serialise(back) != spec_b:
+        raise Fail(5, "the compact spec does not expand to the registered spec")
+    return serialise(compact)
+
+
 def build(spec_path, units_path, src_path, src_sha=SRC_SHA):
     src = open(src_path).read()
     if sha(src) != src_sha:
@@ -87,10 +116,14 @@ def build(spec_path, units_path, src_path, src_sha=SRC_SHA):
         raise Fail(4, "spec sha256 differs from the units record")
     if src.count("__HELPERS__") != 2 or src.count("__CAP__") != 1 or src.count('"__SPEC_B64__"') != 1:
         raise Fail(5, "template placeholders")
+    if src.count('"__SPEC_SHA__"') != 1:
+        raise Fail(5, "template placeholders")
     helpers = extract(runner_text(), HELPERS, CONSTS)
     head, tail = src.rsplit("__HELPERS__", 1)
     out = (head + helpers + tail).replace("__CAP__", str(TIMEOUT))
-    out = out.replace('"__SPEC_B64__"', '"' + base64.b64encode(zlib.compress(spec, 9)).decode() + '"')
+    compact = compact_spec(spec)
+    out = out.replace('"__SPEC_B64__"', '"' + base64.b64encode(zlib.compress(compact, 9)).decode() + '"')
+    out = out.replace('"__SPEC_SHA__"', '"' + sha(spec) + '"')
     try:
         compile(out, "rk_vllm.py", "exec")
     except SyntaxError as e:

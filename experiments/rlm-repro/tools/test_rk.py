@@ -12,6 +12,9 @@ Synthetic parts (made-up labels "alpha", "bravo", "charlie", made-up items; no d
      broken; robust.
   A3 by_group, same_share and kind_counts.
   B1 builder: helpers inserted, cap filled, spec embedded, constants and metadata checked; refusals.
+  B2 (Amendment 1) compact spec: every distinct prompt stored once; the kernel's load_spec expands it to the registered
+     spec bytes; a kernel whose SPEC_SHA256 differs refuses to load; a compact form that does not expand back is
+     refused by the builder.
   K1 kernel against a mock server: the R2 diagnosis records greedy ids and strings, the first-token top list with
      detokenized ids, the prompt tail, the scored candidate ids and scores; kernel_file hashes the file; phase_4b
      sends P1, P2, P3, S2 in that order and still sends them when every diagnosis call fails.
@@ -157,6 +160,26 @@ try:
           and k.ARMS == ["P1", "P2", "P3", "S2"] and bld.METADATA["id"] == "bnnguynhu/rlm-r1keyed-robustness"
           and bld.METADATA["is_private"] == "true" and bld.METADATA["machine_shape"] == "NvidiaTeslaT4"
           and bld.METADATA["code_file"] == "rk_vllm.py")
+
+    # B2
+    cs = json.loads(bld.compact_spec(spec))
+    k_sha = k.SPEC_SHA256
+    k.SPEC_SHA256 = "0" * 64
+    try:
+        k.load_spec()
+        refused_load = False
+    except RuntimeError:
+        refused_load = True
+    k.SPEC_SHA256 = k_sha
+    orig_ser = bld.serialise
+    bld.serialise = lambda o: orig_ser(o) + (b" " if isinstance(o, dict) and "texts" not in o else b"")
+    refused_build = fails(lambda: bld.compact_spec(spec), bld.Fail)
+    bld.serialise = orig_ser
+    check("B2 compact spec: distinct prompts once, requests by index; load_spec gives the registered bytes; a changed "
+          "SPEC_SHA256 refuses to load; a compact form that does not expand back is refused",
+          len(cs["texts"]) == len({x["prompt"] for x in req}) < len(req) and all("prompt" not in r for r in cs["requests"])
+          and k.spec_bytes(k.load_spec()) == spec and k_sha == hashlib.sha256(spec).hexdigest()
+          and refused_load and refused_build)
 
     # K1 mock server: char-level tokenizer (id = ord), log-probability of token t = -0.1 * (t % 5 + 1)
     state = {"broken": False, "chats": []}

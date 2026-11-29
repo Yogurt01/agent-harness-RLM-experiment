@@ -8,9 +8,12 @@ label_token_lists, score_token_lists) are kept unchanged; the R2 arm is removed.
 Single self-contained file (Kaggle uploads only code_file), built by tools/rk_build.py from this template:
   __HELPERS__   functions and the vLLM lock copied verbatim from kernel/run_rlm.py of a pinned commit (log, Timings,
                 run, http_json, start_vllm, think_tag_count, sanity_check, stop, VLLM_LOCK);
-  __SPEC_B64__  the request list (tools/rk_prepare.py --spec), zlib-compressed, base64. It holds dataset text and the
-                label names: the built file is git-ignored and exists only on disk, in the archive and on Kaggle
-                (private kernel).
+  __SPEC_B64__  the request list (tools/rk_prepare.py --spec) in compact form (Amendment 1, 2026-11-29): every
+                distinct prompt stored once in "texts", each request referring to it by "prompt_ref";
+                zlib-compressed, base64. It holds dataset text and the label names: the built file is git-ignored and
+                exists only on disk, in the archive and on Kaggle (private kernel).
+  __SPEC_SHA__  the sha256 of the registered spec bytes; load_spec expands the compact form and stops unless the
+                expanded spec, serialised as tools/rk_prepare.spec_bytes does, has exactly this sha256.
 One session, one model (Qwen3-4B-Instruct-2507):
   0. env.json records the sha256 and size of this file as run ("kernel_file") and the sha256 of the decompressed spec.
   1. R2 diagnosis (descriptive; no dataset text, no label names; never blocks the arms): for the K-direct sanity prompt
@@ -64,6 +67,7 @@ OUT = Path(os.environ.get("RLM_OUT", "/kaggle/working"))
 TMP = Path(os.environ.get("RLM_TMP", "/kaggle/temp" if Path("/kaggle").exists()
                           else os.path.join(tempfile.gettempdir(), "rlm-rk-tmp")))
 SPEC_B64 = "__SPEC_B64__"
+SPEC_SHA256 = "__SPEC_SHA__"  # the registered spec (tools/rk_units.json spec_sha256)
 
 # ---- helpers copied from kernel/run_rlm.py (pinned commit; see tools/rk_build.py)
 __HELPERS__
@@ -152,8 +156,25 @@ def stop_server(proc, env: dict, what: str) -> None:
     wait_gpu_free(f"after stopping {what}", env)
 
 
+def expand_spec(compact: dict) -> dict:
+    """The registered spec from its compact form: each request's "prompt_ref" replaced by "prompt" = texts[ref]."""
+    texts = compact["texts"]
+    return {**{k: v for k, v in compact.items() if k != "texts"},
+            "requests": [{**{k: v for k, v in r.items() if k != "prompt_ref"}, "prompt": texts[r["prompt_ref"]]}
+                         for r in compact["requests"]]}
+
+
+def spec_bytes(spec: dict) -> bytes:
+    """Serialisation of tools/rk_prepare.spec_bytes (sorted keys, ASCII, no spaces)."""
+    return json.dumps(spec, sort_keys=True, ensure_ascii=True, separators=(",", ":")).encode()
+
+
 def load_spec() -> dict:
-    return json.loads(zlib.decompress(base64.b64decode(SPEC_B64)))
+    """The registered spec, expanded and checked against SPEC_SHA256 (RuntimeError if it differs)."""
+    spec = expand_spec(json.loads(zlib.decompress(base64.b64decode(SPEC_B64))))
+    if hashlib.sha256(spec_bytes(spec)).hexdigest() != SPEC_SHA256:
+        raise RuntimeError("the expanded spec differs from the registered spec")
+    return spec
 
 
 # ---- scoring (K-direct, as kernel_labelcheck/sf_src.py; used only by the R2 diagnosis)
@@ -388,7 +409,7 @@ def bootstrap() -> int:
     budget = BUDGET_S[LC_SESSION]
     env = {"started": datetime.now().isoformat(), "session": LC_SESSION, "kaggle_budget_s": budget,
            "concurrency": CONCURRENCY, "requests": len(spec["requests"]), "sampling": spec["sampling"],
-           "kernel_file": kernel_file(), "spec_sha256": hashlib.sha256(zlib.decompress(base64.b64decode(SPEC_B64))).hexdigest()}
+           "kernel_file": kernel_file(), "spec_sha256": hashlib.sha256(spec_bytes(spec)).hexdigest()}
     with tm.stage("env"):
         gpus = subprocess.run(["nvidia-smi", "-L"], capture_output=True, text=True).stdout.strip().splitlines()
         env["gpus"] = gpus
