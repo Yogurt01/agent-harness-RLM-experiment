@@ -1,11 +1,11 @@
-# BACKUP_MANIFEST.txt — sha256 of every non-regenerable or authored file in experiments/rlm-repro/ (regenerated 2026-11-29T21:54:21+07:00; previous version: BACKUP_MANIFEST-2026-10-22.txt)
+# BACKUP_MANIFEST.txt — sha256 of every non-regenerable or authored file in experiments/rlm-repro/ (regenerated 2026-11-30T09:21:50+07:00; previous version: BACKUP_MANIFEST-2026-10-22.txt)
 # Format: sha256sum (two spaces, path relative to experiments/rlm-repro/). Verify: cd experiments/rlm-repro && sha256sum -c BACKUP_MANIFEST.txt
 # Covered: LOG.md, HANDOFF.md, compare.py, local-env-lock.txt, BACKUP_MANIFEST-2026-10-22.txt, kernel/, kernel_labelcheck/, kernel_replay/, tools/, outputs/ (all Kaggle results, trajectories, logs, freezes, derived files).
 # Excluded (regenerable): .venv/, __pycache__/ folders, BACKUP_MANIFEST.txt itself; upstream clones live in ../../third_party/ (d04208a / 973f8d4).
 # Regenerate (from experiments/rlm-repro/): find . -type f -not -path './.venv/*' -not -path '*/__pycache__/*' -not -name BACKUP_MANIFEST.txt | sed 's|^\./||' | LC_ALL=C sort | xargs -d '\n' sha256sum  (then put these header lines back on top)
 7b1e0ae67ea07486b7289a2894b431b2bd0ed9aabd2a24448ed87b82e6f18a53  BACKUP_MANIFEST-2026-10-22.txt
-4b94acabb99bf54b6337bbf99c76c54a358f42452df0c5a5543c4c7df4622e34  HANDOFF.md
-c859e1ff09eb5ef273498e68fd2ddd86f5bbce728e1ea65d9f878c8f06d91782  LOG.md
+22582e85e152105e9251191c56e32bd8d1fd632e138571011de7ba37cfcf3667  HANDOFF.md
+ed9518cce7c3cd3c87cb9628ea2897368e1b7f11cce629d32f0bba739f319ee4  LOG.md
 f2ddec6e174c89641591dfeea2d8fc293c00ee0e7f148b82deb4a7834b9c5769  compare.py
 18e651eb770ebcff53ec84c768bfb67dc3f93eca7a6ed317408f03a6e3b151af  kernel/kernel-metadata.json
 1a06e1248dcc126f5977fe82ac7682a25908fb23aba595d76e241d2578b8e77f  kernel/rlm-lock.txt
@@ -1286,6 +1286,12 @@ d9373ae759361d2b389e775abb45f810c060ad7a7b732b36d3f3c97f6f176859  outputs/labelc
 e461e361cac9c4b4435f1089debdcb9202d6c432f6b4b9284a1cfe5f5185e335  outputs/labelcheck/csc/timings.json
 265cbb7615579b08256859af8daa733ae4d54b2fa4d0610006b3ce1a4bdbc81c  outputs/labelcheck/csc/vllm_qwen2.5-32b-instruct-awq.log
 e957c0a4955d4a7f9808647efd382fcdb5da8070b3e26d6d196120c1bdb948ab  outputs/labelcheck/csc/vllm_qwen3-4b-instruct-2507.log
+be82c1fa1289a0d80eaf1c927a834cac396e4fe56a3a27bbb0117d7422ceb88d  outputs/labelcheck/rk/env.json
+66e116289ff944e137793f628fdbdbcd97963613cb1c7f7057c4e8feef02c5e6  outputs/labelcheck/rk/freeze_vllm-env.txt
+9281ec1fa05ad296e2ef9964f605ae46cb15b3a6c51ea0000b85c8ae33be33e4  outputs/labelcheck/rk/labelcheck/replies.jsonl
+9ff62b7723f93b64b0bc45b2f835074e11cb437c314e75e246db1c9089893692  outputs/labelcheck/rk/rlm-r1keyed-robustness.log
+6a2f60c453b51f2fa0fdd7db5b78e4956080a89e9d5d95a1fcf7ea9617816838  outputs/labelcheck/rk/timings.json
+59330d68e4722fe50f6bc2fece4868a3f084a62c3f16cbf611cfe28406ef3046  outputs/labelcheck/rk/vllm_qwen3-4b-instruct-2507.log
 dc1aec95598b10f5a3d841b02defaa676817cdf61cc2811bbc4e13c659c7f774  outputs/labelcheck/s1/env.json
 66e116289ff944e137793f628fdbdbcd97963613cb1c7f7057c4e8feef02c5e6  outputs/labelcheck/s1/freeze_vllm-env.txt
 c1654f042a591cfcfd74ad15b6f3e894081b074e36d36be2d9f4796c31e31d42  outputs/labelcheck/s1/labelcheck/replies.jsonl
@@ -2789,6 +2795,11 @@ b28714936495225067ee7a8dc0451484a622b45e2d6b607f81e9d3d74f0e79f5  outputs/replay
 73bee5bf08dea539130526b5ea6c65c0de9494cb8857da58604513c205ef28c0  outputs/replay_v1/rlm-eventloop-replay.log
 d1406b0630e748b881bb28b807a097bf543b6c9eefce7f56d67d36dcd9e61a4f  outputs/replay_v1/timings.json
 db1f4d160582e230fad4969b855d5d6b457aef42d3991caaf177262160cac063  outputs/replay_v1/vllm.log
+9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa  outputs/rk_analysis.exit
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  outputs/rk_analysis.stderr
+a8244273541ada6525d9f6adb36b66863e7d8da958fbd3bd7e3302047728f79b  outputs/rk_analysis.stdout
+a8244273541ada6525d9f6adb36b66863e7d8da958fbd3bd7e3302047728f79b  outputs/rk_analysis.txt
+02ae3c56f93601c7e1b3a62f8f95df8b7e93331dd0748b7bfda1947e3abcabb4  outputs/rk_analysis.when
 896698284feb40a6d79c39730d9c147623269e3cabe8f527c677b98dd90e444d  outputs/robustness_ci.txt
 9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa  outputs/sf_analysis.exit
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  outputs/sf_analysis.stderr

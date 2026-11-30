@@ -1,0 +1,223 @@
+# R1-keyed robustness (Kaggle `bnnguynhu/rlm-r1keyed-robustness` version 1, 2026-11-29; 0.17 GPU-h)
+
+**Status: NOT ROBUST (family "sub-call formats"; pre-registered in `47fede3`, approved in `7310f5c`; Amendment 1 in `d4c88ce`, approved in `948f992`).**
+- **Three new batchings of the same 747 S1 units** (P1–P3; the R1-keyed format, seeds and sampling unchanged) gave net fixed runs **7, 14 and 13**. In the original batching the net was 14.
+- **Median net 13 < 14**, so the result is NOT ROBUST under the registered rule. The script prints this reason, the first condition that fails.
+- **P1 also fails the p clause** [Syn, from the printed p]: p = 0.092 ≥ 0.05.
+- **Every gate passed** (every request answered; 87.7–89.5% of items parsable).
+- **Consequence (registered):** no session with a root ("Keyed batches with a root") is pushed, and the result is reported back.
+
+[Src] `experiments/rlm-repro/outputs/rk_analysis.txt`; [docs/gap1-go-stop-rules.md](../docs/gap1-go-stop-rules.md), "R1-keyed robustness" and its Amendment 1; earlier result: [subcall-formats.md](subcall-formats.md)
+
+**Reliability statements (from CLAUDE.md):**
+- Depth-1 results of v2 and v3 are **unreliable** (batching bug; v2 also a 300 s timeout); none of them is used here.
+- v1 has only 5 tasks. v4 is depth 0 only; its 2,000- and 5,000-character limits were "untested" because they almost never cut output.
+- The Table 1 cell GPT-5, OOLONG, depth 1 (56.5 in v1/v2, 56.0 in v3) is unexplained.
+- Gap 1 is a hypothesis. Novelty is not claimed. Citation search (2026-10-26): no pre-emption found in the sources searched; one PARTIAL entry (SRLM, the paper that motivated Gap 1) and two entries unresolved at the time, both read in full on 2026-11-05 and classified RELATED ([docs/reading-list.md](../docs/reading-list.md)).
+
+Labels: [Src] source with locator, [Syn], [Hyp], [OQ], [Unv]. No dataset text, gold answers, label names, model responses or prompts from the dataset appear here; labels are reported only as indices g0–g5 of the sorted label set. Paths in backticks are relative to `experiments/rlm-repro/` unless stated otherwise.
+
+## Design [Src]
+- **Why:** R1-keyed was GO at net 14, exactly the threshold, with one fixed batching ([subcall-formats.md](subcall-formats.md)). This check asks whether the result holds when the same units are batched differently, before any root is asked to use the format. It was designed after that result was seen.
+- **Units and answer level:**
+  - the 747 S1 units, and the 50 S1 depth-1 runs in rule-resolved tasks with the errors-only answer of `822da80`;
+  - **at most 32 runs can be fixed**.
+- **Arms:**
+  - **P1, P2, P3:** units ordered by sha256(unit id + "\x1f" + partition seed), with partition seeds 1, 2, 3;
+    - cut into 74 batches of 10 and 1 batch of 7;
+    - seeds 1001–1005; 375 requests each;
+    - the R1-keyed template, parser, plurality rule and original-label rule unchanged.
+  - **S2** (descriptive): 680 requests.
+  - **S3** (descriptive): version 1's replies reused, no request.
+- **Gate per partition:** every request answered and ≥ 80% of the 3,735 items parsable.
+- **Decision:** **ROBUST** iff all three conditions hold:
+  - every gate passes;
+  - the median of fixed − broken over P1–P3 is ≥ 14;
+  - every partition has an exact two-sided binomial p < 0.05 with fixed > broken (no Holm).
+
+  Otherwise **NOT ROBUST**.
+
+## Session [Src]
+| Item | Value |
+|---|---|
+| Kernel | `bnnguynhu/rlm-r1keyed-robustness` version 1 (private; pushed 2026-11-29 21:55:56 +07, `--timeout 3600`) |
+| Kernel file | `env.json` "kernel_file": sha256 `bb823f6c304f0ea849dfef4c96803c04b9acb5979f771a50626a2a3e89128038`, 340,623 bytes. This equals Amendment 1 and the source pulled from Kaggle. |
+| Spec | `env.json` "spec_sha256" `e76c9b60…` (the expanded spec equals the registered one) |
+| GPUs | 2 × Tesla T4 |
+| Kernel clock | 2026-11-29 18:44:01–18:53:53 UTC, **592.7 s** |
+| Time per part (s) | install 54.2; model download 75.4; vLLM start 120.0; sanity 1.1 ("42"); R2 diagnosis 1.6; P1 66.4; P2 67.7; P3 66.7; S2 135.7 |
+| Requests | P1 375, P2 375, P3 375, S2 680 (1,805 of 1,805). 0 errors, 0 skipped at the deadline, and every reply finished with "stop". |
+| GPU-h | **0.17** (`kaggle quota`, 2026-11-30 02:19 UTC: 0.17 of 30 used in the week ending 2026-12-05). The kernel clock gives 0.16. The estimate was 0.17 (point) and 0.35 (upper bound), with a cap of 1.00. |
+| Servers and GPUs | GPU memory free before the start and after the stop (`[0, 0]` MiB); the stop ended 4 processes, 0 alive after |
+
+## Run of the analysis [Src]
+- **Inputs:** checked before the run, all equal to their registered or pinned values:
+  - `tools/rk_analysis.py` `f11c005a…`, `tools/rk_prepare.py` `34807168…`, `tools/rk_units.json` `97a7800b…`;
+  - `kernel_labelcheck/rk_spec.json` `e76c9b60…`, `kernel_labelcheck/rk_src.py` `57ec36aa…`, `tools/rk_build.py` `f4b3dca3…`;
+  - `kernel_labelcheck/sf_templates.json` `e118facc…`;
+  - the pinned `sf_analysis.py`, `label_check_analysis.py`, `subcall_repeat_analysis.py`, `strategy_analysis.py`;
+  - version 1's replies of "Sub-call formats", `46032c60…`.
+- **Run:** the registered command, once, 2026-11-30 09:18:19 +07. Exit 0, stderr empty; `outputs/rk_analysis.txt` (8,078 bytes, identical to `.stdout`). No deviation.
+- **Self-checks reproduced:**
+  - (a) 50 runs, 32 differ;
+  - (b) version 1's R1-keyed with the original batching: 15 / 1, 80.6%, signed errors [22, 27, 1, −21, −33, 4];
+  - (c) the S2 and S3 baselines;
+  - (d) gold labels fix every differing run.
+
+## Results [Src]
+**Gates:**
+
+| Partition | Requests answered | Parsable items | Gate |
+|---|---|---|---|
+| P1 | 375 of 375 | 3,343 of 3,735 (89.5%) | passed |
+| P2 | 375 of 375 | 3,308 of 3,735 (88.6%) | passed |
+| P3 | 375 of 375 | 3,275 of 3,735 (87.7%) | passed |
+
+**Decision (answer level, 50 runs; exact two-sided binomial test of fixed against broken):**
+
+| Batching | Fixed | Broken | Unchanged | Net | p | p < 0.05 with fixed > broken |
+|---|---|---|---|---|---|---|
+| original (version 1; reference) | 15 | 1 | 34 | 14 | 0.000519 | – |
+| P1 | 10 | 3 | 37 | **7** | 0.092285 | **no** |
+| P2 | 16 | 2 | 32 | 14 | 0.001312 | yes |
+| P3 | 15 | 2 | 33 | 13 | 0.002350 | yes |
+| **median over P1–P3** | | | | **13** | | |
+
+- **Rule:**
+  - gates: all passed;
+  - median net 13, **< 14**;
+  - one partition (P1) without p < 0.05.
+  - So the decision is **NOT ROBUST**.
+- **Checks:**
+  - fixed + broken + unchanged = 50 for each batching;
+  - fixed and broken per question group add up to the totals;
+  - the exact p values were recomputed by integer counting and agree: P1 2 × 378 / 2¹³, P2 2 × 172 / 2¹⁸, P3 2 × 154 / 2¹⁷.
+- **Errors-only answer ≠ gold after the batching** (32 − fixed + broken): P1 25, P2 18, P3 19 of 50 (the original batching: 18).
+
+## Descriptive (no decision) [Src]
+**Label level (747 units; original accuracy 75.6%):**
+
+| Batching | Checked accuracy | Fixes / breaks | Units kept at the original label (no plurality) | Items not readable |
+|---|---|---|---|---|
+| original (version 1) | 80.6% | 99 / 62 | 73 | 414 of 3,735 |
+| P1 | 79.4% | 97 / 69 | 73 | 392 of 3,735 |
+| P2 | 81.8% | 106 / 60 | 78 | 427 of 3,735 |
+| P3 | 81.1% | 99 / 58 | 88 | 460 of 3,735 |
+
+In every partition, 0 of 375 replies have a number of numbered lines that differs from the batch. Every unreadable item had a line for its number.
+
+**Signed net count error per label index** (747 units, each once; judged − gold):
+
+| Batching | g0 | g1 | g2 | g3 | g4 | g5 | Sum of absolute errors |
+|---|---|---|---|---|---|---|---|
+| original labels (reference) | −10 | +43 | +90 | −70 | −62 | +5 | 280 |
+| original batching (version 1) | +22 | +27 | +1 | −21 | −33 | +4 | 108 |
+| P1 | +19 | +32 | −9 | −16 | −31 | +5 | 112 |
+| P2 | +20 | +35 | −9 | −19 | −30 | +3 | 116 |
+| P3 | +22 | +22 | −2 | −20 | −28 | +6 | 100 |
+
+The 280 of the original labels comes from [subcall-formats.md](subcall-formats.md), "Exploratory".
+
+**Fixed, broken and fixable by question group.** Comparison = compare_two + argmax + argmin, 34 runs, 17 fixable. count_one: 16 runs, 15 fixable.
+
+| Batching | Comparison: fixed of 17 fixable / broken | count_one: fixed of 15 fixable / broken |
+|---|---|---|
+| original (version 1) | 14 / 0 | 1 / 1 |
+| P1 | 9 / 2 | 1 / 1 |
+| P2 | 15 / 1 | 1 / 1 |
+| P3 | 14 / 1 | 1 / 1 |
+
+**By question type** (fixed / broken):
+
+| Question type | Runs | Fixable | P1 | P2 | P3 |
+|---|---|---|---|---|---|
+| argmax | 2 | 2 | 2 / 0 | 2 / 0 | 2 / 0 |
+| argmin | 3 | 3 | 1 / 0 | 3 / 0 | 2 / 0 |
+| compare_two | 29 | 12 | 6 / 2 | 10 / 1 | 10 / 1 |
+| count_one | 16 | 15 | 1 / 1 | 1 / 1 | 1 / 1 |
+
+**Agreement over the four batchings** (original, P1, P2, P3): the checked label is the same in all four for **504 of 747 units (67.5%)**.
+
+**S3 (descriptive only):**
+- **Data:** version 1's R1-keyed replies; the labels come from Qwen3-4B, while S3's runs used Qwen3-8B. Units 747.
+- **Labels:** label accuracy 76.2% for the original labels and 81.1% for the checked labels.
+- **Answer level:** 31 runs, 19 fixable; **fixed 3, broken 0**.
+  - By question type: compare_two 1 / 0 of 3 fixable; count_one 2 / 0 of 16; argmin 0 / 0 of 0.
+- **Disclosure:** this line was printed once before registration (2026-11-29, end-to-end test on the real inputs). The registered run gives the same values. It enters no decision.
+
+**S2:** the S2 label sets differ from S1's. Following Amendment 1, the S2 line is **not interpreted**; it is not reported here. The raw line stays in `outputs/rk_analysis.txt`.
+
+## R2 diagnosis (raw data; descriptive only) [Src: `outputs/labelcheck/rk/env.json`, "r2_diag"]
+Qwen3-4B-Instruct-2507, served by vLLM. Settings:
+- greedy chat completion: temperature 0, at most 8 tokens, top-10 log-probabilities, seed 0;
+- scoring as K-direct in "Sub-call formats": the sum of the prompt log-probabilities of the candidate's tokens T_c[len(P):].
+
+The three prompts (arithmetic, not dataset text):
+- **yn_true:** "Is 17 + 25 equal to 42? Reply with only yes or no."
+- **yn_false:** "Is 17 + 25 equal to 41? Reply with only yes or no."
+- **k (control):** "What is 17 + 25? Reply with only the number."
+
+**Generation, prompt and scored candidates:**
+
+| Prompt | Greedy text | Generated ids (log-prob) | Prompt tokens (template count = completion `prompt_tokens`) | Last 6 prompt ids | Their text |
+|---|---|---|---|---|---|
+| yn_true | `yes` | 9693 (−0.032627), 151645 (−4.8 × 10⁻⁷) | 29 = 29 | 13, 151645, 198, 151644, 77091, 198 | `.<\|im_end\|>\n<\|im_start\|>assistant\n` |
+| yn_false | `yes` | 9693 (−0.012904), 151645 (−3.6 × 10⁻⁷) | 29 = 29 | 13, 151645, 198, 151644, 77091, 198 | same |
+| k | `42` | 19 (0.0), 17 (0.0), 151645 (−1.2 × 10⁻⁷) | 24 = 24 | 13, 151645, 198, 151644, 77091, 198 | same |
+
+| Prompt | Candidate | Scored ids | Scored text | Score |
+|---|---|---|---|---|
+| yn_true | yes | 9693, 151645, 198 | `yes`, `<\|im_end\|>`, `\n` | −0.032641 |
+| yn_true | no | 2152, 151645, 198 | `no`, `<\|im_end\|>`, `\n` | −17.704505 |
+| yn_false | yes | 9693, 151645, 198 | `yes`, `<\|im_end\|>`, `\n` | −0.012963 |
+| yn_false | no | 2152, 151645, 198 | `no`, `<\|im_end\|>`, `\n` | −20.591031 |
+| k | 42 | 19, 17, 151645, 198 | `4`, `2`, `<\|im_end\|>`, `\n` | −1.2 × 10⁻⁷ |
+| k | 41 | 19, 16, 151645, 198 | `4`, `1`, `<\|im_end\|>`, `\n` | −24.218756 |
+
+**Top-10 first tokens** (id, string, log-prob). The by-id and by-string requests gave the same tokens in the same order with the same log-probs.
+
+| Rank | yn_true | yn_false | k |
+|---|---|---|---|
+| 1 | 9693 `yes` −0.032627 | 9693 `yes` −0.012904 | 19 `4` 0.0 |
+| 2 | 9454 `Yes` −3.438878 | 9454 `Yes` −4.356654 | 16 `1` −17.828125 |
+| 3 | 14004 `YES` −16.688877 | 9834 `␣yes` −17.075403 | 18 `3` −18.093750 |
+| 4 | 9834 `␣yes` −16.813877 | 14004 `YES` −17.497278 | 17 `2` −21.734375 |
+| 5 | 2152 `no` −17.704502 | 2152 `no` −20.591028 | 20 `5` −22.140625 |
+| 6 | 2753 `No` −19.876377 | 59565 `=yes` −21.903528 | 21 `6` −22.906250 |
+| 7 | 59744 `_yes` −21.282627 | 9011 `ye` −21.981653 | 23 `8` −24.343750 |
+| 8 | 9011 `ye` −21.579502 | 59744 `_yes` −21.997278 | 22 `7` −25.265625 |
+| 9 | 59565 `=yes` −21.720127 | 7414 `␣Yes` −22.591028 | 15 `0` −25.453125 |
+| 10 | 7414 `␣Yes` −21.876377 | 2753 `No` −23.231653 | 24 `9` −25.984375 |
+
+(␣ = a leading space.)
+
+**Reading [Syn]:**
+- **The model's own reply to the false statement is "yes".** Its greedy generation is `yes`, with first-token log-prob −0.0129. The scorer gives "yes" −0.0130 and "no" −20.59.
+- **Candidates and generation share token ids:** the scored candidates use the same token ids as the generation (9693 for `yes`, 2152 for `no`; 19 and 16/17 for the digits). The prompt ends with the assistant header in all three prompts.
+- **What this suggests:** the sanity failure of "Sub-call formats" is consistent with the model's own preference on this prompt, not with a mismatch between the scored tokens and the generated ones.
+- **What is not shown:** why the model answers "yes", or how it would answer other yes / no prompts.
+
+## Limits (as registered)
+- **As "Sub-call formats":**
+  - the prompts are fixed by us instead of written by the root, so this is an upper bound for an intervention the root would have to adopt itself;
+  - the answer level assumes exact aggregation by the root (errors-only upper bound);
+  - 50 runs from 36 tasks over 2 context windows, so runs are not independent and the binomial p is approximate;
+  - one model.
+- **Designed after the result:** this robustness check was designed after the result was seen. The threshold 14 is the original one, and the original result sits exactly at it.
+- **What the partitions vary:** three partitions sample batch composition only. The seeds, template and sampling are the original ones, so session-to-session variation of the same prompts is not measured.
+- **S2 and S3:** S2's template says "questions" for items that are not all questions; S3 has Qwen3-4B labels on Qwen3-8B runs. Both are descriptive.
+
+## Verbatim output [Src]
+`outputs/rk_analysis.txt` holds the full output. The decision lines, verbatim:
+```
+P1: fixed 10, broken 3, net 7 of 50 runs; exact binomial p = 0.092285
+P2: fixed 16, broken 2, net 14 of 50 runs; exact binomial p = 0.001312
+P3: fixed 15, broken 2, net 13 of 50 runs; exact binomial p = 0.002350
+median of fixed - broken over the partitions with a passed gate: 13
+DECISION NOT ROBUST (median of fixed - broken over the partitions 13 < 14)
+```
+
+## Data rules
+- **Git-ignored** (`outputs/labelcheck/`): the replies, the kernel and vLLM logs, and `env.json`. The templates (label names) and the spec (dataset text) are git-ignored too.
+- **Committed analysis output:** aggregates and label indices only. Its scan found 0 label names, 0 home or /tmp paths and 0 e-mail addresses.
+- **The diagnosis above:** it holds only the arithmetic sanity prompts and the model's token-level replies to them, no dataset content.
