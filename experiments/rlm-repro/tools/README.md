@@ -223,7 +223,7 @@ Pre-registration: R1-keyed robustness (offline replay; family "sub-call formats"
 | `rk_ceiling_data.py` | descriptive (2026-11-30): fully-correct ceiling on version 26 (H1) and data with the S1 label set at 131K (H2: units, overlap, fixable runs, replay cost); output `outputs/rk_ceiling_data.txt` | – |
 
 ## Cross-partition voting on 131K data (vt)
-Pre-registration: Cross-partition voting on 131K data (offline replay; family "sub-call formats"). Results: none yet.
+Pre-registration: Cross-partition voting on 131K data (offline replay; family "sub-call formats"). Results: voting-131k.md (STOP).
 
 | File | Purpose | Used by |
 |---|---|---|
