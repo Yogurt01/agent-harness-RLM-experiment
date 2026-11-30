@@ -1,7 +1,7 @@
 # What depth adds once the depth-0 baseline is controlled: 16K findings with Qwen3-4B on OOLONG-synth
 
 > **Notes for the mentor (process, not findings).**
-> - **Status (updated 2026-11-16):** first DRAFT for the mentor; not for circulation; format and length not fixed. Both are asked of the mentor in Report 05 [C55]. Added on 2026-11-16: post hoc 95% intervals for the main effects, the read-budget experiment at 128K (131,072 tokens; exploratory only) and a descriptive table across settings [C69–C93]. Added on 2026-11-19: the second-model results (Qwen3-8B, redesign (c')) in Sections 5, 6, 7 and 9 [C94–C105].
+> - **Status (updated 2026-11-16):** first DRAFT for the mentor; not for circulation; format and length not fixed. Both are asked of the mentor in Report 05 [C55]. Added on 2026-11-16: post hoc 95% intervals for the main effects, the read-budget experiment at 128K (131,072 tokens; exploratory only) and a descriptive table across settings [C69–C93]. Added on 2026-11-19: the second-model results (Qwen3-8B, redesign (c')) in Sections 5, 6, 7 and 9 [C94–C105]. Added on 2026-11-30: the clean depth-0 baseline L0 (end of Section 4, Limits, Open questions) [C106–C112] and a descriptive summary of the root-level labelling formats (Section 10) [C113–C120].
 > - **Why this draft:** after the review of Report 04 (received 2026-11-07, recorded 2026-11-09), the next step is the 16K findings with an explicit scope; a second model comes only after this draft, and both directions at 128K (131,072 tokens) come later [C55]. Since then, the read-budget direction at 128K has results, exploratory only because its registered determinism sample failed (Section 6 and the appendix) [C85–C91]; the second model (Qwen3-8B, redesign (c')) is complete; neither of its confirmatory tests was detected (Section 6) [C96, C97]. *Updated 2026-11-19: this sentence previously said that the second model was running and had no results yet.*
 > - **What is where:** claim IDs in square brackets refer to the ledger in [findings-16k-outline.md](findings-16k-outline.md) (value, exact p, n, role, source); its unrounded values are written by `experiments/rlm-repro/tools/findings_values.py` to `experiments/rlm-repro/outputs/findings_values.txt`. Labels: [Syn], [Hyp], [OQ], [Unv]. Aggregates only.
 
@@ -77,6 +77,20 @@ The paper-style comparison tells a different story. Depth 1 against P gives Δ_P
 | Δ_L = d1 − L (confirmatory, not detected) | −6/160; −3.75 | 6 / 10 / 24 | 0.373169 | [−10.6, +2.5] | [C12, C71] |
 | Δ_P = d1 − P (exploratory) | 21/160; +13.125 | 16 / 5 / 19 | 0.010267 | [+4.4, +22.5] | [C26, C72] |
 
+**Clean depth-0 baseline (added 2026-11-30).** A later pre-registered experiment added the depth-0 arm L0: arm L's prompt with exactly the text tied to sub-calls deleted, and a REPL without the sub-call functions [C106, C107]. Its d1 rows come from the registered fallback session (version 26), because the determinism gate of version 25 failed (d1 9 of 10 sampled runs identical) [C112]. L0 roots made no sub-call attempt at all, and G3 was met with 31 tasks [C110].
+
+| Contrast (role) | Value (fraction; points) | Up / down / tied | Exact p | ID |
+|---|---|---|---|---|
+| T1 = d1 − L0 (confirmatory, not detected) | 0/160; 0.0 | 12 / 13 / 15 | 1.000000 | [C107] |
+| T2 = L − L0 (confirmatory, not detected) | 6/160; +3.75 | 13 / 10 / 17 | 0.607597 | [C108] |
+| L0 − P (exploratory, uncorrected) | 21/160; +13.125 | 15 / 7 / 18 | 0.021297 | [C109] |
+
+- **Base rates:** fully correct was 38.125% for d1 (version 26) and for L0, 41.875% for L and 25.0% for P [C106].
+- **Holm:** over T1 and T2, nothing was rejected [C108].
+- **Registered readings:** "no difference ≥ the MDE between recursion (with its sub-call text) and a no-recursion baseline" (T1) and "no cost or benefit ≥ the MDE from advertising blocked sub-calls" (T2) [C107, C108].
+- **Deviation:** the first analysis run used a Python without pyarrow and stopped before printing any result. It was re-run once with the project's environment, the same script and the same arguments [C111].
+- **Reading [Syn]:** with a depth-0 baseline that has no sub-call text or function, depth 1 scored the same at this setting and power [C107]. Most of the prompt effect L − P (+16.875) is already present without the sub-call text (L0 − P +13.125, exploratory) [C109, C10]. Not detected ≠ no effect [C53].
+
 ## 5. Mechanism: what limits depth 1 here
 
 We consider two candidate explanations: the sub-model's answers may not be good enough, or the root's way of splitting the task and combining answers may limit it [C12, C23] [Syn]. Two pre-registered experiments address the first. Both are **upper-bound analyses of one sub-call type, not methods**: a deployed system has no gold labels [C13]. Both were chosen after Step A's result had been seen, so their motivation is post hoc, although each design was fixed before its data existed [C13]. Both use one model, one length and the same 2 windows [C13, C52].
@@ -140,7 +154,7 @@ A lower bound of +0.0 (T2; H-131K on 35 tasks) touches zero because the task-lev
 - **Two context windows.** The 40 trec_coarse tasks are questions over 2 windows, so tasks within a window share one context and are not independent; the task-level p-values may be too small [C37, C13] [Hyp].
 - **Low base rates and many ties.** No arm is fully correct in more than 50.625% of runs, and many tasks are tied between arms (24 of 40 in Step A) [C5, C12].
 - **MDE.** About 13 points at 40 × 4 under depth-0 noise; depth-1 noise is unknown, and not detected ≠ no effect [C53].
-- **No single-factor depth-0 baseline.** L advertises sub-calls that are blocked, and the root tried them in 87 of 160 runs; P does not advertise them but differs in prompt [C56, C1]. The two baselines bracket the depth question rather than isolate it [C56, C1] [Syn].
+- **No single-factor depth-0 baseline.** L advertises sub-calls that are blocked, and the root tried them in 87 of 160 runs; P does not advertise them but differs in prompt [C56, C1]. The two baselines bracket the depth question rather than isolate it [C56, C1] [Syn]. *Updated 2026-11-30: the clean depth-0 baseline L0 removes the sub-call text and functions; T1 = d1 − L0 was 0.0 points, not detected [C107]. L0 removes a bundle (the deleted text, the metadata sentence and the absent functions), and T1 and T2 do not separate its parts; the d1 rows are a re-run (version 26) [C107, C112].*
 - **Mechanism results are upper bounds.** The oracle experiments use gold labels for one sub-call type, have post hoc motivation, and do not separate reply format from where the errors fall [C13, C20].
 - **Information access is measured only as verbatim exposure.** Access through code is not measured, and the coverage analysis is observational [C60].
 - **The read-budget part of Gap 1 is only partly examined.** At 16K all runs use one cut length and one turn cap [C52]. The truncation part has data at 128K (131,072 tokens), where a 2,000-character cut was compared with 20,000, but only at an exploratory level, because the registered determinism sample failed [C85, C87, C88]. The iteration cap is untested [C48, C52].
@@ -163,10 +177,38 @@ A lower bound of +0.0 (T2; H-131K on 35 tasks) touches zero because the task-lev
 
 - [OQ] **Is the pattern specific to Qwen3-4B?** Reason: with Qwen3-8B on the same tasks, the prompt effect was not detected and the matched-prompt depth effect was again not detected [C96, C97]; the 4B prompt effect may be specific to that model [C104] [Syn], but this rests on one second model of the same family at 16K, with low base rates, and the comparison between the models is exploratory only [C100, C105]. *Updated 2026-11-19: this item previously said "(in progress)" and that the second-model experiment was running and had no results yet.*
 - [OQ] **Which features of the library prompt carry the 16K prompt effect?** Reason: neither one-feature variant was detected, and framing, strategy text, code examples and tool descriptions remain untested [C18].
-- [OQ] **Is there a prompt-matched depth effect below the MDE, and how much does the blocked-but-advertised baseline shape Δ_L?** Reason: Step A was not detected, the MDE assumes depth-0 noise, depth-1 noise is unknown, and the root attempted blocked sub-calls in 87 of 160 L runs [C12, C53, C56].
+- [OQ] **Is there a prompt-matched depth effect below the MDE, and how much does the blocked-but-advertised baseline shape Δ_L?** Reason: Step A was not detected, the MDE assumes depth-0 noise, depth-1 noise is unknown, and the root attempted blocked sub-calls in 87 of 160 L runs [C12, C53, C56]. *Updated 2026-11-30: against L0, which advertises no sub-call, T1 was 0.0 points and T2 (L − L0) +3.75 points, both not detected [C107, C108]; an effect below the MDE is still not excluded [C53].*
 - [OQ] **Why does the sign of the prompt effect vary across the windows of other datasets?** Reason: per-window L − P ranged from −20 to +50 points, and the window-level test was not rejected [C38, C21].
 - [OQ] **How much of the mechanism gap is reply format rather than which questions are answered wrongly?** Reason: the format contrast was not detected, but the simulation keeps the distribution of wrong labels, not their placement on harder or easier questions [C20].
 - [OQ] **Does the read budget change the measured recursion effect?** Reason: at 16K all runs use one cut length and one turn cap [C48, C52]; at 128K (131,072 tokens) the 2,000-character cut gave no support to a larger depth-1 advantage, but only as exploratory point estimates, because the determinism sample failed [C85, C87, C91]; the iteration cap is untested [C48].
+
+## 10. Root-level labelling formats (descriptive summary)
+
+**Added 2026-11-30.** The method phase relabels the single-question sub-call labels of existing depth-1 runs offline, with prompts fixed by us and no root, and scores the change at the answer level. The answer level is the errors-only answer of `822da80` (an upper bound under exact aggregation, not an end-to-end score) [C113, C120]. S1 is the 50 depth-1 runs of Step A in rule-resolved tasks, 32 of them fixable [C113].
+
+| Experiment | Status | Data | Result (fixed / broken / net; exact p) | Decision | ID |
+|---|---|---|---|---|---|
+| Sub-call formats: R1-keyed (numbered batches of 10) | pre-registered | S1 | 15 / 1 / 14; p = 0.000519 | GO (net 14 ≥ 14; Holm rejected) | [C113] |
+| Sub-call formats: R3 (label definitions) | pre-registered | S1 | 11 / 1 / 10; p = 0.006348 | STOP (net 10 < 14) | [C113] |
+| Sub-call formats: R2 (yes / no, scored) | pre-registered | S1 | not sent (scoring sanity check failed) | STOP (incomplete) | [C113] |
+| R1-keyed robustness: three new batchings P1–P3 | pre-registered | S1 | 10 / 3 / 7 (p = 0.092285); 16 / 2 / 14; 15 / 2 / 13; median 13 | NOT ROBUST (median 13 < 14) | [C114] |
+| R2 diagnosis | descriptive | 3 sanity prompts | the model's own greedy reply to the false sum is "yes"; scored tokens match generated tokens | R2 closed | [C115] |
+| Exploratory A: voting over 20 replies (4 batchings) | post hoc | S1 | 16 / 1 / 15; p = 0.000275 (15-reply control the same) | none | [C116] |
+| Exploratory B: count correction (BBSE, cross-fit) | post hoc | S1 | R3 13 / 2 / 11; R1-keyed 13 / 2 / 11; original labels 3 / 4 / −1 | none | [C117] |
+| Ceiling at the level of fully correct runs | descriptive | version 26, 160 runs | comparison runs only: about 6.8 points with the observed share, at most 9.4; both groups 13.5, at most 18.8; MDE about 13 | none | [C118] |
+| Cross-partition voting on 131K data (A20) | pre-registered | Step A-131K runs (20 fixable) | 2 / 7 / −5; p = 0.179688 (read budget runs 3 / 6, descriptive) | STOP (net −5 < 9) | [C119] |
+
+**Reading [Syn].**
+- **Label level against answer level:** on the 131K data, voting raised label accuracy (76.4% → 81.9%), but at the answer level it broke more runs than it fixed [C119]. The post hoc result on S1 (16 / 1) did not hold there [C116, C119].
+- **Batching:** R1-keyed's GO on S1 sat exactly at the threshold and depended on the batching [C113, C114].
+
+**Limits.**
+- **Offline:** the prompts are fixed by us instead of written by a root, and the answer level assumes exact aggregation by the root, so every result is an offline upper bound [C120].
+- **Small sample:** S1 is 50 runs from 36 tasks over 2 context windows; the runs are not independent and the binomial p is approximate [C120].
+- **Designed after results:** the robustness check and the 131K design were chosen after the earlier results were seen. The exploratory A and B are post hoc on the same 50 runs [C114, C116, C117, C120].
+- **Not fully independent data:** 606 of S1's 694 question texts recur among the 131K units, and the 131K setting differs (131,072 tokens, max-model-len 65,536) [C120].
+- **Ceiling:** the ceiling estimate for comparison runs lies below the task-level MDE [C118].
+- **Scope:** one model. Novelty is not claimed; the prior-work check covers the sources searched only [C51].
 
 ## Appendix: 128K (131,072 tokens) results
 
