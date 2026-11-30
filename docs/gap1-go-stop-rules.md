@@ -2076,6 +2076,7 @@ Cap **3,600 s (1 h, `--timeout 3600`)**, 2.88 × the upper bound. Quota (`kaggle
 - **CLI [obs]:** the `kaggle` on the shell's PATH is the one in the legacy `rlm-repro/.venv` (CLAUDE.md rule 9: not to be used by agents); this session's push, status, quota and list calls used it (the earlier pushes were made from the same PATH; not verified which binary [Unv]). From this amendment on, the agent uses `~/.local/bin/kaggle` (Kaggle CLI 2.2.4); its push code builds the same request fields (2.2.5 only adds a warning for retired accelerators and `--no-run`).
 
 ### Cross-partition voting on 131K data (offline replay; family "sub-call formats"; one Kaggle session) — REGISTERED 2026-11-30
+**Approved by project lead 2026-11-30, commit ccc82f0** (one Kaggle push of the session approved with it: kernel `bnnguynhu/rlm-voting-131k`, private, `--timeout 10800`).
 **Status.**
 - **Registration:** REGISTERED 2026-11-30, on the project lead's order and design of 2026-11-30.
 - **Replies:** no reply of this session existed at registration. No R1-keyed label of any of its 131K units existed.
