@@ -2074,3 +2074,132 @@ Cap **3,600 s (1 h, `--timeout 3600`)**, 2.88 × the upper bound. Quota (`kaggle
 - **Checks [obs]:** the registered kernel and the new one, loaded side by side: spec sha256 `e76c9b602bb3a2d1ed8a4d3a7f2e8ea0b6dad51458d93b295e189433e066d709` from both (= the spec file and `tools/rk_units.json`); the 1,805 requests in the same order with the same keys, prompts, seeds and sampling (sha256 of the request list `fc1694eb198e86c45bd8e995fd07324810711172a0fb26d565b4b0ab43d2c3c2` in both); all constants equal; only `load_spec` and `bootstrap` differ (plus the new `expand_spec`, `spec_bytes`). New kernel `rk_vllm.py` **`bb823f6c304f0ea849dfef4c96803c04b9acb5979f771a50626a2a3e89128038`, 340,623 bytes**. `tools/test_rk.py` `21ced9588697a9cb5e3e6410ed7b53d54916ea519f8678e57f9a7e2e087cbafc`: **13 / 13 pass** (new B2: distinct prompts once, expansion equal to the registered bytes, refusal of a wrong `SPEC_SHA256` and of a compact form that does not expand back). `tools/rk_analysis.py --self-check-only` passed (15 / 1, 80.6%, signed errors [22, 27, 1, −21, −33, 4]).
 - **S2 label sets [obs]:** the four S2 datasets have 2, 2, 2 and 10 labels, none of them among S1's six. Each S2 prompt lists its own dataset's labels, so the S2 line is not comparable with P1–P3 and is not interpreted as evidence about R1-keyed on S1's labels; its 680 registered requests are kept.
 - **CLI [obs]:** the `kaggle` on the shell's PATH is the one in the legacy `rlm-repro/.venv` (CLAUDE.md rule 9: not to be used by agents); this session's push, status, quota and list calls used it (the earlier pushes were made from the same PATH; not verified which binary [Unv]). From this amendment on, the agent uses `~/.local/bin/kaggle` (Kaggle CLI 2.2.4); its push code builds the same request fields (2.2.5 only adds a warning for retired accelerators and `--no-run`).
+
+### Cross-partition voting on 131K data (offline replay; family "sub-call formats"; one Kaggle session) — REGISTERED 2026-11-30
+**Status.**
+- **Registration:** REGISTERED 2026-11-30, on the project lead's order and design of 2026-11-30.
+- **Replies:** no reply of this session existed at registration. No R1-keyed label of any of its 131K units existed.
+- **Disclosure:** the design was chosen after two results were seen:
+  - the exploratory voting A on S1 (`43797bf`, post hoc: A20 fixed 16, broken 1, net 15);
+  - the descriptive counts of the 131K data (`4b86f5a`: 20 and 18 fixable runs, 4,944 units).
+
+**Reliability statements:** the depth-1 results of v2 and v3 are **unreliable**; none of them is used here. Gap 1 is a hypothesis; novelty is not claimed. [Src] `CLAUDE.md`
+
+**Why [doc].**
+- On S1, R1-keyed was NOT ROBUST across batchings: median net 13 < 14 ([results/r1keyed-robustness.md](../results/r1keyed-robustness.md)).
+- Pooling the replies of the four batchings (A20) gave net 15 there, but that was post hoc on the same 50 runs.
+- This session tests A20 on other data: 131K windows, other runs and other units, with the same model.
+
+**Units [Src: `results/r1keyed-robustness.md`, "Descriptive: ceiling and independent data"; `tools/vt_prepare.py`].**
+- **Unit:** a (window, question) pair of a single-question sub-call with a gold label.
+  - Detection as `tools/label_check_analysis.qb_tasks`.
+  - Replies equal to the depth-1 limit text of `tools/rba_build.py` are skipped (1).
+- **Run sets:** two sets on the same 40 H-131K tasks (2 windows) at 131,072 tokens:
+  - **A131:** Step A-131K, versions 11–12, cut 20,000 characters; 160 depth-1 runs, 67,943 such sub-calls;
+  - **RB:** read budget × depth, versions 19–21, the runs at cut 2,000 characters; 160 depth-1 runs, 41,892 such sub-calls. Its 8 reference runs at 20,000 are not part of RB.
+- **Count:** **4,944 units**, the same in both sets; each unit is replayed once and serves both sets.
+- **Original label:** the parsed label of the unit's first such sub-call in run order (A131's runs first).
+- **Label set:** trec_coarse, checked equal to S1's.
+
+**Batchings and requests** (Qwen3-4B-Instruct-2507 at cdbee75; **the R1-keyed format unchanged**: template `r1_template` of the git-ignored `kernel_labelcheck/sf_templates.json` `e118facc…`, `tools/sf_prepare.r1_prompt`, `tools/sf_analysis.parse_r1`, the plurality rule and the original-label rule of `tools/label_check_analysis.checked_label`, all pinned and not edited; seeds 1001–1005; the pilot's A sampling):
+
+| Batching | Procedure | Batches | Requests |
+|---|---|---|---|
+| **W0** | the original procedure of R1-keyed (`tools/sf_prepare.r1_batches`: order sha256("sub-call formats R1 order" + "\x1f" + unit id)) | 494 × 10 + 1 × 4 = 495 | 495 × 5 = 2,475 |
+| **W1**, **W2**, **W3** | the procedure of "R1-keyed robustness" (`tools/rk_prepare.partition`: order sha256(unit id + "\x1f" + seed)), partition seeds 1, 2, 3 | 495 each | 2,475 each |
+
+- **Requests:** **9,900** in total, sent W0, W1, W2, W3; within a batching repetition-major.
+- **Distinct batchings:** checked that no two of the four are equal.
+- **Procedures reproduced:** on S1's 747 unit ids, the procedures give exactly the registered R1-keyed batches (`tools/sf_units.json`) and P1–P3 (`tools/rk_units.json`). This is covered by test T1.
+
+**Primary arm A20.**
+- **Label of a unit:** the unique plurality of its 20 parsable replies (W0–W3 × 5 seeds).
+- **Fallback:** on a tie, or when no reply is readable, the unit keeps its original label.
+- **In a run:** a unit with a plurality replaces the run's label (`tools/label_check_analysis.answer_level`).
+
+**Answer level [Src].**
+- **Answer:** the errors-only answer of `822da80`, on the rule-resolved tasks: 37 of the 40; the 2 tasks whose gold answer is not reproduced by the rule are excluded.
+- **FIXED / BROKEN:** as in "Sub-call formats".
+- **Fixable runs:**
+  - **A131:** **20** (comparison = compare_two + argmax + argmin 13, count_one 7) of 42 runs with single-question sub-calls;
+  - **RB:** 18 (14, 4) of 45.
+
+**Gate per batching (as R1-keyed).** Every request is answered and **≥ 80% of the 24,720 items are parsable**. A failed gate gives STOP.
+
+**Decision (both results allowed; A131 primary).**
+- **GO iff** all of:
+  - all four gates pass;
+  - A20 on A131 has **fixed − broken ≥ 9**: S1's share 14 / 32 times A131's 20 fixable runs is 8.75, rounded up;
+  - the **exact two-sided binomial p < 0.05** (fixed against broken, p = 1/2, `label_check_analysis.binom_exact`);
+  - **fixed > broken**.
+- **STOP otherwise**, with the reason printed.
+- **Consequences:**
+  - GO allows the project lead to propose a next step; a session with a root needs its own registration and approval.
+  - STOP: no step with a root is proposed on this format, and the result is reported back.
+
+**Descriptive (no decision; labels as indices g0–g5).**
+- **RB:** the same rule (18 fixable runs).
+- **Each batching alone:** W0–W3, on A131 and RB.
+- **By question group and type:** fixed, broken and fixable for comparison against count_one, and per question type.
+- **Label accuracy:** original, each batching and A20.
+- **Signed errors:** the signed net count error per label index over the 4,944 units, and its absolute sum.
+- **Agreement:** the units whose checked label is the same under all four batchings.
+- **Overlap with S1:** label accuracy (original and A20) on the units whose question text equals one of S1's 747 units, and on the others.
+- **Reply details:** numbered lines differing in number, and unreadable items.
+
+**Self-checks** (stop on failure; exit 2, nothing written). The pinned files are unchanged. The rebuilt request list and kernel input have the sha256 of `tools/vt_units.json`.
+- **(a) S1 with the recorded replies** (version 1 of "Sub-call formats" and of "R1-keyed robustness"):
+  - each batching alone: original 15 / 1, P1 10 / 3, P2 16 / 2, P3 15 / 2;
+  - A20: 16 / 1.
+- **(b) the 131K errors-only baseline:** A131 20 fixable (13 / 7), RB 18 (14 / 4).
+- **(c) gold labels:** passed through the label path, they fix every differing run and break none (A131, RB).
+
+`--self-check-only` passed (2026-11-30).
+
+**Session and cost [Src: `tools/vt_cost.py`, from the measured times of version 1 of `bnnguynhu/rlm-r1keyed-robustness`].**
+- **Kernel:** one Kaggle session on a new private kernel `bnnguynhu/rlm-voting-131k`, GPU as `rlm-r1keyed-robustness` (T4 × 2, `--accelerator NvidiaTeslaT4`).
+  - Server settings as there: `--max-model-len` 32,768 and `CONCURRENCY` 16.
+  - Steps: install, Qwen3-4B, the runner's sanity check, then W0, W1, W2, W3, saving 300 s before the cap.
+  - The R2 diagnosis is removed (R2 closed 2026-11-30).
+- **Rebuild check:** the kernel stores every unit's question once and the four batchings as indices, and rebuilds the prompts from the template. It stops unless the rebuilt request list has the registered sha256. It records its own sha256 and size (`env.json` "kernel_file") and that sha256.
+
+| Part | Point (s) | Upper bound (s) |
+|---|---|---|
+| fixed (rk version 1: start 252.4 s − R2 diagnosis 1.6 s + end 3.8 s) | 255 | 255 |
+| W0–W3 (9,900 requests; rk version 1's P1–P3: 200.8 s for 1,125 requests = 0.1785 s per request) | 1,767 | 5,301 (× 3) |
+| **session** | **2,022 = 0.56 GPU-h** | **5,556 = 1.54 GPU-h** |
+
+- **Cap:** **10,800 s (3 h, `--timeout 10800`)**, 1.94 × the upper bound. If requests are skipped at the cap, a gate fails and the result is STOP.
+- **Quota** (`kaggle quota`, read-only, 2026-11-30 04:06 UTC): 0.17 of 30 GPU-h used; refresh 2026-12-05 00:00 UTC.
+
+**Tools and inputs (sha256 as registered).**
+- `tools/vt_prepare.py` `8c64bdafd68c6c672e942386d226e9b4405740a884b1e2be2c1396b16a7bea58`. It reuses `sf_prepare.py`, `rk_prepare.py` and the construction of `label_check_analysis.qb_tasks`, all pinned.
+- `tools/vt_analysis.py` `cb64bab37bea239f0e7eb9c5c396bffc10eff28a7e4bb38c11a91bbd0ae37e7d`.
+- `tools/vt_units.json` `d0ddc9c8cd1f7a862674015270f71d2caecee465dbc5ad2241ffb8d98262437f`. It holds unit ids, the four batchings as unit ids, counts, and the sha256 of the request list, the kernel input, the templates and `sf_units.json`. It holds no text and no labels.
+- **Request list** `kernel_labelcheck/vt_spec.json` (git-ignored: dataset text, label names): **`48dd4bb9ec5c6a0969163c52862a3769888c94180350b8721cd53cff4515f4ef`**. It covers the 9,900 requests: order, keys, units, prompts, seeds and sampling.
+- **Kernel input** `kernel_labelcheck/vt_kinput.json` (git-ignored) `c6bbc30a124efa996cd1f5e206698ffeb8a8835b9dedc26e86db3b40991ca358`.
+- **Kernel template** `kernel_labelcheck/vt_src.py` `2c91ac20aef5cf47aa4861adc6200be176120c2fcdca0f3b51ad3de298192180`.
+  - Derived from `rk_src.py`. The server stop with its whole process tree, the GPU-memory checks, the infrastructure rule and the generation path are unchanged.
+  - The R2 diagnosis and scoring are removed, and the requests are rebuilt in the kernel.
+- `tools/vt_build.py` `7184732796e3fbac7842de74610c97697cf5f38b824539bc8b1a825d9bdf8086`. It copies the runner helpers from `5015be1`, plus `fill` and `r1_prompt` from `tools/sf_prepare.py`. It checks the constants, the model revision, a size below 1 MiB, the kernel's own rebuild against the request-list bytes, and the metadata.
+- `tools/vt_cost.py` `b030c3391998076e0bc820f2be2c25422563f25963a2310c97b0cf686bb87e16`.
+- **Built kernel** `vt_vllm.py` (git-ignored) **`131bc9eed3d19d9111067d8466feebe851d244cf28c340b4149f3ec650f4fde0`, 292,774 bytes**; two builds are byte-identical.
+- `tools/test_vt.py` `884bd84f4cdd0b4ed48f4c609d074c1202f4b20c12c1a9cb7439d151b9239a44`: **10 / 10 pass**.
+  - T1: the batchings, including the registered S1 batches reproduced.
+  - T2: the requests.
+  - T3: builder and kernel. The exact rebuild is checked, and refusals of a wrong template, request list, kernel input, rebuild, size or `SPEC_SHA256`.
+  - T4: the kernel against a mock server, sending W0–W3 in order.
+  - T5: every branch of the decision. T6: voting.
+  - E1–E4: end to end with the real units and synthetic rows. Gold items give 20 / 0 and GO; an unreadable W2 fails its gate; the original labels give STOP; refusals.
+
+**Command** (from `experiments/rlm-repro/`; once, after the session): `env -u VIRTUAL_ENV .venv/bin/python -I -B tools/vt_analysis.py --shards '../../../rlm-cache/shards19/data/*.parquet' --replies outputs/labelcheck/vt/labelcheck/replies.jsonl --out outputs/vt_analysis.txt`, with stdout, stderr and exit code kept in `outputs/`.
+
+**Limits.**
+- **Designed after the result:** the design was chosen after the exploratory A on S1 was seen (post hoc there). The threshold 9 is S1's share scaled to 20 fixable runs.
+- **Not fully independent:** 606 of S1's 694 distinct question texts recur among the 3,384 distinct question texts of the 131K units, so the labels are not fully independent of S1's. Accuracy on the overlapping and the other units is reported apart.
+- **Another setting:**
+  - 131,072 tokens and `--max-model-len` 65,536 in the source runs, against 32,768 in S1;
+  - Step A-131K over two sessions;
+  - read budget with a 2,000-character cut, a 5,400 s depth-1 limit and a failed determinism sample.
+- **Offline upper bound:** fixed prompts instead of the root's own; the answer level assumes exact aggregation by the root; runs not independent and the binomial p approximate; one model.
+- **Ceiling** (`4b86f5a`, descriptive): fixing every fixable comparison run of version 26 would add about 6–9 points of fully correct runs over 160 runs, below the task-level MDE of about 13 points. A GO here therefore does not imply a detectable end-to-end effect.

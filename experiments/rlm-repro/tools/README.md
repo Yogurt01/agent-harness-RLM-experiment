@@ -222,6 +222,18 @@ Pre-registration: R1-keyed robustness (offline replay; family "sub-call formats"
 | `test_rk_exploratory.py` | synthetic tests of `rk_exploratory.py` (count recovery, clipping, refusals, condition numbers, answer rule) | – |
 | `rk_ceiling_data.py` | descriptive (2026-11-30): fully-correct ceiling on version 26 (H1) and data with the S1 label set at 131K (H2: units, overlap, fixable runs, replay cost); output `outputs/rk_ceiling_data.txt` | – |
 
+## Cross-partition voting on 131K data (vt)
+Pre-registration: Cross-partition voting on 131K data (offline replay; family "sub-call formats"). Results: none yet.
+
+| File | Purpose | Used by |
+|---|---|---|
+| `vt_prepare.py` | inputs of the session (the 4,944 units of the 131K run sets A131 and RB, their rule-resolved tasks, the four batchings W0-W3, the 9,900 requests, the compact kernel input; spec and kernel input git-ignored) | imported or run by `vt_analysis.py`, `test_vt.py`; do not move |
+| `vt_build.py` | builder of the kernel folder (kernel below 1 MiB; the kernel's own rebuild checked against the request list) | imported or run by `test_vt.py`; do not move |
+| `vt_cost.py` | GPU-h estimate of the session (from version 1 of the R1-keyed robustness kernel) | – |
+| `vt_analysis.py` | pre-registered analysis (GO / STOP on A131 with A20; RB and single batchings descriptive) | imported or run by `test_vt.py`; do not move |
+| `vt_units.json` | committed record of the inputs (unit ids, batchings as unit ids, counts, request-list, kernel-input and templates sha256) | read by `vt_analysis.py`, `vt_build.py`, `vt_cost.py`; do not move |
+| `test_vt.py` | tests (synthetic and end to end with synthetic rows) | – |
+
 ## Decomposition strategies
 Pre-registration: Decomposition strategies (post hoc, descriptive; plan committed before the run). Results: decomposition-strategies.md.
 
