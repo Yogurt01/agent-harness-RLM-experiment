@@ -1,0 +1,23 @@
+POST HOC / EXPLORATORY (for choosing candidates only): no decision, no GO / STOP, no Holm; p descriptive; labels as indices g0..g5; windows as w1, w2 (sorted window keys).
+
+## Self-checks
+baseline: 50 runs, errors-only answer differs from gold in 32: reproduced
+A with the 5 replies of the original batching: 15 / 1; each partition alone: P1 10 / 3, P2 16 / 2, P3 15 / 2: reproduced
+B with C = identity: R3 11 / 1, R1-keyed 15 / 1, original labels 0 / 0, and every run's answer equal to its errors-only answer: reproduced
+
+## A: voting across batchings (unique plurality, else the original label)
+A (20 replies: original + P1-P3): fixed 16, broken 1, net 15 of 50 runs; exact two-sided p = 0.000275; by group {"comparison": {"broken": 0, "fixable": 17, "fixed": 14}, "count_one": {"broken": 1, "fixable": 15, "fixed": 2}}; label accuracy 84.6%; units with a unique plurality 695 of 747
+A control (15 replies: P1-P3): fixed 16, broken 1, net 15 of 50 runs; exact two-sided p = 0.000275; by group {"comparison": {"broken": 0, "fixable": 17, "fixed": 15}, "count_one": {"broken": 1, "fixable": 15, "fixed": 1}}; label accuracy 83.1%; units with a unique plurality 700 of 747
+
+## B: count correction (BBSE); C[i, j] = P(pred = i | gold = j); no correction when C is singular or its 2-norm condition number > 1000
+B R3, cross-fit: fixed 13, broken 2, net 11 of 50 runs; exact two-sided p = 0.007385; by group {"comparison": {"broken": 1, "fixable": 17, "fixed": 11}, "count_one": {"broken": 1, "fixable": 15, "fixed": 2}}; runs corrected 50 of 50 (not corrected 0); unit-level signed error after correction [2.0, -3.1, 1.1, 0.7, -0.3, -0.3], sum of absolute errors 7.4 (without correction 130)
+B R3, in-sample (reference, not for choosing): fixed 27, broken 0, net 27 of 50 runs; exact two-sided p = 0.000000; by group {"comparison": {"broken": 0, "fixable": 17, "fixed": 13}, "count_one": {"broken": 0, "fixable": 15, "fixed": 14}}; runs corrected 50 of 50 (not corrected 0); unit-level signed error after correction [0.0, 0.0, 0.0, 0.0, 0.0, 0.0], sum of absolute errors 0.0 (without correction 130)
+B R3: C estimated on w1 (units 374): condition number 1.93, usable; w2 (units 373): condition number 2.06, usable; a run in w1 uses the C of w2 (cross-fit) and the reverse
+B R1-keyed, cross-fit: fixed 13, broken 2, net 11 of 50 runs; exact two-sided p = 0.007385; by group {"comparison": {"broken": 1, "fixable": 17, "fixed": 11}, "count_one": {"broken": 1, "fixable": 15, "fixed": 2}}; runs corrected 50 of 50 (not corrected 0); unit-level signed error after correction [2.3, -8.0, 5.9, 0.8, -1.4, 0.3], sum of absolute errors 18.7 (without correction 108)
+B R1-keyed, in-sample (reference, not for choosing): fixed 21, broken 1, net 20 of 50 runs; exact two-sided p = 0.000011; by group {"comparison": {"broken": 0, "fixable": 17, "fixed": 13}, "count_one": {"broken": 1, "fixable": 15, "fixed": 8}}; runs corrected 50 of 50 (not corrected 0); unit-level signed error after correction [0.0, 0.0, 0.0, 0.0, 0.0, -0.0], sum of absolute errors 0.0 (without correction 108)
+B R1-keyed: C estimated on w1 (units 374): condition number 2.07, usable; w2 (units 373): condition number 1.94, usable; a run in w1 uses the C of w2 (cross-fit) and the reverse
+B original, cross-fit: fixed 3, broken 4, net -1 of 50 runs; exact two-sided p = 1.000000; by group {"comparison": {"broken": 4, "fixable": 17, "fixed": 3}, "count_one": {"broken": 0, "fixable": 15, "fixed": 0}}; runs corrected 50 of 50 (not corrected 0); unit-level signed error after correction [-45.0, -113.3, 79.7, 194.5, -56.7, -59.3], sum of absolute errors 548.5 (without correction 280)
+B original, in-sample (reference, not for choosing): fixed 4, broken 1, net 3 of 50 runs; exact two-sided p = 0.375000; by group {"comparison": {"broken": 1, "fixable": 17, "fixed": 3}, "count_one": {"broken": 0, "fixable": 15, "fixed": 1}}; runs corrected 50 of 50 (not corrected 0); unit-level signed error after correction [0.0, 0.0, -0.0, 0.0, 0.0, 0.0], sum of absolute errors 0.0 (without correction 280)
+B original: C estimated on w1 (units 373): condition number 2.61, usable; w2 (units 370): condition number 60.46, usable; a run in w1 uses the C of w2 (cross-fit) and the reverse
+
+units per window: w1 374, w2 373; runs per window: w1 36, w2 14

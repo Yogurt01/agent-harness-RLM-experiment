@@ -209,7 +209,7 @@ Pre-registration: Sub-call formats (offline replay; family "sub-call formats"). 
 | `sf_exploratory.py` | post hoc comparison of label checks (A, E, F, R3, R1-keyed): label accuracy, signed count errors, answer level | – |
 
 ## R1-keyed robustness (rk)
-Pre-registration: R1-keyed robustness (offline replay; family "sub-call formats"). Results: none yet.
+Pre-registration: R1-keyed robustness (offline replay; family "sub-call formats"). Results: r1keyed-robustness.md (NOT ROBUST; exploratory section post hoc).
 
 | File | Purpose | Used by |
 |---|---|---|
@@ -218,6 +218,8 @@ Pre-registration: R1-keyed robustness (offline replay; family "sub-call formats"
 | `rk_cost.py` | GPU-h estimate of the session (from version 1 of the sub-call formats kernel) | – |
 | `rk_analysis.py` | pre-registered analysis (ROBUST / NOT ROBUST over P1-P3; S2 and S3 descriptive) | imported or run by `test_rk.py`; do not move |
 | `rk_units.json` | committed record of the inputs (partition seeds, batches as unit ids, counts, spec and templates sha256) | read by `rk_analysis.py`, `rk_build.py`, `rk_cost.py`; do not move |
+| `rk_exploratory.py` | post hoc, exploratory (2026-11-30): voting across batchings (A) and confusion-matrix count correction, BBSE (B); output `outputs/rk_exploratory.txt` | run by `test_rk_exploratory.py` (imports it) |
+| `test_rk_exploratory.py` | synthetic tests of `rk_exploratory.py` (count recovery, clipping, refusals, condition numbers, answer rule) | – |
 
 ## Decomposition strategies
 Pre-registration: Decomposition strategies (post hoc, descriptive; plan committed before the run). Results: decomposition-strategies.md.

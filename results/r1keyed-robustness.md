@@ -197,6 +197,119 @@ The three prompts (arithmetic, not dataset text):
 - **What this suggests:** the sanity failure of "Sub-call formats" is consistent with the model's own preference on this prompt, not with a mismatch between the scored tokens and the generated ones.
 - **What is not shown:** why the model answers "yes", or how it would answer other yes / no prompts.
 
+**Conclusion (project lead, 2026-11-30):** R2 (yes/no logprob) closed: the model generates 'yes' for the false sanity item; scored tokens match generated tokens.
+
+## Exploratory (post hoc): cross-partition voting and confusion-matrix correction
+**POST HOC / EXPLORATORY, for choosing candidates only.** Ordered by the project lead on 2026-11-30, after the registered result (NOT ROBUST) was read. It has no decision, no GO / STOP and no Holm correction; the p values are descriptive. The rules below were written before anything was computed.
+
+**Common setting.**
+- **Data:** the 747 S1 units and the 50 S1 depth-1 runs in rule-resolved tasks.
+- **Answer level:** the errors-only answer of `822da80`. FIXED / BROKEN are counted against the run's original labels (32 runs differ from gold before). The question group "comparison" (compare_two + argmax + argmin) has 17 fixable runs; count_one has 15.
+- **Per variant:** fixed / broken / net and the exact two-sided binomial p (`label_check_analysis.binom_exact`), by question group. Labels appear as indices g0–g5 only.
+
+**Rule A: voting across batchings.**
+- **Label of a unit:** the unique plurality of its 20 R1-keyed replies (original batching + P1–P3, 5 seeds each).
+- **Fallback:** on a tie, or when no reply is readable, the unit keeps the original label (`label_check_analysis.checked_label`).
+- **In a run:** a unit with a plurality replaces the run's label, as in `label_check_analysis.answer_level`.
+- **Control:** the same rule with the 15 replies of P1–P3 only (without the original batching).
+- **Also reported:** label accuracy over the 747 units.
+
+**Rule B: count correction (black-box shift estimation, BBSE; Lipton et al. 2018).**
+- **Label sources:** R3, R1-keyed (original batching) and the original labels.
+  - Unit-level label of R3 and R1-keyed: the checked label (plurality, else the original label).
+  - Label of an asked question inside a run: the checked label when it is a plurality, else the run's own label (as `answer_level`). For the original labels it is the run's own label.
+- **Confusion matrix (cross-fit):** for a run in window w, C[i, j] = P(ŷ = i | y = j) is estimated from the units of the other window. These are the units with a gold label and a parsable unit-level label of the source.
+- **Counts of the asked questions:**
+  - A question counts as asked when it is an in-scope line the run asked, with a parsable label.
+  - μ̂ = the counts by predicted label of these questions; q = C⁻¹ · μ̂.
+  - Negative components are clipped to 0, then the vector is rescaled so that its sum equals the number of asked questions.
+- **Total counts:** q plus the gold counts of the in-scope lines the run did not ask. An asked line with an unparsable label counts at its gold label, as in the errors-only rule.
+- **Answer by task rule:**
+  - count_one: the corrected count rounded half up to an integer;
+  - compare_two: the two corrected counts compared, equal within 1e-9 = "same frequency";
+  - argmax / argmin: the candidate with the largest / smallest corrected count, and a tie within 1e-9 gives no answer, as in the task rule.
+- **No correction:** if C is singular (a gold class without a unit in the other window, or a zero pivot) or its 2-norm condition number exceeds 1e3, the run keeps its uncorrected counts. These runs are counted.
+- **In-sample reference (not used for choosing):** C estimated on the run's own window.
+- **Also reported:**
+  - the condition number of each C per window;
+  - Σ|signed net count error|, at unit level: per window, μ̂ of all its units corrected with the cross-fit C, both windows summed, minus the gold counts. A unit with an unparsable label counts at its gold label. It is shown next to the same measure without correction.
+
+**Self-checks and tests** (the script stops on failure):
+- A with only the 5 replies of the original batching reproduces 15 / 1. Each partition alone reproduces the registered P1–P3 (10 / 3, 16 / 2, 15 / 2).
+- B with C = the identity reproduces the uncorrected results of each source: R3 11 / 1, R1-keyed 15 / 1, original labels 0 / 0. The run-level answers equal the errors-only answers.
+- Tests on synthetic data (`tools/test_rk_exploratory.py`):
+  - C⁻¹ recovers the counts exactly when the predictions are generated from a known C;
+  - clipping and rescaling; refusal of a singular or ill-conditioned C;
+  - the condition number of known matrices;
+  - the answer rule equals `subcall_repeat_analysis.answer_of` on integer counts.
+
+**Run [Src: `experiments/rlm-repro/outputs/rk_exploratory.txt`].**
+- **Script:** `tools/rk_exploratory.py`, run once on 2026-11-30 09:59:30 +07. The rules above were written at 09:57:15 +07.
+- **Outcome:** exit 0, stderr empty.
+- **Checks:** every self-check passed; `tools/test_rk_exploratory.py` 8 / 8 pass.
+- **Windows:** w1 has 374 units and 36 runs; w2 has 373 units and 14 runs.
+
+**A: voting across batchings** (answer level, 50 runs; the reference lines are the registered results):
+
+| Variant | Fixed | Broken | Net | p (two-sided) | Comparison: fixed of 17 / broken | count_one: fixed of 15 / broken | Label accuracy | Units with a unique plurality |
+|---|---|---|---|---|---|---|---|---|
+| original batching alone (reference; 5 replies) | 15 | 1 | 14 | 0.000519 | 14 / 0 | 1 / 1 | 80.6% | – |
+| **A, 20 replies** (original + P1–P3) | 16 | 1 | **15** | 0.000275 | 14 / 0 | 2 / 1 | **84.6%** | 695 of 747 |
+| A control, 15 replies (P1–P3) | 16 | 1 | **15** | 0.000275 | 15 / 0 | 1 / 1 | 83.1% | 700 of 747 |
+
+**B: count correction (BBSE).** Every C was usable. Its condition number was at most 60.46 (≤ 1e3), so 0 of 50 runs stayed uncorrected in every variant.
+
+| Source | Mode | Fixed | Broken | Net | p (two-sided) | Comparison: fixed of 17 / broken | count_one: fixed of 15 / broken | Unit-level Σ\|signed error\| after (without) correction |
+|---|---|---|---|---|---|---|---|---|
+| R3 | uncorrected (C = identity; reference) | 11 | 1 | 10 | 0.006348 | – | – | 130 |
+| **R3** | **cross-fit** | 13 | 2 | **11** | 0.007385 | 11 / 1 | 2 / 1 | 7.4 (130) |
+| R3 | in-sample (reference, not for choosing) | 27 | 0 | 27 | < 10⁻⁶ | 13 / 0 | 14 / 0 | 0.0 (130) |
+| R1-keyed | uncorrected (reference) | 15 | 1 | 14 | 0.000519 | 14 / 0 | 1 / 1 | 108 |
+| **R1-keyed** | **cross-fit** | 13 | 2 | **11** | 0.007385 | 11 / 1 | 2 / 1 | 18.7 (108) |
+| R1-keyed | in-sample (reference, not for choosing) | 21 | 1 | 20 | 0.000011 | 13 / 0 | 8 / 1 | 0.0 (108) |
+| original labels | uncorrected (reference) | 0 | 0 | 0 | 1 | – | – | 280 |
+| **original labels** | **cross-fit** | 3 | 4 | **−1** | 1.000000 | 3 / 4 | 0 / 0 | 548.5 (280) |
+| original labels | in-sample (reference, not for choosing) | 4 | 1 | 3 | 0.375000 | 3 / 1 | 1 / 0 | 0.0 (280) |
+
+- **Signed errors after cross-fit correction** (g0–g5):
+  - R3: +2.0, −3.1, +1.1, +0.7, −0.3, −0.3;
+  - R1-keyed: +2.3, −8.0, +5.9, +0.8, −1.4, +0.3;
+  - original labels: −45.0, −113.3, +79.7, +194.5, −56.7, −59.3.
+- **Original labels without correction:** Σ = 280 with the 4 unparsable units counted at their gold label, as in the rules. This equals the recorded value.
+- **In-sample unit-level errors are 0 by construction.** C estimated on a window maps that window's predicted counts back to its gold counts. The output prints a tiny negative remainder as "−0.0".
+
+**Condition number of C (2-norm), by the window it is estimated on:**
+
+| Source | C from w1 (units) | C from w2 (units) |
+|---|---|---|
+| R3 | 1.93 (374) | 2.06 (373) |
+| R1-keyed | 2.07 (374) | 1.94 (373) |
+| original labels | 2.61 (373) | 60.46 (370) |
+
+Cross-fit: a run in w1 (36 runs) uses the C from w2, and a run in w2 (14 runs) uses the C from w1.
+
+**Self-checks:** all reproduced.
+- Baseline: 50 runs, 32 differ.
+- A with the 5 original-batching replies: 15 / 1. Each partition alone: P1 10 / 3, P2 16 / 2, P3 15 / 2.
+- B with C = identity: R3 11 / 1, R1-keyed 15 / 1, original labels 0 / 0. Every run's answer equals its errors-only answer.
+
+**Tests** (`tools/test_rk_exploratory.py`, synthetic data): 8 / 8 pass.
+- exact recovery of the gold counts from predictions generated with a known C;
+- approximate recovery on 10,000 sampled labels;
+- clipping and rescaling; refusal of a singular C, a gold class without units and a condition number above 1e3;
+- condition numbers of known matrices;
+- the answer rule equal to `answer_of` on integer counts;
+- run counts; the binomial p.
+
+**Reading [Syn]** (from the tables only):
+- **Voting:** voting over the batchings gave net 15 with 20 replies and with the 15 replies of P1–P3. Label accuracy was 84.6% and 83.1%.
+- **Cross-fit correction, unit level:** it reduced the unit-level Σ|signed error| of R3 (130 → 7.4) and of R1-keyed (108 → 18.7).
+- **Cross-fit correction, answer level:** it gave net 11 for both, against 10 and 14 uncorrected.
+- **Cross-fit correction on the original labels:** Σ rose to 548.5 and net was −1.
+- **In-sample lines:** they use the gold labels of the run's own window and are not candidates.
+- **Unknowns:** this is post hoc on the same 50 runs, and no variant is tested. Whether any of them holds on other runs is not known [OQ].
+
+
 ## Limits (as registered)
 - **As "Sub-call formats":**
   - the prompts are fixed by us instead of written by the root, so this is an upper bound for an intervention the root would have to adopt itself;
