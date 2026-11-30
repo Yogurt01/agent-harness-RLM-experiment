@@ -310,6 +310,71 @@ Cross-fit: a run in w1 (36 runs) uses the C from w2, and a run in w2 (14 runs) u
 - **Unknowns:** this is post hoc on the same 50 runs, and no variant is tested. Whether any of them holds on other runs is not known [OQ].
 
 
+## Descriptive: ceiling and independent data
+**DESCRIPTIVE ONLY.** Ordered by the project lead on 2026-11-30 after the exploratory section was checked. It is read-only: no GPU, no test, no decision, no registration.
+- **Source:** `tools/rk_ceiling_data.py`, output `experiments/rlm-repro/outputs/rk_ceiling_data.txt`, run 2026-11-30 10:22:19 +07, exit 0, stderr empty.
+- **Rerun:** a first run earlier the same morning compared the question texts with every question of S1's windows rather than with S1's 747 units. That count was corrected and the script rerun; every other number was unchanged, and both counts are printed.
+
+**H1: ceiling at the level of fully correct runs (estimate for the present distribution of runs only) [Src].**
+- **Runs:** the 160 depth-1 runs of version 26 (cb-full-d1).
+  - 61 are fully correct (score 1.0; 38.1%).
+  - 73 have no completed sub-call.
+  - 50 have a single-question sub-call in rule-resolved tasks.
+- **Assumption:** every fixable run (errors-only answer ≠ gold) gets an errors-only answer equal to gold.
+- **Added fully correct runs:** counted among the fixable runs that are not already fully correct (n − c), in two ways:
+  - (i) r × (n − c), with r = the observed share of fully correct runs among the runs whose errors-only answer equals gold;
+    - version 26: **13 / 18 = 0.722**;
+    - S1 (Step A): 12 / 18 = 0.667, shown next to it;
+  - (ii) the upper bound n − c.
+- **Points:** over 160 runs. The task-level MDE is about **13.0 points** ([power-mde-16k.md](power-mde-16k.md), 40 tasks × 4 seeds).
+
+| Fixed runs | Fixable (n) | Already fully correct (c) | (i) added runs (points), r of version 26 | (i) with r of S1 | (ii) upper bound (points) |
+|---|---|---|---|---|---|
+| comparison only | 17 | 2 | 10.83 (6.77) | 10.00 (6.25) | 15 (9.38) |
+| count_one only | 15 | 0 | 10.83 (6.77) | 10.00 (6.25) | 15 (9.38) |
+| both | 32 | 2 | 21.67 (13.54) | 20.00 (12.50) | 30 (18.75) |
+
+- **Not a tight upper bound:** a root using K/C would also change the runs that make no sub-call (73 in version 26, as in S1).
+- **What the ceiling does not count:**
+  - It assumes every fixable run is fixed, which none of the arms above achieved.
+  - It ignores runs that a format could break.
+
+**H2: data with the S1 label set at 131,072 tokens [Src].**
+- **Sources:** both use trec_coarse (the label set checked equal to S1's), Qwen3-4B and depth 1 with the library prompt.
+- **Detection of single-question sub-calls:** as for S1. One reply with the depth-1 limit text was skipped (read budget).
+- **Replay cost:** R1-keyed in 4 batchings, as exploratory A: 4 × ⌈N / 10⌉ batches × 5 seeds. Rates from rk version 1: 0.1785 s per request (P1–P3: 200.8 s for 1,125 requests) plus a fixed 256.2 s.
+
+| Source | Depth-1 runs | Runs with a single-question sub-call with gold | Such sub-calls | Distinct units (window, question) | Shared with S1's 747 units | Rule-resolved tasks (gold not reproduced) | Runs in them | Fixable: total (comparison / count_one) | R1-keyed replay, 4 batchings |
+|---|---|---|---|---|---|---|---|---|---|
+| Step A-131K (versions 11–12), cut 20,000 | 160 (40 tasks, 2 windows) | 46 | 67,943 | 4,944 | **0** | 37 (2) | 42 (33 / 9) | **20 (13 / 7)** | 9,900 requests, about 2,023 s = 0.56 GPU-h |
+| read budget × depth (versions 19–21), cut 2,000 | 160 (40 tasks, 2 windows) | 49 | 41,892 | 4,944 | **0** | 37 (2) | 45 (35 / 10) | **18 (14 / 4)** | 9,900 requests, about 0.56 GPU-h |
+| read budget × depth, reference runs at cut 20,000 | 8 (8 tasks) | 4 | 9,184 | 4,942 | 0 | 37 (2) | 4 (3 / 1) | 2 (1 / 1) | – |
+
+**Overlap.**
+- **With S1, by unit:** no unit (window, question) is shared, since the windows are different.
+- **With S1, by question text:**
+  - The asked units hold **3,384 distinct question texts**.
+  - **606** of them equal a question text of S1's 747 units, out of S1's 694 distinct texts.
+  - So the same questions recur in other windows.
+- **Between the two sources:** they use the same 40 tasks and the same 2 windows, and their units coincide: 4,944 shared.
+
+**Setting differences from S1 [Src: [README.md](README.md), run table].**
+- **Context and windows:** 131,072 tokens instead of 16,384, in two other windows of the validation split. vLLM ran with `--max-model-len 65536` in all five sessions, against 32,768 in Step A (the kernel logs). Step A-131K recorded 4 context-overflow failures at 65,536.
+- **Step A-131K:**
+  - the library prompt and the depth-1 patches as in Step A, with a 20,000-character cut;
+  - two sessions: version 11 executed 78 runs and version 12 the remaining 82;
+  - 6 timeouts in the re-run.
+- **Read budget × depth:**
+  - a 2,000-character cut instead of 20,000;
+  - the depth-1 sub-call limit of 5,400 s in versions 20–21;
+  - one run of version 19 looped for about 25,039 s;
+  - its determinism sample failed, so there is no confirmatory analysis.
+
+**Reading [Syn]:**
+- **H1:** fixing every fixable run gives at most 30 added fully correct runs (18.75 points). With the observed share it gives about 20–22 runs (12.5–13.5 points), near the MDE of about 13 points. Fixing only one of the two groups gives at most 9.38 points.
+- **H2:** the two 131K sources have 18–20 fixable runs each, but they are the same 4,944 units in the same 2 windows, so they are one data set and not two.
+- **Independence from S1:** there is no shared unit, but 606 of S1's 694 question texts recur. Labels of a recurring question are therefore not independent of S1's.
+
 ## Limits (as registered)
 - **As "Sub-call formats":**
   - the prompts are fixed by us instead of written by the root, so this is an upper bound for an intervention the root would have to adopt itself;

@@ -220,6 +220,7 @@ Pre-registration: R1-keyed robustness (offline replay; family "sub-call formats"
 | `rk_units.json` | committed record of the inputs (partition seeds, batches as unit ids, counts, spec and templates sha256) | read by `rk_analysis.py`, `rk_build.py`, `rk_cost.py`; do not move |
 | `rk_exploratory.py` | post hoc, exploratory (2026-11-30): voting across batchings (A) and confusion-matrix count correction, BBSE (B); output `outputs/rk_exploratory.txt` | run by `test_rk_exploratory.py` (imports it) |
 | `test_rk_exploratory.py` | synthetic tests of `rk_exploratory.py` (count recovery, clipping, refusals, condition numbers, answer rule) | – |
+| `rk_ceiling_data.py` | descriptive (2026-11-30): fully-correct ceiling on version 26 (H1) and data with the S1 label set at 131K (H2: units, overlap, fixable runs, replay cost); output `outputs/rk_ceiling_data.txt` | – |
 
 ## Decomposition strategies
 Pre-registration: Decomposition strategies (post hoc, descriptive; plan committed before the run). Results: decomposition-strategies.md.

@@ -1,0 +1,21 @@
+DESCRIPTIVE ONLY (read-only; no test, no decision); H1 is an estimate for the present distribution of runs only; labels never printed.
+
+## H1: ceiling at the level of fully correct runs (estimate for the present distribution of runs only)
+version 26 depth-1 runs 160; fully correct 61 (38.1%); runs without a completed sub-call 73; runs with a single-question sub-call in rule-resolved tasks 50
+share fully correct among runs whose errors-only answer equals gold: version 26 13 / 18 = 0.722; S1 12 / 18 = 0.667
+comparison only: fixable 17, of which already fully correct 2; added fully correct runs (i) r x 15 = 10.83 (6.77 points; with S1's share 10.00, 6.25 points); (ii) upper bound 15 (9.38 points); task-level MDE 13.0 points
+count_one only: fixable 15, of which already fully correct 0; added fully correct runs (i) r x 15 = 10.83 (6.77 points; with S1's share 10.00, 6.25 points); (ii) upper bound 15 (9.38 points); task-level MDE 13.0 points
+both: fixable 32, of which already fully correct 2; added fully correct runs (i) r x 30 = 21.67 (13.54 points; with S1's share 20.00, 12.50 points); (ii) upper bound 30 (18.75 points); task-level MDE 13.0 points
+note: a root using K/C would also change runs that make no sub-call, so this is not a tight upper bound
+
+## H2: independent data with the S1 label set at 131,072 tokens
+cost basis (rk version 1): R1-keyed P1-P3 200.8 s for 1,125 requests = 0.1785 s per request; fixed part (start before P1 + end) 256.2 s
+Step A-131K (versions 11-12), cut 20000 characters: depth-1 runs 160 (tasks 40, windows 2 of 2); runs with a single-question sub-call with gold 46; such sub-calls 67943 (depth-1 limit replies skipped 0); distinct units 4944, shared with S1's 747 0; distinct question texts asked 3384, of which equal to a question text of S1's 747 units 606 (of S1's 694 distinct texts; any question of S1's windows 606 of 694)
+Step A-131K (versions 11-12), cut 20000: rule-resolved tasks 37 (gold not reproduced 2); runs with single-question sub-calls in them 42 (comparison 33, count_one 9, other 0; by type {'argmax': 2, 'argmin': 2, 'compare_two': 29, 'count_one': 9}); fixable 20 (comparison 13, count_one 7, other 0); units asked in these runs 4944; R1-keyed replay in 4 batchings: 495 batches x 4 x 5 seeds = 9900 requests, about 2023 s = 0.56 GPU-h
+read budget x depth (versions 19-21), cut 2000 characters: depth-1 runs 160 (tasks 40, windows 2 of 2); runs with a single-question sub-call with gold 49; such sub-calls 41892 (depth-1 limit replies skipped 1); distinct units 4944, shared with S1's 747 0; distinct question texts asked 3384, of which equal to a question text of S1's 747 units 606 (of S1's 694 distinct texts; any question of S1's windows 606 of 694)
+read budget x depth (versions 19-21), cut 2000: rule-resolved tasks 37 (gold not reproduced 2); runs with single-question sub-calls in them 45 (comparison 35, count_one 10, other 0; by type {'argmax': 2, 'argmin': 1, 'compare_two': 32, 'count_one': 10}); fixable 18 (comparison 14, count_one 4, other 0); units asked in these runs 4944; R1-keyed replay in 4 batchings: 495 batches x 4 x 5 seeds = 9900 requests, about 2023 s = 0.56 GPU-h
+read budget x depth (versions 19-21), cut 20000 characters: depth-1 runs 8 (tasks 8, windows 2 of 2); runs with a single-question sub-call with gold 4; such sub-calls 9184 (depth-1 limit replies skipped 0); distinct units 4942, shared with S1's 747 0; distinct question texts asked 3383, of which equal to a question text of S1's 747 units 606 (of S1's 694 distinct texts; any question of S1's windows 606 of 694)
+read budget x depth (versions 19-21), cut 20000: rule-resolved tasks 37 (gold not reproduced 2); runs with single-question sub-calls in them 4 (comparison 3, count_one 1, other 0; by type {'compare_two': 3, 'count_one': 1}); fixable 2 (comparison 1, count_one 1, other 0); units asked in these runs 4942; R1-keyed replay in 4 batchings: 495 batches x 4 x 5 seeds = 9900 requests, about 2023 s = 0.56 GPU-h
+units shared between Step A-131K (versions 11-12) cut 20000 and read budget x depth (versions 19-21) cut 2000: 4944
+units shared between Step A-131K (versions 11-12) cut 20000 and read budget x depth (versions 19-21) cut 20000: 4942
+units shared between read budget x depth (versions 19-21) cut 2000 and read budget x depth (versions 19-21) cut 20000: 4942
