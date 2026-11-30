@@ -131,26 +131,36 @@ for t in ts4:
 check("A4 P2 with alpha 1e-12 gives P0's answer and cost", ok4)
 
 # A5
-lines5 = [(None, "1", "x"), (None, "2", "y"), (None, "3", "z"), (None, "4", "w")]
-gold5 = {"x": "bravo", "y": "bravo", "z": "alpha", "w": "alpha"}
-t5 = {"id": "t5", "rule": {"kind": "compare_two", "candidates": ["alpha", "bravo"], "scope": ("all",)},
-      "lines": lines5 + [(None, "5", "v")], "gold": "less common than"}
+lines5 = [(None, "1", "x"), (None, "2", "y"), (None, "3", "z"), (None, "4", "w"), (None, "5", "v")]
+gold5 = {"x": "bravo", "y": "bravo", "z": "alpha", "w": "alpha", "v": "bravo"}
+rule5 = {"kind": "compare_two", "candidates": ["alpha", "bravo"], "scope": ("all",)}
 seqs5 = {u: [gold5[u]] * 20 for u in gold5}
 seqs5["x"] = ["alpha"] + ["bravo"] * 19   # wrong first label (a candidate), re-asks gold
 seqs5["v"] = ["charlie"] + ["bravo"] * 19  # gold bravo, first label not a candidate: not re-asked
+by_counts = lambda rule, c: sra.answer_of(rule, [(str(i), lab) for i, lab in enumerate(l for l, n in c.items() for _ in range(n))])
+t5 = {"id": "t5", "rule": rule5, "lines": lines5}
+t5["gold"] = sra.answer_of(rule5, [(u, gold5[unit]) for _, u, unit in lines5])
+first5 = __import__("collections").Counter(seqs5[unit][0] for _, _, unit in lines5)     # alpha 3, bravo 1, charlie 1
+fixed5 = first5 - __import__("collections").Counter(alpha=1) + __import__("collections").Counter(bravo=1)  # x corrected
 a0_5 = S.p0(t5, seqs5, OPS)[0]
 a3_5, n3_5, ex5 = S.p3(t5, seqs5, OPS, 2)
-check("A5 P3: the wrong label of a re-asked question corrected by gold re-asks; unimportant label not re-asked; cost",
-      a0_5 == "more common than" and a3_5 == "same frequency as" and ex5["label_of"]["x"] == "bravo"
-      and ex5["label_of"]["v"] == "charlie" and ex5["reasked"] == 4 and n3_5 == 5 + 2 * 4)
+check("A5 P3: the wrong label of a re-asked question corrected by gold re-asks; unimportant label not re-asked; cost "
+      "(expected answers from the synthetic counts)",
+      first5["alpha"] > first5["bravo"] and fixed5["alpha"] == fixed5["bravo"]
+      and a0_5 == by_counts(rule5, first5) and a3_5 == by_counts(rule5, fixed5) and a0_5 != a3_5 != t5["gold"]
+      and ex5["label_of"]["x"] == "bravo" and ex5["label_of"]["v"] == "charlie" and ex5["reasked"] == 4
+      and n3_5 == 5 + 2 * 4)
 
 # A6
-t6 = {"id": "t6", "rule": {"kind": "count_one", "candidates": ["alpha"], "scope": ("all",)},
-      "lines": [(None, "1", "a"), (None, "2", "b"), (None, "3", "c")], "gold": "2"}
+rule6 = {"kind": "count_one", "candidates": ["alpha"], "scope": ("all",)}
+gold6 = {"a": "alpha", "b": "alpha", "c": "bravo"}
+t6 = {"id": "t6", "rule": rule6, "lines": [(None, "1", "a"), (None, "2", "b"), (None, "3", "c")]}
+t6["gold"] = sra.answer_of(rule6, [(u, gold6[unit]) for _, u, unit in t6["lines"]])
 seqs6 = {"a": ["alpha"] * 20, "b": [None] + ["alpha"] * 19, "c": ["bravo"] * 20}
 a6, n6, ex6 = S.p0(t6, seqs6, OPS)
-check("A6 unreadable reply: counted as an ask, no label, counts for no label",
-      n6 == 3 and ex6["label_of"]["b"] is None and a6 == "1"
+readable6 = [seqs6[unit][0] for _, _, unit in t6["lines"] if seqs6[unit][0] is not None]
+check("A6 unreadable reply: counted as an ask, no label, counts for no label (expected count from the synthetic labels)",
+      n6 == 3 and ex6["label_of"]["b"] is None and a6 == str(readable6.count("alpha")) and a6 != t6["gold"]
       and S.line_counts([(u, unit) for _, u, unit in t6["lines"]], ex6["label_of"]) == {"alpha": 1, "bravo": 1})
 
 # A7
@@ -165,10 +175,12 @@ r = {"kind": "argmin", "candidates": ["alpha", "bravo", "charlie"], "scope": ("a
 ra = {"kind": "argmax", "candidates": ["alpha", "bravo", "charlie"], "scope": ("all",)}
 ln8 = [("1", "a"), ("2", "b"), ("3", "c"), ("4", "d"), ("5", "e")]
 lab8 = {"a": "alpha", "b": "alpha", "c": "bravo", "d": "bravo", "e": "charlie"}
-t9 = {"id": "t9", "rule": {"kind": "count_one", "candidates": ["alpha"], "scope": ("all",)},
-      "lines": [(None, str(i), "q") for i in range(25)], "gold": "25"}
+rule9 = {"kind": "count_one", "candidates": ["alpha"], "scope": ("all",)}
+t9 = {"id": "t9", "rule": rule9, "lines": [(None, str(i), "q") for i in range(25)]}
+t9["gold"] = sra.answer_of(rule9, [(u, "alpha") for _, u, _ in t9["lines"]])
 seq9 = {"q": ["alpha"] * 10 + [None] * 10}
 a9, n9, ex9 = S.b_all(t9, seq9, OPS)
+used9 = [seq9["q"][m % 20] for m in range(25)]   # the m-th line takes reply m (cyclic beyond 20)
 gsum = S.summarise(S.simulate(tasks, gseqs, OPS, n_orders=5))
 rep = S.report(gsum, "synthetic")
 check("A8 helpers: reply order, binomial p, safe, pair, important with ties, B-all cycling, missing reply refused, "
@@ -184,7 +196,7 @@ check("A8 helpers: reply order, binomial p, safe, pair, important with ties, B-a
       and S.pair(ra, cnt(alpha=4, bravo=1, charlie=2)) == ("alpha", "charlie")
       and S.important(ra, lab8, ln8) == ["a", "b", "c", "d"] and S.important(r, lab8, ln8) == ["a", "b", "c", "d", "e"]
       and S.important(r, {**lab8, "f": "alpha"}, ln8 + [("6", "f")]) == ["c", "d", "e"]
-      and n9 == 25 and ex9["cycled"] == 5 and a9 == "15"
+      and n9 == 25 and ex9["cycled"] == 5 and a9 == str(used9.count("alpha")) and a9 != t9["gold"]
       and fails(lambda: S.reply_seqs({("u", 0, 1001): "alpha"}, ["u"]), S.Fail)
       and all(rows["B-all"]["asks_vs_ball"] == 1.0 for rows in gsum.values())
       and all(r_["correct_pct"] == 100.0 for rows in gsum.values() for n_, r_ in rows.items()
