@@ -234,6 +234,18 @@ Pre-registration: Cross-partition voting on 131K data (offline replay; family "s
 | `vt_units.json` | committed record of the inputs (unit ids, batchings as unit ids, counts, request-list, kernel-input and templates sha256) | read by `vt_analysis.py`, `vt_build.py`, `vt_cost.py`; do not move |
 | `test_vt.py` | tests (synthetic and end to end with synthetic rows) | – |
 
+## Full-coverage replay for answer-driven sub-calls (fc)
+Pre-registration: Full-coverage replay for answer-driven sub-calls (data collection; no decision rule). Results: none yet. The K131 replies are sealed (only `fc_gate.py` reads them before a confirmatory pre-registration).
+
+| File | Purpose | Used by |
+|---|---|---|
+| `fc_prepare.py` | inputs of the session (every distinct (window, question) of S1's and K131's windows, the line -> unit map, the four batchings per set, the 11,720 requests, the compact kernel input; spec and kernel input git-ignored) | imported or run by `fc_gate.py`, `test_fc.py`; do not move |
+| `fc_build.py` | builder of the kernel folder (kernel below 1 MiB; the kernel's own rebuild checked against the request list) | imported or run by `test_fc.py`; do not move |
+| `fc_cost.py` | GPU-h estimate of the session (from version 1 of the voting 131K kernel) | – |
+| `fc_gate.py` | gates and counts only (the seal: no label, accuracy or policy) | imported or run by `test_fc.py`; do not move |
+| `fc_units.json` | committed record of the inputs (window ids, unit ids, line -> unit map, batchings as unit ids, counts, sha256) | read by `fc_gate.py`, `fc_build.py`, `fc_cost.py`; do not move |
+| `test_fc.py` | tests (synthetic and end to end with synthetic rows) | – |
+
 ## Decomposition strategies
 Pre-registration: Decomposition strategies (post hoc, descriptive; plan committed before the run). Results: decomposition-strategies.md.
 

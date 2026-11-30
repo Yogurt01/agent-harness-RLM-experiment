@@ -2204,3 +2204,97 @@ Cap **3,600 s (1 h, `--timeout 3600`)**, 2.88 × the upper bound. Quota (`kaggle
   - read budget with a 2,000-character cut, a 5,400 s depth-1 limit and a failed determinism sample.
 - **Offline upper bound:** fixed prompts instead of the root's own; the answer level assumes exact aggregation by the root; runs not independent and the binomial p approximate; one model.
 - **Ceiling** (`4b86f5a`, descriptive): fixing every fixable comparison run of version 26 would add about 6–9 points of fully correct runs over 160 runs, below the task-level MDE of about 13 points. A GO here therefore does not imply a detectable end-to-end effect.
+
+### Full-coverage replay for answer-driven sub-calls (data collection; family "sub-call formats"; one Kaggle session) — REGISTERED 2026-11-30
+**Status.**
+- **Registration:** REGISTERED 2026-11-30, on the project lead's order and design of 2026-11-30.
+- **Kind:** a data-collection session with **no decision rule**.
+- **Replies:** no reply of this session existed at registration.
+
+**Reliability statements:** the depth-1 results of v2 and v3 are **unreliable**; none of them is used here. Gap 1 is a hypothesis; novelty is not claimed. [Src] `CLAUDE.md`
+
+**Why [doc].**
+- **Mentor's direction (2026-11-30, relayed by the project lead):** set the goal directly as what the root needs from its sub-calls to answer correctly with as few sub-calls as possible.
+- **What blocks a task-level simulation:** a simulation of such policies needs a label for every line of a task's window. The existing R1-keyed replies cover only the units the roots had asked.
+  - S1: 29 of 776 lines lack a reply.
+  - 131K: 231 of 6,364 lines lack a reply, that is 131 of 5,075 distinct questions.
+  - Source: the read-only check of 2026-11-30, `experiments/rlm-repro/LOG.md`.
+- **Choice:** the project lead decided not to use gold labels for the missing lines and not to replay only those lines. This session replays every distinct question of both sets with one procedure.
+
+**Units [Src: `tools/fc_prepare.py`].**
+- **Unit:** every distinct (window, question) pair of the labelled context lines (`tools/subcall_repeat_analysis.parse_lines`), with id `tools/labelcheck_prepare.unit_id`. Every line maps to the unit of its (window, question).
+
+| Set | Windows | Lines | Units | Earlier units included | Batches per batching | Requests |
+|---|---|---|---|---|---|---|
+| **S1** (16K, Step A's 40 tasks) | 2 | 776 | **776** | the 747 of "Sub-call formats", same question text | 78 (77 × 10 + 6) | 4 × 78 × 5 = **1,560** |
+| **K131** (131,072 tokens, the 40 H-131K tasks) | 2 | 6,364 | **5,075** | the 4,944 of "Cross-partition voting on 131K data", same question text | 508 (507 × 10 + 5) | 4 × 508 × 5 = **10,160** |
+
+**Format (the R1-keyed format UNCHANGED, pinned):**
+- template `r1_template` of the git-ignored `kernel_labelcheck/sf_templates.json` `e118facc…`;
+- `tools/sf_prepare.r1_prompt` (`tools/sf_prepare.py` `2eb0ee18…`) and `tools/sf_analysis.parse_r1` (`tools/sf_analysis.py` `a6a0a172…`);
+- Qwen3-4B-Instruct-2507 at cdbee75; the pilot's A sampling; seeds 1001–1005.
+
+**Batchings and requests.**
+- **Per set, four batchings of 10**, as "Cross-partition voting on 131K data" (`tools/vt_prepare.batchings`):
+  - **W0:** the original R1-keyed procedure (`tools/sf_prepare.r1_batches`);
+  - **W1, W2, W3:** the procedure of "R1-keyed robustness" (`tools/rk_prepare.partition`), partition seeds 1, 2, 3.
+- **Arms and order:** S1_W0..S1_W3, then K131_W0..K131_W3; within an arm repetition-major.
+- **Total:** **11,720 requests**.
+
+**Gate (data usability only; no decision).** Per arm, every request is answered and **≥ 80% of the items are parsable**.
+
+**Data split (registered now).**
+- **S1 replies:** used for the EXPLORATORY simulation of answer-driven sub-call policies (choosing a policy).
+- **K131 replies: SEALED** for a later confirmatory step. Until a confirmatory pre-registration is committed, only `tools/fc_gate.py` reads them, and it computes only gates and counts:
+  - rows, answered requests, errors, attempts, finish reasons;
+  - items and parsable items, the parse rate;
+  - replies with a differing number of lines, and unreadable items.
+- **Not computed for K131 before then:** no plurality label, no accuracy, no label distribution and no policy.
+
+**Self-checks** (`tools/fc_prepare.py`; stop on failure, nothing written):
+- the pinned files, and the templates' sha256 as R1-keyed;
+- the label set of every window's shard equals S1's;
+- every unit occurs exactly once in each batching of its set, and the four batchings are different;
+- every line of the 4 windows maps to a unit of the list;
+- the earlier 747 and 4,944 units are among the units with the same question text.
+
+**Session and cost [Src: `tools/fc_cost.py`, from the measured times of version 1 of `bnnguynhu/rlm-voting-131k`].**
+- **Kernel:** one Kaggle session on a new private kernel `bnnguynhu/rlm-fullcover-replay`, GPU and vLLM as `rlm-voting-131k` (T4 × 2, `--accelerator NvidiaTeslaT4`, `--max-model-len` 32,768, `CONCURRENCY` 16).
+  - Steps: install, Qwen3-4B, the runner's sanity check, then the 8 arms, saving 300 s before the cap.
+- **Rebuild check:** the kernel stores every unit's question once and the arms' batches as indices, and rebuilds the prompts from the template. It stops unless the rebuilt request list has the registered sha256. It records its own sha256 and size (`env.json` "kernel_file") and that sha256.
+
+| Part | Point (s) | Upper bound (s) |
+|---|---|---|
+| fixed (vt version 1: start 242.8 s + end 3.2 s) | 246 | 246 |
+| 8 arms (11,720 requests; vt version 1: 1,745.1 s for 9,900 requests = 0.1763 s per request) | 2,066 | 6,198 (× 3) |
+| **session** | **2,312 = 0.64 GPU-h** | **6,444 = 1.79 GPU-h** |
+
+- **Cap:** **14,400 s (4 h, `--timeout 14400`)**, 2.23 × the upper bound.
+- **Quota** (`kaggle quota`, read-only, 2026-11-30 05:16 UTC): 0.72 of 30 GPU-h used; refresh 2026-12-05 00:00 UTC.
+
+**Tools and inputs (sha256 as registered).**
+- `tools/fc_prepare.py` `5b1eee9fbbf92f7e26b4816c7245e331812431be6d67dd1eec4748d41cc4ef0d`.
+- `tools/fc_gate.py` `a4f01b939a859f9c4b8efe6d85dba359b7a51dcfaec08742c977595e62756e56`: gates and counts only; the seal.
+- `tools/fc_units.json` `5ff155739e7faa42cb5593c7bf04c836f36d4a4c7d73b2e8b94fe2625af28087`. Per set it holds the window ids, the unit ids, the line → unit map in line order, the batchings as unit ids and the counts. It also holds the sha256 of the request list, the kernel input, the templates and the reused records. It holds no text and no labels.
+- **Request list** `kernel_labelcheck/fc_spec.json` (git-ignored: dataset text, label names): **`832cdd4c9b4b80dfe745045de55a4df9ee69ef9a6fa140c807b4711598c04cf4`**. It covers the 11,720 requests: order, keys, units, prompts, seeds and sampling.
+- **Kernel input** `kernel_labelcheck/fc_kinput.json` (git-ignored) `7c6694589841ccba6f411a2466a9f820e400c9ee453e22be521115056e84ed86`.
+- **Kernel template** `kernel_labelcheck/fc_src.py` `dd8ae2dcb7674f26f9bdf07e2ce191de09d0c0cbb802b20822a02fcfbb5ce2a5`. It is derived from `vt_src.py`; only the arms and the rebuild over arms change, and the generation path is unchanged.
+- `tools/fc_build.py` `ad02d7f23c52eb4a6a0b0d564715f824e26931497c1b6839299e3b7cb067e4b6`. Its checks are as `tools/vt_build.py`: a size below 1 MiB and the kernel's own rebuild against the request-list bytes.
+- `tools/fc_cost.py` `8f5891080d9758ee25caf09d5c258d26bdd15813a44abf945fd18197dc709dd3`.
+- **Built kernel** `fc_vllm.py` (git-ignored) **`a0aab8abce6f21bd30404ec9d7ef8742d4a737ce9c76d5c3068107e6f305221b`, 339,832 bytes**; two builds are byte-identical.
+- `tools/test_fc.py` `75ed7b7e71a0673c79f8ec53fef9c09e8d9245d6ad332d8dde45b50ea5a2a9a2`: **7 / 7 pass**.
+  - T1: units and the line map, with refusals.
+  - T2: requests and the kernel input.
+  - T3: builder and kernel. The exact rebuild is checked, and refusals of a wrong template, request list, kernel input, rebuild, size or `SPEC_SHA256`.
+  - T4: the kernel against a mock server, sending the 8 arms in order.
+  - T5: gate counts.
+  - E1: the real inputs (counts, the line map, batchings, sha256, the earlier units).
+  - E2: `fc_gate.py` on synthetic rows: gates pass, one fails, no label name in the output, refusals.
+
+**Command** (from `experiments/rlm-repro/`; once, after the session): `env -u VIRTUAL_ENV .venv/bin/python -I -B tools/fc_gate.py --shards '../../../rlm-cache/shards19/data/*.parquet' --replies outputs/labelcheck/fc/labelcheck/replies.jsonl --out outputs/fc_gate.txt`, with stdout, stderr and exit code kept in `outputs/`.
+
+**Limits.**
+- **Fixed prompts:** the same fixed prompts as R1-keyed, instead of the root's own.
+- **Batch context:** each item is labelled in a batch of 10 from one batching, a context different from the real runs of the root (which sent single questions or its own chunks).
+- **The data serve a later step:** this session decides nothing. The exploratory S1 simulation and any confirmatory step on K131 need their own plans, and the confirmatory one needs its own pre-registration.
+- **Same questions recur:** in K131 many questions recur (6,364 lines, 5,075 distinct questions), and 606 of S1's 694 distinct question texts recur in the K131 windows.

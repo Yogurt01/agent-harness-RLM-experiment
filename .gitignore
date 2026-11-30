@@ -92,3 +92,6 @@ experiments/rlm-repro/outputs/cb_analysis.attempt1.stderr
 experiments/rlm-repro/kernel_labelcheck/vt_spec.json
 experiments/rlm-repro/kernel_labelcheck/vt_kinput.json
 experiments/rlm-repro/kernel_labelcheck/vt_vllm.py
+experiments/rlm-repro/kernel_labelcheck/fc_spec.json
+experiments/rlm-repro/kernel_labelcheck/fc_kinput.json
+experiments/rlm-repro/kernel_labelcheck/fc_vllm.py
