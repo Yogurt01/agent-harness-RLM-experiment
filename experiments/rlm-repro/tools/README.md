@@ -246,6 +246,14 @@ Pre-registration: Full-coverage replay for answer-driven sub-calls (data collect
 | `fc_units.json` | committed record of the inputs (window ids, unit ids, line -> unit map, batchings as unit ids, counts, sha256) | read by `fc_gate.py`, `fc_build.py`, `fc_cost.py`; do not move |
 | `test_fc.py` | tests (synthetic and end to end with synthetic rows) | – |
 
+## Answer-driven sub-calls simulator (ads)
+Library for the task-level simulation of sub-call policies (B-all, P0 to P4); written and committed before any real reply was simulated. It holds no loader for real replies; the 131K replies of the full-coverage replay are sealed. Results: none yet.
+
+| File | Purpose | Used by |
+|---|---|---|
+| `ads_sim.py` | policies, random orders, simulation, summary and report (aggregates only) | imported by `test_ads_sim.py`; do not move |
+| `test_ads_sim.py` | tests on synthetic data only | – |
+
 ## Decomposition strategies
 Pre-registration: Decomposition strategies (post hoc, descriptive; plan committed before the run). Results: decomposition-strategies.md.
 
