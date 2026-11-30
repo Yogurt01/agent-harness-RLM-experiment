@@ -2206,6 +2206,7 @@ Cap **3,600 s (1 h, `--timeout 3600`)**, 2.88 × the upper bound. Quota (`kaggle
 - **Ceiling** (`4b86f5a`, descriptive): fixing every fixable comparison run of version 26 would add about 6–9 points of fully correct runs over 160 runs, below the task-level MDE of about 13 points. A GO here therefore does not imply a detectable end-to-end effect.
 
 ### Full-coverage replay for answer-driven sub-calls (data collection; family "sub-call formats"; one Kaggle session) — REGISTERED 2026-11-30
+**Approved by project lead 2026-11-30, commit ddbd1df** (one Kaggle push of the session approved with it: kernel `bnnguynhu/rlm-fullcover-replay`, private, `--timeout 14400`).
 **Status.**
 - **Registration:** REGISTERED 2026-11-30, on the project lead's order and design of 2026-11-30.
 - **Kind:** a data-collection session with **no decision rule**.
