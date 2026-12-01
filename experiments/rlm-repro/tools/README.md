@@ -235,7 +235,7 @@ Pre-registration: Cross-partition voting on 131K data (offline replay; family "s
 | `test_vt.py` | tests (synthetic and end to end with synthetic rows) | – |
 
 ## Full-coverage replay for answer-driven sub-calls (fc)
-Pre-registration: Full-coverage replay for answer-driven sub-calls (data collection; no decision rule). Results: none yet. The K131 replies are sealed (only `fc_gate.py` reads them before a confirmatory pre-registration).
+Pre-registration: Full-coverage replay for answer-driven sub-calls (data collection; no decision rule). Results: answer-driven-subcalls-exploration.md (gates of both sets). The K131 replies are sealed (only `fc_gate.py` reads them before a confirmatory pre-registration).
 
 | File | Purpose | Used by |
 |---|---|---|
@@ -247,12 +247,13 @@ Pre-registration: Full-coverage replay for answer-driven sub-calls (data collect
 | `test_fc.py` | tests (synthetic and end to end with synthetic rows) | – |
 
 ## Answer-driven sub-calls simulator (ads)
-Library for the task-level simulation of sub-call policies (B-all, P0 to P4); written and committed before any real reply was simulated. It holds no loader for real replies; the 131K replies of the full-coverage replay are sealed. Results: none yet.
+Library for the task-level simulation of sub-call policies (B-all, P0 to P4); written and committed before any real reply was simulated. It holds no loader for real replies; the 131K replies of the full-coverage replay are sealed. Results: answer-driven-subcalls-exploration.md (exploratory, S1).
 
 | File | Purpose | Used by |
 |---|---|---|
 | `ads_sim.py` | policies, random orders, simulation, summary and report (aggregates only) | imported by `test_ads_sim.py`; do not move |
 | `test_ads_sim.py` | tests on synthetic data only | – |
+| `ads_s1_explore.py` | exploratory (post hoc) runner on S1 (2026-12-02): loads the S1 rows of the full-coverage replay (K131 rows skipped as raw text), runs `ads_sim.py` unchanged; output `outputs/ads_s1_explore.txt` | – |
 
 ## Decomposition strategies
 Pre-registration: Decomposition strategies (post hoc, descriptive; plan committed before the run). Results: decomposition-strategies.md.

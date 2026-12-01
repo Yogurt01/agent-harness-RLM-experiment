@@ -1,0 +1,17 @@
+Full-coverage replay (data collection; no decision rule): gates and counts only; the K131 replies are sealed (no label, accuracy or policy computed).
+
+rows read 11720 of 11720 requests
+
+## Gates (every request answered and >= 80% of the items parsable) and counts
+S1_W0: gate {"answered": 390, "items": 3880, "listed": 390, "parsable_items": 3413, "parse_rate_pct": 88.0, "passed": 1}; counts {"answered": 390, "attempts_1": 390, "items": 3880, "items_missing": 0, "items_unreadable": 467, "parsable_items": 3413, "replies_count_differs": 0, "rows": 390}; finish reasons {"stop": 390}
+S1_W1: gate {"answered": 390, "items": 3880, "listed": 390, "parsable_items": 3431, "parse_rate_pct": 88.4, "passed": 1}; counts {"answered": 390, "attempts_1": 390, "items": 3880, "items_missing": 0, "items_unreadable": 449, "parsable_items": 3431, "replies_count_differs": 0, "rows": 390}; finish reasons {"stop": 390}
+S1_W2: gate {"answered": 390, "items": 3880, "listed": 390, "parsable_items": 3427, "parse_rate_pct": 88.3, "passed": 1}; counts {"answered": 390, "attempts_1": 390, "items": 3880, "items_missing": 0, "items_unreadable": 453, "parsable_items": 3427, "replies_count_differs": 0, "rows": 390}; finish reasons {"stop": 390}
+S1_W3: gate {"answered": 390, "items": 3880, "listed": 390, "parsable_items": 3462, "parse_rate_pct": 89.2, "passed": 1}; counts {"answered": 390, "attempts_1": 390, "items": 3880, "items_missing": 0, "items_unreadable": 418, "parsable_items": 3462, "replies_count_differs": 0, "rows": 390}; finish reasons {"stop": 390}
+K131_W0: gate {"answered": 2540, "items": 25375, "listed": 2540, "parsable_items": 22137, "parse_rate_pct": 87.2, "passed": 1}; counts {"answered": 2540, "attempts_1": 2540, "items": 25375, "items_missing": 0, "items_unreadable": 3238, "parsable_items": 22137, "replies_count_differs": 0, "rows": 2540}; finish reasons {"stop": 2540}
+K131_W1: gate {"answered": 2540, "items": 25375, "listed": 2540, "parsable_items": 22068, "parse_rate_pct": 87.0, "passed": 1}; counts {"answered": 2540, "attempts_1": 2540, "items": 25375, "items_missing": 0, "items_unreadable": 3307, "parsable_items": 22068, "replies_count_differs": 3, "rows": 2540}; finish reasons {"stop": 2540}
+K131_W2: gate {"answered": 2540, "items": 25375, "listed": 2540, "parsable_items": 22225, "parse_rate_pct": 87.6, "passed": 1}; counts {"answered": 2540, "attempts_1": 2540, "items": 25375, "items_missing": 0, "items_unreadable": 3150, "parsable_items": 22225, "replies_count_differs": 0, "rows": 2540}; finish reasons {"stop": 2540}
+K131_W3: gate {"answered": 2540, "items": 25375, "listed": 2540, "parsable_items": 22149, "parse_rate_pct": 87.3, "passed": 1}; counts {"answered": 2540, "attempts_1": 2540, "items": 25375, "items_missing": 0, "items_unreadable": 3226, "parsable_items": 22149, "replies_count_differs": 0, "rows": 2540}; finish reasons {"stop": 2540}
+S1: every gate passed (1 = yes): 1
+K131: every gate passed (1 = yes): 1
+
+SEAL: K131 replies sealed until a confirmatory pre-registration is committed; S1 replies for the exploratory simulation (a separate step).
