@@ -2379,6 +2379,7 @@ Cap **3,600 s (1 h, `--timeout 3600`)**, 2.88 × the upper bound. Quota (`kaggle
 - **Two windows:** the K131 tasks share 2 windows, so the bootstrap over tasks ignores this and may be too narrow.
 
 ### Keyed batches with a root (family "keyed batches"; two Kaggle sessions) — REGISTERED 2026-12-02
+**Approved by project lead 2026-12-02, commit 9955c6b**, with ONE Kaggle push: session **kb-1** (kernel `bnnguynhu/rlm-feasibility`, private, `--timeout 41400`). Session kb-2 needs its own approval.
 **Status.**
 - **Registration:** REGISTERED 2026-12-02. It was drafted on 2026-11-28 and revised on 2026-11-29 and 2026-12-02 on the project lead's orders: arms d1 and K in the same sessions, arm C removed, the priority sentence added to K.
 - **Runs:** no run of this experiment existed at registration.
