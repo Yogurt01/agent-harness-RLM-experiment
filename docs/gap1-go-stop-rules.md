@@ -2377,3 +2377,135 @@ Cap **3,600 s (1 h, `--timeout 3600`)**, 2.88 × the upper bound. Quota (`kaggle
 - **Not the same measure as fully correct:** the measure is the answer from line labels, not the fully correct score of a run.
 - **P3 is one-sided by design:** it re-asks only questions already labelled with an answer-relevant label, so wrong labels outside that set are not re-asked.
 - **Two windows:** the K131 tasks share 2 windows, so the bootstrap over tasks ignores this and may be too narrow.
+
+### Keyed batches with a root (family "keyed batches"; two Kaggle sessions) — REGISTERED 2026-12-02
+**Status.**
+- **Registration:** REGISTERED 2026-12-02. It was drafted on 2026-11-28 and revised on 2026-11-29 and 2026-12-02 on the project lead's orders: arms d1 and K in the same sessions, arm C removed, the priority sentence added to K.
+- **Runs:** no run of this experiment existed at registration.
+- **Push condition:** each session needs its own approval by the project lead.
+
+**Reliability statements:** the depth-1 results of v2 and v3 are **unreliable**; none of them is used here. Gap 1 is a hypothesis; novelty is not claimed. [Src] `CLAUDE.md`
+
+**Why [doc].**
+- **Offline results:**
+  - The offline replay "Sub-call formats" found numbered batches of 10 (R1-keyed) at net 14 of 50 runs; that is an upper bound with fixed prompts and no root.
+  - The answer-driven simulations asked every distinct question once and counted with code. On the comparison tasks they answered correctly in **75.0%** of S1 cases ([results/answer-driven-subcalls-exploration.md](../results/answer-driven-subcalls-exploration.md), post hoc) and **76.0%** of K131 cases ([results/answer-driven-subcalls-k131.md](../results/answer-driven-subcalls-k131.md)).
+  - The current root's depth-1 runs on the same comparison tasks were fully correct in **49.0%** (version 26) and **51.0%** (Step A-131K).
+  - The measures differ: the simulation scores the answer from line labels, while fully correct scores a whole run. The simulation is an upper bound, since it assumes perfect aggregation and that the root follows the method fully.
+- **The question:** whether a root told to work this way (numbered batches of 10 over every line, labels parsed and counted in code) answers more comparison questions correctly than the root with the library prompt alone.
+
+**Setting [Src].**
+- **As version 26's fallback session `cb-full-d1`:** Qwen3-4B-Instruct-2507 at cdbee75, the 40 option-H tasks × seeds 1–4, trec_coarse 16K (2 windows), depth 1 with sub-calls served, a 20,000-character cut, 12 turns, a 900 s task timeout, the same vLLM lock and runner.
+- **Runner:** version 26's runner (rebuilt by `tools/cb_build.py`, sha256 `00ce2b9d…`, checked at build time) plus the edits K1–K5 of `tools/kb_build.py`. Arm K is added at depth 1; nothing of arm "lib" changes.
+
+**Arms.**
+- **d1:** arm "lib" at depth 1 with version 26's prompt (5,357 characters).
+  - It is **re-run in the same session**, with version 26's run ids.
+  - Version 26's own d1 runs are only a reference: they are not exactly reproducible across sessions (152 of 160 equal to Step A).
+- **K:** the same prompt, byte for byte, then "\n\n" and the guidance (**613 characters**; sha256 `22d71ad5506e8c6cb37c6e0ebaed334f124dec703a5eea9b2546132450210efa`; no label names; committed in full in `tools/kb_build.py`):
+  > "When the answer depends on the labels of many lines of the context, do not label the lines yourself and do not ask a sub-LLM to count. Send the lines to `llm_query_batched` in numbered batches of 10: each prompt lists 10 items, numbered 1 to 10, and asks for exactly one label per item, one line each, in the form `<number>: <label>`, and nothing else. Parse the labels from the replies with code, keep one label per line, and compute every count or comparison yourself in the REPL from those labels. For this labelling, these small numbered prompts replace the advice above to pack each prompt close to capacity."
+- **Final K prompt:** **5,972 characters, sha256 `19f63b5bfceaabc12aedf4d6984493c11151a84def439e961b1e480f2f3b75dc`**. At run time the prompt must start with the installed library's depth-1 prompt and have the registered sha256, else the run aborts.
+- **Interleaving:** d1 and K are interleaved in every (task, seed), d1 first; the worker's order is task, seed, arm.
+- **Conflict check (2026-12-02, read-only) [Src: `third_party/rlm/rlm/utils/prompts.py` at d04208a]:**
+  - The d1 prompt advises packing every sub-call prompt close to a capacity of about 100K characters: characters [4113:4235] ("Pack each prompt close to that capacity …") and [4356:4619] ("fat-prompt small batches are correct"; "full-capacity prompts").
+  - A 10-item R1-keyed prompt of S1 is about 0.8K characters (median 814 of 77 prompts).
+  - On the project lead's decision of 2026-12-02 the last sentence of K gives this guidance priority for per-line labelling. The d1 part is unchanged.
+
+**Tests.**
+- **Per task:** fully correct summed over the 4 seeds; exact two-sided sign-flip test with the task as the unit (`tools/stepa_analysis.compare`).
+- **Intention to treat:** **the tests use EVERY run of each arm**, including runs that do not follow the format or make no sub-call. Results for the runs that follow the format are descriptive only (selected after assignment, so they may be biased).
+- **Primary:** **K − d1 on the comparison tasks** (compare_two + argmax + argmin: 21 + 1 + 2 = **24 tasks × 4 seeds**).
+- **Secondary:** **K − d1 on all 40 tasks**.
+- **Holm over the two** at α = 0.05; the mean score is reported, not tested.
+- **Decision:**
+  - **GO** iff the primary test is rejected under Holm with K above d1.
+  - **STOP** otherwise: not rejected ("no difference ≥ the MDE", not "no effect"), or rejected with K below d1.
+  - Readings per test: increase / decrease / not detected.
+- **Data rule:** a task enters a test only with all 4 seeds of both arms (status other than skipped); excluded tasks are listed.
+- **MDE [Src: `tools/kb_mde.py`, the model of `tools/power_mde.py`, unchanged, depth-0 noise, 2,000 simulations, exact paired sign-flip, 80% power]:**
+  - **about 18.3 points at 24 tasks × 4 seeds** (Monte Carlo SE 0.2; exact sign test 19.9);
+  - 12.7 at 40 × 4. This is the cross-check against the recorded 13.0 ([results/power-mde-16k.md](../results/power-mde-16k.md)); the difference is Monte Carlo error from a fresh random stream.
+  - **Comparison with the expected effect [Hyp]:** the ceiling estimate for the comparison runs is about 6–9 points over 160 runs ([results/r1keyed-robustness.md](../results/r1keyed-robustness.md), "Descriptive: ceiling and independent data").
+
+**Secondary measures (cost; no test).** Per arm: completed sub-calls per run, and sub-call tokens per run (input + output of every completed sub-call, from the trajectories' usage summaries). The root and its sub-calls use the same model, so the run-level usage does not separate them. Reported as distribution (median, p10, p90, max).
+
+**Descriptive (no decision).**
+- **Per arm:**
+  - runs that follow the format: ≥ 1 numbered batch, that is, a completed sub-call whose prompt holds ≥ 2 item lines of context questions, ≥ 2 of them numbered;
+  - numbered batches per run and their sizes;
+  - runs without a completed sub-call;
+  - runs per strategy (`tools/decomposition_analysis.strategy`);
+  - single-question and aligned line-label accuracy; signed net count errors;
+  - fully correct by question type; process measures.
+- **Across arms:**
+  - K − d1 on the 12 count_one tasks (sign-flip, no Holm);
+  - version 26's d1 on the same tasks, as a reference from another session.
+
+**Self-checks (stop on failure; exit 2, nothing written).**
+- **Pinned and unchanged:** `stepa_analysis.py`, `label_check_analysis.py`, `decomposition_analysis.py`, `subcall_repeat_analysis.py`, `strategy_analysis.py`, `kernel/run_rlm.py`, `tools/kb_build.py`.
+- **Version 26 reproduced:**
+  - d1 fully correct 38.1 points, per seed 15 / 15 / 12 / 19;
+  - T1 = d1 − L0 0.0 points, 12 / 13 / 15, p = 1.000000;
+  - 51 per-question runs; 10,461 single-question sub-calls with accuracy 72.1%.
+- **Halves:** recomputed from the shard, they equal `KB_HALVES`.
+- **Result:** `--self-check-only` passed (2026-12-02).
+
+**Sessions and cost [Src: `tools/kb_cost.py`, from version 26].**
+- **Halves:** the 40 tasks are split into two halves of 20 by `tools/kb_build.kb_halves`: question types in sorted order, within a type the tasks by sha256("keyed batches halves" + "\x1f" + task id), alternating.
+- **Sessions:** each session runs d1 and K on its half: 20 tasks × seeds 1–4 × 2 arms = 160 runs.
+  - Kernel `bnnguynhu/rlm-feasibility` (private; GPU T4; `--timeout 41400`).
+  - **`kb-1`** (output `kb/`): runner `run_rlm.py` **`0bccc2b7666fdffcd880b670c9767556d603a234cbfe9f52a38b8ec114dd31cc`, 137,688 bytes**.
+  - **`kb-2`** (output `kb2/`): **`57175e5d8ec00af84be6b180f07502ee579e77ef1e422a0991223e367ff8b1e9`, 137,688 bytes**.
+  - Both are below 1 MiB, and two builds of each are byte-identical.
+
+| Question type | kb-1 | kb-2 |
+|---|---|---|
+| argmax | 1 | 0 |
+| argmin | 1 | 1 |
+| compare_two | 10 | 11 |
+| count_one | 6 | 6 |
+| label_independent | 2 | 2 |
+| **tasks** | **20** | **20** |
+
+- **Cost per session:**
+  - overhead 249 s (version 26's start);
+  - then per task 4 seeds × (the mean wall time of the task's version-26 d1 runs, for d1 + the mean wall time of its delegating version-26 d1 runs, for K);
+  - the 5 tasks with no delegating run get 115.1 s for K;
+  - upper bound = 2 × the run part.
+
+| Session | Point | Upper bound | Cap (`--timeout`) |
+|---|---|---|---|
+| kb-1 | 16,382 s = **4.55 GPU-h** | 32,515 s = **9.03 GPU-h** | 41,400 s = 11.5 h (1.27 × the upper bound) |
+| kb-2 | 15,958 s = **4.43 GPU-h** | 31,668 s = **8.80 GPU-h** | 41,400 s = 11.5 h (1.31 × the upper bound) |
+
+- **Both sessions:** point 8.98 GPU-h, upper bound 17.83, caps 23.00. Every upper bound and both caps are below Kaggle's 12-hour limit.
+- **Quota** (`kaggle quota`, read-only, 2026-12-01 19:02 UTC): 1.39 of 30 GPU-h used; refresh 2026-12-05 00:00 UTC.
+- **Skipped runs:** if a session ends with skipped runs, their tasks are excluded by the data rule.
+- **Analysis:** it runs once, after both sessions.
+
+**Tools (sha256 as registered; the tools' docstrings keep the word DRAFT of their drafting days).**
+- `tools/kb_build.py` `ebe4b4d47c4e7c1b3962104bcc8fb1c9c0d4bb494e36bafdc2bc07e9fc30e9c8`;
+- `tools/kb_analysis.py` `8323e605bf014120a30557809b260efcfcbc363e5ca103cb94a5ee783471e37f` (pins `kb_build.py`);
+- `tools/kb_cost.py` `e66eae1db85a786bedd61aaf684d5f311e3cb6e7d24a72c400115f677d983a41`;
+- `tools/kb_mde.py` `d7b9fd86042f03c2f3751cdfba04788225da81ace0262d328fc4df0cd80490ea`;
+- `tools/test_kb.py` `478390d19da29f6fce38ba0bf4eab284ae44828e989d1f16252866ce2e0258c7`: **14 / 14 pass**:
+  - builder and edits (d1 and K, 160 run ids per session);
+  - the K prompt against the pinned library text; the guidance (613 characters, ending with the priority sentence); the halves;
+  - the numbered-batch detector, task exclusion, decisions and readings, signed errors;
+  - tests on synthetic rows, sub-call tokens, refusals, question groups;
+  - a mock dry run of the built kb-1 runner (d1 then K on the first task of its half), compared with version 26's runner.
+
+**Command** (from `experiments/rlm-repro/`; once, after both sessions): `env -u VIRTUAL_ENV .venv/bin/python -I -B tools/kb_analysis.py --shards '../../../rlm-cache/shards19/data/*.parquet' --s1 outputs/kb/kb/results.jsonl --s2 outputs/kb2/kb2/results.jsonl --out outputs/kb_analysis.txt`, with stdout, stderr and exit code kept in `outputs/`.
+
+**Limits.**
+- **The text is the method:** the guidance text is itself the method, so K − d1 contains the effect of the whole text, not of batching alone. That includes:
+  - "do not label the lines yourself" and "count in code", which d1 does not have;
+  - **the replacement of the library's advice to pack each prompt close to capacity**, besides the batches of 10 and the counting in code.
+  - Arm C, which isolated batching, is removed.
+- **Following the guidance:** a small model follows constraints in its prompt unreliably, and the guidance text by itself may change the score. The root chooses whether to follow it; format use is descriptive only.
+- **Perfect aggregation assumed offline:** the simulations that motivate K assume perfect aggregation of the labels by code, and that the root asks every line.
+- **Power:** the primary MDE is about 18.3 points, above the expected effect [Hyp]. A STOP can occur even if the method helps.
+- **Sample:** 2 context windows; one model.
+- **Order within a pair:** within each (task, seed) d1 always runs before K.
+- **Coarse measure:** fully correct is coarse (count_one tasks need exact counts).
+- **Post hoc motivation:** designed after the offline results.

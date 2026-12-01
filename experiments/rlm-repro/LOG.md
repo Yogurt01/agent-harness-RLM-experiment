@@ -2642,3 +2642,12 @@ Entries above this section are kept verbatim; their paths refer to the old layou
   - MDE by `tools/kb_mde.py`: 18.3 points at 24 × 4 (12.7 at 40 × 4 against the recorded 13.0).
   - Cost: kb-1 4.55 / 9.03 GPU-h and kb-2 4.43 / 8.80 GPU-h (point / upper bound), caps 11.5 h.
   - Checks: `tools/test_kb.py` 14 / 14 pass; `--self-check-only` passed; trial runners 137,575 bytes each.
+
+## Keyed batches with a root pre-registered (2026-12-02; 0 GPU-h so far)
+- **Order [doc]** (project lead, 2026-12-02): finalise the draft, register and approve it, push GitHub, and push ONE Kaggle session (kb-1).
+- **Conflict check [obs]** (read-only, before any commit): the d1 prompt (5,357 characters, library text) advises packing each sub-call prompt close to about 100K characters ([4113:4235]; [4356:4619]), while K asks for 10 items per prompt (a 10-item R1-keyed prompt of S1: median 814 characters). This was a direct conflict, so the turn stopped and reported before committing.
+- **Decision [doc]** (project lead, 2026-12-02): keep d1 byte for byte and append to K the sentence "For this labelling, these small numbered prompts replace the advice above to pack each prompt close to capacity." K's guidance is now 613 characters (`22d71ad5…`); the final K prompt is 5,972 characters (`19f63b5b…`).
+- **Additions [doc]:** intention to treat (every run of each arm, format followers descriptive only); motivation from the simulations (75.0% S1, 76.0% K131 on comparison tasks against the root's 49.0% and 51.0% fully correct; different measures, upper bounds); Limits (prompt-following of a small model, the text effect, the replaced packing advice, MDE 18.3 points).
+- **Checks [obs]:** `tools/test_kb.py` 14 / 14 pass; `tools/kb_analysis.py --self-check-only` passed (version 26 reproduced; halves equal). Runners built twice each, identical: kb-1 `0bccc2b7666fdffcd880b670c9767556d603a234cbfe9f52a38b8ec114dd31cc`, kb-2 `57175e5d8ec00af84be6b180f07502ee579e77ef1e422a0991223e367ff8b1e9`, 137,688 bytes each.
+- **Cost [doc]** (`tools/kb_cost.py`): kb-1 point 4.55 and upper 9.03 GPU-h; kb-2 4.43 and 8.80; cap 41,400 s each. `kaggle quota` (read-only, 2026-12-01 19:02 UTC): 1.39 of 30 GPU-h used.
+- **Recorded [doc]:** `docs/gap1-go-stop-rules.md`, "Keyed batches with a root" (REGISTERED 2026-12-02); `tools/README.md` group "kb"; the kb tools committed.

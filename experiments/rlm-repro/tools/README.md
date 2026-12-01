@@ -257,6 +257,17 @@ Library for the task-level simulation of sub-call policies (B-all, P0 to P4); wr
 | `ads_k131_confirm.py` | pre-registered confirmation on the sealed K131 replies (P2 α 0.1, n0 50 against P0; GO / STOP); runs `ads_sim.py` unchanged | run by `test_ads_k131.py` (imports it) |
 | `test_ads_k131.py` | tests of `ads_k131_confirm.py` on synthetic data | – |
 
+## Keyed batches with a root (kb)
+Pre-registration: Keyed batches with a root (family "keyed batches"; two Kaggle sessions, each approved separately). Results: none yet.
+
+| File | Purpose | Used by |
+|---|---|---|
+| `kb_build.py` | runner variants kb-1 and kb-2 (version 26's runner + edits K1-K5: arms d1 and K at depth 1, the task halves) | imported or run by `kb_analysis.py`, `kb_cost.py`, `test_kb.py`; do not move |
+| `kb_cost.py` | GPU-h estimate per session (from version 26) | – |
+| `kb_mde.py` | MDE of the primary test (24 tasks x 4 seeds) with the model of `power_mde.py` | – |
+| `kb_analysis.py` | pre-registered analysis (K - d1 on the comparison tasks and on all tasks; Holm) | imported or run by `test_kb.py`; do not move |
+| `test_kb.py` | tests (synthetic, the real halves, a mock dry run of the built runner) | – |
+
 ## Decomposition strategies
 Pre-registration: Decomposition strategies (post hoc, descriptive; plan committed before the run). Results: decomposition-strategies.md.
 
