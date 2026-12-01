@@ -2299,3 +2299,80 @@ Cap **3,600 s (1 h, `--timeout 3600`)**, 2.88 × the upper bound. Quota (`kaggle
 - **Batch context:** each item is labelled in a batch of 10 from one batching, a context different from the real runs of the root (which sent single questions or its own chunks).
 - **The data serve a later step:** this session decides nothing. The exploratory S1 simulation and any confirmatory step on K131 need their own plans, and the confirmatory one needs its own pre-registration.
 - **Same questions recur:** in K131 many questions recur (6,364 lines, 5,075 distinct questions), and 606 of S1's 694 distinct question texts recur in the K131 windows.
+
+### Answer-driven sub-calls: confirmation on K131 (offline simulation on sealed replies; family "answer-driven sub-calls"; 0 GPU-h) — REGISTERED 2026-12-02
+**Status.**
+- **Registration:** REGISTERED 2026-12-02, on the project lead's order and design of 2026-12-02.
+- **Sealed data:** no K131 reply of the full-coverage replay has been parsed beyond `tools/fc_gate.py` (gates and counts; every K131 gate passed, `outputs/fc_gate.txt`). The analysis runs once, after this section and its approval are committed and pushed.
+
+**Reliability statements:** the depth-1 results of v2 and v3 are **unreliable**; none of them is used here. Gap 1 is a hypothesis; novelty is not claimed. [Src] `CLAUDE.md`
+
+**Why [doc].**
+- **Direction:** the mentor's direction of 2026-11-30 (what the root needs from its sub-calls to answer correctly with the fewest sub-calls).
+- **S1 exploration** (post hoc, [results/answer-driven-subcalls-exploration.md](../results/answer-driven-subcalls-exploration.md)), comparison tasks:
+  - P0 (every distinct question once) was correct in 75.0% of cases.
+  - P2 with α = 0.1 and n0 = 50 was correct in 74.5% at 0.556 of B-all's asks.
+- **Parameters chosen post hoc:** **the primary parameters were chosen post hoc from the S1 grid.** This section tests them on the sealed K131 replies.
+
+**Data and simulator [Src].**
+- **Replies:** the K131 replies of `bnnguynhu/rlm-fullcover-replay` version 1 (`ddbd1df`, approved `7cce339`; every K131 gate passed).
+  - Only rows whose raw line starts with the K131 key are parsed; S1 rows are skipped as raw text.
+  - Items are read with `tools/sf_analysis.parse_r1`, as R1-keyed.
+- **Simulator:** `tools/ads_sim.py` **sha256 `ce3ca269a26246945a74f694f7c40b79f6c35a32f72df81f1f1fed9ae7c64cf8`, unchanged**, committed in `6978423` before any real reply. It brings:
+  - its reply order: the first ask is W0 with seed 1001, the re-asks follow a fixed order;
+  - its 200 random orders per task, seeded by the string salt in the code;
+  - its policies and grids.
+- **Units and tasks:**
+  - 5,075 units on 6,364 lines in 2 windows; every line maps to its unit.
+  - Rule-resolved tasks: **25 comparison** (compare_two 21, argmax 3, argmin 3) and **12 count_one**. 1 label-independent task is excluded, and 2 tasks whose gold answer the rule does not reproduce.
+  - A task uses every in-scope line of its window. Repeated questions occur in K131, so P0 merges them (B-all does not).
+
+**Primary test (comparison tasks): P2 (α = 0.1, n0 = 50) against P0.**
+- **Per task t:**
+  - c_P(t) = the correct share over the 200 orders; for P0 it is 0 or 1, since P0 has no order.
+  - a_P(t) = the mean asks.
+- **Measures:**
+  - cost ratio R = Σ_t a_P2(t) / Σ_t a_P0(t);
+  - Δ = the mean over tasks of 100 × (c_P2(t) − c_P0(t)), in points;
+  - L = the lower bound of a 95% paired bootstrap over tasks: B = 10,000 resamples of the 25 tasks with replacement, `random.Random(20261202)`, each giving the mean of the resampled task differences. L is the value at 0-based index ⌊0.025 × B⌋ = 250 of the sorted means.
+- **GO iff all three hold:**
+  - (1) **R ≤ 0.70**;
+  - (2) **Δ ≥ −2.0 points**;
+  - (3) **L ≥ −5.0 points**.
+- **Otherwise STOP**, with the failing conditions printed.
+
+**Descriptive (no decision).**
+- **Policies:** B-all, P0, P1, the whole P2 grid (α 0.2, 0.1, 0.05, 0.01 × n0 20, 50), P3 (k 2, 4) and P4, by group (comparison, count_one): correct %, mean asks and calls, asks relative to B-all.
+- **Merging repeated questions:** P0 against B-all, in asks and correct %.
+- **Early stops of P2 / P4 against P0 on the same order:** answers after an early stop, answers differing from P0, wrong where P0 is right, right where P0 is wrong.
+- **Gold replies (ceiling):** for the exact policies B-all, P0 and P3, which must be 100%.
+- **The current root at 131K, NOT the same measure:** Step A-131K's depth-1 runs (cut 20,000) on the same tasks, by group: fully correct share (score 1.0 of the whole run) and the median number of completed sub-calls per run.
+
+**Self-checks** (stop on failure; exit 2, nothing written):
+- the pinned files, including the gate output `outputs/fc_gate.txt` `3066240b…`, which must say that every K131 gate passed;
+- every K131 request has a row;
+- every line maps to a unit with 20 replies;
+- 25 comparison and 12 count_one tasks;
+- P1 gives P0's answer on every task and order;
+- gold replies give the gold answer under B-all, P0 and P3 on every task;
+- the output scan finds no label name and no question.
+
+**Tools (sha256 as registered).**
+- `tools/ads_k131_confirm.py` `e33f663d6e80fbac909efa32892fb165b56d622703a28a812f5060766a22859b`. It builds each task's rows with ads_sim's policy functions exactly as `ads_sim.simulate` does, so that P2 runs once per order and parameter, and it uses 14 worker processes.
+- `tools/test_ads_k131.py` `ba9bf9c48e2b1c5a8260bb7b3aeaeca295c410455f7aa54d45197fb7a132257a`: **5 / 5 pass** on synthetic data:
+  - the decision at and beyond each boundary;
+  - the bootstrap (reproducible, B and index as registered);
+  - equality of the per-task rows with `ads_sim.simulate` for every policy;
+  - the primary measures;
+  - the row reader, which skips the other set's lines unparsed and refuses unknown or duplicate keys.
+- `tools/test_ads_sim.py` 8 / 8 pass.
+
+**Command** (from `experiments/rlm-repro/`; once, after this section and its approval are pushed): `env -u VIRTUAL_ENV .venv/bin/python -I -B tools/ads_k131_confirm.py --shards '../../../rlm-cache/shards19/data/*.parquet' --replies outputs/labelcheck/fc/labelcheck/replies.jsonl --out outputs/ads_k131_confirm.txt`, with stdout, stderr and exit code kept in `outputs/`. A crash before any output allows one re-run, recorded as a deviation. No code, threshold or rule changes after the result is seen.
+
+**Limits.**
+- **Offline:** prompts fixed by us (R1-keyed, batches of 10), not the root's own. The answer assumes exact aggregation of the labels by code.
+- **Parameters from S1:** the P2 parameters were chosen post hoc from the S1 grid. S1 and K131 share many question texts (606 of S1's 694), so they are not fully independent.
+- **Root behaviour untested:** whether a root would follow such a policy is not tested.
+- **Not the same measure as fully correct:** the measure is the answer from line labels, not the fully correct score of a run.
+- **P3 is one-sided by design:** it re-asks only questions already labelled with an answer-relevant label, so wrong labels outside that set are not re-asked.
+- **Two windows:** the K131 tasks share 2 windows, so the bootstrap over tasks ignores this and may be too narrow.

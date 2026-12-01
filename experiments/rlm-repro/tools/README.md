@@ -254,6 +254,8 @@ Library for the task-level simulation of sub-call policies (B-all, P0 to P4); wr
 | `ads_sim.py` | policies, random orders, simulation, summary and report (aggregates only) | imported by `test_ads_sim.py`; do not move |
 | `test_ads_sim.py` | tests on synthetic data only | – |
 | `ads_s1_explore.py` | exploratory (post hoc) runner on S1 (2026-12-02): loads the S1 rows of the full-coverage replay (K131 rows skipped as raw text), runs `ads_sim.py` unchanged; output `outputs/ads_s1_explore.txt` | – |
+| `ads_k131_confirm.py` | pre-registered confirmation on the sealed K131 replies (P2 α 0.1, n0 50 against P0; GO / STOP); runs `ads_sim.py` unchanged | run by `test_ads_k131.py` (imports it) |
+| `test_ads_k131.py` | tests of `ads_k131_confirm.py` on synthetic data | – |
 
 ## Decomposition strategies
 Pre-registration: Decomposition strategies (post hoc, descriptive; plan committed before the run). Results: decomposition-strategies.md.
