@@ -2301,6 +2301,7 @@ Cap **3,600 s (1 h, `--timeout 3600`)**, 2.88 × the upper bound. Quota (`kaggle
 - **Same questions recur:** in K131 many questions recur (6,364 lines, 5,075 distinct questions), and 606 of S1's 694 distinct question texts recur in the K131 windows.
 
 ### Answer-driven sub-calls: confirmation on K131 (offline simulation on sealed replies; family "answer-driven sub-calls"; 0 GPU-h) — REGISTERED 2026-12-02
+**Approved by project lead 2026-12-02, commit 38d6794** (offline, 0 GPU-h; the analysis runs once after this approval is pushed).
 **Status.**
 - **Registration:** REGISTERED 2026-12-02, on the project lead's order and design of 2026-12-02.
 - **Sealed data:** no K131 reply of the full-coverage replay has been parsed beyond `tools/fc_gate.py` (gates and counts; every K131 gate passed, `outputs/fc_gate.txt`). The analysis runs once, after this section and its approval are committed and pushed.
