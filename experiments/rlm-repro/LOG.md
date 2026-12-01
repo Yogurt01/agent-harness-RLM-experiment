@@ -2625,3 +2625,20 @@ Entries above this section are kept verbatim; their paths refer to the old layou
 - **Design [doc]:** `tools/ads_sim.py` `ce3ca269…` unchanged. Primary test on the comparison tasks: P2 (α 0.1, n0 50, chosen post hoc from the S1 grid) against P0. **GO** iff all three hold: the cost ratio of summed mean asks ≤ 0.70; Δ (mean over tasks of the correct-share difference) ≥ −2.0 points; the 95% paired bootstrap lower bound over tasks (B = 10,000, seed 20261202, index 250) ≥ −5.0 points. Else STOP. Descriptive: every policy, the merging of repeated questions, early stops, gold replies, and Step A-131K's root as a reference that is not the same measure.
 - **Checks [obs]:** `tools/test_ads_k131.py` 5 / 5 pass. The first run had a test bug: a random generator was re-created inside a list comprehension, so every synthetic difference was equal. It was fixed in the test before registration. `tools/test_ads_sim.py` 8 / 8 pass. `tools/ads_k131_confirm.py` `e33f663d…`.
 - **Recorded [doc]:** `docs/gap1-go-stop-rules.md`, "Answer-driven sub-calls: confirmation on K131"; `tools/README.md`. The pending line on the deleted push folder (2026-12-02) is committed with this entry.
+- **Approval [doc]:** approved by the project lead 2026-12-02 (commit `19f6c89`; approval line in the section, row in `docs/decision-log.md`). `38d6794` and `19f6c89` pushed after the pre-push check (RESULT: PASS); ls-remote = HEAD.
+
+## Answer-driven sub-calls: K131 confirmation result (2026-12-02; 0 GPU-h)
+- **Run [obs]:** `tools/ads_k131_confirm.py` (`e33f663d…`) once, after `19f6c89` was pushed: 2026-12-02 01:05:13–01:40:13 +07, exit 0, stderr empty; `outputs/ads_k131_confirm.txt` (identical `.stdout`; `.stderr`, `.exit`, `.when`). Only K131 rows were parsed. All self-checks passed: rows complete, every line mapped, 25 + 12 tasks, P1 = P0 on every task and order, gold replies 37 of 37 for B-all, P0 and P3. No deviation.
+- **Primary [obs]:** comparison tasks (25): mean asks P0 1,414.4, P2 (α 0.1, n0 50) 131.0, cost ratio 0.0926 (≤ 0.70: met). Correct % P0 76.00, P2 72.86, Δ −3.14 points (≥ −2.0: not met). Paired bootstrap lower bound −7.66 (≥ −5.0: not met). Tasks negative / zero / positive 10 / 12 / 3. **STOP.**
+- **Descriptive [obs]:**
+  - Comparison: B-all = P0 = P1 76.0% (asks 1,787.6, 1,414.4, 1,333.3); P2 69.4–75.2% at 0.021–0.231 of B-all; P3 64.0% (k 2 and 4); P4 57.0–63.2%. count_one: 0.0% under every policy.
+  - Merging repeated questions: P0 / B-all asks 0.791 (comparison) and 0.797 (count_one), same correct share.
+  - Reference (not the same measure): Step A-131K's depth-1 runs, comparison 51 of 100 fully correct (median 11.5 completed sub-calls per run), count_one 0 of 48 (median 4.0).
+- **Recorded [doc]:** `results/answer-driven-subcalls-k131.md`; index line in `results/README.md`; row (Origin "Mentor 2026-11-30") in `results/method-phase-summary.md`; row of 2026-12-02 in `docs/decision-log.md`; HANDOFF State; `tools/README.md`.
+- **Draft [doc]** (the project lead's order of 2026-12-02; uncommitted, not pushed): "Keyed batches with a root" revised.
+  - Arms d1 (re-run) and K in the same sessions, interleaved per (task, seed); arm C removed.
+  - Tests: primary K − d1 on the 24 comparison tasks, secondary on all 40, Holm over the two.
+  - Cost measures: sub-calls and sub-call tokens per run.
+  - MDE by `tools/kb_mde.py`: 18.3 points at 24 × 4 (12.7 at 40 × 4 against the recorded 13.0).
+  - Cost: kb-1 4.55 / 9.03 GPU-h and kb-2 4.43 / 8.80 GPU-h (point / upper bound), caps 11.5 h.
+  - Checks: `tools/test_kb.py` 14 / 14 pass; `--self-check-only` passed; trial runners 137,575 bytes each.

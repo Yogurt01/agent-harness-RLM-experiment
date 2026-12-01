@@ -247,7 +247,7 @@ Pre-registration: Full-coverage replay for answer-driven sub-calls (data collect
 | `test_fc.py` | tests (synthetic and end to end with synthetic rows) | – |
 
 ## Answer-driven sub-calls simulator (ads)
-Library for the task-level simulation of sub-call policies (B-all, P0 to P4); written and committed before any real reply was simulated. It holds no loader for real replies; the 131K replies of the full-coverage replay are sealed. Results: answer-driven-subcalls-exploration.md (exploratory, S1).
+Library for the task-level simulation of sub-call policies (B-all, P0 to P4); written and committed before any real reply was simulated. It holds no loader for real replies; the 131K replies of the full-coverage replay are sealed. Results: answer-driven-subcalls-exploration.md (exploratory, S1); answer-driven-subcalls-k131.md (confirmation on K131, STOP).
 
 | File | Purpose | Used by |
 |---|---|---|
