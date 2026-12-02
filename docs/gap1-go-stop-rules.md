@@ -2512,6 +2512,7 @@ Cap **3,600 s (1 h, `--timeout 3600`)**, 2.88 × the upper bound. Quota (`kaggle
 - **Post hoc motivation:** designed after the offline results.
 
 ### Labelling helper in the REPL (family "keyed batches"; one Kaggle session) — REGISTERED 2026-12-02
+**Approved by project lead 2026-12-02, commit 7f3d022**, with ONE Kaggle push only: session **lh-a** (kernel `bnnguynhu/rlm-feasibility`, private, `--timeout 41400`, runner `d46bb48d…`). Any further push needs its own approval.
 **Status.**
 - **Registration:** REGISTERED 2026-12-02. It was drafted on 2026-12-02 and finalised the same day on the project lead's decision: option A (H only, compared with the d1 runs of versions 27/28), plus 10 sampled d1 runs in the same session as a session-drift check.
 - **Runs:** no run of arm H existed at registration.
