@@ -1,0 +1,43 @@
+POST HOC / DESCRIPTIVE: what the root did in keyed batches with a root (versions 27 and 28); no test, no decision; strategies are chosen by the root, so every difference is confounded with the task and the arm.
+
+## Main strategy by arm and group: runs (fully correct / runs)
+K comparison: numbered_batches 7 (fc 6/7); per_question 35 (fc 18/35); passages 17 (fc 12/17); self_labelled 29 (fc 14/29); no_subcall 5 (fc 2/5); other 3 (fc 2/3)
+K count_one: numbered_batches 7 (fc 0/7); per_question 20 (fc 0/20); passages 15 (fc 0/15); self_labelled 3 (fc 0/3); no_subcall 1 (fc 0/1); other 2 (fc 0/2)
+K label_independent: numbered_batches 0 (fc 0/0); per_question 0 (fc 0/0); passages 0 (fc 0/0); self_labelled 1 (fc 0/1); no_subcall 15 (fc 12/15); other 0 (fc 0/0)
+K all: numbered_batches 14 (fc 6/14); per_question 55 (fc 18/55); passages 32 (fc 12/32); self_labelled 33 (fc 14/33); no_subcall 21 (fc 14/21); other 5 (fc 2/5)
+d1 comparison: numbered_batches 0 (fc 0/0); per_question 34 (fc 15/34); passages 9 (fc 6/9); self_labelled 44 (fc 21/44); no_subcall 5 (fc 3/5); other 4 (fc 2/4)
+d1 count_one: numbered_batches 1 (fc 0/1); per_question 16 (fc 0/16); passages 9 (fc 0/9); self_labelled 6 (fc 0/6); no_subcall 12 (fc 0/12); other 4 (fc 0/4)
+d1 label_independent: numbered_batches 0 (fc 0/0); per_question 1 (fc 1/1); passages 0 (fc 0/0); self_labelled 1 (fc 0/1); no_subcall 14 (fc 13/14); other 0 (fc 0/0)
+d1 all: numbered_batches 1 (fc 0/1); per_question 51 (fc 16/51); passages 18 (fc 6/18); self_labelled 51 (fc 21/51); no_subcall 31 (fc 16/31); other 8 (fc 2/8)
+
+## Underlying strategies (tools/decomposition_analysis.strategy) by arm
+K: {"combined": 7, "i_per_question": 55, "ii_counts": 4, "ii_lines": 39, "iii_whole_context": 1, "iv_a_no_subcall": 47, "iv_b_no_context_subcalls_only": 7}
+K numbered_batches runs by strategy: {"combined": 2, "ii_counts": 1, "ii_lines": 10, "iii_whole_context": 1}
+d1: {"combined": 6, "i_per_question": 51, "ii_lines": 13, "iii_whole_context": 6, "iv_a_no_subcall": 73, "iv_b_no_context_subcalls_only": 11}
+d1 numbered_batches runs by strategy: {"iii_whole_context": 1}
+
+## Batching and errors by arm (runs; fully correct / runs)
+K: numbered-batch code 28 (fc 14/28); numbered batch sent 14 (fc 6/14); with a batch of 10 items 6 (fc 2/6); with a batch of another size 14 (fc 6/14); only other sizes 8 (fc 4/8)
+K: numbered batch sent without numbered-batch code (by the code rule) 7; numbered-batch code and a batch sent 7
+K: numbered-batch code but no numbered batch completed (abandoned) 21 (fc 9/21); causes {"IndexError": 3, "failed sub-calls": 3, "no exception": 15}
+K: abandoned, by cause and actual strategy {"IndexError / i_per_question": 1, "IndexError / ii_counts": 1, "IndexError / ii_lines": 1, "failed sub-calls / i_per_question": 1, "failed sub-calls / iv_a_no_subcall": 2, "no exception / combined": 2, "no exception / i_per_question": 9, "no exception / ii_lines": 4}
+K: abandoned, ran out of turns 2; abandoned, exception types in the batching block or later {"IndexError": 3, "NameError": 1, "SyntaxError": 1}
+K: batch sent, exception types in the batching block or later (runs) {"IndexError": 1}; batch sent and ran out of turns 5 (fc 2/5)
+K: counting by sub-call 12 (fc 3/12); of these, numbered batch sent 4
+K: runs with failed sub-calls 3, failed sub-calls 101; of these runs: numbered batch sent 0, numbered-batch code 3, fc 1/3
+K: ran out of turns 13 (fc 5/13); runs with any exception 17; exception types (runs) {"AssertionError": 1, "AttributeError": 2, "IndexError": 9, "NameError": 3, "SyntaxError": 3, "TypeError": 1}
+K comparison: numbered-batch code 18, batch sent 7, abandoned 13, counting by sub-call 4, ran out of turns 6
+K count_one: numbered-batch code 10, batch sent 7, abandoned 8, counting by sub-call 8, ran out of turns 7
+K label_independent: numbered-batch code 0, batch sent 0, abandoned 0, counting by sub-call 0, ran out of turns 0
+d1: numbered-batch code 12 (fc 2/12); numbered batch sent 1 (fc 0/1); with a batch of 10 items 0 (fc 0/0); with a batch of another size 1 (fc 0/1); only other sizes 1 (fc 0/1)
+d1: numbered batch sent without numbered-batch code (by the code rule) 1; numbered-batch code and a batch sent 0
+d1: numbered-batch code but no numbered batch completed (abandoned) 12 (fc 2/12); causes {"no exception": 12}
+d1: abandoned, by cause and actual strategy {"no exception / i_per_question": 10, "no exception / ii_lines": 1, "no exception / iv_b_no_context_subcalls_only": 1}
+d1: abandoned, ran out of turns 0; abandoned, exception types in the batching block or later {}
+d1: batch sent, exception types in the batching block or later (runs) {}; batch sent and ran out of turns 0 (fc 0/0)
+d1: counting by sub-call 13 (fc 3/13); of these, numbered batch sent 0
+d1: runs with failed sub-calls 1, failed sub-calls 20; of these runs: numbered batch sent 0, numbered-batch code 0, fc 1/1
+d1: ran out of turns 9 (fc 5/9); runs with any exception 11; exception types (runs) {"IndexError": 7, "NameError": 2, "SyntaxError": 3, "TypeError": 1}
+d1 comparison: numbered-batch code 8, batch sent 0, abandoned 8, counting by sub-call 8, ran out of turns 7
+d1 count_one: numbered-batch code 4, batch sent 1, abandoned 4, counting by sub-call 5, ran out of turns 2
+d1 label_independent: numbered-batch code 0, batch sent 0, abandoned 0, counting by sub-call 0, ran out of turns 0

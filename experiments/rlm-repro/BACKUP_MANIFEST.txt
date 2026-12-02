@@ -1,11 +1,11 @@
-# BACKUP_MANIFEST.txt — sha256 of every non-regenerable or authored file in experiments/rlm-repro/ (regenerated 2026-12-02T19:47:11+07:00; previous version: BACKUP_MANIFEST-2026-10-22.txt)
+# BACKUP_MANIFEST.txt — sha256 of every non-regenerable or authored file in experiments/rlm-repro/ (regenerated 2026-12-02T20:59:37+07:00; previous version: BACKUP_MANIFEST-2026-10-22.txt)
 # Format: sha256sum (two spaces, path relative to experiments/rlm-repro/). Verify: cd experiments/rlm-repro && sha256sum -c BACKUP_MANIFEST.txt
 # Covered: LOG.md, HANDOFF.md, compare.py, local-env-lock.txt, BACKUP_MANIFEST-2026-10-22.txt, kernel/, kernel_labelcheck/, kernel_replay/, tools/, outputs/ (all Kaggle results, trajectories, logs, freezes, derived files).
 # Excluded (regenerable): .venv/, __pycache__/ folders, BACKUP_MANIFEST.txt itself; upstream clones live in ../../third_party/ (d04208a / 973f8d4).
 # Regenerate (from experiments/rlm-repro/): find . -type f -not -path './.venv/*' -not -path '*/__pycache__/*' -not -name BACKUP_MANIFEST.txt | sed 's|^\./||' | LC_ALL=C sort | xargs -d '\n' sha256sum  (then put these header lines back on top)
 7b1e0ae67ea07486b7289a2894b431b2bd0ed9aabd2a24448ed87b82e6f18a53  BACKUP_MANIFEST-2026-10-22.txt
 b48aa943f736995cbce1b95236a924f5b4829fa3ec5008500e863f1bc3d9b079  HANDOFF.md
-1a543ec02efe420d96ffb2c7eb9b94690e21a4f5a2cece3bdc1c05a9732a7e07  LOG.md
+b19a07a35b2b2541d84d6073e0a3ce69811df15da9501ed411cc4895c44e2931  LOG.md
 f2ddec6e174c89641591dfeea2d8fc293c00ee0e7f148b82deb4a7834b9c5769  compare.py
 18e651eb770ebcff53ec84c768bfb67dc3f93eca7a6ed317408f03a6e3b151af  kernel/kernel-metadata.json
 1a06e1248dcc126f5977fe82ac7682a25908fb23aba595d76e241d2578b8e77f  kernel/rlm-lock.txt
@@ -1644,6 +1644,10 @@ ac9415db0afe954779efbb9c160d3dd530b25ef664b0106a607850e14f06f4f3  outputs/kb_ana
 ac9415db0afe954779efbb9c160d3dd530b25ef664b0106a607850e14f06f4f3  outputs/kb_analysis.txt
 8942c0fea64254441f9ccb9f69cc0588d06b0c067bf0469c7565176e44b774df  outputs/kb_analysis.when
 878e368c3f10ba4bb6d43a8a0aaa100ee18ed819dc214718234e6b1b815a3330  outputs/kb_kernel.log
+9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa  outputs/kb_root_behaviour.exit
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  outputs/kb_root_behaviour.stderr
+39c530364f0fc2f2e9f15ab4ddb3173ad7e3bc6f83b5c96ed0155898ca17707d  outputs/kb_root_behaviour.txt
+650cf9ff65b5b9a751fbb62dccdfc190c75767fe57e1d65314b33b0d960a4acc  outputs/kb_root_behaviour.when
 a5c7d3bdb124ea1109389ee797da11f339dcb0d3e9327f28cf87bba4d1e2fbe5  outputs/labelcheck/csc/env.json
 66e116289ff944e137793f628fdbdbcd97963613cb1c7f7057c4e8feef02c5e6  outputs/labelcheck/csc/freeze_vllm-env.txt
 a613ef13b96c920caa71679f5cee7c2c2ec01a561337e920a85f16eecf13e563  outputs/labelcheck/csc/labelcheck/k_scores.jsonl
@@ -4683,7 +4687,7 @@ ac33d346977f5923dbb7e016a80e086c20991b054be27cf71783ec5bf6015922  outputs/wrep/w
 0e54f50e713f04911dd382df01ef78ca583983ce8a9ea4c032d32feacdf78f11  outputs/wrep_analysis.txt
 59027203a8fc712570077efc346092bcde25c6533bb0169569e73452ff4f9cb4  outputs/wrep_kernel.log
 547331560c3124c2439fb465d916e566bf9c57dd0889c4d0983de734ba176e55  outputs/wrep_t2_decomposition.txt
-847b1c47d36b1526836c3c753ef7b636fc1abdfef5aa36f6d144ae682858e266  tools/README.md
+e949ac32ba9c556b4078246e855929f4ec4c068091ad657398f5dc1d5d584772  tools/README.md
 9b8449e8d768950f39005b10c11ce6e7e41a79b75ec6566ec675623e3fdecc6f  tools/aac_analysis.py
 e33f663d6e80fbac909efa32892fb165b56d622703a28a812f5060766a22859b  tools/ads_k131_confirm.py
 be467c5b65399134ac1c943c879379acadab3dc9e279003bbff799324fefb83c  tools/ads_s1_explore.py
@@ -4736,6 +4740,7 @@ f9ce112d100a9620f3cd5b570f91cd5b0c41b01cf262ee884f6b53162a73493b  tools/h_explor
 ebe4b4d47c4e7c1b3962104bcc8fb1c9c0d4bb494e36bafdc2bc07e9fc30e9c8  tools/kb_build.py
 e66eae1db85a786bedd61aaf684d5f311e3cb6e7d24a72c400115f677d983a41  tools/kb_cost.py
 d7b9fd86042f03c2f3751cdfba04788225da81ace0262d328fc4df0cd80490ea  tools/kb_mde.py
+7728b5bb153aa9e5ccec59b8fa9a18e0bb2e4f2e8cc5d3ddd9a06f28675cfcd0  tools/kb_root_behaviour.py
 25e054ebdba6605a328df7617abe3307d9d5565229723e49b8470158d27634b2  tools/label_check_analysis.py
 69266208535f52833d6b99f031011a218d1d4a76dd7ffd58429167c1893c6767  tools/labelcheck_build.py
 1619ef0048442f1036bbf08615f54c12399099adce52d1f4a49ed36722b2b0c1  tools/labelcheck_cost.py
@@ -4744,6 +4749,10 @@ d7b9fd86042f03c2f3751cdfba04788225da81ace0262d328fc4df0cd80490ea  tools/kb_mde.p
 a3526621032e8651836fc2110e5d6a5641c3248575d92fe3dcc9ae886e9b6e5f  tools/labelcheck_template_e.json
 5c9ecab09d7f3b379697e2960e5035f2e0d86059645cf057e561b09037f51826  tools/labelcheck_templates.json
 c6c5f29cc6366d89130ba8863ab82021503f504a3e0885c92a59d42ca138fabb  tools/labelcheck_units.json
+2db468f85220852a5d957daa1924ce93ac40575e952f2ab7ec0de598638594eb  tools/lh_analysis.py
+da1e2bb812bebdad7b1b561e694d982c9dc32abe7db7a17238bc293b5c533f3f  tools/lh_build.py
+46d44ee681ed6ce7553c0947cc50feedd2558aef044a721437be7c199f240675  tools/lh_cost.py
+64d8af4c39491704e427664e126ebbb05bc69d9a950ca1fbf4455fafaa976c38  tools/lh_mock_openai.py
 dc129e1aeca0dc6fbde015983c44811b794e2235408b5893b742db61be13ea55  tools/m8b_analysis.py
 307d2794ce02b702cfdbb0c47f9eff6cb6e3cf5d614e9d6969a73dc8b079596f  tools/m8b_cost.py
 2a2bb984219ba0077cec73fa40fe9c8b1aaa1724cd36f15e490f67c346b929e5  tools/m8b_mock_check.py
@@ -4829,8 +4838,10 @@ b2010f8099e27dfbcdfd063e70b4e6b0d77910affe2fac03075bda2aeebe308a  tools/test_cb.
 9bfd9d9d1785c59c3a4350182285b75485bef15f6ec931a517203aab0e7d7619  tools/test_decomposition_analysis.py
 75ed7b7e71a0673c79f8ec53fef9c09e8d9245d6ad332d8dde45b50ea5a2a9a2  tools/test_fc.py
 478390d19da29f6fce38ba0bf4eab284ae44828e989d1f16252866ce2e0258c7  tools/test_kb.py
+997fb464beb2a47ea40d325508783054185bfd5a25442a2171afe9c8939a1d14  tools/test_kb_root_behaviour.py
 7f3a1e614ed377955120adc5b6284befc8b2d868d214229f087219fc42e7478d  tools/test_label_check_analysis.py
 8dc9eba049009cc110c548f123b17be74f97d725aa4db4bdcff2764410a61234  tools/test_labelcheck_d_formats.py
+12f9825de88f14ad1129f76d76de25a98b533ba104bd7808e785f5a33d904b03  tools/test_lh.py
 57fb0f8f0e8f41d60d8304fcdcfe5d5a7d5c43770a4e92f4497251b762815aa0  tools/test_m8b_overflow_sensitivity.py
 aca115ca73f6a4c2e7bedb71079ef50a125ce570b2caf5f7ec91a26cd00571dc  tools/test_m8b_runner.py
 b5764e409e85315eb13702e6b3ad20dbae959c9cb9de2a71f7d3f74e48291570  tools/test_margin_gold_analysis.py

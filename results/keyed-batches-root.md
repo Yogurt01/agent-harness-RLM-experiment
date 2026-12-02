@@ -129,6 +129,94 @@ The other 89 K runs on comparison tasks were fully correct in 48 cases.
 | comparison | 47 / 96 (48.958…) | 47 / 96 (49.0) | 94 / 96 | 1 / 1 / 22 |
 | all | 61 / 160 (38.125) | 61 / 160 (38.1) | 158 / 160 | 1 / 1 / 38 |
 
+## Descriptive (post hoc): what the root did [Src]
+**Status:** post hoc and descriptive. It was written after the registered result (`ae2a7de`, STOP) on the project lead's order of 2026-12-02. There is no test and no decision. Strategies are chosen by the root, so every difference is confounded with the task and the arm.
+
+[Src] `experiments/rlm-repro/outputs/kb_root_behaviour.txt`, from `tools/kb_root_behaviour.py` `7728b5bb…` (`tools/test_kb_root_behaviour.py` 20 / 20 pass), run 2026-12-02, exit 0, stderr empty.
+
+**Rules (structure only; no text read into the output).**
+- **Main strategy of a run:** the first of these rules that applies.
+  - **numbered batches:** ≥ 1 numbered batch (the detector of `tools/kb_analysis.py`).
+  - **per question:** `decomposition_analysis.strategy` i.
+  - **passages:** chunks or the whole context, not numbered (ii_lines, ii_counts, iii).
+  - **self-labelled in the REPL:** no context sub-call, and the code quotes ≥ 2 distinct labels of the label set.
+  - **no sub-call:** iv_a.
+  - **other:** combined, or iv_b without self-labelling.
+- **Numbered-batch code:** a code block that calls `llm_query_batched` and numbers items (`enumerate`, or a format-string field followed by ":", "." or ")").
+- **Counting by sub-call:**
+  - a chunk or whole-context sub-call with a counts reply; or
+  - a sub-call without context questions that asks "how many" or to count.
+- **Exceptions:** the exception type on the last exception line of a block's stderr.
+- **Ran out of turns:** the run ended with the default answer.
+
+**Main strategy by arm and question group (runs; fully correct / runs; descriptive only):**
+
+| Arm | Group (tasks) | Numbered batches | Per question | Passages | Self-labelled in the REPL | No sub-call | Other |
+|---|---|---|---|---|---|---|---|
+| K | comparison (24) | 7 (6/7) | 35 (18/35) | 17 (12/17) | 29 (14/29) | 5 (2/5) | 3 (2/3) |
+| K | count_one (12) | 7 (0/7) | 20 (0/20) | 15 (0/15) | 3 (0/3) | 1 (0/1) | 2 (0/2) |
+| K | label_independent (4) | 0 | 0 | 0 | 1 (0/1) | 15 (12/15) | 0 |
+| **K** | **all (40)** | **14 (6/14)** | **55 (18/55)** | **32 (12/32)** | **33 (14/33)** | **21 (14/21)** | **5 (2/5)** |
+| d1 | comparison (24) | 0 | 34 (15/34) | 9 (6/9) | 44 (21/44) | 5 (3/5) | 4 (2/4) |
+| d1 | count_one (12) | 1 (0/1) | 16 (0/16) | 9 (0/9) | 6 (0/6) | 12 (0/12) | 4 (0/4) |
+| d1 | label_independent (4) | 0 | 1 (1/1) | 0 | 1 (0/1) | 14 (13/14) | 0 |
+| **d1** | **all (40)** | **1 (0/1)** | **51 (16/51)** | **18 (6/18)** | **51 (21/51)** | **31 (16/31)** | **8 (2/8)** |
+
+- K's 14 numbered-batch runs had these underlying strategies: per-chunk with line labels 10, combined 2, per-chunk with counts 1, whole context 1.
+- d1's single numbered-batch run sent one batch of 388 items (whole context).
+
+**Arm K: batching, sizes, counting and errors (runs; fully correct / runs):**
+
+| Measure | Runs | Fully correct |
+|---|---|---|
+| Numbered-batch code written | 28 | 14/28 |
+| At least one numbered batch completed | 14 | 6/14 |
+| … with a batch of exactly 10 items | 6 | 2/6 |
+| … with a batch of another size | 14 | 6/14 |
+| … only batches of other sizes | 8 | 4/8 |
+| Numbered-batch code but no numbered batch completed | 21 | 9/21 |
+| Counting by sub-call | 12 | 3/12 |
+| … of which also sent a numbered batch | 4 | – |
+| Runs with failed sub-calls (101 failed sub-calls) | 3 | 1/3 |
+| Ran out of turns | 13 | 5/13 |
+| Runs with ≥ 1 exception in a block | 17 | – |
+
+- **Where K wrote numbered-batch code but completed no numbered batch (21 runs; comparison 13, count_one 8):**
+
+| Cause (first block with numbered-batch code) | Runs | Actual strategy of these runs |
+|---|---|---|
+| No exception | 15 | per question 9, per-chunk with line labels 4, combined 2 |
+| IndexError | 3 | per question 1, per-chunk with line labels 1, per-chunk with counts 1 |
+| Failed sub-calls | 3 | per question 1, no completed sub-call 2 |
+
+  - **The 15 runs without an exception:** in 9 of them every completed sub-call held one question. Their code numbered something, but the questions went out one per prompt, so these runs count as "per question".
+  - **The 3 runs with failed sub-calls:** these are all of K's 101 failed sub-calls. Each failure is a ValueError from the client: "invalid prompt type", because the root passed a list as one prompt. The library's error path then raised AttributeError and returned an error string to the REPL. This is an error in the root's call, not an infrastructure failure. d1 has the same pattern in 1 run (20 failed sub-calls).
+- **Errors that stopped the batching:**
+  - **Runs with code but no batch:** exception types in the batching block or later were IndexError in 3 runs, NameError in 1 and SyntaxError in 1. 2 of these runs ran out of turns.
+  - **Runs that sent a batch (14):** 1 had a later IndexError (parsing or aggregation). 5 ran out of turns, of which 2 were fully correct.
+  - **Exception types across all K runs (runs):** IndexError 9, NameError 3, SyntaxError 3, AttributeError 2, AssertionError 1, TypeError 1.
+- **By group (K):**
+
+| Group | Batch code | Batch sent | Code, no batch | Counting by sub-call | Out of turns |
+|---|---|---|---|---|---|
+| comparison | 18 | 7 | 13 | 4 | 6 |
+| count_one | 10 | 7 | 8 | 8 | 7 |
+| label_independent | 0 | 0 | 0 | 0 | 0 |
+
+**Arm d1, for reference:**
+- **Numbered-batch code:** written in 12 runs, but no numbered batch completed in any of them (no exception; per question 10, per-chunk with line labels 1, sub-calls without context 1).
+- **Counting by sub-call:** 13 runs (3 fully correct).
+- **Failed sub-calls:** 1 run, with 20 failed sub-calls.
+- **Ran out of turns:** 9 runs (5 fully correct).
+- **Exception types (runs):** IndexError 7, SyntaxError 3, NameError 2, TypeError 1.
+
+**Limits of this section:**
+- **Code rules are heuristics:**
+  - The numbered-batch code rule counts any numbered prompt list sent with `llm_query_batched`, including single-question prompts.
+  - The self-labelling rule counts any run without context sub-calls whose code quotes ≥ 2 labels. It does not check that the code assigns labels to lines.
+  - Neither rule was hand-checked against the code text.
+- **Selection:** the group counts are small, and fully correct within a strategy is selected after assignment.
+
 ## Reading [Syn]
 - **Primary test:** on the comparison tasks, K was fully correct in 7 more of 96 runs than d1. This difference is not significant (p = 0.345, Holm 0.690) and is well below the MDE of about 18.3 points.
   - By the registered rule the decision is **STOP**. The reading is "no difference ≥ the MDE", not "no effect".
