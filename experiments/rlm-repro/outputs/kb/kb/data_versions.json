@@ -1,0 +1,29 @@
+{
+  "dataset": "oolongbench/oolong-synth",
+  "revision": "81d2f8d9349f6ff329d695f9be494051e9f05cb9",
+  "local_file": false,
+  "shards": [
+    {
+      "shard": "data/validation-00003-of-00009.parquet",
+      "shard_sha256": "ad294595113adc6c2bb7bbe5ef696ebddc8f32c045d7b7e4f7fd595a7f424a67",
+      "expected_sha256": "ad294595113adc6c2bb7bbe5ef696ebddc8f32c045d7b7e4f7fd595a7f424a67",
+      "sha256_matches": true,
+      "bytes": 773810
+    }
+  ],
+  "shard": "data/validation-00003-of-00009.parquet",
+  "shard_sha256": "ad294595113adc6c2bb7bbe5ef696ebddc8f32c045d7b7e4f7fd595a7f424a67",
+  "expected_sha256": "ad294595113adc6c2bb7bbe5ef696ebddc8f32c045d7b7e4f7fd595a7f424a67",
+  "sha256_matches": true,
+  "bytes": 773810,
+  "label_set_sizes": {
+    "trec_coarse": 6
+  },
+  "models": [
+    [
+      "Qwen/Qwen3-4B-Instruct-2507",
+      "qwen3-4b-instruct-2507",
+      "cdbee75f17c01a7cc42f958dc650907174af0554"
+    ]
+  ]
+}
