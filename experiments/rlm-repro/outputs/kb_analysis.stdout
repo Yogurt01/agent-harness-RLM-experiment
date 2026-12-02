@@ -1,0 +1,35 @@
+Keyed batches with a root (family "keyed batches"): Qwen3-4B, trec_coarse 16K (2 context windows), 40 tasks x 4 seeds, depth 1; K and d1 in the same sessions; K - d1 on the comparison tasks (primary) and on all tasks (secondary), Holm over the two.
+
+## Self-checks (version 26)
+d1 fully correct 38.1 points, per seed [15, 15, 12, 19]; T1 = d1 - L0 0.0 points, 12 / 13 / 15, p = 1.000000; per-question runs 51; single-question sub-calls 10461, accuracy 72.1%: reproduced
+task halves recomputed from the shard equal tools/kb_build.KB_HALVES: {"kb-1": {"argmax": 1, "argmin": 1, "compare_two": 10, "count_one": 6, "label_independent": 2}, "kb-2": {"argmin": 1, "compare_two": 11, "count_one": 6, "label_independent": 2}}
+
+## Data
+tasks complete 40 (comparison 24, count_one 12); excluded none
+
+## Tests (exact sign-flip per task; Holm over the two at 0.05)
+fully correct points: comparison tasks K 56.2, d1 49.0; all tasks K 41.2, d1 38.1
+K - d1 (comparison): +7.3 points, 9 up / 7 down / 8 tied, exact p = 0.345032, Holm rejected (1 = yes) 0; mean score +7.3 -> NOT DETECTED on the comparison tasks: no difference >= the MDE (not 'no effect')
+K - d1 (all): +3.1 points, 9 up / 9 down / 22 tied, exact p = 0.540588, Holm rejected (1 = yes) 0; mean score +3.8 -> NOT DETECTED on all tasks: no difference >= the MDE (not 'no effect')
+DECISION STOP (primary test not rejected under Holm)
+MDE (tools/kb_mde.py, the model of tools/power_mde.py, depth-0 noise): about 18.3 points at 24 tasks x 4 seeds (primary), about 13 at 40 x 4 (secondary); not detected means no effect >= the MDE detected, not 'no effect'.
+
+## Secondary measures (cost; no test)
+K: completed sub-calls per run {"n": 160, "median": 14.0, "p10": 0, "p90": 388, "max": 1528}; sub-call tokens per run {"n": 160, "median": 2961.5, "p10": 0, "p90": 43588, "max": 284905}
+d1: completed sub-calls per run {"n": 160, "median": 1.0, "p10": 0, "p90": 388, "max": 2995}; sub-call tokens per run {"n": 160, "median": 319.5, "p10": 0, "p90": 35183, "max": 164976}
+
+## Descriptive (no decision)
+K - d1 on the count_one tasks (12; descriptive, no Holm, no decision): +0.0 points, 0 up / 0 down / 12 tied, exact p = 1.000000
+reference, version 26's d1 (another session) on the same tasks: fully correct 38.1 points (comparison 49.0)
+K: format use: runs with >= 1 numbered batch 14 of 160 (8.8%), runs with >= 1 single-question sub-call 57 of 160 (35.6%), runs without a completed sub-call 47 of 160 (29.4%); numbered batches per run {"n": 160, "median": 0.0, "p10": 0, "p90": 0, "max": 82}
+K: completed sub-calls per run {"n": 160, "median": 14.0, "p10": 0, "p90": 388, "max": 1528}; numbered batch sizes (items: batches) {"2": 3, "6": 9, "7": 3, "8": 5, "9": 10, "10": 160, "18": 8, "19": 13, "20": 86, "41": 3, "47": 3, "50": 18, "373": 1, "388": 1}
+K: runs 160; strategies {"combined": 7, "i_per_question": 55, "ii_counts": 4, "ii_lines": 39, "iii_whole_context": 1, "iv_a_no_subcall": 47, "iv_b_no_context_subcalls_only": 7}; runs with numbered batches 14, numbered batches 323 (of exactly 10 items 160); single-question labels parsed 12112, accuracy 72.5%; aligned line labels 5926, accuracy 64.0%
+K: signed net count error per label index over (run, question) labels (judged - gold): [194, 1063, 1028, -1013, -1168, -104]
+K: fully correct % by question type {"LEAST_FREQ": 50.0, "MOST_FREQ": 68.8, "NUMERIC_ONE_CLASS": 0.0, "RELATIVE_FREQ": 58.3, "SECOND_MOST_FREQ": 50.0}
+K: process {"runs": 160, "status_not_ok": 0, "mean_turns": 6.06, "timeouts": 0, "ran_out_of_turns": 13, "mean_chars_printed_per_turn": 1323.4, "mean_secs_per_run": 100.3, "max_secs_per_run": 626.8, "subcalls_attempted": 14569, "subcalls_completed": 14468, "subcalls_failed": 101, "subcalls_blocked": 0, "runs_with_completed_subcall": 113, "eventloop_tracebacks_removed": 0, "eventloop_tracebacks_kept": 0}
+d1: format use: runs with >= 1 numbered batch 1 of 160 (0.6%), runs with >= 1 single-question sub-call 51 of 160 (31.9%), runs without a completed sub-call 73 of 160 (45.6%); numbered batches per run {"n": 160, "median": 0.0, "p10": 0, "p90": 0, "max": 1}
+d1: completed sub-calls per run {"n": 160, "median": 1.0, "p10": 0, "p90": 388, "max": 2995}; numbered batch sizes (items: batches) {"388": 1}
+d1: runs 160; strategies {"combined": 6, "i_per_question": 51, "ii_lines": 13, "iii_whole_context": 6, "iv_a_no_subcall": 73, "iv_b_no_context_subcalls_only": 11}; runs with numbered batches 1, numbered batches 1 (of exactly 10 items 0); single-question labels parsed 9884, accuracy 71.9%; aligned line labels 632, accuracy 65.5%
+d1: signed net count error per label index over (run, question) labels (judged - gold): [-90, 1035, 538, -677, -733, -73]
+d1: fully correct % by question type {"LEAST_FREQ": 62.5, "MOST_FREQ": 81.2, "NUMERIC_ONE_CLASS": 0.0, "RELATIVE_FREQ": 47.6, "SECOND_MOST_FREQ": 75.0}
+d1: process {"runs": 160, "status_not_ok": 0, "mean_turns": 5.09, "timeouts": 0, "ran_out_of_turns": 9, "mean_chars_printed_per_turn": 1426.2, "mean_secs_per_run": 86.7, "max_secs_per_run": 866.9, "subcalls_attempted": 15191, "subcalls_completed": 15171, "subcalls_failed": 20, "subcalls_blocked": 0, "runs_with_completed_subcall": 87, "eventloop_tracebacks_removed": 0, "eventloop_tracebacks_kept": 0}
