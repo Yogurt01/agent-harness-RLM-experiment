@@ -270,6 +270,17 @@ Pre-registration: Keyed batches with a root (family "keyed batches"; two Kaggle 
 | `kb_root_behaviour.py` | post hoc, descriptive: what the root did per arm (main strategy, numbered-batch code, batch sizes, counting by sub-call, exceptions, failed sub-calls) | imported by `test_kb_root_behaviour.py` |
 | `test_kb_root_behaviour.py` | tests of its pure functions (synthetic code and labels) | – |
 
+## Labelling helper in the REPL (lh)
+Pre-registration: Labelling helper in the REPL (family "keyed batches"; option A, one Kaggle session). Results: none yet.
+
+| File | Purpose | Used by |
+|---|---|---|
+| `lh_build.py` | runner of session lh-a (version 26's runner + edits H1-H5: arm H with the REPL global `label_lines`, 160 H runs + 10 sampled d1 runs) | imported by `lh_analysis.py`, `lh_cost.py`, `test_lh.py`; do not move |
+| `lh_cost.py` | GPU-h estimate of the session (from versions 27/28) | – |
+| `lh_analysis.py` | pre-registered analysis (H - d1 on the comparison tasks and on all tasks against the d1 of versions 27/28; Holm; drift check) | imported by `test_lh.py` |
+| `lh_mock_openai.py` | mock server for the dry runs (synthetic items; R1-keyed replies by a sha256 rule) | run by `test_lh.py` |
+| `test_lh.py` | tests (builder, session list, sample, `label_lines`, parser equality, mock dry runs, analysis functions, cost) | – |
+
 ## Decomposition strategies
 Pre-registration: Decomposition strategies (post hoc, descriptive; plan committed before the run). Results: decomposition-strategies.md.
 

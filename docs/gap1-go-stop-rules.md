@@ -2510,3 +2510,146 @@ Cap **3,600 s (1 h, `--timeout 3600`)**, 2.88 × the upper bound. Quota (`kaggle
 - **Order within a pair:** within each (task, seed) d1 always runs before K.
 - **Coarse measure:** fully correct is coarse (count_one tasks need exact counts).
 - **Post hoc motivation:** designed after the offline results.
+
+### Labelling helper in the REPL (family "keyed batches"; one Kaggle session) — REGISTERED 2026-12-02
+**Status.**
+- **Registration:** REGISTERED 2026-12-02. It was drafted on 2026-12-02 and finalised the same day on the project lead's decision: option A (H only, compared with the d1 runs of versions 27/28), plus 10 sampled d1 runs in the same session as a session-drift check.
+- **Runs:** no run of arm H existed at registration.
+- **Push condition:** the push needs the project lead's approval.
+
+**Reliability statements:** the depth-1 results of v2 and v3 are **unreliable**; none of them is used here. Gap 1 is a hypothesis; novelty is not claimed. [Src] `CLAUDE.md`
+
+**Why [doc].**
+- **Keyed batches with a root** ([results/keyed-batches-root.md](../results/keyed-batches-root.md)) was a STOP: K − d1 on the comparison tasks was +7.29 points, p = 0.345.
+- **What the root did there** (post hoc, descriptive, same file):
+  - 28 K runs wrote numbered-batch code, and 14 completed a numbered batch.
+  - 21 wrote the code but completed none:
+    - 15 with no exception (9 of them sent one question per prompt);
+    - 3 with an IndexError;
+    - 3 whose sub-calls failed because the root passed a list as one prompt (all 101 failed sub-calls of K).
+  - 13 K runs ran out of turns.
+- **Simulations:** the answer-driven simulations that ask every distinct question once and count with code answered correctly in 75.0% (S1, post hoc) and 76.0% (K131) of comparison cases ([results/answer-driven-subcalls-exploration.md](../results/answer-driven-subcalls-exploration.md); [results/answer-driven-subcalls-k131.md](../results/answer-driven-subcalls-k131.md)). The root's depth-1 runs were fully correct in 49.0% and 51.0%. These are different measures, and the simulations are upper bounds.
+- **The question:** whether a root that does not have to write the batching code answers more comparison questions correctly than the root with the library prompt alone. In arm H the root gets the batching as one function: numbering, the R1-keyed format, parsing and merging duplicates.
+
+**Setting [Src].** As "Keyed batches with a root":
+- Qwen3-4B-Instruct-2507 at cdbee75;
+- the 40 option-H tasks × seeds 1–4, trec_coarse 16K (2 windows);
+- depth 1 with sub-calls served, a 20,000-character cut, 12 turns, a 900 s task timeout;
+- version 26's runner (rebuilt by `tools/cb_build.py`, sha256 `00ce2b9d…`, checked at build time) plus the edits H1–H5 of `tools/lh_build.py`.
+
+Nothing of arm "lib" (d1) changes.
+
+**The helper (REPL global, arm H only).**
+- **Signature:** `label_lines(items: list[str], labels: list[str]) -> list[str | None]`.
+- **What it does:**
+  - Merges duplicate items (first-occurrence order).
+  - Cuts the distinct items into batches of 10.
+  - Builds each prompt with the R1-keyed template of the sub-call formats replay (`kernel_labelcheck/sf_templates.json` "r1_template", 214 characters, no label names), with the root's `labels` in place of the label set and items numbered "i. text". Each run of white space inside an item becomes one space.
+  - Sends all prompts in ONE call of the REPL's own `llm_query_batched`, so they are recorded, split into chunks of 20 and timed as the root's own sub-calls.
+  - Parses each reply with the R1-keyed parser (`tools/sf_analysis.parse_r1` with `tools/strategy_analysis.parse_label`, copied into the runner and tested equal).
+  - Returns one label per input item, as the root wrote it, or None if its line is missing, unknown or ambiguous.
+- **Refusals:** a string instead of a list, an empty label list, or duplicate or blank labels raise TypeError or ValueError, and the refusal is recorded.
+- **How it is installed:** a runtime wrapper of `LocalREPL.setup` (no library file edited). It is a global, so a root assignment to the name does not persist, as for `llm_query_batched`. The library's custom-tools mechanism is not used, because it would insert a tools section into the library prompt.
+- **Row fields of arm H (counts only):** `label_lines_calls`, `_items`, `_unique`, `_batches`, `_none_unique`, `_none_items`, `_error_replies`, `_refused`.
+
+**Arms.**
+- **H (new, 160 runs = 40 tasks × 4 seeds):** the d1 prompt, byte for byte, then "\n\n" and this paragraph (**349 characters**, sha256 `4aff7fc47c63de6b11e22ba6d99bd1e658c484ea63b9920b4c774b174fb12beb`; no label names), plus the REPL global `label_lines`:
+  > "The REPL has a helper `label_lines(items, labels)`: given a list of strings and a list of labels, it returns one label per item (None if unreadable), via numbered sub-LLM batches of 10. When the answer depends on the labels of many lines, use it, then count in code. For this labelling it replaces the advice above to pack prompts close to capacity."
+  - The last sentence gives the helper priority over the library's advice to pack each prompt close to capacity.
+  - **Final H prompt:** **5,708 characters, sha256 `49a23ee2b85ab71d096c881f48f5397e5b1c1237c747ef6c35cec342f34b9703`**. At run time it must start with the library's depth-1 prompt + "\n\n" and have this sha256, else the run aborts.
+  - Run ids: version 26's ids with the suffix `_H`.
+- **d1 (the primary control; existing):** the 160 d1 runs of versions 27/28 (`outputs/kb/kb`, `outputs/kb2/kb2`, arm "lib"; version 26's prompt of 5,357 characters).
+  - **They come from another session, and their results are known.** This rule was fixed after those results and before any H result.
+  - **Evidence that session drift is small:** the d1 runs of versions 27/28 equal version 26's d1 in fully correct status in 158 of 160 runs, with the same totals (61 of 160; comparison 47 of 96).
+
+**Session-drift check (descriptive, NOT a gate).**
+- **What runs:** 10 d1 runs in the H session (version 26's run ids, d1 prompt unchanged), each run right before the H run of its (task, seed).
+- **How the pairs are chosen:** `tools/lh_build.lh_sample`.
+  - Question types in sorted order.
+  - Within a type, its (task, seed) pairs ordered by sha256("labelling helper d1 sample" + "\x1f" + task id + "\x1f" + seed).
+  - Per type: the first pair, then the next pair of another task if the type has one.
+  - 5 types × 2 = 10 pairs, recomputed from the shard by the analysis and the tests.
+
+| Question type | Pairs (task id, seed) |
+|---|---|
+| argmax | 14000023 s1, 14000023 s2 (the type has one task) |
+| argmin | 14000038 s2, 14000012 s1 |
+| compare_two | 14000033 s4, 14000013 s2 |
+| count_one | 14000058 s2, 14000021 s2 |
+| label_independent | 14000060 s4, 14000022 s3 |
+
+- **Reported:** the runs with the same fully correct status as the d1 runs of versions 27/28 of the same pairs. No decision depends on it, and these runs do not enter the tests.
+
+**Tests.**
+- **Per task:** fully correct summed over the 4 seeds; exact two-sided sign-flip test with the task as the unit (`tools/stepa_analysis.compare`).
+- **Intention to treat:** every H run, including runs that never call `label_lines`.
+- **Primary:** **H − d1 on the 24 comparison tasks** (compare_two 21, argmax 1, argmin 2) × 4 seeds.
+- **Secondary:** **H − d1 on all 40 tasks**.
+- **Holm** over the two at α = 0.05, computed in the registered script (`tools/label_check_analysis.holm`).
+- **Decision:** **GO** iff the primary test is rejected under Holm with H above d1; else **STOP** ("no difference ≥ the MDE", not "no effect").
+- **Data rule:** a task enters a test only with all 4 seeds of both arms; excluded tasks are listed.
+- **MDE [Src: `tools/kb_mde.py`, re-run 2026-12-02; the model of `tools/power_mde.py`, depth-0 noise, 2,000 simulations, exact paired sign-flip, 80% power]:**
+  - **18.3 points at 24 × 4** (Monte Carlo SE 0.2; exact sign test 19.9);
+  - 12.7 at 40 × 4.
+  - The model does not include noise between sessions, so the true MDE of this cross-session comparison is at least as large [Hyp].
+
+**Descriptive (no decision).**
+- **label_lines use:**
+  - runs with a call;
+  - calls per run (median, mean, p10, p90, max);
+  - items, and the share returned as None;
+  - the function's errors: refused calls and runs with one, error replies and runs with one.
+- **Sub-call cost per arm:** completed sub-calls and sub-call tokens per run (median, mean, p10, p90, max).
+- **Fully correct by question type,** per arm.
+- **Main strategy per arm and question group:** the rules of `tools/kb_root_behaviour.py` (`7728b5bb…`), with the group "label_lines" first (a run whose `label_lines` calls held ≥ 1 item), with fully correct per group.
+- **H − d1 on the 12 count_one tasks:** sign-flip, no Holm.
+- **Process measures.**
+
+**Self-checks** (`tools/lh_analysis.py`; stop on failure, exit 2, nothing written):
+- the pinned files;
+- version 26 reproduced through the unchanged self-check path of `tools/kb_analysis.py` (d1 38.1 points, per seed 15 / 15 / 12 / 19; T1 0.0, 12 / 13 / 15, p = 1.0; 51 per-question runs; 10,461 single-question sub-calls at 72.1%; the halves);
+- the d1 runs of versions 27/28 reproduce 61 / 160 (comparison 47 / 96) and 158 / 160 equal to version 26;
+- the d1 sample recomputed from the shard equals `LH_D1_SAMPLE`.
+
+`--self-check-only` passed (2026-12-02). A scratch smoke run reproduced the recorded K − d1 (+7.2917 points = 7 / 96; p = 0.345032; STOP) and the strategy counts of `outputs/kb_root_behaviour.txt`. It used the K rows of versions 27/28 relabelled as H, with 10 of their d1 rows as the sample.
+
+**Session and cost [Src: `tools/lh_cost.py`].**
+- **Session `lh-a`:** kernel `bnnguynhu/rlm-feasibility` (private; GPU T4; `--timeout 41400`), output `lh/`, **170 runs** (160 H + 10 d1).
+- **Runner `run_rlm.py`:** **`d46bb48d7b1ad7fe243fc92767dbc35ead8c8bb9b32a572eb26183edc6d7ce9a`, 142,573 bytes** (below 1 MiB; two builds byte-identical).
+- **Cost model:**
+  - arm K's mean wall time per task in versions 27/28 stands in for H (4 seeds per task);
+  - d1's mean wall time per task covers the 10 sampled runs;
+  - overhead 248.6 s (the mean non-worker time of versions 27/28);
+  - upper bound = overhead + 2 × the run part.
+
+| Session | Point | Upper bound | Cap (`--timeout`) |
+|---|---|---|---|
+| lh-a | 17,105 s = **4.75 GPU-h** (H 16,049 s + d1 sample 808 s + overhead) | 33,962 s = **9.43 GPU-h** | 41,400 s = 11.5 h (1.22 × the upper bound; below Kaggle's 12-hour limit) |
+
+- **Quota** (`kaggle quota`, read-only, 2026-12-02 20:58 +07): 9.85 of 30 GPU-h used, 20.15 left; refresh 2026-12-05 00:00 UTC. The upper bound fits.
+
+**Tools (sha256 as registered).**
+- `tools/lh_build.py` `9e559b809c1f46dd414c346fad546e35f6ca4cf299cf00fcdabc4fcf9554bee5`. It pins `tools/kb_build.py` `ebe4b4d4…` and through it `tools/cb_build.py` and version 26's kernel; `EXPECTED` holds the runner's sha256.
+- `tools/lh_analysis.py` `052b5656cfb96e0cab605c982ca487c3fb283a134b245a48b930c4c8360fd1c3`. It pins `lh_build.py`, `kb_analysis.py`, `kb_root_behaviour.py`, `decomposition_analysis.py`, `stepa_analysis.py`, `label_check_analysis.py`, `subcall_repeat_analysis.py`, `strategy_analysis.py` and `kernel/run_rlm.py`.
+- `tools/lh_cost.py` `c5fa27490d21b1ebcbb32feca18e11ccb3c8cca22ad2bacf9d1d4b9133a020f3`.
+- `tools/lh_mock_openai.py` `64d8af4c39491704e427664e126ebbb05bc69d9a950ca1fbf4455fafaa976c38` (mock server; synthetic items only).
+- `tools/test_lh.py` `610c367648f3154cc37fc4cb5979dc0892f1ebf10c116dc8f46a86e62af4fdcf`: **26 / 26 pass**:
+  - builder: the paragraph, the final prompt, size, identical builds;
+  - the session list: 160 H + 10 d1, each d1 before its pair's H;
+  - the sample recomputed from the shard;
+  - `label_lines` with a recording sub-call function: batches of 10, numbering, the R1-keyed template, merging duplicates, None items, arbitrary labels, records, refusals, empty list, error replies, line breaks;
+  - the template against `sf_templates.json`, and the parser against the offline parser;
+  - mock dry runs on a sampled pair (d1 then H, both prompts, `label_lines` only in H, R1-keyed sub-call prompts, row counts) and on another pair;
+  - the decision, helper-use, error, strategy-group and drift functions;
+  - the cost.
+
+**Command** (from `experiments/rlm-repro/`; once, after the session): `env -u VIRTUAL_ENV .venv/bin/python -I -B tools/lh_analysis.py --shards '../../../rlm-cache/shards19/data/*.parquet' --h outputs/lh/lh/results.jsonl --out outputs/lh_analysis.txt`, with stdout, stderr and exit code kept in `outputs/`. A crash before any output allows one re-run, recorded as a deviation. No code, threshold or rule changes after the result is seen.
+
+**Limits.**
+- **Another session for the control:** d1 comes from versions 27/28. Session drift, which was small between versions 26 and 27/28 (158 / 160), and any change in the Kaggle environment add to H − d1. d1 also ran beside K in those sessions. The 10-run drift check is descriptive and too small to bound this.
+- **The tool is part of the method:** H − d1 contains the effect of adding a tool AND the paragraph (including the priority over the packing advice), not of batching alone.
+- **The root still chooses:** whether to call `label_lines`, on which items and with which labels. Helper use is descriptive only.
+- **The strategy classifier is a heuristic:** the rules of `tools/kb_root_behaviour.py` (numbered-batch code, self-labelling) are not hand-checked against the code text.
+- **Power:** the primary MDE is about 18.3 points, and it does not include noise between sessions. A STOP can occur even if the method helps.
+- **Sample:** still Qwen3-4B, trec_coarse 16K, 2 context windows.
+- **Post hoc motivation:** designed after "Keyed batches with a root" and its post hoc description.
