@@ -1,0 +1,37 @@
+Labelling helper in the REPL (H - d1), option A: H from the new session, d1 from versions 27/28
+
+## Self-checks
+d1 fully correct 38.1 points, per seed [15, 15, 12, 19]; T1 = d1 - L0 0.0 points, 12 / 13 / 15, p = 1.000000; per-question runs 51; single-question sub-calls 10461, accuracy 72.1%: reproduced
+task halves recomputed from the shard equal tools/kb_build.KB_HALVES: {"kb-1": {"argmax": 1, "argmin": 1, "compare_two": 10, "count_one": 6, "label_independent": 2}, "kb-2": {"argmin": 1, "compare_two": 11, "count_one": 6, "label_independent": 2}}
+d1 of versions 27/28: fully correct 61 of 160 (comparison 47 of 96); same fully correct status as version 26's d1 in 158 of 160 runs: reproduced
+d1 sample recomputed from the shard equals tools/lh_build.LH_D1_SAMPLE (10 pairs, 2 per question type)
+
+## Data
+tasks complete 40 (comparison 24, count_one 12); excluded none; d1 = versions 27/28 (another session)
+
+## Tests (exact sign-flip per task; Holm over the two at 0.05)
+fully correct: comparison H 44 / d1 47 of 96; all H 59 / d1 61 of 160
+H - d1 (comparison): -3.1250 points (= -3 / 96 runs), 7 up / 6 down / 11 tied, exact p = 0.725098, Holm rejected (1 = yes) 0 -> NOT DETECTED on the comparison tasks: no difference >= the MDE (not 'no effect')
+H - d1 (all): -1.2500 points (= -2 / 160 runs), 9 up / 7 down / 24 tied, exact p = 0.866333, Holm rejected (1 = yes) 0 -> NOT DETECTED on all tasks: no difference >= the MDE (not 'no effect')
+DECISION STOP (primary test not rejected under Holm)
+
+## Session drift (descriptive, not a gate)
+d1 sample in the H session: 10 runs (10 of the 10 sampled pairs); same fully correct status as versions 27/28 in 10 of 10
+
+## Descriptive (no decision)
+H - d1 on count_one (12 tasks; no Holm): +2.1000 points, 1 / 0 / 11, exact p = 1.000000
+H: label_lines use {"runs": 160, "runs_with_call": 0, "items": 0, "none_items": 0, "none_share_pct": null}; calls per run {"n": 160, "median": 0.0, "p10": 0, "p90": 0, "max": 0, "mean": 0.0}; errors {"refused_calls": 0, "runs_with_refused_call": 0, "error_replies": 0, "runs_with_error_reply": 0}
+H: completed sub-calls per run {"n": 160, "median": 1.0, "p10": 0, "p90": 388, "max": 1566, "mean": 88.8}; sub-call tokens per run {"n": 160, "median": 313.0, "p10": 0, "p90": 32380, "max": 743726, "mean": 19113.0}
+H: fully correct % by question type {"LEAST_FREQ": 37.5, "MOST_FREQ": 62.5, "NUMERIC_ONE_CLASS": 2.1, "RELATIVE_FREQ": 48.8, "SECOND_MOST_FREQ": 100.0}
+H main strategy comparison: label_lines 0 (fc 0); numbered_batches 2 (fc 1); per_question 26 (fc 13); passages 19 (fc 10); self_labelled 38 (fc 18); no_subcall 10 (fc 2); other 1 (fc 0)
+H main strategy count_one: label_lines 0 (fc 0); numbered_batches 0 (fc 0); per_question 22 (fc 0); passages 9 (fc 1); self_labelled 6 (fc 0); no_subcall 11 (fc 0); other 0 (fc 0)
+H main strategy label_independent: label_lines 0 (fc 0); numbered_batches 0 (fc 0); per_question 0 (fc 0); passages 0 (fc 0); self_labelled 2 (fc 0); no_subcall 14 (fc 14); other 0 (fc 0)
+H main strategy all: label_lines 0 (fc 0); numbered_batches 2 (fc 1); per_question 48 (fc 13); passages 28 (fc 11); self_labelled 46 (fc 18); no_subcall 35 (fc 16); other 1 (fc 0)
+H: process {"runs": 160, "status_not_ok": 1, "mean_turns": 5.19, "timeouts": 1, "ran_out_of_turns": 12, "mean_chars_printed_per_turn": 995.5, "mean_secs_per_run": 85.0, "max_secs_per_run": 1412.8, "subcalls_attempted": 14211, "subcalls_completed": 14211, "subcalls_failed": 0, "subcalls_blocked": 0, "runs_with_completed_subcall": 84, "eventloop_tracebacks_removed": 0, "eventloop_tracebacks_kept": 0}
+d1: completed sub-calls per run {"n": 160, "median": 1.0, "p10": 0, "p90": 388, "max": 2995, "mean": 94.8}; sub-call tokens per run {"n": 160, "median": 319.5, "p10": 0, "p90": 35183, "max": 164976, "mean": 14784.5}
+d1: fully correct % by question type {"LEAST_FREQ": 62.5, "MOST_FREQ": 81.2, "NUMERIC_ONE_CLASS": 0.0, "RELATIVE_FREQ": 47.6, "SECOND_MOST_FREQ": 75.0}
+d1 main strategy comparison: label_lines 0 (fc 0); numbered_batches 0 (fc 0); per_question 34 (fc 15); passages 9 (fc 6); self_labelled 44 (fc 21); no_subcall 5 (fc 3); other 4 (fc 2)
+d1 main strategy count_one: label_lines 0 (fc 0); numbered_batches 1 (fc 0); per_question 16 (fc 0); passages 9 (fc 0); self_labelled 6 (fc 0); no_subcall 12 (fc 0); other 4 (fc 0)
+d1 main strategy label_independent: label_lines 0 (fc 0); numbered_batches 0 (fc 0); per_question 1 (fc 1); passages 0 (fc 0); self_labelled 1 (fc 0); no_subcall 14 (fc 13); other 0 (fc 0)
+d1 main strategy all: label_lines 0 (fc 0); numbered_batches 1 (fc 0); per_question 51 (fc 16); passages 18 (fc 6); self_labelled 51 (fc 21); no_subcall 31 (fc 16); other 8 (fc 2)
+d1: process {"runs": 160, "status_not_ok": 0, "mean_turns": 5.09, "timeouts": 0, "ran_out_of_turns": 9, "mean_chars_printed_per_turn": 1426.2, "mean_secs_per_run": 86.7, "max_secs_per_run": 866.9, "subcalls_attempted": 15191, "subcalls_completed": 15171, "subcalls_failed": 20, "subcalls_blocked": 0, "runs_with_completed_subcall": 87, "eventloop_tracebacks_removed": 0, "eventloop_tracebacks_kept": 0}
