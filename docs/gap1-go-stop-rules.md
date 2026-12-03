@@ -2656,6 +2656,7 @@ Nothing of arm "lib" (d1) changes.
 - **Post hoc motivation:** designed after "Keyed batches with a root" and its post hoc description.
 
 ### Helper compliance pilot (family "keyed batches"; one Kaggle session) — REGISTERED 2026-12-03
+**Approved by project lead 2026-12-03, commit 5293148**, with ONE Kaggle push only: session **hc-p** (kernel `bnnguynhu/rlm-feasibility`, private, `--timeout 6000`, runner `aab7beb2…`). A rejected push is not retried. Any further push, including a full run after the gate, needs its own registration and approval.
 **Status:** drafted on the project lead's order of 2026-12-03, after "Labelling helper in the REPL" (`c42b287`, STOP; 0 of 160 H runs called `label_lines`) and its post hoc description (`a56c39f`); design approved as drafted by the project lead on 2026-12-03 and registered the same day, before any H2 run.
 
 **Question.** Does the root call the helper when the library itself lists it among the REPL functions, with a short example? The pilot measures compliance only; it does not test fully correct.
