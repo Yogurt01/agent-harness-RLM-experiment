@@ -138,6 +138,56 @@ Labels: [Src] source with locator, [Syn], [Hyp], [OQ], [Unv]. No dataset text, g
 
 **H − d1 on the 12 count_one tasks** (sign-flip, no Holm, no decision): H 1 of 48 fully correct, d1 0 of 48; +2.083… points (= 1 / 48; printed +2.1000), 1 / 0 / 11, p = 1.0.
 
+## Descriptive (post hoc): why the helper was not called [Src]
+**Status:** post hoc and descriptive, written after the registered result (`c42b287`, STOP) on the project lead's order of 2026-12-03. There is no test and no decision. Counts come from a scratch script (not committed) over the 160 H trajectories of version 29 and, for reference, the 160 d1 trajectories of versions 27/28; it prints counts, offsets and library text only. Library text is quoted from `third_party/rlm` at d04208a (`rlm/utils/prompts.py`, `rlm/environments/base_env.py`, `rlm/environments/local_repl.py`).
+
+**Where the prompt lists the REPL functions, and where the H paragraph sits (character offsets in the system prompt):**
+
+| Part | Characters | Content |
+|---|---|---|
+| Library prompt `RLM_SYSTEM_PROMPT` | 0–2,092 | role, REPL rules |
+| … list "Available in the REPL:" | 439–1,332 (893 characters, 6 lines) | `context`; `llm_query`; `llm_query_batched`; `rlm_query` / `rlm_query_batched`; `SHOW_VARS`; `answer` (5 functions named) |
+| … slot `{custom_tools_section}` | 1,333 (empty in d1 and H) | the place where the library lists custom tools |
+| `ORCHESTRATOR_ADDENDUM` | 2,094–5,357 | strategy advice; the advice to "Pack each prompt close to that capacity" at 4,114 |
+| **H paragraph** | **5,359–5,708** (349 characters) | after the whole addendum, 4,026 characters after the slot; the last text of the system message |
+
+- **Messages of the first turn (160 of 160 H runs):** (1) the system message above, with the registered sha256 `49a23ee2…`, repeated unchanged in every turn (831 turns); (2) a user message of median 726 characters that starts with "Answer the following:" and holds the task's question and the context size; (3) the library's first-turn safeguard and "Turn 1/12".
+- **The task's context lines** are never in the messages: they are only in the REPL variable `context`. So the H paragraph comes right before the question and far from the list of functions.
+- **d1** has the same layout without the paragraph: 5,357 characters, sha256 `64ba1c0e…`, in 160 of 160 d1 runs.
+
+**What the roots called in the REPL (calls in the code blocks; runs (calls)):**
+
+| Function | H (160 runs) | d1 v27/28 (160 runs) |
+|---|---|---|
+| `llm_query` | 24 (88) | 28 (94) |
+| `llm_query_batched` | 39 (65) | 34 (51) |
+| `rlm_query` | 4 (5) | 4 (16) |
+| `rlm_query_batched` | 18 (34) | 22 (32) |
+| `SHOW_VARS` | 1 (1) | 0 |
+| **`label_lines`** | **0** | 0 |
+| `dir()`, `globals()`, `locals()`, `vars()`, `help()` | 0 | 0 |
+
+- **Listing tools:** no run called `dir()`, `globals()`, `locals()`, `vars()` or `help()`. The one `SHOW_VARS` call lists only the root's own variables (library), so it could not show `label_lines`. No REPL output of any H run contains "label_lines".
+- **Mentions in the roots' prose (outside code blocks):** "helper" 0 of 160 runs, "tool" or "tools" 0, "label_lines" 0. Some form of "label" 147 of 160 (d1 148): the tasks are about labels, so this word does not point to the helper.
+- **d1, for reference:** one d1 run assigned a variable of its own named `label_lines` (no call); the name is a coincidence.
+
+**Evidence that the helper was present at run time:**
+- **Logs: not verified.** The runner does not log the patch of `LocalREPL.setup`. The worker log and the kernel log of version 29 contain "label_lines", "LocalREPL" and "setup" 0 times each.
+- **Trajectories: not verified.** The recorded REPL locals hold only the root's own variables (`llm_query` is absent there too), and no run listed the namespace.
+- **Indirect evidence (code path, not an observation of the namespace):**
+  - all 170 trajectories record the environment type `local`, that is `LocalREPL`, the patched class; `LocalREPL.__init__` calls `setup()` (`local_repl.py:194`);
+  - every H row has the `label_lines_*` fields, which the runner writes only through the patch's context manager entered for arm H (for other arms it yields None, and the row update would fail);
+  - before registration, the mock dry run of the built runner found `label_lines` in the REPL of the H run and not in the d1 run (`tools/test_lh.py`).
+- **Reading:** the helper's presence in the real runs is **not verified directly**; the indirect evidence is consistent with its presence.
+
+**The library's custom-tools mechanism (not used by H, by registration: it would change the library prompt):**
+- **Where:** `build_rlm_system_prompt` (`rlm/utils/prompts.py`) fills the slot `{custom_tools_section}` at character 1,333 of the d1 prompt, directly after the `answer` entry of the list and before the paragraph "REPL outputs over ~20K characters are truncated …".
+- **What:** for a non-empty `custom_tools`, the section is `"\n6. Custom tools and data available in the REPL:\n"` followed by one line per tool, `` "- `<name>`: <description>" `` (`format_tools_for_prompt`, `rlm/environments/base_env.py`). A callable without a description gets "A custom function". The "6." is the library's own text; the list above it uses "-" bullets.
+- **How many characters:** for one tool named `label_lines`, 66 characters plus the description (the header line, the line break before it and the entry prefix).
+- **The REPL side:** `LocalREPL.setup` puts each callable custom tool into the REPL globals (`local_repl.py:236–239`), where the code blocks run (`execute_code` merges globals and locals). Reserved names (`llm_query`, `answer`, `context` and others) are refused by `validate_custom_tools`. `custom_sub_tools` inherit `custom_tools` but only reach child RLMs, which do not exist at `max_depth=1`.
+
+**Limits of this section:** counts of names by regular expression over code and prose. They do not show whether a root read the paragraph. "Not called" cannot be split into "not noticed" and "noticed but not chosen"; no run gave a reason in its prose.
+
 ## Reading [Syn]
 - **Primary test:** on the comparison tasks, H was fully correct in 3 fewer of 96 runs than d1. This difference is not significant (p = 0.725) and is far below the MDE of about 18.3 points.
   - By the registered rule the decision is **STOP**. The reading is "no difference ≥ the MDE", not "no effect".
