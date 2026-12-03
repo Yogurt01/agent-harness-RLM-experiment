@@ -2744,6 +2744,7 @@ Nothing of arm "lib" (d1) changes.
 - **Post hoc:** designed after the version-29 result; the d1 comparison is another session.
 
 ### Harness-labelled context (family "harness-labelled context"; one Kaggle session) — REGISTERED 2026-12-04
+**Approved by project lead 2026-12-04, commit 92b9a5e**, with ONE Kaggle push only: session **hl-a** (kernel `bnnguynhu/rlm-feasibility`, private, `--timeout 34800`, runner `2c24db42…`; 170 runs = 160 HL + 10 d1). A rejected push is not retried. Any further push needs its own approval.
 **Status:** drafted on the project lead's order of 2026-12-04, after the mentor's reply of 2026-12-03 17:30 (`docs/decision-log.md`): the harness may ask the sub-model for every line's label so that the root only counts; the priority is to show that splitting responsibility between the LLM and the harness brings a real benefit, not to improve prompt compliance. The draft was checked and approved as drafted by the project lead on 2026-12-04, with the decisions below and the additions of R1; registered 2026-12-04. No run of arm HL existed at registration. The Kaggle push needs the project lead's approval.
 
 **Decisions of the project lead (2026-12-04) on the four open points of the draft.**
