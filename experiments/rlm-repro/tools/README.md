@@ -271,7 +271,7 @@ Pre-registration: Keyed batches with a root (family "keyed batches"; two Kaggle 
 | `test_kb_root_behaviour.py` | tests of its pure functions (synthetic code and labels) | – |
 
 ## Labelling helper in the REPL (lh)
-Pre-registration: Labelling helper in the REPL (family "keyed batches"; option A, one Kaggle session). Results: none yet.
+Pre-registration: Labelling helper in the REPL (family "keyed batches"; option A, one Kaggle session). Results: labelling-helper.md.
 
 | File | Purpose | Used by |
 |---|---|---|
@@ -280,6 +280,16 @@ Pre-registration: Labelling helper in the REPL (family "keyed batches"; option A
 | `lh_analysis.py` | pre-registered analysis (H - d1 on the comparison tasks and on all tasks against the d1 of versions 27/28; Holm; drift check) | imported by `test_lh.py` |
 | `lh_mock_openai.py` | mock server for the dry runs (synthetic items; R1-keyed replies by a sha256 rule) | run by `test_lh.py` |
 | `test_lh.py` | tests (builder, session list, sample, `label_lines`, parser equality, mock dry runs, analysis functions, cost) | – |
+
+## Helper compliance pilot (hc)
+Pre-registration: Helper compliance pilot (family "keyed batches"; one Kaggle session). Results: none yet.
+
+| File | Purpose | Used by |
+|---|---|---|
+| `hc_build.py` | runner of session hc-p (version 29's lh-a runner + edits C1-C5: arm H2 with `label_lines` listed through the library's custom_tools, presence check in worker.log, 24 runs) | imported by `hc_analysis.py`, `hc_cost.py`, `test_hc.py`; do not move |
+| `hc_cost.py` | GPU-h estimate of the session (from version 29) | imported by `test_hc.py` |
+| `hc_analysis.py` | pre-registered analysis (infrastructure rule; gate: runs with >= 1 label_lines call, >= 12 of 24; descriptive measures) | imported by `test_hc.py` |
+| `test_hc.py` | tests (description, final prompt, build, session list, mock dry runs with `lh_mock_openai.py` incl. a run without the helper, presence fields, gate, cost) | – |
 
 ## Decomposition strategies
 Pre-registration: Decomposition strategies (post hoc, descriptive; plan committed before the run). Results: decomposition-strategies.md.

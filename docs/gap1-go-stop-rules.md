@@ -2654,3 +2654,90 @@ Nothing of arm "lib" (d1) changes.
 - **Power:** the primary MDE is about 18.3 points, and it does not include noise between sessions. A STOP can occur even if the method helps.
 - **Sample:** still Qwen3-4B, trec_coarse 16K, 2 context windows.
 - **Post hoc motivation:** designed after "Keyed batches with a root" and its post hoc description.
+
+### Helper compliance pilot (family "keyed batches"; one Kaggle session) — REGISTERED 2026-12-03
+**Status:** drafted on the project lead's order of 2026-12-03, after "Labelling helper in the REPL" (`c42b287`, STOP; 0 of 160 H runs called `label_lines`) and its post hoc description (`a56c39f`); design approved as drafted by the project lead on 2026-12-03 and registered the same day, before any H2 run.
+
+**Question.** Does the root call the helper when the library itself lists it among the REPL functions, with a short example? The pilot measures compliance only; it does not test fully correct.
+
+**Arm H2 [Src: `tools/hc_build.py`].**
+- **Setting:** as arm H (Qwen3-4B-Instruct-2507 at cdbee75, trec_coarse 16K, depth 1 with sub-calls served, a 20,000-character cut, 12 turns, a 900 s task timeout). The runner is version 29's lh-a runner (`d46bb48d…`) plus the edits C1–C5.
+- **Prompt:** the library's default depth-1 prompt (`orchestrator=True`, no `custom_system_prompt`), with `label_lines` passed as `custom_tools={"label_lines": {"tool": <placeholder>, "description": HC_DESCRIPTION}}`. The library writes its custom-tools section into the empty slot directly after the list "Available in the REPL:".
+- **Changed in the d1 prompt:** only one insertion, the section (517 characters, sha256 `5d976700…`) at character 1,333, between the `answer` entry and "REPL outputs over ~20K characters …". Nothing is deleted or reworded. Arm H's end paragraph is not used.
+- **Final H2 prompt:** **5,874 characters, sha256 `cadb43e27b51253b642de497e268fcd6299a408e498f226b10f76ac1eaf4651e`** (d1 5,357 characters, `64ba1c0e…`). `hc_check_prompt()` rebuilds it with the library's `build_rlm_system_prompt` at run time and aborts on a different sha256.
+- **Section text** (the first two lines are the library's own text; the entry after `` `label_lines`: `` is the description):
+
+  ```
+  
+  6. Custom tools and data available in the REPL:
+  - `label_lines`: `label_lines(items: list[str], labels: list[str]) -> list[str | None]` returns one label per item (None if unreadable), via numbered sub-LLM batches of 10. When the answer depends on the labels of many lines, use it, then count in code. For this labelling it replaces the advice below to pack prompts close to capacity. Example: `label_lines(["a red apple", "a city bus", "a ripe pear"], ["fruit", "vehicle"])` returns `["fruit", "vehicle", "fruit"]`.
+  ```
+
+- **Parts of the description (451 characters, sha256 `b52f6db3…`):**
+
+| Part | Characters | sha256 | Note |
+|---|---|---|---|
+| Core (signature, what it does, when to use it) | 236 | `99033866…` | adapted from arm H's paragraph: the typed signature in place of "The REPL has a helper … given a list of strings and a list of labels, it" |
+| Priority over the packing advice | 82 | `94e0a802…` | as arm H, with "below" in place of "above": the advice is in the addendum, after the list |
+| Example | 131 | `a9d144c1…` | invented items and labels, not from the dataset and not the task's labels; ≤ 300 characters |
+
+- **The helper:** `label_lines` of arm H unchanged (`make_label_lines`: R1-keyed numbered batches of 10, duplicates merged, None if unreadable). The custom_tools value is a placeholder. A runtime wrapper of `LocalREPL.setup` (`hc_tool`; no library file is edited) replaces it in each REPL with the helper bound to that REPL's own `llm_query_batched`, so its sub-calls are recorded as the root's own.
+
+**Presence check.**
+- At the start of each run, when its REPL is created, the runner writes one line to `worker.log` (not to the prompt): "helper check: label_lines listed through custom_tools=<0/1>, bound in the REPL namespace=<0/1>".
+- **Row fields:** `label_lines_present` (1 only if every REPL of the run had the bound helper) and `label_lines_repls`.
+- **A run without the helper** gets status `infra_error`; it is an infrastructure failure.
+
+**Pilot.**
+- **Session `hc-p`:** arm H2 only, the 24 comparison tasks (compare_two 21, argmax 1, argmin 2) × seed 1, **24 runs**, output `hc/`; run ids `oolong_<task>_d1_L20000_s1_H2`.
+- **Infrastructure rule:** the pilot is read only if all 24 run ids are present, none is skipped and every run has `label_lines_present` = 1; else INVALID (infrastructure), with no gate reading.
+- **Gate (pre-registered):** runs with ≥ 1 call of `label_lines` (`label_lines_calls` ≥ 1, refused calls included):
+  - **≥ 12 of 24 → a full run may be proposed.** It needs its own registration and approval.
+  - **< 12 of 24 → this direction stops**, and it is reported back.
+- **No test of fully correct.** Fully correct is described only, against the seed-1 d1 runs of versions 27/28 on the same tasks (another session; 11 of 24 fully correct).
+- **Descriptive:**
+  - runs with a call, and with a call that held ≥ 1 item;
+  - calls per run;
+  - items and the share returned as None;
+  - the helper's errors (refused calls, error replies);
+  - main strategy (rules of `tools/kb_root_behaviour.py`, with "label_lines" first);
+  - completed sub-calls and sub-call tokens per run;
+  - process measures.
+
+**Cost [Src: `tools/hc_cost.py`].** The per-task mean wall time of version 29's H runs stands in for H2; the overhead is 243.0 s (the mean of versions 27–29).
+
+| Session | Point | Upper bound | Cap (`--timeout`) |
+|---|---|---|---|
+| hc-p | 2,472 s = **0.69 GPU-h** | 4,701 s = **1.31 GPU-h** | 6,000 s = 1.67 h (1.28 × the upper bound; also ≥ the upper bound + 1,020 s, since the worker starts a run only with ≥ 900 + 120 s left) |
+
+- **Quota** (`kaggle quota`, read-only, 2026-12-03 12:07 +07): 13.86 of 30 GPU-h used, 16.14 left; refresh 2026-12-05 00:00 UTC.
+
+**Session and runner.**
+- **Session `hc-p`:** kernel `bnnguynhu/rlm-feasibility` (private; GPU T4; `--timeout 6000`), output `hc/`, **24 runs**.
+- **Runner `run_rlm.py`:** **`aab7beb2f147db76e510dc9df6b967718bf5f89325a36e37f8e84635cb4f2780`, 147,188 bytes** (below 1 MiB; two builds byte-identical; `EXPECTED` of `tools/hc_build.py`). The draft's trial runner (`03b87deb…`, 147,178 bytes) differed only in the word "DRAFT" of two comments, now "registered".
+
+**Tools (sha256 as registered).**
+- `tools/hc_build.py` `e4a061bdb2296d0658245e71859c40603c95fdb325be6ab8308c3846343166b6`: builds on `tools/lh_build.py` (`9e559b80…`, pinned) and checks the lh-a runner's sha256 (`d46bb48d…`).
+- `tools/hc_analysis.py` `77ff92663bd0208ec9b7e2ff070cb7fc52a53012fa686357664a722a1afdd5a5`: the gate and the descriptive measures; pins `hc_build.py`, `lh_analysis.py`, `lh_build.py`, `kb_analysis.py`, `kb_root_behaviour.py`, `decomposition_analysis.py`, `stepa_analysis.py`, `subcall_repeat_analysis.py`, `strategy_analysis.py` and `kernel/run_rlm.py`.
+  - **Self-checks:** the pinned files; `HC_TASKS` recomputed from the shard; the seed-1 d1 runs of versions 27/28 on these tasks reproduce 11 of 24 fully correct; the seed-1 H runs of version 29 on these tasks hold 0 calls. `--self-check-only` passed.
+  - **Smoke run:** version 29's seed-1 H rows on the 24 tasks, relabelled as H2 in a scratch folder, gave GATE STOP (0 of 24).
+- `tools/hc_cost.py` `33dd723fc9b1e91b63e9d6abd0bd3bca994c00801cb71693388d05030f27ee28`: the cost above; checks that `hc_build.CAP_S` equals its cap.
+- `tools/test_hc.py` `94ddf5ca8b52330bd82cecbec04e399a0a139b330748857fcb5e4fed96e2b4bb` (with `tools/lh_mock_openai.py` `64d8af4c…`, unchanged): **14 / 14 pass** (re-run 2026-12-03 after registration edits; `tools/test_lh.py` still 26 / 26):
+  - the description;
+  - the final prompt equals the d1 prompt with only the section inserted after the list;
+  - the build (base, size, identical builds, the pinned sha256);
+  - the session list against the shard;
+  - a mock dry run with `tools/lh_mock_openai.py` (unchanged): the root requests carry the final prompt; the REPL has `label_lines`; R1-keyed sub-calls; row counts; presence fields 1 / 1; one presence line in `worker.log` and none in the prompt;
+  - a mock run with the binding removed from the built text: presence line 0, status `infra_error`;
+  - the presence fields;
+  - the gate (12 / 11, refused call, missing, skipped, helper missing);
+  - the cost.
+
+**Command** (from `experiments/rlm-repro/`; once, after the session): `env -u VIRTUAL_ENV .venv/bin/python -I -B tools/hc_analysis.py --shards '../../../rlm-cache/shards19/data/*.parquet' --h2 outputs/hc/hc/results.jsonl --out outputs/hc_analysis.txt`, with stdout, stderr and exit code kept in `outputs/`. Before it, every downloaded trajectory is checked as JSON lines (HANDOFF §11). A crash before any output allows one re-run, recorded as a deviation. No code, threshold or rule changes after the result is seen.
+
+**Limits.**
+- **Two changes at once:** H2 changes both where the helper is described (the library's list in place of an end paragraph) and adds an example, so a gate pass cannot separate which of the two helped.
+- **The section's own text:** the library's "6." header follows a "-" list. The custom tool is also inherited as a sub-tool, which has no effect at `max_depth=1`.
+- **Compliance ≠ accuracy:** the gate counts calls, not their use or correctness. A run may call the helper once and then count otherwise.
+- **Small pilot:** 24 runs is few: the standard deviation is about 2.4 runs around 12 of 24 (binomial, p = 0.5), so a reading near the gate is uncertain. Seed 1 only.
+- **Post hoc:** designed after the version-29 result; the d1 comparison is another session.

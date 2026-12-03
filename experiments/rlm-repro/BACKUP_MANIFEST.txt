@@ -1,11 +1,11 @@
-# BACKUP_MANIFEST.txt — sha256 of every non-regenerable or authored file in experiments/rlm-repro/ (regenerated 2026-12-03T12:01:17+07:00; previous version: BACKUP_MANIFEST-2026-10-22.txt)
+# BACKUP_MANIFEST.txt — sha256 of every non-regenerable or authored file in experiments/rlm-repro/ (regenerated 2026-12-03T12:11:54+07:00; previous version: BACKUP_MANIFEST-2026-10-22.txt)
 # Format: sha256sum (two spaces, path relative to experiments/rlm-repro/). Verify: cd experiments/rlm-repro && sha256sum -c BACKUP_MANIFEST.txt
 # Covered: LOG.md, HANDOFF.md, compare.py, local-env-lock.txt, BACKUP_MANIFEST-2026-10-22.txt, kernel/, kernel_labelcheck/, kernel_replay/, tools/, outputs/ (all Kaggle results, trajectories, logs, freezes, derived files).
 # Excluded (regenerable): .venv/, __pycache__/ folders, BACKUP_MANIFEST.txt itself; upstream clones live in ../../third_party/ (d04208a / 973f8d4).
 # Regenerate (from experiments/rlm-repro/): find . -type f -not -path './.venv/*' -not -path '*/__pycache__/*' -not -name BACKUP_MANIFEST.txt | sed 's|^\./||' | LC_ALL=C sort | xargs -d '\n' sha256sum  (then put these header lines back on top)
 7b1e0ae67ea07486b7289a2894b431b2bd0ed9aabd2a24448ed87b82e6f18a53  BACKUP_MANIFEST-2026-10-22.txt
 03f70094df270d3224a73a978564771e8ade3525f41997f332e40da30984a2de  HANDOFF.md
-9f9dd7edadab262da72fcff5d22626990226bf27400de0110be4fa7f16965d9a  LOG.md
+6ee73614e6a637eeb9ca824645c922bc3789d17c0ab31a797aa1b4bcb3455f24  LOG.md
 f2ddec6e174c89641591dfeea2d8fc293c00ee0e7f148b82deb4a7834b9c5769  compare.py
 18e651eb770ebcff53ec84c768bfb67dc3f93eca7a6ed317408f03a6e3b151af  kernel/kernel-metadata.json
 1a06e1248dcc126f5977fe82ac7682a25908fb23aba595d76e241d2578b8e77f  kernel/rlm-lock.txt
@@ -4876,7 +4876,7 @@ ac33d346977f5923dbb7e016a80e086c20991b054be27cf71783ec5bf6015922  outputs/wrep/w
 0e54f50e713f04911dd382df01ef78ca583983ce8a9ea4c032d32feacdf78f11  outputs/wrep_analysis.txt
 59027203a8fc712570077efc346092bcde25c6533bb0169569e73452ff4f9cb4  outputs/wrep_kernel.log
 547331560c3124c2439fb465d916e566bf9c57dd0889c4d0983de734ba176e55  outputs/wrep_t2_decomposition.txt
-971208538b4c10ee607a18bd3dfd3ad287b4beea0afed886a329847720502ae1  tools/README.md
+c044cfbb762e0fa3b4845181f8bda9eb612613630cd7ca4797278e9a1213f5b0  tools/README.md
 9b8449e8d768950f39005b10c11ce6e7e41a79b75ec6566ec675623e3fdecc6f  tools/aac_analysis.py
 e33f663d6e80fbac909efa32892fb165b56d622703a28a812f5060766a22859b  tools/ads_k131_confirm.py
 be467c5b65399134ac1c943c879379acadab3dc9e279003bbff799324fefb83c  tools/ads_s1_explore.py
@@ -4925,6 +4925,9 @@ a3fe930f3e79a492c01d085bfc8542e8fa7bebd0b680e96690e9bc2bf363c960  tools/gap3_fai
 3775fd8f9bfbabc3f8556586f602e26e8621d8104116e8e4a73b8e1427bdb699  tools/h131k_fillin_runs.json
 16f84fc4b06f64e90b9fc8fd5ff3898b906f1a2a35454be8dfc409fb4f90c4e4  tools/h_analysis.py
 f9ce112d100a9620f3cd5b570f91cd5b0c41b01cf262ee884f6b53162a73493b  tools/h_exploratory.py
+77ff92663bd0208ec9b7e2ff070cb7fc52a53012fa686357664a722a1afdd5a5  tools/hc_analysis.py
+e4a061bdb2296d0658245e71859c40603c95fdb325be6ab8308c3846343166b6  tools/hc_build.py
+33dd723fc9b1e91b63e9d6abd0bd3bca994c00801cb71693388d05030f27ee28  tools/hc_cost.py
 8323e605bf014120a30557809b260efcfcbc363e5ca103cb94a5ee783471e37f  tools/kb_analysis.py
 ebe4b4d47c4e7c1b3962104bcc8fb1c9c0d4bb494e36bafdc2bc07e9fc30e9c8  tools/kb_build.py
 e66eae1db85a786bedd61aaf684d5f311e3cb6e7d24a72c400115f677d983a41  tools/kb_cost.py
@@ -5026,6 +5029,7 @@ b2010f8099e27dfbcdfd063e70b4e6b0d77910affe2fac03075bda2aeebe308a  tools/test_cb.
 486259c91993ec17d3d4c78daa753edb4bedcccaa9d2461a03ce96c84538b810  tools/test_csc_analysis.py
 9bfd9d9d1785c59c3a4350182285b75485bef15f6ec931a517203aab0e7d7619  tools/test_decomposition_analysis.py
 75ed7b7e71a0673c79f8ec53fef9c09e8d9245d6ad332d8dde45b50ea5a2a9a2  tools/test_fc.py
+94ddf5ca8b52330bd82cecbec04e399a0a139b330748857fcb5e4fed96e2b4bb  tools/test_hc.py
 478390d19da29f6fce38ba0bf4eab284ae44828e989d1f16252866ce2e0258c7  tools/test_kb.py
 997fb464beb2a47ea40d325508783054185bfd5a25442a2171afe9c8939a1d14  tools/test_kb_root_behaviour.py
 7f3a1e614ed377955120adc5b6284befc8b2d868d214229f087219fc42e7478d  tools/test_label_check_analysis.py
