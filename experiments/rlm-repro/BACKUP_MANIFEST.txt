@@ -1,11 +1,11 @@
-# BACKUP_MANIFEST.txt — sha256 of every non-regenerable or authored file in experiments/rlm-repro/ (regenerated 2026-12-03T12:12:36+07:00; previous version: BACKUP_MANIFEST-2026-10-22.txt)
+# BACKUP_MANIFEST.txt — sha256 of every non-regenerable or authored file in experiments/rlm-repro/ (regenerated 2026-12-03T22:36:55+07:00; previous version: BACKUP_MANIFEST-2026-10-22.txt)
 # Format: sha256sum (two spaces, path relative to experiments/rlm-repro/). Verify: cd experiments/rlm-repro && sha256sum -c BACKUP_MANIFEST.txt
 # Covered: LOG.md, HANDOFF.md, compare.py, local-env-lock.txt, BACKUP_MANIFEST-2026-10-22.txt, kernel/, kernel_labelcheck/, kernel_replay/, tools/, outputs/ (all Kaggle results, trajectories, logs, freezes, derived files).
 # Excluded (regenerable): .venv/, __pycache__/ folders, BACKUP_MANIFEST.txt itself; upstream clones live in ../../third_party/ (d04208a / 973f8d4).
 # Regenerate (from experiments/rlm-repro/): find . -type f -not -path './.venv/*' -not -path '*/__pycache__/*' -not -name BACKUP_MANIFEST.txt | sed 's|^\./||' | LC_ALL=C sort | xargs -d '\n' sha256sum  (then put these header lines back on top)
 7b1e0ae67ea07486b7289a2894b431b2bd0ed9aabd2a24448ed87b82e6f18a53  BACKUP_MANIFEST-2026-10-22.txt
-03f70094df270d3224a73a978564771e8ade3525f41997f332e40da30984a2de  HANDOFF.md
-0a6b1b8a9090338e091183c608095524bbdeeb3cd6c8b49244e66680188c2b34  LOG.md
+c931a52a202ad35beaa97e072f168b4d8d864fa0d4aa7ebb0aa5922a9f2f5a21  HANDOFF.md
+bb8ee2d9a5cffcc9a0ecc0e7834b37673df9e8d9664d2209ce4b88da2b4c37a9  LOG.md
 f2ddec6e174c89641591dfeea2d8fc293c00ee0e7f148b82deb4a7834b9c5769  compare.py
 18e651eb770ebcff53ec84c768bfb67dc3f93eca7a6ed317408f03a6e3b151af  kernel/kernel-metadata.json
 1a06e1248dcc126f5977fe82ac7682a25908fb23aba595d76e241d2578b8e77f  kernel/rlm-lock.txt
@@ -1299,6 +1299,45 @@ f3632ad7e0c2e02750e5d2cae30bf68b90f3a4b972c0cd9eb5e1ff481ec8b4fa  outputs/h131k_
 66297a606bd12f30affc253f796b59c7fd7364462dee91cb5897af962a4afbda  outputs/h131k_fillin/trajectories/oolong_17000255_d0_L20000_s4_Pc/rlm_2026-10-28_06-05-31_ba73f0ce.jsonl
 91b8c28449c75d1178477d6a81ac13ee1c2ab20ec74cb728483092d00ee583f0  outputs/h131k_fillin/worker.log
 1aeeab282b4653db1ca17cebc21c18a4d291fb1bde8c67c8ca61c91386ae4315  outputs/h131k_kernel.log
+b3cf80810cf9e7a216163a0c1451a985daf3da3a65830c709f9a998fb2fba671  outputs/hc/env.json
+1a06e1248dcc126f5977fe82ac7682a25908fb23aba595d76e241d2578b8e77f  outputs/hc/freeze_rlm-env.txt
+66e116289ff944e137793f628fdbdbcd97963613cb1c7f7057c4e8feef02c5e6  outputs/hc/freeze_vllm-env.txt
+522a0c0f3da97f0c14665f2391fe897969e3a40dc68a3c9fc2526b21544eba12  outputs/hc/hc/data_versions.json
+18491391c604ef57653d9c0cd68a46b8aee7d485692849c72c745d4c58fd1f60  outputs/hc/hc/results.jsonl
+c4a14556a71a14c4b618177eefb9ff9b22423d26c58599bfa553cc5688cc25b1  outputs/hc/hc/trajectories/oolong_14000012_d1_L20000_s1_H2/rlm_2026-12-03_05-43-14_9520165c.jsonl
+3d44347121de460204c749b5ee82a03bb8e52459bb19ebf4300cf2a8b8a01a7c  outputs/hc/hc/trajectories/oolong_14000013_d1_L20000_s1_H2/rlm_2026-12-03_05-22-00_eb06e0a1.jsonl
+7b09a381b09bd842a991ce5d72304a964021e2989dd4bb80c334d37c52bdd6a2  outputs/hc/hc/trajectories/oolong_14000014_d1_L20000_s1_H2/rlm_2026-12-03_05-35-30_e4f7731b.jsonl
+48a6b4e4eb7e674193e92353d35ac44c126ea34163ab67a204f30cd620421db1  outputs/hc/hc/trajectories/oolong_14000023_d1_L20000_s1_H2/rlm_2026-12-03_05-40-24_1b1858f3.jsonl
+843eb598825e385eab74b3aafedb85ad3dba709a61447ef072893e7b4e582f2a  outputs/hc/hc/trajectories/oolong_14000025_d1_L20000_s1_H2/rlm_2026-12-03_05-21-08_bc1ad3cd.jsonl
+65b028822a8f38eacfeba7345a36ec681191f89e88ba0d417da65f1c51f0578a  outputs/hc/hc/trajectories/oolong_14000027_d1_L20000_s1_H2/rlm_2026-12-03_05-38-43_7c7617aa.jsonl
+b71e0f594f830e77531dfb5a6c9825d623de398472b942d2340942a666d8e32f  outputs/hc/hc/trajectories/oolong_14000028_d1_L20000_s1_H2/rlm_2026-12-03_05-24-04_d504e4a5.jsonl
+f6a79cc34c2c686edf3629045d964cb74b7af24cc80be14b636823d4aedd6abe  outputs/hc/hc/trajectories/oolong_14000029_d1_L20000_s1_H2/rlm_2026-12-03_05-23-20_b9b67c98.jsonl
+1b683fe1c0ad937421cf94bf41f3fd975a2517fea99e67fa0129267773cd4fe0  outputs/hc/hc/trajectories/oolong_14000031_d1_L20000_s1_H2/rlm_2026-12-03_05-22-43_324f939a.jsonl
+cd7eaefc0a514b5f4207b6e89276fdf83675c5b4af4de30c8110bbbf5ec50c36  outputs/hc/hc/trajectories/oolong_14000032_d1_L20000_s1_H2/rlm_2026-12-03_05-51-14_5d4c9227.jsonl
+c75b6a7e54bdd7fc91cace970d70ea19738f689ca3b69a6a4a60327fdae7c1f5  outputs/hc/hc/trajectories/oolong_14000033_d1_L20000_s1_H2/rlm_2026-12-03_05-47-42_1b1c46f5.jsonl
+e7a57be5c3251fd9eecf201eff417054f43233d8a90ec32ed03210ea3dfc2422  outputs/hc/hc/trajectories/oolong_14000034_d1_L20000_s1_H2/rlm_2026-12-03_05-46-49_5181fe4c.jsonl
+856a9c6be806f6417792f83cfc332ce2afa84a6709af72054302cfb4fbb1e018  outputs/hc/hc/trajectories/oolong_14000038_d1_L20000_s1_H2/rlm_2026-12-03_05-40-54_b81f4eca.jsonl
+38cd845e115e86ff18113b51de1d901e59469e03571b2730e9a830c65bbfebf3  outputs/hc/hc/trajectories/oolong_14000039_d1_L20000_s1_H2/rlm_2026-12-03_05-48-23_9260056d.jsonl
+e97e47494be1708ff81b6aac8739f7b42c1b83928865086434dad2294fc7100b  outputs/hc/hc/trajectories/oolong_14000040_d1_L20000_s1_H2/rlm_2026-12-03_05-42-34_2826cd71.jsonl
+7daa2ac551b5e566c1c33c7aa76ee89f58fd2d551089017faeb70db5441a09ec  outputs/hc/hc/trajectories/oolong_14000041_d1_L20000_s1_H2/rlm_2026-12-03_05-31-05_c81cfe43.jsonl
+9e36f61b6dca7fcd91ec6183e035a976fa6b1a9ec398cd28e0e675b8be5a583f  outputs/hc/hc/trajectories/oolong_14000042_d1_L20000_s1_H2/rlm_2026-12-03_05-45-00_d5589599.jsonl
+75a11a8576174cbab3a92c19191674a7aaa8d3f38f03c2315427089bd4f92218  outputs/hc/hc/trajectories/oolong_14000045_d1_L20000_s1_H2/rlm_2026-12-03_05-39-23_a9c19b08.jsonl
+96178a04f3bd7e5e3240ba03b097f4cf6ebe31b5d720be6595307d3197014e14  outputs/hc/hc/trajectories/oolong_14000046_d1_L20000_s1_H2/rlm_2026-12-03_05-19-07_970205f9.jsonl
+9ec306953bcdda184845754b005d8140233854fdff3054473bf99ef6ebe01f4b  outputs/hc/hc/trajectories/oolong_14000048_d1_L20000_s1_H2/rlm_2026-12-03_05-43-43_64655109.jsonl
+4104f150cfc08bcd681e7d8d63d98b050d15d8bf48b46f1a2059fecd14bf0614  outputs/hc/hc/trajectories/oolong_14000049_d1_L20000_s1_H2/rlm_2026-12-03_05-24-42_012c3328.jsonl
+b7b60203033d6d7ad0017e5b8865d2603aa0e4db6dad8729fb561bbeefb85205  outputs/hc/hc/trajectories/oolong_14000050_d1_L20000_s1_H2/rlm_2026-12-03_05-35-50_f514c89d.jsonl
+349931f8cdbde527dc440c97262c16adb395f301cd9ec7d4bbb45023ba9ab14f  outputs/hc/hc/trajectories/oolong_14000051_d1_L20000_s1_H2/rlm_2026-12-03_05-48-59_a6266b9e.jsonl
+1e35262de6148f75c8aa44e6524142005de18434f7f51644a2d42ed3517ce434  outputs/hc/hc/trajectories/oolong_14000052_d1_L20000_s1_H2/rlm_2026-12-03_05-37-34_28c6b8f6.jsonl
+736c17f004fe951039bdcc2fb0fe4e476d4af0e3082c8dfa7c8dd49a01fffd5f  outputs/hc/hc/worker.log
+6d7d4378ae405a0c60475e79705d5718d3d5e7d597f80b4086d41f867377d78e  outputs/hc/rlm-feasibility.log
+574ca823e562b64ede67af3c1ed49b21053881eec6dc636f90bfa54daf050c32  outputs/hc/timings.json
+a7416406ae9a1c24857593473fe02d210b02301b7db5fa0685f4d89d06a68a0f  outputs/hc/vllm_qwen3-4b-instruct-2507.log
+9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa  outputs/hc_analysis.exit
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  outputs/hc_analysis.stderr
+8f4115f9a49cf8ab3a19031c0864fc97cb949b98d50a9409313d1a9e8dda1ccd  outputs/hc_analysis.stdout
+8f4115f9a49cf8ab3a19031c0864fc97cb949b98d50a9409313d1a9e8dda1ccd  outputs/hc_analysis.txt
+f24eddb025eaab9e437978542b35ce26731f299d8bd45af1f5146e4be0b910a3  outputs/hc_analysis.when
+6d7d4378ae405a0c60475e79705d5718d3d5e7d597f80b4086d41f867377d78e  outputs/hc_kernel.log
 05b611db4705bebe4fccd934525c1f89eed2f4959c12955c52d133da5c1b62c3  outputs/kb/env.json
 1a06e1248dcc126f5977fe82ac7682a25908fb23aba595d76e241d2578b8e77f  outputs/kb/freeze_rlm-env.txt
 66e116289ff944e137793f628fdbdbcd97963613cb1c7f7057c4e8feef02c5e6  outputs/kb/freeze_vllm-env.txt

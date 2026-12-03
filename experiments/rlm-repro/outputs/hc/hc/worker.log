@@ -1,0 +1,74 @@
+[05:19:07] data: data/validation-00003-of-00009.parquet revision=81d2f8d9349f6ff329d695f9be494051e9f05cb9 sha256=ad294595113adc6c2bb7bbe5ef696ebddc8f32c045d7b7e4f7fd595a7f424a67 matches_expected=True bytes=773810
+[05:19:07] 40 tasks x depths [1] x arms ['L']
+[05:19:07] run oolong_14000046 depth=1 limit=20000 seed=1 arm=H2
+[05:19:09] helper check: label_lines listed through custom_tools=1, bound in the REPL namespace=1
+[05:21:08] done oolong_14000046_d1_L20000_s1_H2: status=ok score=0.0 secs=120.4 iters=13 subcalls=5 failed=0 trunc_blocks=0 ended_by=default_answer overflow=False max_root_prompt_tokens=None
+[05:21:08] run oolong_14000025 depth=1 limit=20000 seed=1 arm=H2
+[05:21:08] helper check: label_lines listed through custom_tools=1, bound in the REPL namespace=1
+[05:22:00] done oolong_14000025_d1_L20000_s1_H2: status=ok score=0.0 secs=51.8 iters=5 subcalls=2 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[05:22:00] run oolong_14000013 depth=1 limit=20000 seed=1 arm=H2
+[05:22:00] helper check: label_lines listed through custom_tools=1, bound in the REPL namespace=1
+[05:22:43] done oolong_14000013_d1_L20000_s1_H2: status=ok score=0.0 secs=42.9 iters=3 subcalls=388 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[05:22:43] run oolong_14000031 depth=1 limit=20000 seed=1 arm=H2
+[05:22:43] helper check: label_lines listed through custom_tools=1, bound in the REPL namespace=1
+[05:23:20] done oolong_14000031_d1_L20000_s1_H2: status=ok score=0.0 secs=36.9 iters=5 subcalls=14 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[05:23:20] run oolong_14000029 depth=1 limit=20000 seed=1 arm=H2
+[05:23:20] helper check: label_lines listed through custom_tools=1, bound in the REPL namespace=1
+[05:24:04] done oolong_14000029_d1_L20000_s1_H2: status=ok score=0.0 secs=44.8 iters=5 subcalls=1 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[05:24:04] run oolong_14000028 depth=1 limit=20000 seed=1 arm=H2
+[05:24:04] helper check: label_lines listed through custom_tools=1, bound in the REPL namespace=1
+[05:24:42] done oolong_14000028_d1_L20000_s1_H2: status=ok score=0.0 secs=37.6 iters=4 subcalls=10 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[05:24:42] run oolong_14000049 depth=1 limit=20000 seed=1 arm=H2
+[05:24:42] helper check: label_lines listed through custom_tools=1, bound in the REPL namespace=1
+[05:31:05] done oolong_14000049_d1_L20000_s1_H2: status=ok score=1.0 secs=383.5 iters=13 subcalls=103 failed=0 trunc_blocks=0 ended_by=default_answer overflow=False max_root_prompt_tokens=None
+[05:31:05] run oolong_14000041 depth=1 limit=20000 seed=1 arm=H2
+[05:31:05] helper check: label_lines listed through custom_tools=1, bound in the REPL namespace=1
+[05:35:30] done oolong_14000041_d1_L20000_s1_H2: status=ok score=0.0 secs=264.3 iters=8 subcalls=776 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[05:35:30] run oolong_14000014 depth=1 limit=20000 seed=1 arm=H2
+[05:35:30] helper check: label_lines listed through custom_tools=1, bound in the REPL namespace=1
+[05:35:50] done oolong_14000014_d1_L20000_s1_H2: status=ok score=0.0 secs=20.0 iters=2 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[05:35:50] run oolong_14000050 depth=1 limit=20000 seed=1 arm=H2
+[05:35:50] helper check: label_lines listed through custom_tools=1, bound in the REPL namespace=1
+[05:37:34] done oolong_14000050_d1_L20000_s1_H2: status=ok score=0.0 secs=104.5 iters=8 subcalls=40 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[05:37:34] run oolong_14000052 depth=1 limit=20000 seed=1 arm=H2
+[05:37:34] helper check: label_lines listed through custom_tools=1, bound in the REPL namespace=1
+[05:38:43] done oolong_14000052_d1_L20000_s1_H2: status=ok score=0.0 secs=69.2 iters=2 subcalls=390 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[05:38:43] run oolong_14000027 depth=1 limit=20000 seed=1 arm=H2
+[05:38:43] helper check: label_lines listed through custom_tools=1, bound in the REPL namespace=1
+[05:39:23] done oolong_14000027_d1_L20000_s1_H2: status=ok score=1.0 secs=39.5 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[05:39:23] run oolong_14000045 depth=1 limit=20000 seed=1 arm=H2
+[05:39:23] helper check: label_lines listed through custom_tools=1, bound in the REPL namespace=1
+[05:40:24] done oolong_14000045_d1_L20000_s1_H2: status=ok score=1.0 secs=61.5 iters=4 subcalls=388 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[05:40:24] run oolong_14000023 depth=1 limit=20000 seed=1 arm=H2
+[05:40:24] helper check: label_lines listed through custom_tools=1, bound in the REPL namespace=1
+[05:40:54] done oolong_14000023_d1_L20000_s1_H2: status=ok score=0.0 secs=29.4 iters=4 subcalls=5 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[05:40:54] run oolong_14000038 depth=1 limit=20000 seed=1 arm=H2
+[05:40:54] helper check: label_lines listed through custom_tools=1, bound in the REPL namespace=1
+[05:42:34] done oolong_14000038_d1_L20000_s1_H2: status=ok score=1.0 secs=100.0 iters=13 subcalls=180 failed=0 trunc_blocks=0 ended_by=default_answer overflow=False max_root_prompt_tokens=None
+[05:42:34] run oolong_14000040 depth=1 limit=20000 seed=1 arm=H2
+[05:42:34] helper check: label_lines listed through custom_tools=1, bound in the REPL namespace=1
+[05:43:14] done oolong_14000040_d1_L20000_s1_H2: status=ok score=1.0 secs=40.7 iters=3 subcalls=388 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[05:43:14] run oolong_14000012 depth=1 limit=20000 seed=1 arm=H2
+[05:43:14] helper check: label_lines listed through custom_tools=1, bound in the REPL namespace=1
+[05:43:43] done oolong_14000012_d1_L20000_s1_H2: status=ok score=0.0 secs=28.6 iters=3 subcalls=20 failed=20 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[05:43:43] run oolong_14000048 depth=1 limit=20000 seed=1 arm=H2
+[05:43:43] helper check: label_lines listed through custom_tools=1, bound in the REPL namespace=1
+[05:45:00] done oolong_14000048_d1_L20000_s1_H2: status=ok score=1.0 secs=77.1 iters=5 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[05:45:00] run oolong_14000042 depth=1 limit=20000 seed=1 arm=H2
+[05:45:00] helper check: label_lines listed through custom_tools=1, bound in the REPL namespace=1
+[05:46:49] done oolong_14000042_d1_L20000_s1_H2: status=ok score=0.0 secs=108.4 iters=2 subcalls=388 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[05:46:49] run oolong_14000034 depth=1 limit=20000 seed=1 arm=H2
+[05:46:49] helper check: label_lines listed through custom_tools=1, bound in the REPL namespace=1
+[05:47:42] done oolong_14000034_d1_L20000_s1_H2: status=ok score=1.0 secs=53.9 iters=5 subcalls=14 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[05:47:42] run oolong_14000033 depth=1 limit=20000 seed=1 arm=H2
+[05:47:42] helper check: label_lines listed through custom_tools=1, bound in the REPL namespace=1
+[05:48:23] done oolong_14000033_d1_L20000_s1_H2: status=ok score=0.0 secs=40.0 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[05:48:23] run oolong_14000039 depth=1 limit=20000 seed=1 arm=H2
+[05:48:23] helper check: label_lines listed through custom_tools=1, bound in the REPL namespace=1
+[05:48:59] done oolong_14000039_d1_L20000_s1_H2: status=ok score=1.0 secs=36.0 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[05:48:59] run oolong_14000051 depth=1 limit=20000 seed=1 arm=H2
+[05:48:59] helper check: label_lines listed through custom_tools=1, bound in the REPL namespace=1
+[05:51:14] done oolong_14000051_d1_L20000_s1_H2: status=ok score=1.0 secs=135.9 iters=7 subcalls=40 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[05:51:14] run oolong_14000032 depth=1 limit=20000 seed=1 arm=H2
+[05:51:14] helper check: label_lines listed through custom_tools=1, bound in the REPL namespace=1
+[05:51:45] done oolong_14000032_d1_L20000_s1_H2: status=ok score=1.0 secs=30.5 iters=4 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None

@@ -1,0 +1,54 @@
+[
+  {
+    "stage": "env",
+    "start": 0.0,
+    "ok": true,
+    "secs": 0.5
+  },
+  {
+    "stage": "internet",
+    "start": 0.5,
+    "ok": true,
+    "secs": 0.1
+  },
+  {
+    "stage": "install",
+    "start": 0.6,
+    "ok": true,
+    "secs": 150.6
+  },
+  {
+    "stage": "download:qwen3-4b-instruct-2507",
+    "start": 151.1,
+    "ok": true,
+    "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+    "secs": 36.9
+  },
+  {
+    "stage": "vllm_start:qwen3-4b-instruct-2507",
+    "start": 188.1,
+    "ok": true,
+    "secs": 115.0
+  },
+  {
+    "stage": "sanity:qwen3-4b-instruct-2507",
+    "start": 303.1,
+    "ok": true,
+    "reply": "42",
+    "usage": {
+      "prompt_tokens": 24,
+      "total_tokens": 27,
+      "completion_tokens": 3,
+      "prompt_tokens_details": null
+    },
+    "think_tags_reply": 0,
+    "secs": 1.1
+  },
+  {
+    "stage": "worker:hc",
+    "start": 304.2,
+    "ok": true,
+    "deadline_in_s": 5395.8,
+    "secs": 1960.1
+  }
+]

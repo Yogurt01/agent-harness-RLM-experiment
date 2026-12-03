@@ -1,0 +1,23 @@
+Helper compliance pilot (arm H2, 24 comparison tasks x seed 1)
+
+## Self-checks
+pinned files: 10 of 10 equal
+HC_TASKS recomputed from the shard: 24 comparison tasks {'argmax': 1, 'argmin': 2, 'compare_two': 21}: equal
+d1 of versions 27/28, seed 1, these tasks: fully correct 11 of 24: reproduced
+H of version 29, seed 1, these tasks: 24 runs, 0 label_lines calls: reproduced
+
+## Data and infrastructure
+{"registered": 24, "missing": 0, "extra": 0, "duplicates": 0, "skipped": 0, "helper_missing": 0, "runs_with_call": 0}
+other rows in the file: 0
+
+## GATE
+GATE STOP THIS DIRECTION (0 of 24 runs called label_lines; < 12)
+
+## Descriptive (no decision)
+H2: label_lines use {"runs": 24, "runs_with_call": 0, "items": 0, "none_items": 0, "none_share_pct": null}; runs with a call holding >= 1 item 0; calls per run {"n": 24, "median": 0.0, "p10": 0, "p90": 0, "max": 0, "mean": 0.0}; errors {"refused_calls": 0, "runs_with_refused_call": 0, "error_replies": 0, "runs_with_error_reply": 0}
+H2: runs 24; fully correct 10; completed sub-calls per run {"n": 24, "median": 12.0, "p10": 0, "p90": 388, "max": 776, "mean": 130.5}; sub-call tokens per run {"n": 24, "median": 1343.0, "p10": 0, "p90": 44230, "max": 157948, "mean": 20030.0}
+H2 main strategy: label_lines 0 (fc 0); numbered_batches 1 (fc 0); per_question 9 (fc 4); passages 5 (fc 2); self_labelled 7 (fc 3); no_subcall 2 (fc 1); other 0 (fc 0)
+H2: process {"status": {"ok": 24}, "mean_turns": 5.3, "ran_out_of_turns": 3}
+d1 (v27/28, seed 1): runs 24; fully correct 11; completed sub-calls per run {"n": 24, "median": 2.5, "p10": 0, "p90": 15, "max": 428, "mean": 39.3}; sub-call tokens per run {"n": 24, "median": 703.0, "p10": 0, "p90": 20652, "max": 45075, "mean": 5764.2}
+d1 (v27/28, seed 1) main strategy: label_lines 0 (fc 0); numbered_batches 0 (fc 0); per_question 6 (fc 2); passages 4 (fc 3); self_labelled 11 (fc 4); no_subcall 2 (fc 1); other 1 (fc 1)
+d1 (v27/28, seed 1): process {"status": {"ok": 24}, "mean_turns": 5.6, "ran_out_of_turns": 1}
