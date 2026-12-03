@@ -282,7 +282,7 @@ Pre-registration: Labelling helper in the REPL (family "keyed batches"; option A
 | `test_lh.py` | tests (builder, session list, sample, `label_lines`, parser equality, mock dry runs, analysis functions, cost) | – |
 
 ## Helper compliance pilot (hc)
-Pre-registration: Helper compliance pilot (family "keyed batches"; one Kaggle session). Results: none yet.
+Pre-registration: Helper compliance pilot (family "keyed batches"; one Kaggle session). Results: `results/helper-compliance-pilot.md`.
 
 | File | Purpose | Used by |
 |---|---|---|
@@ -290,6 +290,18 @@ Pre-registration: Helper compliance pilot (family "keyed batches"; one Kaggle se
 | `hc_cost.py` | GPU-h estimate of the session (from version 29) | imported by `test_hc.py` |
 | `hc_analysis.py` | pre-registered analysis (infrastructure rule; gate: runs with >= 1 label_lines call, >= 12 of 24; descriptive measures) | imported by `test_hc.py` |
 | `test_hc.py` | tests (description, final prompt, build, session list, mock dry runs with `lh_mock_openai.py` incl. a run without the helper, presence fields, gate, cost) | – |
+
+## Harness-labelled context (hl)
+Pre-registration: Harness-labelled context (family "harness-labelled context"; one Kaggle session). Results: none yet.
+
+| File | Purpose | Used by |
+|---|---|---|
+| `hl_prepare.py` | offline: label-set rule on the first context line, per-line label codes from the W0 seed-1001 replies of the full-coverage replay (S1 only; K131 sealed), coverage, harness-only pipeline by question type, labelling cost per window; prints aggregates only | imported by `hl_build.py`, `hl_analysis.py`; do not move |
+| `hl_build.py` | runner of session hl-a (version 29's lh-a runner + edits E1-E5: arm HL with the `label_field` entry in the library's custom-tools section and the labelled context; 160 HL + 10 d1 runs); the label codes exist only in the built runner | imported by `hl_cost.py`, `test_hl.py`; do not move |
+| `hl_cost.py` | GPU-h estimate of the session (from version 29) | imported by `test_hl.py` |
+| `hl_analysis.py` | pre-registered analysis (infrastructure rule; HL - d1 primary on 24 comparison tasks, secondary on 40, Holm; descriptive: harness-only reference, agreement with it, costs, label-field use) | imported by `test_hl.py` |
+| `hl_mock_openai.py` | scripted mock server for the dry runs (prints counts only) | `test_hl.py` |
+| `test_hl.py` | tests (entry line, final prompt, build, session list, codes, line format, real windows, mock dry runs incl. cut codes, analysis functions, cost) | – |
 
 ## Decomposition strategies
 Pre-registration: Decomposition strategies (post hoc, descriptive; plan committed before the run). Results: decomposition-strategies.md.

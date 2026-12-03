@@ -2742,3 +2742,123 @@ Nothing of arm "lib" (d1) changes.
 - **Compliance ≠ accuracy:** the gate counts calls, not their use or correctness. A run may call the helper once and then count otherwise.
 - **Small pilot:** 24 runs is few: the standard deviation is about 2.4 runs around 12 of 24 (binomial, p = 0.5), so a reading near the gate is uncertain. Seed 1 only.
 - **Post hoc:** designed after the version-29 result; the d1 comparison is another session.
+
+### Harness-labelled context (family "harness-labelled context"; one Kaggle session) — REGISTERED 2026-12-04
+**Status:** drafted on the project lead's order of 2026-12-04, after the mentor's reply of 2026-12-03 17:30 (`docs/decision-log.md`): the harness may ask the sub-model for every line's label so that the root only counts; the priority is to show that splitting responsibility between the LLM and the harness brings a real benefit, not to improve prompt compliance. The draft was checked and approved as drafted by the project lead on 2026-12-04, with the decisions below and the additions of R1; registered 2026-12-04. No run of arm HL existed at registration. The Kaggle push needs the project lead's approval.
+
+**Decisions of the project lead (2026-12-04) on the four open points of the draft.**
+1. The data entry keeps the name `label_field` (`context` is a reserved name in the library).
+2. Root cost is measured as the characters the root reads and writes (prompt messages + response per turn) in place of root tokens; sub-call tokens are measured as before.
+3. "Runs whose root code uses the label field" is counted as drafted (code holding "|| Label" or "label_field") and reported together with its base on d1 (2 of 160 runs of versions 27/28).
+4. HL − d1 contains the effect of the labels and of the 228-character section that describes them; accepted, stated under Limits.
+
+**Reliability statements:** the depth-1 results of v2 and v3 are **unreliable**; none of them is used here. Gap 1 is a hypothesis; novelty is not claimed. [Src] `CLAUDE.md`
+
+**Why [doc].**
+- Versions 29 and 30 asked the root to call a labelling helper; it never did (0 of 160, 0 of 24; [results/labelling-helper.md](../results/labelling-helper.md), [results/helper-compliance-pilot.md](../results/helper-compliance-pilot.md)).
+- The answer-driven simulations that label every line once and count in code were correct in 75.0% of S1 comparison tasks ([results/answer-driven-subcalls-exploration.md](../results/answer-driven-subcalls-exploration.md)), against 49.0% fully correct runs of the d1 root on the same tasks (different measures).
+- **The question:** does the root answer more questions correctly when the harness has already labelled every line (the sub-model labels, the harness writes them into the context) and the root only has to count?
+
+**Data facts checked on 2026-12-04 (read-only; counts and positions only) [Src: scratch scripts, not committed; `tools/hl_prepare.py`].**
+- **Label set in the root's input:** it appears in three places, in all 40 tasks:
+  - the first user message (`_QUESTION_INSTRUCTION` of the runner, from the OOLONG environment): characters 22–344 of a 595–909-character message (the question follows), the same text at the same place in all 160 d1 runs of versions 27/28; all 6 labels;
+  - the first line of the REPL variable `context` (characters 135–254 of a 254-character line): "<n> categories: '…', '…', …." with all 6 labels quoted;
+  - the context's last lines (the 5 lines after the data), all 6 labels again.
+  - The system prompt holds no label. The label order of the first line differs between the 2 windows (20 tasks each).
+- **Fixed rule without gold:** the regular expression `(\d+) categories: ((?:'[^']*'(?:, )?)+)\.` on the first line, the quoted strings as the labels, the stated number equal to the count. It gives the label set of the labelled lines in 40 of 40 tasks (one match per line; 6 stated, 6 found).
+- **Line structure:** each window has 397 lines: 4 header lines (2 empty), 388 data lines, 5 trailing lines. A data line holds "Date: … || User: … || Instance: …", fields separated by " || ". Split rule: a line is a data line iff it contains "|| Instance:". The labelled text has the same 388 data lines with " || Label: <label>" appended and the same 9 other lines. **388 data lines per window, in both windows.**
+- **Coverage of the label source** (full-coverage replay, batching W0, seed 1001): 78 requests answered (0 errors, all "stop"); every one of the 776 lines (2 × 388; each line a distinct question) has a reply item. Unreadable items: 43 of 388 (11.1%) and 48 of 388 (12.4%); **91 of 776 (11.7%) become "unknown"**. Label accuracy (descriptive): 82.6% and 79.4% of the readable items (81.0% overall); 71.5% of all lines.
+- **Note:** 91 of 776 lines (11.7%) carry the label "unknown"; the accuracy on the readable lines is 81.0%; the harness-only pipeline uses exactly this set of labels (the same codes as arm HL).
+
+**Arm HL [Src: `tools/hl_build.py`].**
+- **Setting:** as arm H of version 29: Qwen3-4B-Instruct-2507 at cdbee75, trec_coarse 16K, the 40 option-H tasks × seeds 1–4, depth 1 with sub-calls served, a 20,000-character cut, 12 turns, a 900 s task timeout. The runner is version 29's lh-a runner (`d46bb48d…`) plus the edits E1–E5. No helper function is added (`label_lines` is not bound in arm HL).
+- **Prompt:** the library's default depth-1 prompt, byte for byte, with one data entry passed through the library's `custom_tools`. The library writes its section into the empty slot at character 1,333 ("Custom tools and data available in the REPL"). `context` is a reserved name in the library, so the entry is a string variable `label_field` = " || Label: ".
+  - **Section (228 characters; the first two lines are the library's own text):**
+
+    ```
+
+    6. Custom tools and data available in the REPL:
+    - `label_field`: the text ' || Label: '. Every `context` line with an Instance ends with it plus a label a sub-model assigned to that line (may be wrong; 'unknown' if unreadable).
+    ```
+  - **Entry line: 179 characters** (description 162); no braces, no label name.
+  - **Final HL prompt: 5,585 characters, sha256 `4236eddfa13f8085372e94662bfb3b0b9c996de8a67cf56d00c0f2a72c5cea63`** (d1 5,357 characters, `64ba1c0e…`; only the section inserted). `hl_check_prompt()` rebuilds it with the library's `build_rlm_system_prompt` at run time and aborts on a different sha256.
+- **The REPL variable `context` in arm HL:** the window's text with " || Label: <label>" appended to each of the 388 data lines, the label spelled as in the first line, or "unknown" when the reply item was unreadable; the other 9 lines unchanged. This is the format of the dataset's own labelled text, with the sub-model's labels in place of gold. 388 lines labelled in each window, 43 / 48 "unknown".
+- **How it is built:** the labels are stored in the runner as codes, one character per data line ("0"–"5" = the index in the label set sorted case-insensitively, "u" = unknown), keyed by the sha256 of the window's unlabelled text; 2 windows × 388 codes. At run time `hl_label_context` reads the label names from the first line (the fixed rule above), checks the window's sha256, the number of data lines and that no line is labelled already, and writes the field. No context text, label name or reply is in the repository; the codes exist only in the built runner (git-ignored, like every built kernel).
+- **Presence check:** one line per HL run in `worker.log` ("label check: data lines labelled=388, unknown=<n>, ok=1"); row fields `hl_label_ok`, `hl_lines`, `hl_unknown`, `hl_context_chars`. A run whose context could not be labelled raises before the root starts and gets status `infra_error`.
+- **Run ids:** version 26's ids with the suffix `_HL`.
+
+**Label source and its cost [Src: `tools/hl_prepare.py`].**
+- **Source:** the full-coverage replay (`bnnguynhu/rlm-fullcover-replay` version 1; replies `fcd7aa49…`, in `BACKUP_MANIFEST.txt`), batching W0 (the original procedure), seed 1001, the same model Qwen3-4B-Instruct-2507 and the R1-keyed template, parsed with `tools/sf_analysis.parse_r1`. These are exactly the labels that `ads_sim`'s B-all used first. Only S1 rows are parsed; the K131 rows stay sealed.
+- **Cost of the labelling, recorded apart from the root's sub-calls** (from the replay rows): 78 requests, 3,762 completion tokens, 63,722 prompt characters (prompt tokens were not recorded by the replay). 76 of the 78 W0 batches mix the two windows, so the per-window cost is attributed by each window's share of the items:
+
+| Window | Requests (attributed) | Completion tokens | Prompt characters | Unknown lines |
+|---|---|---|---|---|
+| 1 | 39.1 | 1,881 | 31,907 | 43 of 388 |
+| 2 | 38.9 | 1,881 | 31,815 | 48 of 388 |
+
+- **In a harness that runs for real, each task labels its window again** (about 39 batches of 10 per 388-line window). Here the labels are computed once per window and shared by every task and seed of that window, so the session itself spends no GPU time on labelling. The cost per task is reported from the replay figures above.
+
+**Arms and control.**
+- **HL (new, 160 runs = 40 tasks × 4 seeds).**
+- **d1 (the primary control; existing):** the 160 d1 runs of versions 27/28 (`outputs/kb/kb`, `outputs/kb2/kb2`, arm "lib"; version 26's prompt). They come from another session and their results are known; they equal version 26's d1 in fully correct status in 158 of 160 runs (61 of 160; comparison 47 of 96).
+- **Session-drift check (descriptive, not a gate):** 10 d1 runs in the HL session, the same 10 (task, seed) pairs as in version 29 (`tools/lh_build.LH_D1_SAMPLE`, 2 per question type), each right before its pair's HL run; reported as runs with the same fully correct status as versions 27/28.
+- **Reference without a root (offline, 0 GPU-h, no test):** the harness-only pipeline: every in-scope line's label (the same W0 seed-1001 labels) counted in code by the rule of `tools/subcall_repeat_analysis.answer_of` (`tools/ads_sim.b_all`); one answer per task:
+
+| Question type (scope rule) | Tasks | Correct | Share |
+|---|---|---|---|
+| compare_two (RELATIVE_FREQ) | 21 | 16 | 76.2% |
+| argmax (MOST_FREQ) | 1 | 1 | 100.0% |
+| argmin (LEAST_FREQ) | 2 | 1 | 50.0% |
+| **Comparison (24)** | 24 | **18** | **75.0%** (= B-all of `outputs/ads_s1_explore.txt`) |
+| count_one (NUMERIC_ONE_CLASS) | 12 | 1 | 8.3% |
+| label_independent (3 MOST_FREQ, 1 SECOND_MOST_FREQ) | 4 | not covered (no counting rule) | – |
+
+**Tests (as "Labelling helper in the REPL").**
+- **Per task:** fully correct summed over the 4 seeds; exact two-sided sign-flip test with the task as the unit (`tools/stepa_analysis.compare`).
+- **Intention to treat:** every HL run, including runs that do not use the label field.
+- **Primary:** **HL − d1 on the 24 comparison tasks** (compare_two 21, argmax 1, argmin 2) × 4 seeds.
+- **Secondary:** **HL − d1 on all 40 tasks**.
+- **Holm** over the two at α = 0.05, in the script (`tools/label_check_analysis.holm`).
+- **Decision:** **GO** iff the primary test is rejected under Holm with HL above d1; else **STOP** ("no difference ≥ the MDE", not "no effect").
+- **Data rule:** a task enters a test only with all 4 seeds of both arms; excluded tasks are listed.
+- **Infrastructure rule:** an HL run without `hl_label_ok` = 1 (context not labelled) makes the session INVALID; no test is read.
+- **MDE** [Src: `tools/kb_mde.py`, as registered for version 29]: about 18.3 points at 24 × 4; 12.7 at 40 × 4; without noise between sessions.
+
+**Real benefit (descriptive, no decision).**
+- **Fully correct by question type** for d1, HL and the harness-only pipeline.
+- **Cost per run:** completed sub-calls and sub-call tokens of the root; root characters (prompt messages + response per turn; a proxy for root tokens, because at depth 1 the row's usage summary merges root and sub-calls under one model name and is incomplete); wall time. The harness's labelling cost per window from the replay (table above).
+- **Runs whose root code uses the label field** (code holding "|| Label" or "label_field"; counts only), reported with its base on d1: the same count on the d1 runs of versions 27/28 is 2 of 160 (scratch run of 2026-12-04; recomputed by the analysis).
+- **Agreement with the harness-only answer** (per run): the runs whose answer would be fully correct if the harness-only answer were the gold answer (the runner's `oolong_synth_score` with that answer), on the 24 comparison tasks (96 runs) and on all 40 tasks (160 runs; the runs of tasks without a harness-only answer, i.e. the 4 label_independent tasks or a tie, are counted apart), for HL and for d1. Descriptive only. Self-check: on the 19 tasks where the harness-only answer equals gold, the measure equals fully correct in 76 of 76 d1 runs of versions 27/28.
+- **Main strategy** (`tools/kb_root_behaviour.main_strategy`, with the group "label_field" first); HL − d1 on count_one (no Holm); process measures; HL label rows (lines, unknown).
+
+**Self-checks** (`tools/hl_analysis.py`; stop on failure, exit 2): the pinned files; version 26 reproduced (`tools/kb_analysis.py` self-check path, unchanged); the d1 runs of versions 27/28 reproduce 61 / 160 (comparison 47 / 96) and 158 / 160 equal to version 26; the d1 sample recomputed from the shard equals `LH_D1_SAMPLE`; `tools/hl_prepare.py` reproduces the harness-only 18 of 24 comparison tasks (75.0%) and 1 of 12 count_one; the agreement measure equals fully correct in 76 of 76 d1 runs where the harness-only answer equals gold. `--self-check-only` passed (2026-12-04, after registration edits). A scratch smoke run on version 29's H rows relabelled as HL reproduced version 29's H − d1 (−3.1250 points = −3 / 96; p = 0.725098; STOP).
+
+**Session and cost [Src: `tools/hl_cost.py`].**
+- **Session `hl-a`:** kernel `bnnguynhu/rlm-feasibility` (private; GPU T4), output `hl/`, **170 runs** (160 HL + 10 d1).
+- **Cost model:** version 29's H wall time of each (task, seed) stands in for HL; version 29's 10 sampled d1 runs for the d1 sample; overhead 259.4 s (mean non-worker time of versions 27–30); upper bound = overhead + 2 × the run part.
+
+| Session | Point | Upper bound | Cap (`--timeout`) |
+|---|---|---|---|
+| hl-a | 14,461 s = **4.02 GPU-h** (HL 13,607 s + d1 sample 595 s + overhead) | 28,663 s = **7.96 GPU-h** | 34,800 s = 9.67 h (1.21 × the upper bound; below 12 h) |
+
+- **Quota** (`kaggle quota`, read-only, 2026-12-04 06:13 +07): 14.49 of 30 GPU-h used, 15.51 left; refresh 2026-12-05 00:00 UTC. The upper bound fits.
+- **Runner `run_rlm.py`:** **`2c24db4283da498e11210196a226cb47b45dd06125849192a49be03b647ff955`, 149,037 bytes** (below 1 MiB, with the codes inline; no compaction needed); two builds byte-identical; metadata private; pinned in `tools/hl_build.EXPECTED`. It differs from the draft's trial kernel (`febbb52f…`, 149,027 bytes) in two comment lines only (edits E1 and E5: "DRAFT 2026-12-04" → "registered 2026-12-04").
+
+**Tools (sha256 as registered).**
+- `tools/hl_prepare.py` `374b4db77733f55f2d5e217e90433cdd6f7bf1edc16f7aefc68c625a501ba9b0`: label set rule, codes, coverage, harness-only pipeline, labelling cost; pins `ads_sim.py`, `fc_prepare.py`, `fc_units.json`, `sf_analysis.py`, `strategy_analysis.py`, `subcall_repeat_analysis.py` and the replies file.
+- `tools/hl_build.py` `8e5cb64ced3c32e95ad1f98fc583ccbe4cea65ac1f42b177c77fd570faa828ab`: pins `lh_build.py` `9e559b80…` and the lh-a runner `d46bb48d…`.
+- `tools/hl_analysis.py` `4ba5aea4363cd4cabc2c00657805195ea16ebff73f8022ae019d01e762c090a3` (pins `hl_prepare.py`, `hl_build.py`, `lh_build.py`, `kb_analysis.py`, `kb_root_behaviour.py`, `decomposition_analysis.py`, `stepa_analysis.py`, `label_check_analysis.py`, `subcall_repeat_analysis.py`, `strategy_analysis.py`, `kernel/run_rlm.py`); `tools/hl_cost.py` `51fd87d2e2806a91ec86c47ceb203cfd2857f9681579e42d7449ec25f1b47e80`; `tools/hl_mock_openai.py` `2339fdf84fc17ae831a2936b479ba256bf19f6b2ac1e30ff95acf7ae2e05e4dc` (mock server; prints counts only).
+- `tools/test_hl.py` `36df0fe9c2bdbe3acaafa00803533b4dd524d9a270e617fb212fad0f3d674cc9`: **16 / 16 pass**: the entry line (≤ 200 characters, no braces, no label word), the final prompt (d1 unchanged, only the section inserted at 1,333), identical builds, below 1 MiB; the session list (160 HL + 10 d1, each d1 before its pair); the codes (2 × 388, 91 unknown, keyed by the windows' sha256); the line format on synthetic text ("unknown", other lines unchanged, five refusals); the real windows (388 labelled lines each, removing the field gives the unlabelled text back); mock dry runs of one sampled pair (d1 then HL: d1 prompt unchanged and no field in d1's context; HL prompt, 388 labelled lines and `label_field` in HL's REPL; row fields; one log line) and with the codes cut by one (status `infra_error`); the decision, infrastructure, counting and agreement functions; the cost.
+
+**Command** (from `experiments/rlm-repro/`; once, after the session; no code, threshold or rule changes after the result is seen): `env -u VIRTUAL_ENV .venv/bin/python -I -B tools/hl_analysis.py --shards '../../../rlm-cache/shards19/data/*.parquet' --hl outputs/hl/hl/results.jsonl --out outputs/hl_analysis.txt`, with stdout, stderr and exit code kept in `outputs/`. A crash before any output allows one re-run, recorded as a deviation.
+
+**Limits.**
+- **The harness knows OOLONG's format:** it splits lines by "|| Instance:" and reads the label set from the first line. Both rules are fixed and use no gold, but they are specific to this dataset.
+- **Labels shared across tasks:** every task and seed of a window sees the same labels, so the 4 seeds of HL vary only in the root; label errors are correlated across the tasks of a window.
+- **Another session for the control:** d1 comes from versions 27/28 (drift small between versions 26 and 27/28, 158 / 160); the 10-run drift check is descriptive and too small to bound it.
+- **Power:** MDE about 18.3 points on the primary test, without noise between sessions. A STOP can occur even if the method helps.
+- **The sub-model's labels are wrong in part:** accuracy about 80% of readable items (81.0%), and 11.7% of lines are "unknown". The harness-only pipeline with these labels reaches 75.0% of comparison tasks and 8.3% of count_one tasks; exact counts suffer from every label error.
+- **The labelling cost is not spent in the session:** it comes from the replay (one labelling per window); a real harness labels again for each task.
+- **Root tokens are not measured directly:** characters are a proxy (decision 2).
+- **The data entry is also text in the prompt:** HL − d1 contains the effect of the labels AND of the 228-character section that describes them (decision 4).
+- **Sample:** Qwen3-4B, trec_coarse 16K, 2 context windows; post hoc motivation (after versions 29 and 30).
