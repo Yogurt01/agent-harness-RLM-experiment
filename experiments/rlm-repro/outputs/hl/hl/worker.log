@@ -1,0 +1,502 @@
+[23:28:22] data: data/validation-00003-of-00009.parquet revision=81d2f8d9349f6ff329d695f9be494051e9f05cb9 sha256=ad294595113adc6c2bb7bbe5ef696ebddc8f32c045d7b7e4f7fd595a7f424a67 matches_expected=True bytes=773810
+[23:28:22] 40 tasks x depths [1] x arms ['L']
+[23:28:22] run oolong_14000046 depth=1 limit=20000 seed=1 arm=HL
+[23:28:24] label check: data lines labelled=388, unknown=48, ok=1
+[23:28:43] done oolong_14000046_d1_L20000_s1_HL: status=ok score=0.0 secs=20.7 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[23:28:43] run oolong_14000046 depth=1 limit=20000 seed=2 arm=HL
+[23:28:43] label check: data lines labelled=388, unknown=48, ok=1
+[23:29:01] done oolong_14000046_d1_L20000_s2_HL: status=ok score=1.0 secs=17.5 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[23:29:01] run oolong_14000046 depth=1 limit=20000 seed=3 arm=HL
+[23:29:01] label check: data lines labelled=388, unknown=48, ok=1
+[23:29:18] done oolong_14000046_d1_L20000_s3_HL: status=ok score=1.0 secs=17.0 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[23:29:18] run oolong_14000046 depth=1 limit=20000 seed=4 arm=HL
+[23:29:18] label check: data lines labelled=388, unknown=48, ok=1
+[23:29:36] done oolong_14000046_d1_L20000_s4_HL: status=ok score=1.0 secs=18.0 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[23:29:36] run oolong_14000025 depth=1 limit=20000 seed=1 arm=HL
+[23:29:36] label check: data lines labelled=388, unknown=43, ok=1
+[23:29:51] done oolong_14000025_d1_L20000_s1_HL: status=ok score=1.0 secs=15.0 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[23:29:51] run oolong_14000025 depth=1 limit=20000 seed=2 arm=HL
+[23:29:51] label check: data lines labelled=388, unknown=43, ok=1
+[23:30:12] done oolong_14000025_d1_L20000_s2_HL: status=ok score=1.0 secs=21.0 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[23:30:12] run oolong_14000025 depth=1 limit=20000 seed=3 arm=HL
+[23:30:12] label check: data lines labelled=388, unknown=43, ok=1
+[23:30:37] done oolong_14000025_d1_L20000_s3_HL: status=ok score=1.0 secs=25.5 iters=4 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[23:30:37] run oolong_14000025 depth=1 limit=20000 seed=4 arm=HL
+[23:30:37] label check: data lines labelled=388, unknown=43, ok=1
+[23:30:59] done oolong_14000025_d1_L20000_s4_HL: status=ok score=1.0 secs=22.0 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[23:30:59] run oolong_14000016 depth=1 limit=20000 seed=1 arm=HL
+[23:30:59] label check: data lines labelled=388, unknown=43, ok=1
+[23:31:13] done oolong_14000016_d1_L20000_s1_HL: status=ok score=0.07508468627929688 secs=13.5 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[23:31:13] run oolong_14000016 depth=1 limit=20000 seed=2 arm=HL
+[23:31:13] label check: data lines labelled=388, unknown=43, ok=1
+[23:31:27] done oolong_14000016_d1_L20000_s2_HL: status=ok score=3.185559317401524e-07 secs=14.5 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[23:31:27] run oolong_14000016 depth=1 limit=20000 seed=3 arm=HL
+[23:31:27] label check: data lines labelled=388, unknown=43, ok=1
+[23:31:42] done oolong_14000016_d1_L20000_s3_HL: status=ok score=1.7918771160383575e-07 secs=14.5 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[23:31:42] run oolong_14000016 depth=1 limit=20000 seed=4 arm=HL
+[23:31:42] label check: data lines labelled=388, unknown=43, ok=1
+[23:31:55] done oolong_14000016_d1_L20000_s4_HL: status=ok score=0.07508468627929688 secs=13.5 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[23:31:55] run oolong_14000061 depth=1 limit=20000 seed=1 arm=HL
+[23:31:55] label check: data lines labelled=388, unknown=48, ok=1
+[23:32:08] done oolong_14000061_d1_L20000_s1_HL: status=ok score=1.0 secs=12.5 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[23:32:08] run oolong_14000061 depth=1 limit=20000 seed=2 arm=HL
+[23:32:08] label check: data lines labelled=388, unknown=48, ok=1
+[23:32:25] done oolong_14000061_d1_L20000_s2_HL: status=ok score=1.0 secs=17.0 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[23:32:25] run oolong_14000061 depth=1 limit=20000 seed=3 arm=HL
+[23:32:25] label check: data lines labelled=388, unknown=48, ok=1
+[23:32:40] done oolong_14000061_d1_L20000_s3_HL: status=ok score=1.0 secs=15.0 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[23:32:40] run oolong_14000061 depth=1 limit=20000 seed=4 arm=HL
+[23:32:40] label check: data lines labelled=388, unknown=48, ok=1
+[23:32:56] done oolong_14000061_d1_L20000_s4_HL: status=ok score=1.0 secs=15.5 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[23:32:56] run oolong_14000059 depth=1 limit=20000 seed=1 arm=HL
+[23:32:56] label check: data lines labelled=388, unknown=48, ok=1
+[23:33:07] done oolong_14000059_d1_L20000_s1_HL: status=ok score=1.0 secs=11.0 iters=2 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[23:33:07] run oolong_14000059 depth=1 limit=20000 seed=2 arm=HL
+[23:33:07] label check: data lines labelled=388, unknown=48, ok=1
+[23:33:19] done oolong_14000059_d1_L20000_s2_HL: status=ok score=1.0 secs=12.5 iters=2 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[23:33:19] run oolong_14000059 depth=1 limit=20000 seed=3 arm=HL
+[23:33:19] label check: data lines labelled=388, unknown=48, ok=1
+[23:33:31] done oolong_14000059_d1_L20000_s3_HL: status=ok score=1.0 secs=12.0 iters=2 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[23:33:31] run oolong_14000059 depth=1 limit=20000 seed=4 arm=HL
+[23:33:31] label check: data lines labelled=388, unknown=48, ok=1
+[23:33:46] done oolong_14000059_d1_L20000_s4_HL: status=ok score=1.0 secs=14.5 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[23:33:46] run oolong_14000055 depth=1 limit=20000 seed=1 arm=HL
+[23:33:46] label check: data lines labelled=388, unknown=48, ok=1
+[23:33:59] done oolong_14000055_d1_L20000_s1_HL: status=ok score=0.017817948013544083 secs=13.5 iters=2 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[23:33:59] run oolong_14000055 depth=1 limit=20000 seed=2 arm=HL
+[23:33:59] label check: data lines labelled=388, unknown=48, ok=1
+[23:34:12] done oolong_14000055_d1_L20000_s2_HL: status=ok score=0.0003174792714133595 secs=13.0 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[23:34:12] run oolong_14000055 depth=1 limit=20000 seed=3 arm=HL
+[23:34:12] label check: data lines labelled=388, unknown=48, ok=1
+[23:34:27] done oolong_14000055_d1_L20000_s3_HL: status=ok score=0.0003174792714133595 secs=14.5 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[23:34:27] run oolong_14000055 depth=1 limit=20000 seed=4 arm=HL
+[23:34:27] label check: data lines labelled=388, unknown=48, ok=1
+[23:34:42] done oolong_14000055_d1_L20000_s4_HL: status=ok score=0.017817948013544083 secs=15.0 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[23:34:42] run oolong_14000020 depth=1 limit=20000 seed=1 arm=HL
+[23:34:42] label check: data lines labelled=388, unknown=43, ok=1
+[23:34:56] done oolong_14000020_d1_L20000_s1_HL: status=ok score=0.07508468627929688 secs=14.5 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[23:34:56] run oolong_14000020 depth=1 limit=20000 seed=2 arm=HL
+[23:34:56] label check: data lines labelled=388, unknown=43, ok=1
+[23:35:12] done oolong_14000020_d1_L20000_s2_HL: status=ok score=0.07508468627929688 secs=16.0 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[23:35:12] run oolong_14000020 depth=1 limit=20000 seed=3 arm=HL
+[23:35:12] label check: data lines labelled=388, unknown=43, ok=1
+[23:35:28] done oolong_14000020_d1_L20000_s3_HL: status=ok score=0.07508468627929688 secs=15.5 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[23:35:28] run oolong_14000020 depth=1 limit=20000 seed=4 arm=HL
+[23:35:28] label check: data lines labelled=388, unknown=43, ok=1
+[23:35:41] done oolong_14000020_d1_L20000_s4_HL: status=ok score=0.07508468627929688 secs=13.5 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[23:35:41] run oolong_14000013 depth=1 limit=20000 seed=1 arm=HL
+[23:35:41] label check: data lines labelled=388, unknown=43, ok=1
+[23:35:57] done oolong_14000013_d1_L20000_s1_HL: status=ok score=0.0 secs=15.5 iters=4 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[23:35:57] run oolong_14000013 depth=1 limit=20000 seed=2 arm=lib
+[23:36:43] done oolong_14000013_d1_L20000_s2: status=ok score=0.0 secs=45.9 iters=3 subcalls=388 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[23:36:43] run oolong_14000013 depth=1 limit=20000 seed=2 arm=HL
+[23:36:43] label check: data lines labelled=388, unknown=43, ok=1
+[23:36:59] done oolong_14000013_d1_L20000_s2_HL: status=ok score=0.0 secs=16.5 iters=4 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[23:36:59] run oolong_14000013 depth=1 limit=20000 seed=3 arm=HL
+[23:36:59] label check: data lines labelled=388, unknown=43, ok=1
+[23:37:17] done oolong_14000013_d1_L20000_s3_HL: status=ok score=0.0 secs=18.0 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[23:37:17] run oolong_14000013 depth=1 limit=20000 seed=4 arm=HL
+[23:37:17] label check: data lines labelled=388, unknown=43, ok=1
+[23:37:34] done oolong_14000013_d1_L20000_s4_HL: status=ok score=1.0 secs=16.5 iters=2 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[23:37:34] run oolong_14000031 depth=1 limit=20000 seed=1 arm=HL
+[23:37:34] label check: data lines labelled=388, unknown=43, ok=1
+[23:37:48] done oolong_14000031_d1_L20000_s1_HL: status=ok score=0.0 secs=14.5 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[23:37:48] run oolong_14000031 depth=1 limit=20000 seed=2 arm=HL
+[23:37:48] label check: data lines labelled=388, unknown=43, ok=1
+[23:38:09] done oolong_14000031_d1_L20000_s2_HL: status=ok score=0.0 secs=20.5 iters=4 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[23:38:09] run oolong_14000031 depth=1 limit=20000 seed=3 arm=HL
+[23:38:09] label check: data lines labelled=388, unknown=43, ok=1
+[23:38:26] done oolong_14000031_d1_L20000_s3_HL: status=ok score=0.0 secs=17.0 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[23:38:26] run oolong_14000031 depth=1 limit=20000 seed=4 arm=HL
+[23:38:26] label check: data lines labelled=388, unknown=43, ok=1
+[23:38:39] done oolong_14000031_d1_L20000_s4_HL: status=ok score=0.0 secs=13.5 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[23:38:39] run oolong_14000029 depth=1 limit=20000 seed=1 arm=HL
+[23:38:39] label check: data lines labelled=388, unknown=43, ok=1
+[23:38:59] done oolong_14000029_d1_L20000_s1_HL: status=ok score=1.0 secs=20.0 iters=4 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[23:38:59] run oolong_14000029 depth=1 limit=20000 seed=2 arm=HL
+[23:38:59] label check: data lines labelled=388, unknown=43, ok=1
+[23:39:16] done oolong_14000029_d1_L20000_s2_HL: status=ok score=0.0 secs=16.5 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[23:39:16] run oolong_14000029 depth=1 limit=20000 seed=3 arm=HL
+[23:39:16] label check: data lines labelled=388, unknown=43, ok=1
+[23:39:35] done oolong_14000029_d1_L20000_s3_HL: status=ok score=1.0 secs=19.0 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[23:39:35] run oolong_14000029 depth=1 limit=20000 seed=4 arm=HL
+[23:39:35] label check: data lines labelled=388, unknown=43, ok=1
+[23:39:56] done oolong_14000029_d1_L20000_s4_HL: status=ok score=1.0 secs=21.5 iters=4 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[23:39:56] run oolong_14000028 depth=1 limit=20000 seed=1 arm=HL
+[23:39:56] label check: data lines labelled=388, unknown=43, ok=1
+[23:40:16] done oolong_14000028_d1_L20000_s1_HL: status=ok score=1.0 secs=19.5 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[23:40:16] run oolong_14000028 depth=1 limit=20000 seed=2 arm=HL
+[23:40:16] label check: data lines labelled=388, unknown=43, ok=1
+[23:40:34] done oolong_14000028_d1_L20000_s2_HL: status=ok score=1.0 secs=18.5 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[23:40:34] run oolong_14000028 depth=1 limit=20000 seed=3 arm=HL
+[23:40:34] label check: data lines labelled=388, unknown=43, ok=1
+[23:40:55] done oolong_14000028_d1_L20000_s3_HL: status=ok score=1.0 secs=20.5 iters=4 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[23:40:55] run oolong_14000028 depth=1 limit=20000 seed=4 arm=HL
+[23:40:55] label check: data lines labelled=388, unknown=43, ok=1
+[23:41:13] done oolong_14000028_d1_L20000_s4_HL: status=ok score=1.0 secs=17.5 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[23:41:13] run oolong_14000021 depth=1 limit=20000 seed=1 arm=HL
+[23:41:13] label check: data lines labelled=388, unknown=43, ok=1
+[23:41:25] done oolong_14000021_d1_L20000_s1_HL: status=ok score=5.669611187465115e-08 secs=12.0 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[23:41:25] run oolong_14000021 depth=1 limit=20000 seed=2 arm=lib
+[23:42:32] done oolong_14000021_d1_L20000_s2: status=ok score=0.00010045242572063329 secs=67.4 iters=5 subcalls=21 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[23:42:32] run oolong_14000021 depth=1 limit=20000 seed=2 arm=HL
+[23:42:32] label check: data lines labelled=388, unknown=43, ok=1
+[23:42:45] done oolong_14000021_d1_L20000_s2_HL: status=ok score=4.247412423202032e-07 secs=13.0 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[23:42:45] run oolong_14000021 depth=1 limit=20000 seed=3 arm=HL
+[23:42:45] label check: data lines labelled=388, unknown=43, ok=1
+[23:42:59] done oolong_14000021_d1_L20000_s3_HL: status=ok score=0.177978515625 secs=14.5 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[23:42:59] run oolong_14000021 depth=1 limit=20000 seed=4 arm=HL
+[23:42:59] label check: data lines labelled=388, unknown=43, ok=1
+[23:43:15] done oolong_14000021_d1_L20000_s4_HL: status=ok score=3.192757330023075e-09 secs=15.0 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[23:43:15] run oolong_14000019 depth=1 limit=20000 seed=1 arm=HL
+[23:43:15] label check: data lines labelled=388, unknown=43, ok=1
+[23:43:28] done oolong_14000019_d1_L20000_s1_HL: status=ok score=0.0004233056952178127 secs=13.0 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[23:43:28] run oolong_14000019 depth=1 limit=20000 seed=2 arm=HL
+[23:43:28] label check: data lines labelled=388, unknown=43, ok=1
+[23:43:43] done oolong_14000019_d1_L20000_s2_HL: status=ok score=0.0004233056952178127 secs=15.5 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[23:43:43] run oolong_14000019 depth=1 limit=20000 seed=3 arm=HL
+[23:43:43] label check: data lines labelled=388, unknown=43, ok=1
+[23:43:58] done oolong_14000019_d1_L20000_s3_HL: status=ok score=0.0004233056952178127 secs=15.0 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[23:43:58] run oolong_14000019 depth=1 limit=20000 seed=4 arm=HL
+[23:43:58] label check: data lines labelled=388, unknown=43, ok=1
+[23:44:11] done oolong_14000019_d1_L20000_s4_HL: status=ok score=3.192757330023075e-09 secs=13.0 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[23:44:11] run oolong_14000049 depth=1 limit=20000 seed=1 arm=HL
+[23:44:11] label check: data lines labelled=388, unknown=48, ok=1
+[23:44:24] done oolong_14000049_d1_L20000_s1_HL: status=ok score=1.0 secs=13.0 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[23:44:24] run oolong_14000049 depth=1 limit=20000 seed=2 arm=HL
+[23:44:24] label check: data lines labelled=388, unknown=48, ok=1
+[23:44:42] done oolong_14000049_d1_L20000_s2_HL: status=ok score=1.0 secs=18.0 iters=4 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[23:44:42] run oolong_14000049 depth=1 limit=20000 seed=3 arm=HL
+[23:44:42] label check: data lines labelled=388, unknown=48, ok=1
+[23:45:15] done oolong_14000049_d1_L20000_s3_HL: status=ok score=1.0 secs=33.0 iters=6 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[23:45:15] run oolong_14000049 depth=1 limit=20000 seed=4 arm=HL
+[23:45:15] label check: data lines labelled=388, unknown=48, ok=1
+[23:45:29] done oolong_14000049_d1_L20000_s4_HL: status=ok score=1.0 secs=13.5 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[23:45:29] run oolong_14000018 depth=1 limit=20000 seed=1 arm=HL
+[23:45:29] label check: data lines labelled=388, unknown=43, ok=1
+[23:45:44] done oolong_14000018_d1_L20000_s1_HL: status=ok score=7.55948158328682e-08 secs=15.0 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[23:45:44] run oolong_14000018 depth=1 limit=20000 seed=2 arm=HL
+[23:45:44] label check: data lines labelled=388, unknown=43, ok=1
+[23:46:00] done oolong_14000018_d1_L20000_s2_HL: status=ok score=0.00751694681821391 secs=16.0 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[23:46:00] run oolong_14000018 depth=1 limit=20000 seed=3 arm=HL
+[23:46:00] label check: data lines labelled=388, unknown=43, ok=1
+[23:46:15] done oolong_14000018_d1_L20000_s3_HL: status=ok score=4.247412423202032e-07 secs=15.0 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[23:46:15] run oolong_14000018 depth=1 limit=20000 seed=4 arm=HL
+[23:46:15] label check: data lines labelled=388, unknown=43, ok=1
+[23:46:29] done oolong_14000018_d1_L20000_s4_HL: status=ok score=0.00751694681821391 secs=14.0 iters=2 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[23:46:29] run oolong_14000041 depth=1 limit=20000 seed=1 arm=HL
+[23:46:29] label check: data lines labelled=388, unknown=48, ok=1
+[23:46:45] done oolong_14000041_d1_L20000_s1_HL: status=ok score=0.0 secs=16.5 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[23:46:45] run oolong_14000041 depth=1 limit=20000 seed=2 arm=HL
+[23:46:45] label check: data lines labelled=388, unknown=48, ok=1
+[23:47:01] done oolong_14000041_d1_L20000_s2_HL: status=ok score=0.0 secs=16.0 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[23:47:01] run oolong_14000041 depth=1 limit=20000 seed=3 arm=HL
+[23:47:01] label check: data lines labelled=388, unknown=48, ok=1
+[23:47:18] done oolong_14000041_d1_L20000_s3_HL: status=ok score=1.0 secs=16.5 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[23:47:18] run oolong_14000041 depth=1 limit=20000 seed=4 arm=HL
+[23:47:18] label check: data lines labelled=388, unknown=48, ok=1
+[23:47:34] done oolong_14000041_d1_L20000_s4_HL: status=ok score=0.0 secs=16.5 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[23:47:34] run oolong_14000014 depth=1 limit=20000 seed=1 arm=HL
+[23:47:34] label check: data lines labelled=388, unknown=43, ok=1
+[23:47:52] done oolong_14000014_d1_L20000_s1_HL: status=ok score=0.0 secs=18.0 iters=4 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[23:47:52] run oolong_14000014 depth=1 limit=20000 seed=2 arm=HL
+[23:47:52] label check: data lines labelled=388, unknown=43, ok=1
+[23:48:09] done oolong_14000014_d1_L20000_s2_HL: status=ok score=0.0 secs=17.0 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[23:48:09] run oolong_14000014 depth=1 limit=20000 seed=3 arm=HL
+[23:48:09] label check: data lines labelled=388, unknown=43, ok=1
+[23:48:26] done oolong_14000014_d1_L20000_s3_HL: status=ok score=0.0 secs=17.0 iters=2 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[23:48:26] run oolong_14000014 depth=1 limit=20000 seed=4 arm=HL
+[23:48:26] label check: data lines labelled=388, unknown=43, ok=1
+[23:48:51] done oolong_14000014_d1_L20000_s4_HL: status=ok score=1.0 secs=24.5 iters=4 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[23:48:51] run oolong_14000057 depth=1 limit=20000 seed=1 arm=HL
+[23:48:51] label check: data lines labelled=388, unknown=48, ok=1
+[23:49:02] done oolong_14000057_d1_L20000_s1_HL: status=ok score=2.3837831494251845e-05 secs=11.0 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[23:49:02] run oolong_14000057 depth=1 limit=20000 seed=2 arm=HL
+[23:49:02] label check: data lines labelled=388, unknown=48, ok=1
+[23:49:14] done oolong_14000057_d1_L20000_s2_HL: status=ok score=0.421875 secs=11.5 iters=2 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[23:49:14] run oolong_14000057 depth=1 limit=20000 seed=3 arm=HL
+[23:49:14] label check: data lines labelled=388, unknown=48, ok=1
+[23:49:28] done oolong_14000057_d1_L20000_s3_HL: status=ok score=0.421875 secs=14.5 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[23:49:28] run oolong_14000057 depth=1 limit=20000 seed=4 arm=HL
+[23:49:28] label check: data lines labelled=388, unknown=48, ok=1
+[23:49:40] done oolong_14000057_d1_L20000_s4_HL: status=ok score=4.2426218650658185e-06 secs=12.0 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[23:49:40] run oolong_14000050 depth=1 limit=20000 seed=1 arm=HL
+[23:49:40] label check: data lines labelled=388, unknown=48, ok=1
+[23:49:56] done oolong_14000050_d1_L20000_s1_HL: status=ok score=0.0 secs=15.5 iters=4 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[23:49:56] run oolong_14000050 depth=1 limit=20000 seed=2 arm=HL
+[23:49:56] label check: data lines labelled=388, unknown=48, ok=1
+[23:50:13] done oolong_14000050_d1_L20000_s2_HL: status=ok score=0.0 secs=17.5 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[23:50:13] run oolong_14000050 depth=1 limit=20000 seed=3 arm=HL
+[23:50:13] label check: data lines labelled=388, unknown=48, ok=1
+[23:51:10] done oolong_14000050_d1_L20000_s3_HL: status=ok score=1.0 secs=56.6 iters=8 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[23:51:10] run oolong_14000050 depth=1 limit=20000 seed=4 arm=HL
+[23:51:10] label check: data lines labelled=388, unknown=48, ok=1
+[23:51:25] done oolong_14000050_d1_L20000_s4_HL: status=ok score=0.0 secs=15.5 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[23:51:25] run oolong_14000052 depth=1 limit=20000 seed=1 arm=HL
+[23:51:25] label check: data lines labelled=388, unknown=48, ok=1
+[23:51:40] done oolong_14000052_d1_L20000_s1_HL: status=ok score=0.0 secs=14.5 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[23:51:40] run oolong_14000052 depth=1 limit=20000 seed=2 arm=HL
+[23:51:40] label check: data lines labelled=388, unknown=48, ok=1
+[23:51:57] done oolong_14000052_d1_L20000_s2_HL: status=ok score=1.0 secs=17.5 iters=4 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[23:51:57] run oolong_14000052 depth=1 limit=20000 seed=3 arm=HL
+[23:51:57] label check: data lines labelled=388, unknown=48, ok=1
+[23:52:14] done oolong_14000052_d1_L20000_s3_HL: status=ok score=0.0 secs=17.0 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[23:52:14] run oolong_14000052 depth=1 limit=20000 seed=4 arm=HL
+[23:52:14] label check: data lines labelled=388, unknown=48, ok=1
+[23:52:30] done oolong_14000052_d1_L20000_s4_HL: status=ok score=0.0 secs=16.0 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[23:52:30] run oolong_14000022 depth=1 limit=20000 seed=1 arm=HL
+[23:52:30] label check: data lines labelled=388, unknown=43, ok=1
+[23:52:48] done oolong_14000022_d1_L20000_s1_HL: status=ok score=1.0 secs=17.5 iters=4 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[23:52:48] run oolong_14000022 depth=1 limit=20000 seed=2 arm=HL
+[23:52:48] label check: data lines labelled=388, unknown=43, ok=1
+[23:53:00] done oolong_14000022_d1_L20000_s2_HL: status=ok score=1.0 secs=12.0 iters=2 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[23:53:00] run oolong_14000022 depth=1 limit=20000 seed=3 arm=lib
+[23:53:11] done oolong_14000022_d1_L20000_s3: status=ok score=1.0 secs=11.5 iters=2 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[23:53:11] run oolong_14000022 depth=1 limit=20000 seed=3 arm=HL
+[23:53:11] label check: data lines labelled=388, unknown=43, ok=1
+[23:53:23] done oolong_14000022_d1_L20000_s3_HL: status=ok score=1.0 secs=11.5 iters=2 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[23:53:23] run oolong_14000022 depth=1 limit=20000 seed=4 arm=HL
+[23:53:23] label check: data lines labelled=388, unknown=43, ok=1
+[23:53:35] done oolong_14000022_d1_L20000_s4_HL: status=ok score=0.0 secs=12.5 iters=2 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[23:53:35] run oolong_14000053 depth=1 limit=20000 seed=1 arm=HL
+[23:53:35] label check: data lines labelled=388, unknown=48, ok=1
+[23:53:46] done oolong_14000053_d1_L20000_s1_HL: status=ok score=4.247412423202032e-07 secs=11.0 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[23:53:46] run oolong_14000053 depth=1 limit=20000 seed=2 arm=HL
+[23:53:46] label check: data lines labelled=388, unknown=48, ok=1
+[23:54:03] done oolong_14000053_d1_L20000_s2_HL: status=ok score=4.247412423202032e-07 secs=16.5 iters=4 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[23:54:03] run oolong_14000053 depth=1 limit=20000 seed=3 arm=HL
+[23:54:03] label check: data lines labelled=388, unknown=48, ok=1
+[23:54:17] done oolong_14000053_d1_L20000_s3_HL: status=ok score=0.013363461010158062 secs=14.0 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[23:54:17] run oolong_14000053 depth=1 limit=20000 seed=4 arm=HL
+[23:54:17] label check: data lines labelled=388, unknown=48, ok=1
+[23:54:30] done oolong_14000053_d1_L20000_s4_HL: status=ok score=0.013363461010158062 secs=13.0 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[23:54:30] run oolong_14000027 depth=1 limit=20000 seed=1 arm=HL
+[23:54:30] label check: data lines labelled=388, unknown=43, ok=1
+[23:54:47] done oolong_14000027_d1_L20000_s1_HL: status=ok score=1.0 secs=17.0 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[23:54:47] run oolong_14000027 depth=1 limit=20000 seed=2 arm=HL
+[23:54:47] label check: data lines labelled=388, unknown=43, ok=1
+[23:55:08] done oolong_14000027_d1_L20000_s2_HL: status=ok score=1.0 secs=21.0 iters=5 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[23:55:08] run oolong_14000027 depth=1 limit=20000 seed=3 arm=HL
+[23:55:08] label check: data lines labelled=388, unknown=43, ok=1
+[23:55:28] done oolong_14000027_d1_L20000_s3_HL: status=ok score=0.0 secs=20.0 iters=4 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[23:55:28] run oolong_14000027 depth=1 limit=20000 seed=4 arm=HL
+[23:55:28] label check: data lines labelled=388, unknown=43, ok=1
+[23:55:48] done oolong_14000027_d1_L20000_s4_HL: status=ok score=1.0 secs=19.5 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[23:55:48] run oolong_14000045 depth=1 limit=20000 seed=1 arm=HL
+[23:55:48] label check: data lines labelled=388, unknown=48, ok=1
+[23:56:03] done oolong_14000045_d1_L20000_s1_HL: status=ok score=0.0 secs=15.0 iters=2 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[23:56:03] run oolong_14000045 depth=1 limit=20000 seed=2 arm=HL
+[23:56:03] label check: data lines labelled=388, unknown=48, ok=1
+[23:56:19] done oolong_14000045_d1_L20000_s2_HL: status=ok score=0.0 secs=16.5 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[23:56:19] run oolong_14000045 depth=1 limit=20000 seed=3 arm=HL
+[23:56:19] label check: data lines labelled=388, unknown=48, ok=1
+[23:56:37] done oolong_14000045_d1_L20000_s3_HL: status=ok score=0.0 secs=18.0 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[23:56:37] run oolong_14000045 depth=1 limit=20000 seed=4 arm=HL
+[23:56:37] label check: data lines labelled=388, unknown=48, ok=1
+[23:56:51] done oolong_14000045_d1_L20000_s4_HL: status=ok score=0.0 secs=14.0 iters=2 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[23:56:51] run oolong_14000023 depth=1 limit=20000 seed=1 arm=lib
+[23:57:23] done oolong_14000023_d1_L20000_s1: status=ok score=0.0 secs=31.6 iters=2 subcalls=14 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[23:57:23] run oolong_14000023 depth=1 limit=20000 seed=1 arm=HL
+[23:57:23] label check: data lines labelled=388, unknown=43, ok=1
+[23:57:42] done oolong_14000023_d1_L20000_s1_HL: status=ok score=1.0 secs=19.0 iters=4 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[23:57:42] run oolong_14000023 depth=1 limit=20000 seed=2 arm=lib
+[23:59:34] done oolong_14000023_d1_L20000_s2: status=ok score=1.0 secs=112.1 iters=4 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[23:59:34] run oolong_14000023 depth=1 limit=20000 seed=2 arm=HL
+[23:59:34] label check: data lines labelled=388, unknown=43, ok=1
+[00:00:51] done oolong_14000023_d1_L20000_s2_HL: status=ok score=1.0 secs=76.6 iters=7 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[00:00:51] run oolong_14000023 depth=1 limit=20000 seed=3 arm=HL
+[00:00:51] label check: data lines labelled=388, unknown=43, ok=1
+[00:01:12] done oolong_14000023_d1_L20000_s3_HL: status=ok score=1.0 secs=21.5 iters=4 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[00:01:12] run oolong_14000023 depth=1 limit=20000 seed=4 arm=HL
+[00:01:12] label check: data lines labelled=388, unknown=43, ok=1
+[00:01:29] done oolong_14000023_d1_L20000_s4_HL: status=ok score=1.0 secs=16.5 iters=4 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[00:01:29] run oolong_14000038 depth=1 limit=20000 seed=1 arm=HL
+[00:01:29] label check: data lines labelled=388, unknown=48, ok=1
+[00:01:43] done oolong_14000038_d1_L20000_s1_HL: status=ok score=1.0 secs=14.5 iters=4 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[00:01:43] run oolong_14000038 depth=1 limit=20000 seed=2 arm=lib
+[00:03:46] done oolong_14000038_d1_L20000_s2: status=ok score=1.0 secs=122.8 iters=10 subcalls=1 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[00:03:46] run oolong_14000038 depth=1 limit=20000 seed=2 arm=HL
+[00:03:46] label check: data lines labelled=388, unknown=48, ok=1
+[00:04:23] done oolong_14000038_d1_L20000_s2_HL: status=ok score=1.0 secs=37.0 iters=7 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[00:04:23] run oolong_14000038 depth=1 limit=20000 seed=3 arm=HL
+[00:04:23] label check: data lines labelled=388, unknown=48, ok=1
+[00:06:37] done oolong_14000038_d1_L20000_s3_HL: status=ok score=0.0 secs=134.1 iters=13 subcalls=0 failed=0 trunc_blocks=0 ended_by=default_answer overflow=False max_root_prompt_tokens=None
+[00:06:37] run oolong_14000038 depth=1 limit=20000 seed=4 arm=HL
+[00:06:37] label check: data lines labelled=388, unknown=48, ok=1
+[00:07:00] done oolong_14000038_d1_L20000_s4_HL: status=ok score=1.0 secs=23.0 iters=4 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[00:07:00] run oolong_14000035 depth=1 limit=20000 seed=1 arm=HL
+[00:07:00] label check: data lines labelled=388, unknown=43, ok=1
+[00:07:16] done oolong_14000035_d1_L20000_s1_HL: status=ok score=0.421875 secs=16.0 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[00:07:16] run oolong_14000035 depth=1 limit=20000 seed=2 arm=HL
+[00:07:16] label check: data lines labelled=388, unknown=43, ok=1
+[00:07:48] done oolong_14000035_d1_L20000_s2_HL: status=ok score=0.421875 secs=32.0 iters=5 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[00:07:48] run oolong_14000035 depth=1 limit=20000 seed=3 arm=HL
+[00:07:48] label check: data lines labelled=388, unknown=43, ok=1
+[00:08:03] done oolong_14000035_d1_L20000_s3_HL: status=ok score=1.0 secs=14.5 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[00:08:03] run oolong_14000035 depth=1 limit=20000 seed=4 arm=HL
+[00:08:03] label check: data lines labelled=388, unknown=43, ok=1
+[00:08:18] done oolong_14000035_d1_L20000_s4_HL: status=ok score=1.0 secs=15.0 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[00:08:18] run oolong_14000040 depth=1 limit=20000 seed=1 arm=HL
+[00:08:18] label check: data lines labelled=388, unknown=48, ok=1
+[00:08:33] done oolong_14000040_d1_L20000_s1_HL: status=ok score=1.0 secs=15.5 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[00:08:33] run oolong_14000040 depth=1 limit=20000 seed=2 arm=HL
+[00:08:33] label check: data lines labelled=388, unknown=48, ok=1
+[00:08:49] done oolong_14000040_d1_L20000_s2_HL: status=ok score=1.0 secs=16.0 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[00:08:49] run oolong_14000040 depth=1 limit=20000 seed=3 arm=HL
+[00:08:49] label check: data lines labelled=388, unknown=48, ok=1
+[00:09:05] done oolong_14000040_d1_L20000_s3_HL: status=ok score=1.0 secs=16.0 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[00:09:05] run oolong_14000040 depth=1 limit=20000 seed=4 arm=HL
+[00:09:05] label check: data lines labelled=388, unknown=48, ok=1
+[00:09:21] done oolong_14000040_d1_L20000_s4_HL: status=ok score=1.0 secs=16.0 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[00:09:21] run oolong_14000017 depth=1 limit=20000 seed=1 arm=HL
+[00:09:21] label check: data lines labelled=388, unknown=43, ok=1
+[00:09:38] done oolong_14000017_d1_L20000_s1_HL: status=ok score=1.7918771160383575e-07 secs=16.5 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[00:09:38] run oolong_14000017 depth=1 limit=20000 seed=2 arm=HL
+[00:09:38] label check: data lines labelled=388, unknown=43, ok=1
+[00:09:52] done oolong_14000017_d1_L20000_s2_HL: status=ok score=0.2373046875 secs=14.0 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[00:09:52] run oolong_14000017 depth=1 limit=20000 seed=3 arm=HL
+[00:09:52] label check: data lines labelled=388, unknown=43, ok=1
+[00:10:07] done oolong_14000017_d1_L20000_s3_HL: status=ok score=0.2373046875 secs=15.5 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[00:10:07] run oolong_14000017 depth=1 limit=20000 seed=4 arm=HL
+[00:10:07] label check: data lines labelled=388, unknown=43, ok=1
+[00:10:22] done oolong_14000017_d1_L20000_s4_HL: status=ok score=0.2373046875 secs=15.0 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[00:10:22] run oolong_14000012 depth=1 limit=20000 seed=1 arm=lib
+[00:12:13] done oolong_14000012_d1_L20000_s1: status=ok score=1.0 secs=110.3 iters=13 subcalls=5 failed=0 trunc_blocks=0 ended_by=default_answer overflow=False max_root_prompt_tokens=None
+[00:12:13] run oolong_14000012 depth=1 limit=20000 seed=1 arm=HL
+[00:12:13] label check: data lines labelled=388, unknown=43, ok=1
+[00:12:23] done oolong_14000012_d1_L20000_s1_HL: status=ok score=0.0 secs=10.0 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[00:12:23] run oolong_14000012 depth=1 limit=20000 seed=2 arm=HL
+[00:12:23] label check: data lines labelled=388, unknown=43, ok=1
+[00:12:43] done oolong_14000012_d1_L20000_s2_HL: status=ok score=0.0 secs=20.0 iters=4 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[00:12:43] run oolong_14000012 depth=1 limit=20000 seed=3 arm=HL
+[00:12:43] label check: data lines labelled=388, unknown=43, ok=1
+[00:13:04] done oolong_14000012_d1_L20000_s3_HL: status=ok score=0.0 secs=21.0 iters=4 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[00:13:04] run oolong_14000012 depth=1 limit=20000 seed=4 arm=HL
+[00:13:04] label check: data lines labelled=388, unknown=43, ok=1
+[00:13:25] done oolong_14000012_d1_L20000_s4_HL: status=ok score=0.0 secs=21.0 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[00:13:25] run oolong_14000048 depth=1 limit=20000 seed=1 arm=HL
+[00:13:25] label check: data lines labelled=388, unknown=48, ok=1
+[00:13:40] done oolong_14000048_d1_L20000_s1_HL: status=ok score=1.0 secs=15.0 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[00:13:40] run oolong_14000048 depth=1 limit=20000 seed=2 arm=HL
+[00:13:40] label check: data lines labelled=388, unknown=48, ok=1
+[00:13:55] done oolong_14000048_d1_L20000_s2_HL: status=ok score=1.0 secs=15.5 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[00:13:55] run oolong_14000048 depth=1 limit=20000 seed=3 arm=HL
+[00:13:55] label check: data lines labelled=388, unknown=48, ok=1
+[00:14:12] done oolong_14000048_d1_L20000_s3_HL: status=ok score=1.0 secs=16.5 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[00:14:12] run oolong_14000048 depth=1 limit=20000 seed=4 arm=HL
+[00:14:12] label check: data lines labelled=388, unknown=48, ok=1
+[00:14:29] done oolong_14000048_d1_L20000_s4_HL: status=ok score=1.0 secs=17.0 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[00:14:29] run oolong_14000042 depth=1 limit=20000 seed=1 arm=HL
+[00:14:29] label check: data lines labelled=388, unknown=48, ok=1
+[00:14:46] done oolong_14000042_d1_L20000_s1_HL: status=ok score=0.0 secs=17.0 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[00:14:46] run oolong_14000042 depth=1 limit=20000 seed=2 arm=HL
+[00:14:46] label check: data lines labelled=388, unknown=48, ok=1
+[00:15:03] done oolong_14000042_d1_L20000_s2_HL: status=ok score=0.0 secs=17.5 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[00:15:03] run oolong_14000042 depth=1 limit=20000 seed=3 arm=HL
+[00:15:03] label check: data lines labelled=388, unknown=48, ok=1
+[00:15:20] done oolong_14000042_d1_L20000_s3_HL: status=ok score=0.0 secs=16.5 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[00:15:20] run oolong_14000042 depth=1 limit=20000 seed=4 arm=HL
+[00:15:20] label check: data lines labelled=388, unknown=48, ok=1
+[00:15:39] done oolong_14000042_d1_L20000_s4_HL: status=ok score=0.0 secs=19.0 iters=4 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[00:15:39] run oolong_14000034 depth=1 limit=20000 seed=1 arm=HL
+[00:15:39] label check: data lines labelled=388, unknown=43, ok=1
+[00:16:12] done oolong_14000034_d1_L20000_s1_HL: status=ok score=1.0 secs=33.0 iters=5 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[00:16:12] run oolong_14000034 depth=1 limit=20000 seed=2 arm=HL
+[00:16:12] label check: data lines labelled=388, unknown=43, ok=1
+[00:16:31] done oolong_14000034_d1_L20000_s2_HL: status=ok score=1.0 secs=19.0 iters=4 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[00:16:31] run oolong_14000034 depth=1 limit=20000 seed=3 arm=HL
+[00:16:31] label check: data lines labelled=388, unknown=43, ok=1
+[00:17:49] done oolong_14000034_d1_L20000_s3_HL: status=ok score=1.0 secs=78.3 iters=4 subcalls=1 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[00:17:49] run oolong_14000034 depth=1 limit=20000 seed=4 arm=HL
+[00:17:49] label check: data lines labelled=388, unknown=43, ok=1
+[00:18:10] done oolong_14000034_d1_L20000_s4_HL: status=ok score=1.0 secs=20.5 iters=4 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[00:18:10] run oolong_14000033 depth=1 limit=20000 seed=1 arm=HL
+[00:18:10] label check: data lines labelled=388, unknown=43, ok=1
+[00:18:27] done oolong_14000033_d1_L20000_s1_HL: status=ok score=1.0 secs=17.5 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[00:18:27] run oolong_14000033 depth=1 limit=20000 seed=2 arm=HL
+[00:18:27] label check: data lines labelled=388, unknown=43, ok=1
+[00:18:53] done oolong_14000033_d1_L20000_s2_HL: status=ok score=0.0 secs=25.5 iters=4 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[00:18:53] run oolong_14000033 depth=1 limit=20000 seed=3 arm=HL
+[00:18:53] label check: data lines labelled=388, unknown=43, ok=1
+[00:19:13] done oolong_14000033_d1_L20000_s3_HL: status=ok score=1.0 secs=19.5 iters=4 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[00:19:13] run oolong_14000033 depth=1 limit=20000 seed=4 arm=lib
+[00:20:00] done oolong_14000033_d1_L20000_s4: status=ok score=1.0 secs=47.6 iters=4 subcalls=14 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[00:20:00] run oolong_14000033 depth=1 limit=20000 seed=4 arm=HL
+[00:20:00] label check: data lines labelled=388, unknown=43, ok=1
+[00:20:17] done oolong_14000033_d1_L20000_s4_HL: status=ok score=1.0 secs=16.5 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[00:20:17] run oolong_14000039 depth=1 limit=20000 seed=1 arm=HL
+[00:20:17] label check: data lines labelled=388, unknown=48, ok=1
+[00:20:33] done oolong_14000039_d1_L20000_s1_HL: status=ok score=0.0 secs=16.5 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[00:20:33] run oolong_14000039 depth=1 limit=20000 seed=2 arm=HL
+[00:20:33] label check: data lines labelled=388, unknown=48, ok=1
+[00:20:49] done oolong_14000039_d1_L20000_s2_HL: status=ok score=0.0 secs=15.5 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[00:20:49] run oolong_14000039 depth=1 limit=20000 seed=3 arm=HL
+[00:20:49] label check: data lines labelled=388, unknown=48, ok=1
+[00:21:07] done oolong_14000039_d1_L20000_s3_HL: status=ok score=1.0 secs=18.0 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[00:21:07] run oolong_14000039 depth=1 limit=20000 seed=4 arm=HL
+[00:21:07] label check: data lines labelled=388, unknown=48, ok=1
+[00:21:21] done oolong_14000039_d1_L20000_s4_HL: status=ok score=0.0 secs=14.0 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[00:21:21] run oolong_14000060 depth=1 limit=20000 seed=1 arm=HL
+[00:21:21] label check: data lines labelled=388, unknown=48, ok=1
+[00:21:35] done oolong_14000060_d1_L20000_s1_HL: status=ok score=1.0 secs=14.0 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[00:21:35] run oolong_14000060 depth=1 limit=20000 seed=2 arm=HL
+[00:21:35] label check: data lines labelled=388, unknown=48, ok=1
+[00:21:50] done oolong_14000060_d1_L20000_s2_HL: status=ok score=0.0 secs=15.0 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[00:21:50] run oolong_14000060 depth=1 limit=20000 seed=3 arm=HL
+[00:21:50] label check: data lines labelled=388, unknown=48, ok=1
+[00:22:09] done oolong_14000060_d1_L20000_s3_HL: status=ok score=1.0 secs=19.0 iters=4 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[00:22:09] run oolong_14000060 depth=1 limit=20000 seed=4 arm=lib
+[00:22:25] done oolong_14000060_d1_L20000_s4: status=ok score=1.0 secs=16.0 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[00:22:25] run oolong_14000060 depth=1 limit=20000 seed=4 arm=HL
+[00:22:25] label check: data lines labelled=388, unknown=48, ok=1
+[00:22:36] done oolong_14000060_d1_L20000_s4_HL: status=ok score=1.0 secs=11.5 iters=2 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[00:22:36] run oolong_14000051 depth=1 limit=20000 seed=1 arm=HL
+[00:22:36] label check: data lines labelled=388, unknown=48, ok=1
+[00:22:51] done oolong_14000051_d1_L20000_s1_HL: status=ok score=1.0 secs=15.0 iters=4 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[00:22:51] run oolong_14000051 depth=1 limit=20000 seed=2 arm=HL
+[00:22:51] label check: data lines labelled=388, unknown=48, ok=1
+[00:23:05] done oolong_14000051_d1_L20000_s2_HL: status=ok score=1.0 secs=14.0 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[00:23:05] run oolong_14000051 depth=1 limit=20000 seed=3 arm=HL
+[00:23:05] label check: data lines labelled=388, unknown=48, ok=1
+[00:24:15] done oolong_14000051_d1_L20000_s3_HL: status=ok score=1.0 secs=69.2 iters=8 subcalls=2 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[00:24:15] run oolong_14000051 depth=1 limit=20000 seed=4 arm=HL
+[00:24:15] label check: data lines labelled=388, unknown=48, ok=1
+[00:24:32] done oolong_14000051_d1_L20000_s4_HL: status=ok score=1.0 secs=17.0 iters=4 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[00:24:32] run oolong_14000032 depth=1 limit=20000 seed=1 arm=HL
+[00:24:32] label check: data lines labelled=388, unknown=43, ok=1
+[00:24:48] done oolong_14000032_d1_L20000_s1_HL: status=ok score=1.0 secs=16.5 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[00:24:48] run oolong_14000032 depth=1 limit=20000 seed=2 arm=HL
+[00:24:48] label check: data lines labelled=388, unknown=43, ok=1
+[00:25:08] done oolong_14000032_d1_L20000_s2_HL: status=ok score=1.0 secs=20.0 iters=4 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[00:25:08] run oolong_14000032 depth=1 limit=20000 seed=3 arm=HL
+[00:25:08] label check: data lines labelled=388, unknown=43, ok=1
+[00:25:28] done oolong_14000032_d1_L20000_s3_HL: status=ok score=1.0 secs=20.0 iters=4 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[00:25:28] run oolong_14000032 depth=1 limit=20000 seed=4 arm=HL
+[00:25:28] label check: data lines labelled=388, unknown=43, ok=1
+[00:25:44] done oolong_14000032_d1_L20000_s4_HL: status=ok score=1.0 secs=16.0 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[00:25:44] run oolong_14000058 depth=1 limit=20000 seed=1 arm=HL
+[00:25:44] label check: data lines labelled=388, unknown=48, ok=1
+[00:25:57] done oolong_14000058_d1_L20000_s1_HL: status=ok score=0.5625 secs=12.5 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[00:25:57] run oolong_14000058 depth=1 limit=20000 seed=2 arm=lib
+[00:26:38] done oolong_14000058_d1_L20000_s2: status=ok score=7.593682622316147e-12 secs=41.0 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[00:26:38] run oolong_14000058 depth=1 limit=20000 seed=2 arm=HL
+[00:26:38] label check: data lines labelled=388, unknown=48, ok=1
+[00:26:52] done oolong_14000058_d1_L20000_s2_HL: status=ok score=0.5625 secs=14.0 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[00:26:52] run oolong_14000058 depth=1 limit=20000 seed=3 arm=HL
+[00:26:52] label check: data lines labelled=388, unknown=48, ok=1
+[00:27:05] done oolong_14000058_d1_L20000_s3_HL: status=ok score=0.5625 secs=13.5 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[00:27:05] run oolong_14000058 depth=1 limit=20000 seed=4 arm=HL
+[00:27:05] label check: data lines labelled=388, unknown=48, ok=1
+[00:27:17] done oolong_14000058_d1_L20000_s4_HL: status=ok score=0.5625 secs=12.0 iters=2 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[00:27:17] run oolong_14000056 depth=1 limit=20000 seed=1 arm=HL
+[00:27:17] label check: data lines labelled=388, unknown=48, ok=1
+[00:27:32] done oolong_14000056_d1_L20000_s1_HL: status=ok score=1.0090689833159348e-08 secs=14.5 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[00:27:32] run oolong_14000056 depth=1 limit=20000 seed=2 arm=HL
+[00:27:32] label check: data lines labelled=388, unknown=48, ok=1
+[00:27:47] done oolong_14000056_d1_L20000_s2_HL: status=ok score=1.345425311087913e-08 secs=15.0 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[00:27:47] run oolong_14000056 depth=1 limit=20000 seed=3 arm=HL
+[00:27:47] label check: data lines labelled=388, unknown=48, ok=1
+[00:28:00] done oolong_14000056_d1_L20000_s3_HL: status=ok score=0.002378408954200495 secs=13.5 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
+[00:28:00] run oolong_14000056 depth=1 limit=20000 seed=4 arm=HL
+[00:28:00] label check: data lines labelled=388, unknown=48, ok=1
+[00:28:14] done oolong_14000056_d1_L20000_s4_HL: status=ok score=0.002378408954200495 secs=13.5 iters=3 subcalls=0 failed=0 trunc_blocks=0 ended_by=answer_ready overflow=False max_root_prompt_tokens=None
