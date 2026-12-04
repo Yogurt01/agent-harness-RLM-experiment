@@ -1,0 +1,35 @@
+Planner + harness executor: robustness across label sets (POST HOC, descriptive; no Holm, no decision)
+plans: version 32 (144 runs); d1: versions 27/28, comparison 47 of 96; tasks: comparison 24, count_one 12
+
+self-checks: every set gives one reply item to each of 776 units; W0 s1001 codes = arm HL's; W0 s1001 reproduces version 32's score in 144 of 144 runs (72 / 96, 4 / 48): passed
+
+set | comparison fully correct /96 | count_one /48 | HA - d1 comparison (points, = runs) | up / down / tied | exact p | unknown lines /776 | label accuracy all lines %
+W0 s1001 | 72 | 4 | +26.0417 (+25) | 15 / 6 / 3 | 0.041624 | 91 | 71.5
+W0 s1002 | 72 | 4 | +26.0417 (+25) | 15 / 6 / 3 | 0.041624 | 93 | 72.0
+W0 s1003 | 72 | 4 | +26.0417 (+25) | 15 / 6 / 3 | 0.041624 | 95 | 71.5
+W0 s1004 | 72 | 4 | +26.0417 (+25) | 15 / 6 / 3 | 0.041624 | 94 | 72.2
+W0 s1005 | 72 | 4 | +26.0417 (+25) | 15 / 6 / 3 | 0.041624 | 94 | 71.8
+W1 s1001 | 60 | 4 | +13.5417 (+13) | 12 / 9 / 3 | 0.272594 | 89 | 71.8
+W1 s1002 | 60 | 4 | +13.5417 (+13) | 12 / 9 / 3 | 0.272594 | 90 | 72.0
+W1 s1003 | 56 | 4 | +9.3750 (+9) | 11 / 10 / 3 | 0.451096 | 91 | 71.6
+W1 s1004 | 60 | 4 | +13.5417 (+13) | 12 / 9 / 3 | 0.272594 | 90 | 71.9
+W1 s1005 | 64 | 4 | +17.7083 (+17) | 13 / 8 / 3 | 0.126722 | 89 | 71.9
+W2 s1001 | 72 | 4 | +26.0417 (+25) | 15 / 6 / 3 | 0.041624 | 85 | 72.9
+W2 s1002 | 72 | 4 | +26.0417 (+25) | 15 / 6 / 3 | 0.041624 | 93 | 72.3
+W2 s1003 | 68 | 4 | +21.8750 (+21) | 14 / 7 / 3 | 0.082470 | 95 | 72.2
+W2 s1004 | 68 | 4 | +21.8750 (+21) | 14 / 7 / 3 | 0.082470 | 94 | 72.7
+W2 s1005 | 72 | 4 | +26.0417 (+25) | 15 / 6 / 3 | 0.041624 | 86 | 73.1
+W3 s1001 | 80 | 4 | +34.3750 (+33) | 17 / 4 / 3 | 0.005509 | 81 | 73.3
+W3 s1002 | 76 | 4 | +30.2083 (+29) | 16 / 5 / 3 | 0.007545 | 85 | 72.3
+W3 s1003 | 76 | 4 | +30.2083 (+29) | 16 / 5 / 3 | 0.007545 | 84 | 72.7
+W3 s1004 | 72 | 4 | +26.0417 (+25) | 15 / 6 / 3 | 0.029670 | 83 | 72.9
+W3 s1005 | 80 | 4 | +34.3750 (+33) | 17 / 4 / 3 | 0.005509 | 85 | 72.4
+
+comparison fully correct /96: min 56, median 72, max 80
+count_one /48: min 4, median 4, max 4
+HA - d1 points: min +9.3750, median +26.0417, max +34.3750
+exact p: min 0.005509, median 0.041624, max 0.451096
+unknown lines: min 81, median 90, max 95
+label accuracy %: min 71.5206, median 72.1649, max 73.3247
+sets with HA - d1 >= 18.3 points (the primary test's MDE): 15 of 20; sets with exact p < 0.05 (descriptive): 13 of 20; sets with HA above d1: 20 of 20
+comparison fully correct by batching (seeds 1001-1005): {"W0": [72, 72, 72, 72, 72], "W1": [60, 60, 56, 60, 64], "W2": [72, 72, 68, 68, 72], "W3": [80, 76, 76, 72, 80]}

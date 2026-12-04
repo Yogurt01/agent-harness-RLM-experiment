@@ -1,11 +1,11 @@
-# BACKUP_MANIFEST.txt — sha256 of every non-regenerable or authored file in experiments/rlm-repro/ (regenerated 2026-12-04T17:36:39+07:00; previous version: BACKUP_MANIFEST-2026-10-22.txt)
+# BACKUP_MANIFEST.txt — sha256 of every non-regenerable or authored file in experiments/rlm-repro/ (regenerated 2026-12-04T17:47:26+07:00; previous version: BACKUP_MANIFEST-2026-10-22.txt)
 # Format: sha256sum (two spaces, path relative to experiments/rlm-repro/). Verify: cd experiments/rlm-repro && sha256sum -c BACKUP_MANIFEST.txt
 # Covered: LOG.md, HANDOFF.md, compare.py, local-env-lock.txt, BACKUP_MANIFEST-2026-10-22.txt, kernel/, kernel_labelcheck/, kernel_replay/, tools/, outputs/ (all Kaggle results, trajectories, logs, freezes, derived files).
 # Excluded (regenerable): .venv/, __pycache__/ folders, BACKUP_MANIFEST.txt itself; upstream clones live in ../../third_party/ (d04208a / 973f8d4).
 # Regenerate (from experiments/rlm-repro/): find . -type f -not -path './.venv/*' -not -path '*/__pycache__/*' -not -name BACKUP_MANIFEST.txt | sed 's|^\./||' | LC_ALL=C sort | xargs -d '\n' sha256sum  (then put these header lines back on top)
 7b1e0ae67ea07486b7289a2894b431b2bd0ed9aabd2a24448ed87b82e6f18a53  BACKUP_MANIFEST-2026-10-22.txt
 c7692ac74f9efaad81951967cb3224f8d5009b35af2ee8179fb9ffd1fb9b44c6  HANDOFF.md
-e9fd011ff882f44eb48bf1f00d764d5d91e23a8669004bcd1035e49a24dfeba6  LOG.md
+d0e7356ed33f95515b7fe2cb23de2a97f3f7acb2ee7da03503ee295d1c2d18bd  LOG.md
 f2ddec6e174c89641591dfeea2d8fc293c00ee0e7f148b82deb4a7834b9c5769  compare.py
 18e651eb770ebcff53ec84c768bfb67dc3f93eca7a6ed317408f03a6e3b151af  kernel/kernel-metadata.json
 1a06e1248dcc126f5977fe82ac7682a25908fb23aba595d76e241d2578b8e77f  kernel/rlm-lock.txt
@@ -1458,6 +1458,7 @@ e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  outputs/ha_ana
 51ceb679cc7029eb524fbfd0d9376d5b954d8c75847a3be73a9673787b67f491  outputs/ha_analysis.txt
 e4d8730ed51a26d1e0bd0b208c5fd1f790d519cef04a29f5a9e445f19a1deb32  outputs/ha_analysis.when
 a3d9ea31453b5a17e64c16ace431092b83ef68efe69cd59532a5ab6fab383ba0  outputs/ha_kernel.log
+f5aa9836bd0075ca97ad3bd4c66f5f6592fa814182ed8089e3b06f41c1085809  outputs/ha_label_robustness.txt
 7bb0d9fa231d05aa71d4b7e81eb589d51a4b0d986853d82a99be0ff258b0fd71  outputs/ha_mde.txt
 b3cf80810cf9e7a216163a0c1451a985daf3da3a65830c709f9a998fb2fba671  outputs/hc/env.json
 1a06e1248dcc126f5977fe82ac7682a25908fb23aba595d76e241d2578b8e77f  outputs/hc/freeze_rlm-env.txt
@@ -5260,7 +5261,7 @@ ac33d346977f5923dbb7e016a80e086c20991b054be27cf71783ec5bf6015922  outputs/wrep/w
 0e54f50e713f04911dd382df01ef78ca583983ce8a9ea4c032d32feacdf78f11  outputs/wrep_analysis.txt
 59027203a8fc712570077efc346092bcde25c6533bb0169569e73452ff4f9cb4  outputs/wrep_kernel.log
 547331560c3124c2439fb465d916e566bf9c57dd0889c4d0983de734ba176e55  outputs/wrep_t2_decomposition.txt
-b26405c71d360594b97f45100c8d8a5c48c8a9d431cd4cc7e240f73c5b82ad9a  tools/README.md
+ecbbab87523d362c8721ed33f5adba061d566ed865816605742da5fd16b4ea6b  tools/README.md
 9b8449e8d768950f39005b10c11ce6e7e41a79b75ec6566ec675623e3fdecc6f  tools/aac_analysis.py
 e33f663d6e80fbac909efa32892fb165b56d622703a28a812f5060766a22859b  tools/ads_k131_confirm.py
 be467c5b65399134ac1c943c879379acadab3dc9e279003bbff799324fefb83c  tools/ads_s1_explore.py
@@ -5312,6 +5313,7 @@ f9ce112d100a9620f3cd5b570f91cd5b0c41b01cf262ee884f6b53162a73493b  tools/h_explor
 23f542a4ebed0eb5ae93486335f84ea25c490b81a3f80c6bcbda2ad2e7c752a0  tools/ha_analysis.py
 e789ec78ee1339a164d716b9af3b56902437cbb7a059ef836d4939304828278d  tools/ha_build.py
 89d15f7be12d9710156f5d46cd7745afe7134a29e3fa3c792087bf53752b6b2e  tools/ha_cost.py
+d16a155a3deae0e30096457675f2733e608dbf496456857ad03e8abeac9c2356  tools/ha_label_robustness.py
 2de3019b46a8c6eab74c006447e4de3b3c2a95b54857da7ef19672e0fb572bec  tools/ha_mde.py
 ab4a1fd9b1e9379ca8d8ddd0ecd65c52e3293615a84c386ba8a25135281f603f  tools/ha_mock_openai.py
 77ff92663bd0208ec9b7e2ff070cb7fc52a53012fa686357664a722a1afdd5a5  tools/hc_analysis.py

@@ -314,6 +314,7 @@ Pre-registration: Planner + harness executor (family "planner + harness executor
 | `ha_analysis.py` | pre-registered analysis (infrastructure rule; HA - d1 primary on 24 comparison tasks, secondary on 36, Holm; descriptive: HA - HL, 40 tasks with label_independent counted as wrong, plan quality, agreement, costs) | imported by `test_ha.py` |
 | `ha_mock_openai.py` | scripted mock server for the dry runs (logs counts and settings only) | `test_ha.py` |
 | `test_ha.py` | tests (build and pin, session list, plan parser, executor on synthetic text and the 36 real tasks, mock dry runs incl. a missing window, analysis functions, cost) | – |
+| `ha_label_robustness.py` | post hoc, descriptive (2026-12-04): the registered HA executor with version 32's plans on each of the 20 stored S1 label sets of the full-coverage replay (W0-W3 x seeds 1001-1005); fully correct, HA - d1 and exact p per set; prints aggregates only | – |
 
 ## Decomposition strategies
 Pre-registration: Decomposition strategies (post hoc, descriptive; plan committed before the run). Results: decomposition-strategies.md.

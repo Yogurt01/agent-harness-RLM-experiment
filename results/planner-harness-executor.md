@@ -124,6 +124,50 @@ Fully correct runs per (task, seed); the harness-only pipeline gives one answer 
 - HL and d1 figures are copied from [harness-labelled-context.md](harness-labelled-context.md), "Cost per run", and cover all 40 tasks, not the 36 of HA.
 - **The harness's labelling cost** is not part of any of these sessions (HA and HL use the same labels): from the replay's W0 seed-1001 requests, about 39 requests and 1,881 completion tokens per 388-line window (window 1: 39.1 requests, 1,881 tokens, 31,907 prompt characters, 43 unknown; window 2: 38.9, 1,881, 31,815, 48). Prompt tokens of these requests were not recorded. A harness that runs for real labels again for each task: about 39 requests and 1,881 completion tokens per task, on top of the planner call.
 
+## Descriptive (post hoc): robustness across label sets [Src]
+**Post hoc and descriptive:** ordered by the project lead on 2026-12-04, after the result above was known; no Holm, no decision. [Src] `experiments/rlm-repro/outputs/ha_label_robustness.txt` (`tools/ha_label_robustness.py`, 0 GPU-h).
+- **Method:** the executor of the registered HA runner is applied, with the plan that version 32's planner gave for each (task, seed), to each of the 20 stored S1 label sets of the full-coverage replay (batchings W0–W3 × seeds 1001–1005; one reply item per line; "unknown" counts for no label). The answer is scored by the runner's scorer. d1 = versions 27/28 (47 of 96 on the comparison tasks).
+- **Self-checks passed:** every set gives one reply item to each of the 776 lines; the W0 seed-1001 codes equal arm HL's; with that set the executor reproduces version 32's score in 144 of 144 runs (72 of 96, 4 of 48).
+
+| Label set | Comparison fully correct (of 96) | count_one (of 48) | HA − d1, comparison (points, runs) | Tasks up / down / tied | Exact p (no Holm) | Unknown lines (of 776) |
+|---|---|---|---|---|---|---|
+| W0 s1001 (arm HL's labels, as in version 32) | 72 | 4 | +26.0417 (+25) | 15 / 6 / 3 | 0.041624 | 91 |
+| W0 s1002 | 72 | 4 | +26.0417 (+25) | 15 / 6 / 3 | 0.041624 | 93 |
+| W0 s1003 | 72 | 4 | +26.0417 (+25) | 15 / 6 / 3 | 0.041624 | 95 |
+| W0 s1004 | 72 | 4 | +26.0417 (+25) | 15 / 6 / 3 | 0.041624 | 94 |
+| W0 s1005 | 72 | 4 | +26.0417 (+25) | 15 / 6 / 3 | 0.041624 | 94 |
+| W1 s1001 | 60 | 4 | +13.5417 (+13) | 12 / 9 / 3 | 0.272594 | 89 |
+| W1 s1002 | 60 | 4 | +13.5417 (+13) | 12 / 9 / 3 | 0.272594 | 90 |
+| W1 s1003 | 56 | 4 | +9.3750 (+9) | 11 / 10 / 3 | 0.451096 | 91 |
+| W1 s1004 | 60 | 4 | +13.5417 (+13) | 12 / 9 / 3 | 0.272594 | 90 |
+| W1 s1005 | 64 | 4 | +17.7083 (+17) | 13 / 8 / 3 | 0.126722 | 89 |
+| W2 s1001 | 72 | 4 | +26.0417 (+25) | 15 / 6 / 3 | 0.041624 | 85 |
+| W2 s1002 | 72 | 4 | +26.0417 (+25) | 15 / 6 / 3 | 0.041624 | 93 |
+| W2 s1003 | 68 | 4 | +21.8750 (+21) | 14 / 7 / 3 | 0.082470 | 95 |
+| W2 s1004 | 68 | 4 | +21.8750 (+21) | 14 / 7 / 3 | 0.082470 | 94 |
+| W2 s1005 | 72 | 4 | +26.0417 (+25) | 15 / 6 / 3 | 0.041624 | 86 |
+| W3 s1001 | 80 | 4 | +34.3750 (+33) | 17 / 4 / 3 | 0.005509 | 81 |
+| W3 s1002 | 76 | 4 | +30.2083 (+29) | 16 / 5 / 3 | 0.007545 | 85 |
+| W3 s1003 | 76 | 4 | +30.2083 (+29) | 16 / 5 / 3 | 0.007545 | 84 |
+| W3 s1004 | 72 | 4 | +26.0417 (+25) | 15 / 6 / 3 | 0.029670 | 83 |
+| W3 s1005 | 80 | 4 | +34.3750 (+33) | 17 / 4 / 3 | 0.005509 | 85 |
+
+| Over the 20 sets | Min | Median | Max |
+|---|---|---|---|
+| Comparison fully correct (of 96) | 56 | 72 | 80 |
+| count_one (of 48) | 4 | 4 | 4 |
+| HA − d1 on the comparison tasks (points) | +9.3750 | +26.0417 | +34.3750 |
+| Exact p (descriptive) | 0.005509 | 0.041624 | 0.451096 |
+| Unknown lines (of 776) | 81 | 90 | 95 |
+| Label accuracy on all lines (%) | 71.5 | 72.2 | 73.3 |
+
+- **HA above d1:** in 20 of 20 sets.
+- **HA − d1 ≥ 18.3 points** (the registered MDE of the primary test): in **15 of 20** sets.
+- **Exact p < 0.05:** in 13 of 20 sets (descriptive; not a test).
+- **By batching** (comparison fully correct, seeds 1001–1005): W0 72, 72, 72, 72, 72; W1 60, 60, 56, 60, 64; W2 72, 72, 68, 68, 72; W3 80, 76, 76, 72, 80. The W1 sets are the lowest; all 5 W1 sets fall below the MDE, and none of the other 15 does.
+- Counts move in steps of 4 because the planner's plan was correct in every run except the 4 runs of the argmax task, whose plans still gave the same answer; with one label set, all 4 seeds of a task get the same answer.
+- The planner's plans are those of version 32; only the labels vary. The variation shown is that of the labels, not of the planner.
+
 ## Reading [Syn]
 - By the registered rule the primary test is GO: HA answered 25 more of 96 comparison runs fully correctly than d1 (+26.0 points, p = 0.042; Holm-adjusted 0.047).
 - HA reproduced the harness-only answer in every run: on these tasks the planner gave a usable plan every time, so HA's accuracy equals the accuracy of the labels counted in code (75.0% of comparison runs, 8.3% of count_one). The remaining errors come from the labels, not from the plan.
