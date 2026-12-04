@@ -2863,3 +2863,112 @@ Nothing of arm "lib" (d1) changes.
 - **Root tokens are not measured directly:** characters are a proxy (decision 2).
 - **The data entry is also text in the prompt:** HL − d1 contains the effect of the labels AND of the 228-character section that describes them (decision 4).
 - **Sample:** Qwen3-4B, trec_coarse 16K, 2 context windows; post hoc motivation (after versions 29 and 30).
+
+### Planner + harness executor (family "planner + harness executor"; one Kaggle session) — REGISTERED 2026-12-04
+**Status:** drafted on the project lead's order of 2026-12-04, after the result of "Harness-labelled context" (`4078774`, STOP). The design was checked and approved by the project lead on 2026-12-04 with the five decisions below; registered 2026-12-04. No run of arm HA existed at registration. The Kaggle push needs the project lead's approval.
+
+**Decisions of the project lead (2026-12-04) on the five open points of the draft.**
+1. A planner call that fails for good (no reply after the client's own retries) is an infrastructure failure: the session is INVALID. Broken JSON or a wrong plan still counts as wrong (intention to treat).
+2. A plan without the key "users" is read as `users` = [] (all lines); a plan without "operation" or "labels" stays unparsable.
+3. No d1 sample in this session; the d1 runs of versions 27/28 agreed with the 10 sampled d1 runs of version 29 (lh-a) and of version 31 (hl-a) in 20 of 20 runs (stated under Limits).
+4. The secondary test stays on the 36 tasks; a descriptive comparison on all 40 tasks is added, with the 4 label_independent tasks counted as wrong for HA, next to version 31's secondary test (HL − d1 on 40 tasks).
+5. Ties in argmax / argmin give no answer (wrong), as in the harness-only reference; month and date-range scopes stay undefined (no task of the 36 uses them).
+
+**Reliability statements:** the depth-1 results of v2 and v3 are **unreliable**; none of them is used here. Gap 1 is a hypothesis; novelty is not claimed. [Src] `CLAUDE.md`
+
+**Why [doc].**
+- In version 31 the share of fully correct runs on the 24 comparison tasks was 49.0% for d1 (47 / 96), 59.4% for HL (57 / 96) and 75.0% for the harness-only pipeline on the same labels (18 / 24 tasks) ([results/harness-labelled-context.md](../results/harness-labelled-context.md)). [Src]
+- HL's answer agreed with the harness-only answer in 76 of 96 comparison runs, so the root's aggregation and counting lose answers that the labels alone would give. [Src: same file] [Syn]
+- **The question:** does an answer improve when the LLM only plans (which operation, which labels, which users) and code counts the labels and computes the answer?
+
+**Data facts checked on 2026-12-04 (read-only; counts only) [Src: scratch scripts, not committed; `tools/subcall_repeat_analysis.scope_rule`].**
+- **Scope of the 40 option-H tasks:** 36 have a counting rule: compare_two 21 (13 over all lines, 8 over named users), argmax 1 (named users), argmin 2 (all lines), count_one 12 (11 all lines, 1 named users). No task restricts by month or date range. The 4 label_independent tasks (3 user answers without a label, 1 with one listed option) have no counting rule.
+- **The planner's input** (the task's root prompt: `_QUESTION_INSTRUCTION`, 322 characters, + "Question: " + the question): 466–778 characters on the 36 tasks; it names all 6 labels (in the instruction) and holds no context line. (The root's first user message in versions 27–31, 595–909 characters, holds the same instruction at characters 22–344, followed by the question.)
+
+**Arm HA, per (task, seed) [Src: `tools/ha_build.py`].**
+- **Base:** version 29's lh-a runner (`d46bb48d…`, built by `tools/lh_build.py`) with the edits A1–A5 of `tools/ha_build.py`; no RLM object is made in arm HA (edit A2 returns before it), and no library file is edited.
+- **Planner:** one call of Qwen3-4B-Instruct-2507 on the same vLLM server, with the root's sampling settings (temperature 0.7, top_p 0.8, top_k 20, thinking off, `max_tokens` = the root's) and the run's seed. Messages: system = the fixed planner prompt below; user = the task's root prompt (question and instruction with the label set). **No context.**
+- **Planner prompt: 1,163 characters, sha256 `e6faff48f69cb454bff3a9084de9699076046223129ac9de7d5654e083711fae`**; no label name, no question; checked against its sha256 at run time:
+
+  ```
+  You plan how a program will answer a question about a long list of lines. Each line has a date, a user ID, a question and one label from a fixed label set. You do not see the lines: a program will count the labels and compute the answer from your plan.
+
+  Reply with exactly one JSON object and nothing else, with these three keys:
+  {"operation": "...", "labels": [...], "users": [...]}
+
+  "operation" is one of:
+  - "compare_two": the question asks whether one label is more common than, less common than, or the same frequency as another label. "labels" = [first label, second label], in the order the question names them.
+  - "argmax": the question asks which of several named labels is the most common. "labels" = those labels.
+  - "argmin": the question asks which of several named labels is the least common. "labels" = those labels.
+  - "count_one": the question asks how many lines have one label. "labels" = [that label].
+  - "other": any other question. "labels" = [].
+  Copy each label exactly as it is written in the label set of the task.
+  "users" = the user IDs (digits only, as strings) if the question counts only the lines of some users; [] if it counts all lines.
+  ```
+- **Plan format and parser (`ha_parse_plan`):** the text from the first "{" to the last "}" is read as JSON (text or a code fence around it is allowed). Status:
+  - **ok:** an object with the keys `operation` and `labels` (a missing `users` means [] = all lines; decision 2); operation one of the four; labels (case-insensitive) in the label set read from the window's first line by arm HL's fixed rule, no repeats, 2 for compare_two, 1 for count_one, 2 to 6 for argmax / argmin; every user reduced to its digits and not empty.
+  - **unparsable:** no JSON object, broken JSON, or a missing `operation` or `labels`.
+  - **invalid:** another operation, a label outside the set, a repeated label, a wrong number of labels, a user without digits, or a wrong type.
+  - **other:** operation "other".
+  - Unparsable, invalid and other plans give the response "" (score 0): **intention to treat; counted apart**, not an infrastructure failure.
+- **Executor (code, `ha_execute`):** the labels of arm HL (full-coverage replay, batching W0, seed 1001; codes "012345u" keyed by the sha256 of the window's unlabelled text; "u" = unknown counts for no label), one per data line ("|| Instance:" lines); the in-scope lines are all lines, or the lines of the planned users; the answer is computed by a copy of `tools/subcall_repeat_analysis.answer_of` for the four operations: compare_two → "more common than" / "less common than" / "same frequency as"; argmax / argmin → the label (lower case); count_one → the count in digits; a tie in argmax / argmin → no answer.
+- **Answer format:** the response is `Answer: <answer>` (or "" without an answer), scored by the runner's own `oolong_synth_score`: its parser takes the last comparison phrase if there is one, else the text after the last colon; the label match is case-insensitive; count_one gets the scorer's partial credit (0.75^|difference|), and fully correct needs 1.0. Check: with the correct plan of each of the 36 tasks, the executor gives `answer_of` on the gold labels (= the gold answer) in 36 of 36 tasks, and the harness-only answer of `tools/hl_prepare.py` in 36 of 36 with HL's labels; scored this way, 18 of 24 comparison and 1 of 12 count_one are fully correct (= the harness-only reference).
+- **Row fields and log (counts and codes only):** `plan_status`, `plan_operation`, `plan_label_codes` (indices in the sorted label set), `plan_users`, `ha_answer_status` (ok / tie / no_plan), `ha_label_ok`, `ha_in_scope_lines`, `planner_prompt_tokens`, `planner_completion_tokens`; one line per run in `worker.log` ("planner check: status=… plan=… answer=… label_ok=…"). The planner's reply is kept in the run's trajectory file (git-ignored).
+- **Run ids:** `<task>_d1_L20000_s<seed>_HA`.
+
+**Scope, arms and control.**
+- **Scope:** the 36 tasks with a counting rule (24 comparison + 12 count_one) × seeds 1–4 = **144 HA runs**. The 4 label_independent tasks are **outside HA's scope and not scored** (stated under Limits).
+- **d1 (control; existing):** the d1 runs of versions 27/28 on the same 36 tasks (equal to version 26's d1 in fully correct status in 158 of 160 runs; 61 of 160, comparison 47 of 96).
+- **References (no test):** HL of version 31 and the harness-only pipeline (the correct plan by construction; 75.0% on comparison tasks).
+
+| Question type | Tasks | d1 (v27/28) | HL (v31) | Harness-only |
+|---|---|---|---|---|
+| Comparison (compare_two 21, argmax 1, argmin 2) | 24 | 47 / 96 (49.0%) | 57 / 96 (59.4%) | 18 / 24 (75.0%) |
+| count_one | 12 | 0 / 48 | 2 / 48 (4.2%) | 1 / 12 (8.3%) |
+
+**Tests.**
+- **Per task:** fully correct summed over the 4 seeds; exact two-sided sign-flip test with the task as the unit (`tools/stepa_analysis.compare`); intention to treat (every HA run).
+- **Primary:** **HA − d1 on the 24 comparison tasks** × 4 seeds.
+- **Secondary:** **HA − d1 on the 36 tasks**.
+- **Holm** over the two at α = 0.05, in the script (`tools/label_check_analysis.holm`).
+- **Decision:** **GO** iff the primary test is rejected under Holm with HA above d1; else **STOP** ("no difference ≥ the MDE", not "no effect").
+- **Data rule:** a task enters a test only with all 4 seeds of both arms; excluded tasks are listed.
+- **Infrastructure rule** (decision 1): an HA row with a status other than "ok" (no planner reply after the client's retries) or without `ha_label_ok` = 1 (window not matched) makes the session INVALID; no test is read.
+- **MDE** [Src: `tools/ha_mde.py`, `outputs/ha_mde.txt`]: `kb_mde.py`'s model and code with only the task counts changed (`tools/power_mde.py` imported unchanged; 80% power, exact paired sign-flip test on fully correct; no noise between sessions): **about 18.3 points at 24 × 4** (Monte Carlo SE 0.2; = the value registered for version 29) and **about 13.4 points at 36 × 4** (SE 0.1).
+- **Descriptive comparisons (no decision, no Holm):** HA − HL on the 24 comparison tasks; **HA − d1 on all 40 tasks with the 4 label_independent tasks counted as wrong for HA** (16 runs scored 0; decision 4), printed next to HL − d1 on the 40 tasks (version 31's secondary test: +7.5000 points, p = 0.277405).
+
+**Descriptive (no decision).**
+- **Plan quality:** plan status counts (ok / unparsable / invalid / other / no reply), per group; correctness of the plan against the task's type from the dataset's metadata (`scope_rule` on the question, `task` and `answer_type`; no gold answer): operation, labels (in order for compare_two, as a set for argmax / argmin), users, all three; fully correct among runs with a correct plan and with a wrong or no plan.
+- **Agreement with the harness-only answer** (as in version 31).
+- **Cost per run:** 1 planner call; its prompt and completion tokens; wall time. The harness's labelling cost per window from the replay (about 39 requests and 1,881 completion tokens per 388-line window; not spent in the session).
+- **Fully correct by question type** for d1, HL, HA and the harness-only pipeline; HA − d1 on count_one (no Holm); process measures.
+
+**Self-checks** (`tools/ha_analysis.py`; stop on failure, exit 2): pinned files; version 26 reproduced (`tools/kb_analysis.py` self-check path); the d1 runs of versions 27/28 reproduce 61 / 160 (comparison 47 / 96) and 158 / 160 equal to version 26; the HL rows of version 31 reproduce 73 / 160 (comparison 57 / 96); `tools/hl_prepare.py` reproduces 18 of 24 and 1 of 12; the 36 tasks with a counting rule equal `HA_TASKS`; the executor of the built runner with the correct plan gives the harness-only answer in 36 of 36 tasks and the gold answer on gold labels in 36 of 36. `--self-check-only` passed (2026-12-04, after registration edits). A scratch smoke run of the full analysis on version 31's HL rows of the 36 tasks relabelled as HA reproduced HL − d1 on the comparison tasks (+10.4167 points, 11 / 8 / 5, p = 0.361523, STOP) and printed HL − d1 on 40 tasks +7.5000 (p = 0.277405); HA − d1 on 40 tasks with label_independent as wrong gave −1.2500 there.
+
+**Session and cost [Src: `tools/ha_cost.py`].**
+- **Session `ha-a`:** kernel `bnnguynhu/rlm-feasibility` (private), output `ha/`, **144 runs**, no d1 runs.
+- **Cost model:** per (task, seed), the time of the first root turn of its HL run in version 31 stands in for one planner call (one request to the same server; the HL turn has a longer prompt and reply); overhead 282.6 s (mean non-worker time of versions 27–31); upper bound = overhead + 2 × the run part.
+
+| Session | Point | Upper bound | Cap (`--timeout`) |
+|---|---|---|---|
+| ha-a | 815 s = **0.23 GPU-h** (run part 533 s, mean 3.7 s per run, + overhead) | 1,348 s = **0.37 GPU-h** | 2,400 s = 0.67 h (1.78 × the upper bound; ≥ upper bound + 1,020 s) |
+
+- **Quota** (`kaggle quota`, read-only, 2026-12-04 08:07 +07): 15.60 of 30 GPU-h used, 14.40 left; refresh 2026-12-05 00:00 UTC. The upper bound fits.
+- **Runner `run_rlm.py`:** **`25bb313be1a51c645b3cc61224e0fde1c5ad90f9c4c87d84a9109321a7d4d45a`, 154,356 bytes** (below 1 MiB, codes inline); two builds byte-identical; metadata private; pinned in `tools/ha_build.EXPECTED`. Against the draft's trial kernel (`bc536c4a…`, 154,303 bytes): 4 changed lines: 2 comments (edits A1, A5: "DRAFT 2026-12-04" → "registered 2026-12-04") and 2 lines of the plan parser (decision 2: `users` optional).
+
+**Tools (sha256 as registered).**
+- `tools/ha_build.py` `e789ec78ee1339a164d716b9af3b56902437cbb7a059ef836d4939304828278d`: pins `lh_build.py` `9e559b80…`, the lh-a runner `d46bb48d…` and `hl_build.py` `8e5cb64c…` (the codes).
+- `tools/ha_analysis.py` `23f542a4ebed0eb5ae93486335f84ea25c490b81a3f80c6bcbda2ad2e7c752a0` (pins `hl_prepare.py`, `hl_build.py`, `lh_build.py`, `kb_analysis.py`, `stepa_analysis.py`, `label_check_analysis.py`, `subcall_repeat_analysis.py`, `kernel/run_rlm.py`, `ha_build.py`, `ha_cost.py`, `ha_mde.py`, `power_mde.py`); `tools/ha_cost.py` `89d15f7be12d9710156f5d46cd7745afe7134a29e3fa3c792087bf53752b6b2e`; `tools/ha_mde.py` `2de3019b46a8c6eab74c006447e4de3b3c2a95b54857da7ef19672e0fb572bec`; `tools/ha_mock_openai.py` `ab4a1fd9b1e9379ca8d8ddd0ecd65c52e3293615a84c386ba8a25135281f603f` (mock server; logs counts and settings only).
+- `tools/test_ha.py` `bdceaf00a376aa53b8b11e397b251fde82ed5399fdf5576a9b17eccdcead329e`: **13 / 13 pass**: build (base, < 1 MiB, identical builds, sha256 = `EXPECTED`, codes = HL's, prompt without label or question); session list (144 ids, arms, cap); parser on valid / fenced / missing-"users" (→ []) / broken / missing "operation" or "labels" / unknown-label / repeated / wrong-count / bad-user / "other" plans; executor on synthetic text (three comparison outcomes, ties, users filter, unknown, two refusals); the 36 real tasks (gold and harness-only answers, 18 / 24 and 1 / 12 when scored); mock dry run of 6 runs (correct plan on two seeds, fenced plan, broken JSON, unknown label, "other": statuses, responses, scores; one request per run with the planner prompt, the root prompt and the run's seed and settings) and with one window's codes removed (`infra_error`); decision, infrastructure and plan-correctness functions; the cost.
+
+**Command** (from `experiments/rlm-repro/`; once, after the session): `env -u VIRTUAL_ENV .venv/bin/python -I -B tools/ha_analysis.py --shards '../../../rlm-cache/shards19/data/*.parquet' --ha outputs/ha/ha/results.jsonl --out outputs/ha_analysis.txt`, with stdout, stderr and exit code kept in `outputs/`. A crash before any output allows one re-run, recorded as a deviation.
+
+**Limits.**
+- **The harness knows OOLONG's format and the task's operations:** it splits lines by "|| Instance:", reads the label set from the first line and implements the four operations; the rules use no gold but are specific to this dataset.
+- **Labels shared across tasks:** every task and seed of a window uses the same labels (arm HL's), so the 4 seeds of HA vary only in the plan; label errors are correlated across tasks.
+- **The planner sees no context:** it cannot handle a question outside the defined operations (there is none among the 36 tasks, and month or date-range scopes are not defined); the 4 label_independent tasks are outside the scope and not scored in the tests (counted as wrong in the descriptive 40-task comparison, decision 4).
+- **Another session for the control:** d1 from versions 27/28; no drift sample in this session (decision 3). The 10 sampled d1 runs of version 29 (lh-a) and the same 10 of version 31 (hl-a) agreed with versions 27/28 in fully correct status in 20 of 20 runs ([results/labelling-helper.md](../results/labelling-helper.md), [results/harness-labelled-context.md](../results/harness-labelled-context.md)); too few to bound the drift.
+- **Power:** MDE about 18.3 points on the primary test and 13.4 on the secondary, without noise between sessions; a STOP can occur even if the method helps.
+- **The labels are wrong in part:** about 81.0% accurate on readable items, 11.7% "unknown"; with the correct plan the pipeline reaches 75.0% of comparison and 8.3% of count_one tasks; a wrong plan is right only by chance, so HA is not expected above these shares [Syn].
+- **The labelling cost is not spent in the session** (replay; one labelling per window; a real harness labels again for each task).
+- **Sample:** Qwen3-4B, trec_coarse 16K, 2 context windows; post hoc motivation (after version 31).

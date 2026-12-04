@@ -292,7 +292,7 @@ Pre-registration: Helper compliance pilot (family "keyed batches"; one Kaggle se
 | `test_hc.py` | tests (description, final prompt, build, session list, mock dry runs with `lh_mock_openai.py` incl. a run without the helper, presence fields, gate, cost) | – |
 
 ## Harness-labelled context (hl)
-Pre-registration: Harness-labelled context (family "harness-labelled context"; one Kaggle session). Results: none yet.
+Pre-registration: Harness-labelled context (family "harness-labelled context"; one Kaggle session). Results: `results/harness-labelled-context.md`.
 
 | File | Purpose | Used by |
 |---|---|---|
@@ -302,6 +302,18 @@ Pre-registration: Harness-labelled context (family "harness-labelled context"; o
 | `hl_analysis.py` | pre-registered analysis (infrastructure rule; HL - d1 primary on 24 comparison tasks, secondary on 40, Holm; descriptive: harness-only reference, agreement with it, costs, label-field use) | imported by `test_hl.py` |
 | `hl_mock_openai.py` | scripted mock server for the dry runs (prints counts only) | `test_hl.py` |
 | `test_hl.py` | tests (entry line, final prompt, build, session list, codes, line format, real windows, mock dry runs incl. cut codes, analysis functions, cost) | – |
+
+## Planner + harness executor (ha)
+Pre-registration: Planner + harness executor (family "planner + harness executor"; one Kaggle session). Results: none yet.
+
+| File | Purpose | Used by |
+|---|---|---|
+| `ha_build.py` | runner of session ha-a (version 29's lh-a runner + edits A1-A5: arm HA = one planner call with a fixed prompt and the task's root prompt, no context; a JSON plan; code counts arm HL's labels and computes the answer; 144 runs on the 36 tasks with a counting rule); the label codes exist only in the built runner | imported by `ha_cost.py`, `ha_analysis.py`, `test_ha.py`; do not move |
+| `ha_cost.py` | GPU-h estimate of the session (first root turn of version 31's HL runs as proxy) | imported by `test_ha.py` |
+| `ha_mde.py` | MDE at 24 x 4 and 36 x 4 (`kb_mde.py`'s model unchanged, `power_mde.py` imported) | pinned by `ha_analysis.py` |
+| `ha_analysis.py` | pre-registered analysis (infrastructure rule; HA - d1 primary on 24 comparison tasks, secondary on 36, Holm; descriptive: HA - HL, 40 tasks with label_independent counted as wrong, plan quality, agreement, costs) | imported by `test_ha.py` |
+| `ha_mock_openai.py` | scripted mock server for the dry runs (logs counts and settings only) | `test_ha.py` |
+| `test_ha.py` | tests (build and pin, session list, plan parser, executor on synthetic text and the 36 real tasks, mock dry runs incl. a missing window, analysis functions, cost) | – |
 
 ## Decomposition strategies
 Pre-registration: Decomposition strategies (post hoc, descriptive; plan committed before the run). Results: decomposition-strategies.md.
