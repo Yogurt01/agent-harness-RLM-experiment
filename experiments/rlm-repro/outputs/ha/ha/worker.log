@@ -1,0 +1,434 @@
+[01:32:26] data: data/validation-00003-of-00009.parquet revision=81d2f8d9349f6ff329d695f9be494051e9f05cb9 sha256=ad294595113adc6c2bb7bbe5ef696ebddc8f32c045d7b7e4f7fd595a7f424a67 matches_expected=True bytes=773810
+[01:32:26] 40 tasks x depths [1] x arms ['L']
+[01:32:26] run oolong_14000046 depth=1 limit=20000 seed=1 arm=HA
+[01:32:28] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:32:28] done oolong_14000046_d1_L20000_s1_HA: status=ok score=1.0 secs=1.0 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:32:28] run oolong_14000046 depth=1 limit=20000 seed=2 arm=HA
+[01:32:29] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:32:29] done oolong_14000046_d1_L20000_s2_HA: status=ok score=1.0 secs=0.7 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:32:29] run oolong_14000046 depth=1 limit=20000 seed=3 arm=HA
+[01:32:30] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:32:30] done oolong_14000046_d1_L20000_s3_HA: status=ok score=1.0 secs=0.7 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:32:30] run oolong_14000046 depth=1 limit=20000 seed=4 arm=HA
+[01:32:30] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:32:30] done oolong_14000046_d1_L20000_s4_HA: status=ok score=1.0 secs=0.7 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:32:30] run oolong_14000025 depth=1 limit=20000 seed=1 arm=HA
+[01:32:31] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:32:31] done oolong_14000025_d1_L20000_s1_HA: status=ok score=1.0 secs=0.8 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:32:31] run oolong_14000025 depth=1 limit=20000 seed=2 arm=HA
+[01:32:32] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:32:32] done oolong_14000025_d1_L20000_s2_HA: status=ok score=1.0 secs=0.8 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:32:32] run oolong_14000025 depth=1 limit=20000 seed=3 arm=HA
+[01:32:33] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:32:33] done oolong_14000025_d1_L20000_s3_HA: status=ok score=1.0 secs=0.8 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:32:33] run oolong_14000025 depth=1 limit=20000 seed=4 arm=HA
+[01:32:34] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:32:34] done oolong_14000025_d1_L20000_s4_HA: status=ok score=1.0 secs=0.8 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:32:34] run oolong_14000016 depth=1 limit=20000 seed=1 arm=HA
+[01:32:34] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:32:34] done oolong_14000016_d1_L20000_s1_HA: status=ok score=0.07508468627929688 secs=0.6 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:32:34] run oolong_14000016 depth=1 limit=20000 seed=2 arm=HA
+[01:32:35] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:32:35] done oolong_14000016_d1_L20000_s2_HA: status=ok score=0.07508468627929688 secs=0.6 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:32:35] run oolong_14000016 depth=1 limit=20000 seed=3 arm=HA
+[01:32:35] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:32:35] done oolong_14000016_d1_L20000_s3_HA: status=ok score=0.07508468627929688 secs=0.6 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:32:35] run oolong_14000016 depth=1 limit=20000 seed=4 arm=HA
+[01:32:36] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:32:36] done oolong_14000016_d1_L20000_s4_HA: status=ok score=0.07508468627929688 secs=0.6 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:32:36] run oolong_14000055 depth=1 limit=20000 seed=1 arm=HA
+[01:32:37] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:32:37] done oolong_14000055_d1_L20000_s1_HA: status=ok score=0.017817948013544083 secs=0.6 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:32:37] run oolong_14000055 depth=1 limit=20000 seed=2 arm=HA
+[01:32:37] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:32:37] done oolong_14000055_d1_L20000_s2_HA: status=ok score=0.017817948013544083 secs=0.6 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:32:37] run oolong_14000055 depth=1 limit=20000 seed=3 arm=HA
+[01:32:38] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:32:38] done oolong_14000055_d1_L20000_s3_HA: status=ok score=0.017817948013544083 secs=0.6 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:32:38] run oolong_14000055 depth=1 limit=20000 seed=4 arm=HA
+[01:32:38] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:32:38] done oolong_14000055_d1_L20000_s4_HA: status=ok score=0.017817948013544083 secs=0.6 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:32:38] run oolong_14000020 depth=1 limit=20000 seed=1 arm=HA
+[01:32:39] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:32:39] done oolong_14000020_d1_L20000_s1_HA: status=ok score=0.07508468627929688 secs=0.6 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:32:39] run oolong_14000020 depth=1 limit=20000 seed=2 arm=HA
+[01:32:39] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:32:39] done oolong_14000020_d1_L20000_s2_HA: status=ok score=0.07508468627929688 secs=0.6 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:32:39] run oolong_14000020 depth=1 limit=20000 seed=3 arm=HA
+[01:32:40] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:32:40] done oolong_14000020_d1_L20000_s3_HA: status=ok score=0.07508468627929688 secs=0.6 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:32:40] run oolong_14000020 depth=1 limit=20000 seed=4 arm=HA
+[01:32:41] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:32:41] done oolong_14000020_d1_L20000_s4_HA: status=ok score=0.07508468627929688 secs=0.6 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:32:41] run oolong_14000013 depth=1 limit=20000 seed=1 arm=HA
+[01:32:41] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:32:41] done oolong_14000013_d1_L20000_s1_HA: status=ok score=1.0 secs=0.7 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:32:41] run oolong_14000013 depth=1 limit=20000 seed=2 arm=HA
+[01:32:42] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:32:42] done oolong_14000013_d1_L20000_s2_HA: status=ok score=1.0 secs=0.7 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:32:42] run oolong_14000013 depth=1 limit=20000 seed=3 arm=HA
+[01:32:43] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:32:43] done oolong_14000013_d1_L20000_s3_HA: status=ok score=1.0 secs=0.7 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:32:43] run oolong_14000013 depth=1 limit=20000 seed=4 arm=HA
+[01:32:43] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:32:43] done oolong_14000013_d1_L20000_s4_HA: status=ok score=1.0 secs=0.7 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:32:43] run oolong_14000031 depth=1 limit=20000 seed=1 arm=HA
+[01:32:44] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:32:44] done oolong_14000031_d1_L20000_s1_HA: status=ok score=0.0 secs=0.9 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:32:44] run oolong_14000031 depth=1 limit=20000 seed=2 arm=HA
+[01:32:45] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:32:45] done oolong_14000031_d1_L20000_s2_HA: status=ok score=0.0 secs=0.9 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:32:45] run oolong_14000031 depth=1 limit=20000 seed=3 arm=HA
+[01:32:46] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:32:46] done oolong_14000031_d1_L20000_s3_HA: status=ok score=0.0 secs=0.9 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:32:46] run oolong_14000031 depth=1 limit=20000 seed=4 arm=HA
+[01:32:47] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:32:47] done oolong_14000031_d1_L20000_s4_HA: status=ok score=0.0 secs=0.9 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:32:47] run oolong_14000029 depth=1 limit=20000 seed=1 arm=HA
+[01:32:48] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:32:48] done oolong_14000029_d1_L20000_s1_HA: status=ok score=1.0 secs=0.8 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:32:48] run oolong_14000029 depth=1 limit=20000 seed=2 arm=HA
+[01:32:49] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:32:49] done oolong_14000029_d1_L20000_s2_HA: status=ok score=1.0 secs=0.8 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:32:49] run oolong_14000029 depth=1 limit=20000 seed=3 arm=HA
+[01:32:49] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:32:49] done oolong_14000029_d1_L20000_s3_HA: status=ok score=1.0 secs=0.8 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:32:49] run oolong_14000029 depth=1 limit=20000 seed=4 arm=HA
+[01:32:50] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:32:50] done oolong_14000029_d1_L20000_s4_HA: status=ok score=1.0 secs=0.8 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:32:50] run oolong_14000028 depth=1 limit=20000 seed=1 arm=HA
+[01:32:51] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:32:51] done oolong_14000028_d1_L20000_s1_HA: status=ok score=1.0 secs=0.9 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:32:51] run oolong_14000028 depth=1 limit=20000 seed=2 arm=HA
+[01:32:52] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:32:52] done oolong_14000028_d1_L20000_s2_HA: status=ok score=1.0 secs=0.9 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:32:52] run oolong_14000028 depth=1 limit=20000 seed=3 arm=HA
+[01:32:53] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:32:53] done oolong_14000028_d1_L20000_s3_HA: status=ok score=1.0 secs=0.9 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:32:53] run oolong_14000028 depth=1 limit=20000 seed=4 arm=HA
+[01:32:54] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:32:54] done oolong_14000028_d1_L20000_s4_HA: status=ok score=1.0 secs=0.9 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:32:54] run oolong_14000021 depth=1 limit=20000 seed=1 arm=HA
+[01:32:54] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:32:54] done oolong_14000021_d1_L20000_s1_HA: status=ok score=0.177978515625 secs=0.6 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:32:54] run oolong_14000021 depth=1 limit=20000 seed=2 arm=HA
+[01:32:55] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:32:55] done oolong_14000021_d1_L20000_s2_HA: status=ok score=0.177978515625 secs=0.6 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:32:55] run oolong_14000021 depth=1 limit=20000 seed=3 arm=HA
+[01:32:56] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:32:56] done oolong_14000021_d1_L20000_s3_HA: status=ok score=0.177978515625 secs=0.6 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:32:56] run oolong_14000021 depth=1 limit=20000 seed=4 arm=HA
+[01:32:56] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:32:56] done oolong_14000021_d1_L20000_s4_HA: status=ok score=0.177978515625 secs=0.6 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:32:56] run oolong_14000019 depth=1 limit=20000 seed=1 arm=HA
+[01:32:57] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:32:57] done oolong_14000019_d1_L20000_s1_HA: status=ok score=0.0004233056952178127 secs=0.7 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:32:57] run oolong_14000019 depth=1 limit=20000 seed=2 arm=HA
+[01:32:58] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:32:58] done oolong_14000019_d1_L20000_s2_HA: status=ok score=0.0004233056952178127 secs=0.7 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:32:58] run oolong_14000019 depth=1 limit=20000 seed=3 arm=HA
+[01:32:58] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:32:58] done oolong_14000019_d1_L20000_s3_HA: status=ok score=0.0004233056952178127 secs=0.7 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:32:58] run oolong_14000019 depth=1 limit=20000 seed=4 arm=HA
+[01:32:59] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:32:59] done oolong_14000019_d1_L20000_s4_HA: status=ok score=0.0004233056952178127 secs=0.7 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:32:59] run oolong_14000049 depth=1 limit=20000 seed=1 arm=HA
+[01:33:00] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:33:00] done oolong_14000049_d1_L20000_s1_HA: status=ok score=1.0 secs=0.7 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:33:00] run oolong_14000049 depth=1 limit=20000 seed=2 arm=HA
+[01:33:00] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:33:00] done oolong_14000049_d1_L20000_s2_HA: status=ok score=1.0 secs=0.7 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:33:00] run oolong_14000049 depth=1 limit=20000 seed=3 arm=HA
+[01:33:01] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:33:01] done oolong_14000049_d1_L20000_s3_HA: status=ok score=1.0 secs=0.7 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:33:01] run oolong_14000049 depth=1 limit=20000 seed=4 arm=HA
+[01:33:02] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:33:02] done oolong_14000049_d1_L20000_s4_HA: status=ok score=1.0 secs=0.7 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:33:02] run oolong_14000018 depth=1 limit=20000 seed=1 arm=HA
+[01:33:02] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:33:02] done oolong_14000018_d1_L20000_s1_HA: status=ok score=0.00751694681821391 secs=0.6 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:33:02] run oolong_14000018 depth=1 limit=20000 seed=2 arm=HA
+[01:33:03] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:33:03] done oolong_14000018_d1_L20000_s2_HA: status=ok score=0.00751694681821391 secs=0.6 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:33:03] run oolong_14000018 depth=1 limit=20000 seed=3 arm=HA
+[01:33:03] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:33:03] done oolong_14000018_d1_L20000_s3_HA: status=ok score=0.00751694681821391 secs=0.6 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:33:03] run oolong_14000018 depth=1 limit=20000 seed=4 arm=HA
+[01:33:04] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:33:04] done oolong_14000018_d1_L20000_s4_HA: status=ok score=0.00751694681821391 secs=0.6 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:33:04] run oolong_14000041 depth=1 limit=20000 seed=1 arm=HA
+[01:33:05] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:33:05] done oolong_14000041_d1_L20000_s1_HA: status=ok score=1.0 secs=0.7 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:33:05] run oolong_14000041 depth=1 limit=20000 seed=2 arm=HA
+[01:33:05] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:33:05] done oolong_14000041_d1_L20000_s2_HA: status=ok score=1.0 secs=0.7 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:33:05] run oolong_14000041 depth=1 limit=20000 seed=3 arm=HA
+[01:33:06] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:33:06] done oolong_14000041_d1_L20000_s3_HA: status=ok score=1.0 secs=0.7 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:33:06] run oolong_14000041 depth=1 limit=20000 seed=4 arm=HA
+[01:33:07] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:33:07] done oolong_14000041_d1_L20000_s4_HA: status=ok score=1.0 secs=0.7 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:33:07] run oolong_14000014 depth=1 limit=20000 seed=1 arm=HA
+[01:33:08] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:33:08] done oolong_14000014_d1_L20000_s1_HA: status=ok score=0.0 secs=0.8 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:33:08] run oolong_14000014 depth=1 limit=20000 seed=2 arm=HA
+[01:33:08] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:33:08] done oolong_14000014_d1_L20000_s2_HA: status=ok score=0.0 secs=0.8 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:33:08] run oolong_14000014 depth=1 limit=20000 seed=3 arm=HA
+[01:33:09] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:33:09] done oolong_14000014_d1_L20000_s3_HA: status=ok score=0.0 secs=0.8 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:33:09] run oolong_14000014 depth=1 limit=20000 seed=4 arm=HA
+[01:33:10] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:33:10] done oolong_14000014_d1_L20000_s4_HA: status=ok score=0.0 secs=0.8 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:33:10] run oolong_14000057 depth=1 limit=20000 seed=1 arm=HA
+[01:33:11] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:33:11] done oolong_14000057_d1_L20000_s1_HA: status=ok score=0.421875 secs=0.6 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:33:11] run oolong_14000057 depth=1 limit=20000 seed=2 arm=HA
+[01:33:11] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:33:11] done oolong_14000057_d1_L20000_s2_HA: status=ok score=0.421875 secs=0.6 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:33:11] run oolong_14000057 depth=1 limit=20000 seed=3 arm=HA
+[01:33:12] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:33:12] done oolong_14000057_d1_L20000_s3_HA: status=ok score=0.421875 secs=0.6 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:33:12] run oolong_14000057 depth=1 limit=20000 seed=4 arm=HA
+[01:33:13] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:33:13] done oolong_14000057_d1_L20000_s4_HA: status=ok score=0.421875 secs=0.6 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:33:13] run oolong_14000050 depth=1 limit=20000 seed=1 arm=HA
+[01:33:13] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:33:13] done oolong_14000050_d1_L20000_s1_HA: status=ok score=0.0 secs=0.7 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:33:13] run oolong_14000050 depth=1 limit=20000 seed=2 arm=HA
+[01:33:14] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:33:14] done oolong_14000050_d1_L20000_s2_HA: status=ok score=0.0 secs=0.7 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:33:14] run oolong_14000050 depth=1 limit=20000 seed=3 arm=HA
+[01:33:15] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:33:15] done oolong_14000050_d1_L20000_s3_HA: status=ok score=0.0 secs=0.7 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:33:15] run oolong_14000050 depth=1 limit=20000 seed=4 arm=HA
+[01:33:15] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:33:15] done oolong_14000050_d1_L20000_s4_HA: status=ok score=0.0 secs=0.7 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:33:15] run oolong_14000052 depth=1 limit=20000 seed=1 arm=HA
+[01:33:16] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:33:16] done oolong_14000052_d1_L20000_s1_HA: status=ok score=1.0 secs=0.7 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:33:16] run oolong_14000052 depth=1 limit=20000 seed=2 arm=HA
+[01:33:17] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:33:17] done oolong_14000052_d1_L20000_s2_HA: status=ok score=1.0 secs=0.7 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:33:17] run oolong_14000052 depth=1 limit=20000 seed=3 arm=HA
+[01:33:18] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:33:18] done oolong_14000052_d1_L20000_s3_HA: status=ok score=1.0 secs=0.7 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:33:18] run oolong_14000052 depth=1 limit=20000 seed=4 arm=HA
+[01:33:18] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:33:18] done oolong_14000052_d1_L20000_s4_HA: status=ok score=1.0 secs=0.7 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:33:18] run oolong_14000053 depth=1 limit=20000 seed=1 arm=HA
+[01:33:19] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:33:19] done oolong_14000053_d1_L20000_s1_HA: status=ok score=0.013363461010158062 secs=0.6 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:33:19] run oolong_14000053 depth=1 limit=20000 seed=2 arm=HA
+[01:33:19] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:33:19] done oolong_14000053_d1_L20000_s2_HA: status=ok score=0.013363461010158062 secs=0.6 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:33:19] run oolong_14000053 depth=1 limit=20000 seed=3 arm=HA
+[01:33:20] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:33:20] done oolong_14000053_d1_L20000_s3_HA: status=ok score=0.013363461010158062 secs=0.6 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:33:20] run oolong_14000053 depth=1 limit=20000 seed=4 arm=HA
+[01:33:21] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:33:21] done oolong_14000053_d1_L20000_s4_HA: status=ok score=0.013363461010158062 secs=0.6 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:33:21] run oolong_14000027 depth=1 limit=20000 seed=1 arm=HA
+[01:33:22] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:33:22] done oolong_14000027_d1_L20000_s1_HA: status=ok score=1.0 secs=0.8 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:33:22] run oolong_14000027 depth=1 limit=20000 seed=2 arm=HA
+[01:33:22] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:33:22] done oolong_14000027_d1_L20000_s2_HA: status=ok score=1.0 secs=0.9 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:33:22] run oolong_14000027 depth=1 limit=20000 seed=3 arm=HA
+[01:33:23] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:33:23] done oolong_14000027_d1_L20000_s3_HA: status=ok score=1.0 secs=0.8 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:33:23] run oolong_14000027 depth=1 limit=20000 seed=4 arm=HA
+[01:33:24] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:33:24] done oolong_14000027_d1_L20000_s4_HA: status=ok score=1.0 secs=0.9 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:33:24] run oolong_14000045 depth=1 limit=20000 seed=1 arm=HA
+[01:33:25] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:33:25] done oolong_14000045_d1_L20000_s1_HA: status=ok score=0.0 secs=0.8 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:33:25] run oolong_14000045 depth=1 limit=20000 seed=2 arm=HA
+[01:33:26] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:33:26] done oolong_14000045_d1_L20000_s2_HA: status=ok score=0.0 secs=0.8 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:33:26] run oolong_14000045 depth=1 limit=20000 seed=3 arm=HA
+[01:33:27] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:33:27] done oolong_14000045_d1_L20000_s3_HA: status=ok score=0.0 secs=0.8 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:33:27] run oolong_14000045 depth=1 limit=20000 seed=4 arm=HA
+[01:33:27] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:33:27] done oolong_14000045_d1_L20000_s4_HA: status=ok score=0.0 secs=0.8 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:33:27] run oolong_14000023 depth=1 limit=20000 seed=1 arm=HA
+[01:33:29] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:33:29] done oolong_14000023_d1_L20000_s1_HA: status=ok score=1.0 secs=1.3 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:33:29] run oolong_14000023 depth=1 limit=20000 seed=2 arm=HA
+[01:33:30] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:33:30] done oolong_14000023_d1_L20000_s2_HA: status=ok score=1.0 secs=1.3 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:33:30] run oolong_14000023 depth=1 limit=20000 seed=3 arm=HA
+[01:33:31] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:33:31] done oolong_14000023_d1_L20000_s3_HA: status=ok score=1.0 secs=1.3 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:33:31] run oolong_14000023 depth=1 limit=20000 seed=4 arm=HA
+[01:33:32] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:33:32] done oolong_14000023_d1_L20000_s4_HA: status=ok score=1.0 secs=1.3 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:33:32] run oolong_14000038 depth=1 limit=20000 seed=1 arm=HA
+[01:33:34] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:33:34] done oolong_14000038_d1_L20000_s1_HA: status=ok score=1.0 secs=1.1 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:33:34] run oolong_14000038 depth=1 limit=20000 seed=2 arm=HA
+[01:33:35] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:33:35] done oolong_14000038_d1_L20000_s2_HA: status=ok score=1.0 secs=1.1 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:33:35] run oolong_14000038 depth=1 limit=20000 seed=3 arm=HA
+[01:33:36] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:33:36] done oolong_14000038_d1_L20000_s3_HA: status=ok score=1.0 secs=1.1 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:33:36] run oolong_14000038 depth=1 limit=20000 seed=4 arm=HA
+[01:33:37] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:33:37] done oolong_14000038_d1_L20000_s4_HA: status=ok score=1.0 secs=1.1 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:33:37] run oolong_14000035 depth=1 limit=20000 seed=1 arm=HA
+[01:33:38] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:33:38] done oolong_14000035_d1_L20000_s1_HA: status=ok score=1.0 secs=0.8 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:33:38] run oolong_14000035 depth=1 limit=20000 seed=2 arm=HA
+[01:33:39] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:33:39] done oolong_14000035_d1_L20000_s2_HA: status=ok score=1.0 secs=0.8 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:33:39] run oolong_14000035 depth=1 limit=20000 seed=3 arm=HA
+[01:33:39] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:33:39] done oolong_14000035_d1_L20000_s3_HA: status=ok score=1.0 secs=0.8 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:33:39] run oolong_14000035 depth=1 limit=20000 seed=4 arm=HA
+[01:33:40] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:33:40] done oolong_14000035_d1_L20000_s4_HA: status=ok score=1.0 secs=0.8 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:33:40] run oolong_14000040 depth=1 limit=20000 seed=1 arm=HA
+[01:33:41] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:33:41] done oolong_14000040_d1_L20000_s1_HA: status=ok score=1.0 secs=0.7 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:33:41] run oolong_14000040 depth=1 limit=20000 seed=2 arm=HA
+[01:33:42] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:33:42] done oolong_14000040_d1_L20000_s2_HA: status=ok score=1.0 secs=0.7 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:33:42] run oolong_14000040 depth=1 limit=20000 seed=3 arm=HA
+[01:33:42] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:33:42] done oolong_14000040_d1_L20000_s3_HA: status=ok score=1.0 secs=0.7 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:33:42] run oolong_14000040 depth=1 limit=20000 seed=4 arm=HA
+[01:33:43] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:33:43] done oolong_14000040_d1_L20000_s4_HA: status=ok score=1.0 secs=0.7 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:33:43] run oolong_14000017 depth=1 limit=20000 seed=1 arm=HA
+[01:33:44] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:33:44] done oolong_14000017_d1_L20000_s1_HA: status=ok score=0.2373046875 secs=0.6 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:33:44] run oolong_14000017 depth=1 limit=20000 seed=2 arm=HA
+[01:33:44] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:33:44] done oolong_14000017_d1_L20000_s2_HA: status=ok score=0.2373046875 secs=0.6 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:33:44] run oolong_14000017 depth=1 limit=20000 seed=3 arm=HA
+[01:33:45] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:33:45] done oolong_14000017_d1_L20000_s3_HA: status=ok score=0.2373046875 secs=0.6 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:33:45] run oolong_14000017 depth=1 limit=20000 seed=4 arm=HA
+[01:33:46] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:33:46] done oolong_14000017_d1_L20000_s4_HA: status=ok score=0.2373046875 secs=0.6 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:33:46] run oolong_14000012 depth=1 limit=20000 seed=1 arm=HA
+[01:33:47] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:33:47] done oolong_14000012_d1_L20000_s1_HA: status=ok score=0.0 secs=1.1 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:33:47] run oolong_14000012 depth=1 limit=20000 seed=2 arm=HA
+[01:33:48] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:33:48] done oolong_14000012_d1_L20000_s2_HA: status=ok score=0.0 secs=1.1 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:33:48] run oolong_14000012 depth=1 limit=20000 seed=3 arm=HA
+[01:33:49] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:33:49] done oolong_14000012_d1_L20000_s3_HA: status=ok score=0.0 secs=1.1 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:33:49] run oolong_14000012 depth=1 limit=20000 seed=4 arm=HA
+[01:33:50] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:33:50] done oolong_14000012_d1_L20000_s4_HA: status=ok score=0.0 secs=1.1 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:33:50] run oolong_14000048 depth=1 limit=20000 seed=1 arm=HA
+[01:33:51] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:33:51] done oolong_14000048_d1_L20000_s1_HA: status=ok score=1.0 secs=0.7 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:33:51] run oolong_14000048 depth=1 limit=20000 seed=2 arm=HA
+[01:33:52] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:33:52] done oolong_14000048_d1_L20000_s2_HA: status=ok score=1.0 secs=0.7 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:33:52] run oolong_14000048 depth=1 limit=20000 seed=3 arm=HA
+[01:33:52] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:33:52] done oolong_14000048_d1_L20000_s3_HA: status=ok score=1.0 secs=0.7 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:33:52] run oolong_14000048 depth=1 limit=20000 seed=4 arm=HA
+[01:33:53] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:33:53] done oolong_14000048_d1_L20000_s4_HA: status=ok score=1.0 secs=0.7 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:33:53] run oolong_14000042 depth=1 limit=20000 seed=1 arm=HA
+[01:33:54] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:33:54] done oolong_14000042_d1_L20000_s1_HA: status=ok score=0.0 secs=0.7 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:33:54] run oolong_14000042 depth=1 limit=20000 seed=2 arm=HA
+[01:33:55] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:33:55] done oolong_14000042_d1_L20000_s2_HA: status=ok score=0.0 secs=0.7 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:33:55] run oolong_14000042 depth=1 limit=20000 seed=3 arm=HA
+[01:33:55] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:33:55] done oolong_14000042_d1_L20000_s3_HA: status=ok score=0.0 secs=0.7 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:33:55] run oolong_14000042 depth=1 limit=20000 seed=4 arm=HA
+[01:33:56] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:33:56] done oolong_14000042_d1_L20000_s4_HA: status=ok score=0.0 secs=0.7 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:33:56] run oolong_14000034 depth=1 limit=20000 seed=1 arm=HA
+[01:33:57] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:33:57] done oolong_14000034_d1_L20000_s1_HA: status=ok score=1.0 secs=0.9 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:33:57] run oolong_14000034 depth=1 limit=20000 seed=2 arm=HA
+[01:33:58] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:33:58] done oolong_14000034_d1_L20000_s2_HA: status=ok score=1.0 secs=0.9 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:33:58] run oolong_14000034 depth=1 limit=20000 seed=3 arm=HA
+[01:33:59] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:33:59] done oolong_14000034_d1_L20000_s3_HA: status=ok score=1.0 secs=0.9 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:33:59] run oolong_14000034 depth=1 limit=20000 seed=4 arm=HA
+[01:34:00] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:34:00] done oolong_14000034_d1_L20000_s4_HA: status=ok score=1.0 secs=0.9 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:34:00] run oolong_14000033 depth=1 limit=20000 seed=1 arm=HA
+[01:34:01] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:34:01] done oolong_14000033_d1_L20000_s1_HA: status=ok score=1.0 secs=0.9 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:34:01] run oolong_14000033 depth=1 limit=20000 seed=2 arm=HA
+[01:34:02] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:34:02] done oolong_14000033_d1_L20000_s2_HA: status=ok score=1.0 secs=0.9 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:34:02] run oolong_14000033 depth=1 limit=20000 seed=3 arm=HA
+[01:34:02] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:34:02] done oolong_14000033_d1_L20000_s3_HA: status=ok score=1.0 secs=0.9 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:34:02] run oolong_14000033 depth=1 limit=20000 seed=4 arm=HA
+[01:34:03] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:34:03] done oolong_14000033_d1_L20000_s4_HA: status=ok score=1.0 secs=0.9 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:34:03] run oolong_14000039 depth=1 limit=20000 seed=1 arm=HA
+[01:34:04] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:34:04] done oolong_14000039_d1_L20000_s1_HA: status=ok score=1.0 secs=0.8 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:34:04] run oolong_14000039 depth=1 limit=20000 seed=2 arm=HA
+[01:34:05] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:34:05] done oolong_14000039_d1_L20000_s2_HA: status=ok score=1.0 secs=0.8 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:34:05] run oolong_14000039 depth=1 limit=20000 seed=3 arm=HA
+[01:34:06] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:34:06] done oolong_14000039_d1_L20000_s3_HA: status=ok score=1.0 secs=0.8 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:34:06] run oolong_14000039 depth=1 limit=20000 seed=4 arm=HA
+[01:34:07] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:34:07] done oolong_14000039_d1_L20000_s4_HA: status=ok score=1.0 secs=0.8 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:34:07] run oolong_14000051 depth=1 limit=20000 seed=1 arm=HA
+[01:34:07] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:34:07] done oolong_14000051_d1_L20000_s1_HA: status=ok score=1.0 secs=0.7 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:34:07] run oolong_14000051 depth=1 limit=20000 seed=2 arm=HA
+[01:34:08] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:34:08] done oolong_14000051_d1_L20000_s2_HA: status=ok score=1.0 secs=0.7 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:34:08] run oolong_14000051 depth=1 limit=20000 seed=3 arm=HA
+[01:34:09] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:34:09] done oolong_14000051_d1_L20000_s3_HA: status=ok score=1.0 secs=0.7 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:34:09] run oolong_14000051 depth=1 limit=20000 seed=4 arm=HA
+[01:34:09] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:34:09] done oolong_14000051_d1_L20000_s4_HA: status=ok score=1.0 secs=0.7 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:34:09] run oolong_14000032 depth=1 limit=20000 seed=1 arm=HA
+[01:34:10] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:34:10] done oolong_14000032_d1_L20000_s1_HA: status=ok score=1.0 secs=0.8 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:34:10] run oolong_14000032 depth=1 limit=20000 seed=2 arm=HA
+[01:34:11] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:34:11] done oolong_14000032_d1_L20000_s2_HA: status=ok score=1.0 secs=0.8 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:34:11] run oolong_14000032 depth=1 limit=20000 seed=3 arm=HA
+[01:34:12] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:34:12] done oolong_14000032_d1_L20000_s3_HA: status=ok score=1.0 secs=0.8 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:34:12] run oolong_14000032 depth=1 limit=20000 seed=4 arm=HA
+[01:34:13] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:34:13] done oolong_14000032_d1_L20000_s4_HA: status=ok score=1.0 secs=0.8 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:34:13] run oolong_14000058 depth=1 limit=20000 seed=1 arm=HA
+[01:34:13] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:34:13] done oolong_14000058_d1_L20000_s1_HA: status=ok score=0.5625 secs=0.6 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:34:13] run oolong_14000058 depth=1 limit=20000 seed=2 arm=HA
+[01:34:14] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:34:14] done oolong_14000058_d1_L20000_s2_HA: status=ok score=0.5625 secs=0.6 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:34:14] run oolong_14000058 depth=1 limit=20000 seed=3 arm=HA
+[01:34:14] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:34:14] done oolong_14000058_d1_L20000_s3_HA: status=ok score=0.5625 secs=0.6 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:34:14] run oolong_14000058 depth=1 limit=20000 seed=4 arm=HA
+[01:34:15] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:34:15] done oolong_14000058_d1_L20000_s4_HA: status=ok score=0.5625 secs=0.6 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:34:15] run oolong_14000056 depth=1 limit=20000 seed=1 arm=HA
+[01:34:16] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:34:16] done oolong_14000056_d1_L20000_s1_HA: status=ok score=0.002378408954200495 secs=0.6 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:34:16] run oolong_14000056 depth=1 limit=20000 seed=2 arm=HA
+[01:34:16] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:34:16] done oolong_14000056_d1_L20000_s2_HA: status=ok score=0.002378408954200495 secs=0.6 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:34:16] run oolong_14000056 depth=1 limit=20000 seed=3 arm=HA
+[01:34:17] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:34:17] done oolong_14000056_d1_L20000_s3_HA: status=ok score=0.002378408954200495 secs=0.6 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None
+[01:34:17] run oolong_14000056 depth=1 limit=20000 seed=4 arm=HA
+[01:34:17] planner check: status=ok plan=ok answer=ok label_ok=1
+[01:34:17] done oolong_14000056_d1_L20000_s4_HA: status=ok score=0.002378408954200495 secs=0.6 iters=1 subcalls=0 failed=0 trunc_blocks=None ended_by=answer_ready overflow=None max_root_prompt_tokens=None

@@ -304,7 +304,7 @@ Pre-registration: Harness-labelled context (family "harness-labelled context"; o
 | `test_hl.py` | tests (entry line, final prompt, build, session list, codes, line format, real windows, mock dry runs incl. cut codes, analysis functions, cost) | – |
 
 ## Planner + harness executor (ha)
-Pre-registration: Planner + harness executor (family "planner + harness executor"; one Kaggle session). Results: none yet.
+Pre-registration: Planner + harness executor (family "planner + harness executor"; one Kaggle session). Results: `results/planner-harness-executor.md`.
 
 | File | Purpose | Used by |
 |---|---|---|

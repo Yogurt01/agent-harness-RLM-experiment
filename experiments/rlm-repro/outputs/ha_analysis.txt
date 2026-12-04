@@ -1,0 +1,43 @@
+Planner + harness executor (HA - d1): HA from the new session, d1 from versions 27/28
+
+## Self-checks
+d1 fully correct 38.1 points, per seed [15, 15, 12, 19]; T1 = d1 - L0 0.0 points, 12 / 13 / 15, p = 1.000000; per-question runs 51; single-question sub-calls 10461, accuracy 72.1%: reproduced
+task halves recomputed from the shard equal tools/kb_build.KB_HALVES: {"kb-1": {"argmax": 1, "argmin": 1, "compare_two": 10, "count_one": 6, "label_independent": 2}, "kb-2": {"argmin": 1, "compare_two": 11, "count_one": 6, "label_independent": 2}}
+d1 of versions 27/28: fully correct 61 of 160 (comparison 47 of 96); same fully correct status as version 26's d1 in 158 of 160 runs: reproduced
+HL of version 31: fully correct 73 of 160 (comparison 57 of 96): reproduced
+harness-only (tools/hl_prepare.py): comparison 18 of 24, count_one 1 of 12: reproduced
+executor of the built HA runner, correct plan: equals the harness-only answer in 36 of 36 tasks (HL codes) and the gold answer in 36 of 36 (gold labels): checked
+
+## Infrastructure
+{"ha_rows": 144, "not_ok": 0, "statuses": {"ok": 144}}
+
+## Data
+tasks complete 36 (comparison 24, count_one 12); excluded none; outside HA's scope (label_independent, not scored) 4; d1 = versions 27/28 (another session)
+
+## Tests (exact sign-flip per task; Holm over the two at 0.05)
+fully correct: comparison HA 72 / d1 47 of 96; 36 tasks HA 76 / d1 47 of 144
+HA - d1 (comparison): +26.0417 points (= 25 / 96 runs), 15 up / 6 down / 3 tied, exact p = 0.041624, Holm rejected (1 = yes) 1 -> INCREASE on the comparison tasks
+HA - d1 (36 tasks): +20.1389 points (= 29 / 144 runs), 16 up / 6 down / 14 tied, exact p = 0.023567, Holm rejected (1 = yes) 1 -> INCREASE on the 36 tasks
+DECISION GO (primary test rejected under Holm with HA above d1)
+
+## Descriptive (no decision)
+HA - HL on the comparison tasks (24 tasks; no Holm): +15.6250 points (= 15 / 96), 9 / 2 / 13, exact p = 0.028320
+HA - d1 on count_one (12 tasks; no Holm): +8.3333 points (= 4 / 48), 1 / 0 / 11, exact p = 1.000000
+HA - d1 on 40 tasks, the 4 label_independent tasks counted as wrong for HA (40 tasks; no Holm): +9.3750 points (= 15 / 160), 16 / 10 / 14, exact p = 0.334641
+HL - d1 on 40 tasks (version 31's secondary test, for comparison) (40 tasks; no Holm): +7.5000 points (= 12 / 160), 13 / 9 / 18, exact p = 0.277405
+plan status, comparison (96 runs): ok 96; unparsable 0; invalid 0; other 0; no_reply 0
+plan correct against the task type (metadata, no gold), comparison: operation 96; labels 92; users 96; all three 92
+fully correct by plan, comparison: correct plan 68 of 92; wrong or no plan 4 of 4
+plan status, count_one (48 runs): ok 48; unparsable 0; invalid 0; other 0; no_reply 0
+plan correct against the task type (metadata, no gold), count_one: operation 48; labels 48; users 48; all three 48
+fully correct by plan, count_one: correct plan 4 of 48; wrong or no plan 0 of 0
+answer status: {"ok": 144}
+HA runs whose answer agrees with the harness-only answer, comparison: runs 96, with a harness answer 96, agree 96
+HA runs whose answer agrees with the harness-only answer, all: runs 144, with a harness answer 144, agree 144
+planner prompt tokens per run {"n": 144, "median": 423.0, "p10": 387, "p90": 453, "max": 455, "mean": 418.1}; completion tokens per run {"n": 144, "median": 23.0, "p10": 19, "p90": 31, "max": 44, "mean": 25.1}; wall seconds per run {"n": 144, "median": 0.7, "p10": 0.6, "p90": 0.9, "max": 1.3, "mean": 0.8}
+harness labelling cost per window (replay, not in the session) [{"window": 1, "requests": 39.1, "completion_tokens": 1881, "prompt_chars": 31907, "unknown": 43}, {"window": 2, "requests": 38.9, "completion_tokens": 1881, "prompt_chars": 31815, "unknown": 48}]
+fully correct % by question type (36 tasks), d1: {"LEAST_FREQ": 62.5, "MOST_FREQ": 50.0, "NUMERIC_ONE_CLASS": 0.0, "RELATIVE_FREQ": 47.6}
+fully correct % by question type (36 tasks), HL: {"LEAST_FREQ": 37.5, "MOST_FREQ": 100.0, "NUMERIC_ONE_CLASS": 4.2, "RELATIVE_FREQ": 59.5}
+fully correct % by question type (36 tasks), HA: {"LEAST_FREQ": 50.0, "MOST_FREQ": 100.0, "NUMERIC_ONE_CLASS": 8.3, "RELATIVE_FREQ": 76.2}
+fully correct % by question type (36 tasks), harness-only: {"LEAST_FREQ": 50.0, "MOST_FREQ": 25.0, "NUMERIC_ONE_CLASS": 8.3, "RELATIVE_FREQ": 76.2}
+HA: process {"runs": 144, "status_not_ok": 0, "mean_turns": 1.0, "timeouts": 0, "ran_out_of_turns": 0, "mean_chars_printed_per_turn": 0.0, "mean_secs_per_run": 0.8, "max_secs_per_run": 1.3, "subcalls_attempted": 0, "subcalls_completed": 0, "subcalls_failed": 0, "subcalls_blocked": 0, "runs_with_completed_subcall": 0, "eventloop_tracebacks_removed": 0, "eventloop_tracebacks_kept": 0}
