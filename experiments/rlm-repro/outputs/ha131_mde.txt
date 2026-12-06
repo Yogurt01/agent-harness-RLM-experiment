@@ -1,0 +1,2 @@
+N=25 tasks x s=4 seeds: MDE (80% power, exact paired sign-flip on fully correct) 18.0 points (Monte Carlo SE 0.2); exact sign test 19.3; false-positive rate 0.0285
+N=37 tasks x s=4 seeds: MDE (80% power, exact paired sign-flip on fully correct) 13.3 points (Monte Carlo SE 0.1); exact sign test 15.7; false-positive rate 0.0330

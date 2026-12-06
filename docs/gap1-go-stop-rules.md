@@ -2973,3 +2973,98 @@ Nothing of arm "lib" (d1) changes.
 - **The labels are wrong in part:** about 81.0% accurate on readable items, 11.7% "unknown"; with the correct plan the pipeline reaches 75.0% of comparison and 8.3% of count_one tasks; a wrong plan is right only by chance, so HA is not expected above these shares [Syn].
 - **The labelling cost is not spent in the session** (replay; one labelling per window; a real harness labels again for each task).
 - **Sample:** Qwen3-4B, trec_coarse 16K, 2 context windows; post hoc motivation (after version 31).
+
+### Planner + harness executor: replication at 131K (family "planner + harness executor"; one Kaggle session) — REGISTERED 2026-12-07
+**Status:** drafted on the project lead's order of 2026-12-04, after the result of "Planner + harness executor" (`b2d8cb1`, GO, +26.0417 points) and the robustness check across label sets (`8326677`). The draft was checked by the project lead, who decided four points on 2026-12-07 (below); registered 2026-12-07. No run of arm HA at 131K existed at registration. The Kaggle push needs the project lead's approval.
+
+**Decisions of the project lead (2026-12-07) on the draft.**
+1. **No single label set:** for each (task, planner seed) the executor runs on **all 20 K131 label sets** of the full-coverage replay (W0–W3 × seeds 1001–1005; repeated questions merged as P0; "unknown" counts for no label). HA's task score = mean of fully correct over 20 sets × 4 seeds. The draft had proposed W0 seed 1003 as the single set (the first set never used as a line's label) before this change.
+2. **The 2 argmin tasks** whose gold answer the rule does not reproduce (a tie under the gold labels) are left out of the tests, as in the K131 confirmation: primary on 25 comparison tasks, secondary on 37 tasks with a counting rule. The planner still runs on all 39 tasks × 4 seeds = 156 runs.
+3. **Overlap with S1:** both counts are stated with their sets (Limits).
+4. **No d1 sample** in this session; the control's weak reproducibility evidence is stated under Limits.
+
+**Reliability statements:** the depth-1 results of v2 and v3 are **unreliable**; none of them is used here. The control (Step A-131K depth 1) comes from versions 11 and 12, with every depth-1 patch on. Gap 1 is a hypothesis; novelty is not claimed. [Src] `CLAUDE.md`
+
+**Why [doc].**
+- At 16K, HA − d1 on the 24 comparison tasks was +26.0417 points (p = 0.041624, Holm 0.047134, GO; [results/planner-harness-executor.md](../results/planner-harness-executor.md)). Across the 20 S1 label sets HA stayed above d1 in 20 of 20 sets (from +9.3750 to +34.3750 points) [Src: same file, robustness section].
+- **The question:** does the result hold on longer windows (131,072 tokens, 3,182 lines per window instead of 388), with new tasks and windows, averaged over all 20 stored label sets?
+
+**Data facts checked on 2026-12-04 (read-only; counts only) [Src: `tools/ha131_build.py`, `tools/ha131_analysis.py --self-check-only`].**
+- **Tasks:** the 40 tasks of task set `h131k` (shard `validation-00007-of-00009`, context length 131,072; 2 windows of 3,182 data lines, 5,075 units). By `scope_rule`, 39 have a counting rule: compare_two 21 (12 over all lines, 9 over named users), argmax 3 (1 all, 2 users), argmin 3 (1 all, 2 users), count_one 12 (all lines); 1 label_independent task (not run).
+- **Gold under the rule:** `answer_of` on the gold labels gives the gold answer in 37 of the 39 tasks; in 2 argmin tasks (named users) it gives a tie. **Test scopes (decision 2):** 25 comparison tasks (compare_two 21, argmax 3, argmin 1) and 37 tasks (+ count_one 12), = the tasks of the K131 confirmation [Src: [results/answer-driven-subcalls-k131.md](../results/answer-driven-subcalls-k131.md), "Tasks"].
+
+**Label sets and their usage history [Src: `tools/ha131_build.usage_history`].**
+- **Source:** `outputs/labelcheck/fc/labelcheck/replies.jsonl` (sha256 `fcd7aa49…`), the 20 K131 sets in `tools/ads_sim.REPLY_ORDER`; each set gives one reply item to each of the 5,075 units (10,160 requests over the 20 sets, 0 errors).
+- **Earlier use:** the only analysis that parsed K131 replies is "Answer-driven sub-calls: confirmation on K131" (`tools/ads_k131_confirm.py`); `tools/fc_gate.py` only counted parse outcomes. The largest number of in-scope lines of one unit in its 37 tasks is 8, so B-all used replies 0–7.
+
+| Index | Set (batching, seed) | Earlier use as a line's label | Earlier use as a vote |
+|---|---|---|---|
+| 0 | W0, 1001 | P0 / P1 / P2 / B-all first line (**P0 = 19 of 25** comparison tasks) | — |
+| 1–3 | W1–W3, 1001 | B-all, lines 2–4 of a repeated unit | P3 / P4 re-ask |
+| 4 | W0, 1002 | B-all, line 5 | P3 / P4 re-ask (k = 4) |
+| 5–7 | W1–W3, 1002 | B-all, lines 6–8 | — |
+| 8 | W0, 1003 | none (**proposed as the single set in the draft of 2026-12-04**, before decision 1) | — |
+| 9–19 | W1–W3, 1003; W0–W3, 1004–1005 | none | — |
+
+- **Reading [Syn]:** 8 of the 20 sets entered the K131 confirmation; with all 20 sets averaged, no set is chosen after seeing its labels.
+
+**Arm HA at 131K [Src: `tools/ha131_build.py`].**
+- **Runner:** the registered ha-a runner of version 32 (`25bb313b…`, built by `tools/ha_build.py` `e789ec78…`) with three text edits:
+  - **K1:** `HA_CODES` is replaced by `HA_SET_CODES`, the codes of the 2 K131 windows for each of the 20 sets in REPLY_ORDER ("012345u", keyed by the sha256 of each window's unlabelled text); `HA_CODES = HA_SET_CODES[0]` (W0 seed 1001), so the row's own `response` and `score` use set 0;
+  - **K2:** session `ha131-a` (task set `h131k`, the 39 tasks, output `ha131/`, cap 2,400 s);
+  - **K3:** in `ha_run_one`, the same plan is executed on each of the 20 sets: row fields `ha_set_scores` (20 scores of the runner's scorer), `ha_set_status` (20 characters: answer / tie / no plan) and `ha_sets_label_ok` (1 iff every set has codes for the window, else `ha_label_ok` = 0 and the row is `infra_error`); the log line adds the number of sets scored 1.0.
+- Planner prompt (`e6faff48…`), parser (`users` optional), executor (`ha_execute`, `ha_answer`), answer format and scorer are byte-identical to version 32's.
+- **Planner:** unchanged (one call of Qwen3-4B-Instruct-2507 per run; root sampling settings; the run's seed; the root prompt with no context).
+- **Scope:** the 39 tasks with a counting rule × seeds 1–4 = **156 HA runs**; run ids `<task>_d1_L20000_s<seed>_HA`.
+
+**Control.**
+- **d1 (existing):** the Step A-131K depth-1 runs of versions 11 and 12 (library prompt, all patches, cut 20,000, 12-turn cap, max-model-len 65,536, two sessions; [results/stepA131k.md](../results/stepA131k.md)). On the 39 tasks: 156 runs, 145 ok and **11 stopped by the soft 900 s task timeout**, counted with their recorded score (wrong), intention to treat; 7 sub-call context overflows at 65,536 tokens in the 40 tasks.
+- **Fully correct (reproduced by the self-check):** 55 of 160 on the 40 tasks (34.4 points, as recorded); **51 of 100 on the 25 comparison tasks** and 0 of 48 on count_one.
+- **d1's task score:** mean of fully correct over its 4 seeds.
+
+**Tests.**
+- **Task score:** HA = mean of fully correct over 20 sets × 4 planner seeds (80 values); d1 = mean over 4 seeds; difference per task = HA − d1 (a multiple of 1/80).
+- **Test:** exact two-sided sign-flip test with the task as the unit on the per-task differences (exact on the 1/80 grid; `tools/stepa_analysis.exact_p`); intention to treat.
+- **Primary:** **HA − d1 on the 25 comparison tasks**. **Secondary:** **HA − d1 on the 37 tasks**. **Holm** over the two at α = 0.05, in the script (`tools/label_check_analysis.holm`).
+- **Decision:** **GO** iff the primary test is rejected under Holm with HA above d1; else **STOP** ("no difference ≥ the MDE", not "no effect").
+- **Data rule:** a task enters a test only with all 4 seeds of both arms; excluded tasks are listed.
+- **Infrastructure rule** (decision 1 of 2026-12-04): an HA row with a status other than "ok", without `ha_label_ok` = 1 or without 20 set scores makes the session INVALID; no test is read. The analysis also re-executes every row's plan on the 20 sets and stops if a set score differs from the row's.
+- **MDE** [Src: `tools/ha131_mde.py`, `outputs/ha131_mde.txt`]: **18.0 points at 25 × 4** (Monte Carlo SE 0.2) and **13.3 points at 37 × 4** (SE 0.1), from `ha_mde.py`'s binary model (one fully correct value per task and seed). **A conservative reference only:** the 20-set mean has a different variance (label-set noise is averaged; plan noise is not), and the model is fitted to 16K depth-0 data (d1 at 131K: 51.0% on the 25 comparison tasks).
+
+**Descriptive (no decision, no Holm).**
+- **Per set** (as the 16K robustness table): comparison fully correct of 100, count_one of 48, HA − d1 (binary per run) with its exact p; **W0 seed 1003 separately** (the draft's set); min / median / max over the 20 sets; number of sets with HA − d1 ≥ 18.0 points, above d1, and with p < 0.05.
+- HA − d1 on count_one; on the 27 comparison and 39 tasks with the 2 tie tasks.
+- **Plan quality:** plan status counts (ok / unparsable / invalid / other / no reply) and plan correctness against the task type (metadata, no gold), per group; fully correct (run × set) with a correct and with a wrong plan.
+- **Agreement** of HA's answer with the harness-only answer of the same set (run × set); harness-only (correct plans) by question type over the 20 sets.
+- **Cost and time:** planner tokens and wall time per run; d1 completed sub-calls and wall time per run (on the 39 tasks: mean 474.6 sub-calls and 286.3 s, median 103.1 s); the harness's labelling cost per window from the replay rows, mean over the 20 sets: about 269 and 239 requests and 13,158 and 11,662 completion tokens for the two 3,182-line windows (not spent in the session; one labelling per window and set).
+- Fully correct by question type for d1 and HA.
+
+**Self-checks** (`tools/ha131_analysis.py`; stop on failure, exit 2): pinned files; the d1 runs reproduce 55 / 160, 51 / 100 and 0 / 48; the 39 tasks equal `HA131_TASKS` and the runner's `HA_TASKS`; the runner's `HA_SET_CODES` equal the 20 sets rebuilt from the replay; the executor of the built runner with the correct plan on the gold labels equals `answer_of` on the gold labels in 39 of 39 tasks (gold 37, tie 2); **K131 set W0 seed 1001 with the correct plans reproduces P0 (19 of 25, 0 of 12)**; **S1: version 32's plans on the 20 S1 sets, through the same 20-set functions, reproduce the 16K robustness table (W0 = 72 of 96 at all 5 seeds; total 1,396 over the 20 sets; set 0 = version 32's score in 144 of 144 runs)**. `--self-check-only` passed on 2026-12-07.
+
+**Session and cost [Src: `tools/ha131_cost.py`].**
+- **Session `ha131-a`:** kernel `bnnguynhu/rlm-feasibility` (private), output `ha131/`, **156 runs**, no d1 runs.
+- **Cost model:** per run, version 32's worker time divided by its 144 runs (0.791 s; the 20-set executor adds CPU counting only); overhead = mean (359.0 s) and largest (741.0 s) non-worker time of versions 27–32; upper bound = largest overhead + 2 × the run part.
+
+| Session | Point | Upper bound | Cap (`--timeout`) |
+|---|---|---|---|
+| ha131-a | 482 s = **0.13 GPU-h** (run part 123 s + overhead) | 988 s = **0.27 GPU-h** | 2,400 s = 0.67 h (2.43 × the upper bound; ≥ upper bound + 300 s + 1,020 s) |
+
+- **Quota** (`kaggle quota`, read-only, 2026-12-07 06:35 +07): 0.00 of 30 GPU-h used, 30.00 left; refresh 2026-12-12 00:00 UTC. The upper bound fits.
+- **Runner `run_rlm.py`:** **`a154f2c93e8892ff766bd5708293a1db02efd7e7645d9f54c2ef2a7451db1674`, 284,667 bytes** (below 1 MiB; 20 sets × 2 windows inline); two builds byte-identical; metadata private; pinned in `tools/ha131_build.EXPECTED`. Against the draft's trial kernel (`e729dc64…`, 160,009 bytes; rebuilt from the draft's rule and matched): 18 changed lines: 2 comments of edit K2 ("DRAFT 2026-12-04" → "registered 2026-12-07"), the codes line (one set → `HA_SET_CODES` + `HA_CODES = HA_SET_CODES[0]`), 9 inserted lines of edit K3 and the log line.
+
+**Tools (sha256 as registered).**
+- `tools/ha131_build.py` `fda8585b9ba8024be0d47c88819cb9f04ba7dbf2bf5a382f4e9add3a06b42ec6`: pins `ha_build.py`, `fc_prepare.py`, `ads_sim.py`, `sf_analysis.py`, `strategy_analysis.py`, `subcall_repeat_analysis.py` and the replies file.
+- `tools/ha131_analysis.py` `7fa4e3988ec798425c3bb0c27a2384a8672c7de5b36a209a99b0523cbbc35d82` (pins `ha_build.py`, `ha_analysis.py`, `stepa_analysis.py`, `label_check_analysis.py`, `subcall_repeat_analysis.py`, `kb_analysis.py`, `kernel/run_rlm.py`, `ha131_build.py`, `ha131_cost.py`, `ha131_mde.py`); `tools/ha131_cost.py` `50a70a2d667be8189aed344bb94137a1337b9d5544c4055ef72ab73a01e54a13`; `tools/ha131_mde.py` `55f40fb51bde720f0c46fcb8c6a604b3316de720414a16e1a24633f350748147`; mock server `tools/ha_mock_openai.py` (registered with version 32).
+- `tools/test_ha131.py` `32a41e94715fcc813a50093adfa1ccf5ca781d05349034c2f16ae0e950f29641`: **11 / 11 pass**: build (only K1–K3; prompt, parser, executor and scorer identical; < 1 MiB; identical builds; sha256 = `EXPECTED`); session list (156 ids); usage history (replies 0–7; index 8 = the draft's set); codes (20 distinct sets × 2 × 3,182; repeated units share a code; set 0 = `HA_CODES`); the 20-set task score on synthetic data (means, effect, exact p 0.5 on the 1/80 grid; one set = `stepa_analysis.compare`); `--self-check-only`; the full analysis on 156 synthetic rows (exit 0; set scores re-executed 156 / 156); mock dry run of 5 runs (set scores = the executor on each set; broken JSON and "other" → 20 zeros); one window removed from set 5 only (`infra_error`); cost. `tools/test_ha.py` still 13 / 13.
+
+**Command** (from `experiments/rlm-repro/`; once, after the session): `env -u VIRTUAL_ENV .venv/bin/python -I -B tools/ha131_analysis.py --shards '../../../rlm-cache/shards19/data/*.parquet' --ha outputs/ha131/ha131/results.jsonl --out outputs/ha131_analysis.txt`, with stdout, stderr and exit code kept in `outputs/`. A crash before any output allows one re-run, recorded as a deviation.
+
+**Limits.**
+- **The harness knows OOLONG's format and the defined operations:** it splits lines by "|| Instance:", reads the label set from the first line and implements four operations; the rules use no gold but are specific to this dataset.
+- **Label sets shared across tasks and seeds:** every task and seed uses the same 20 sets, so label errors are correlated across tasks; the 4 seeds vary only in the plan. 8 of the 20 sets (indices 0–7) entered the K131 confirmation (P0's set gave 19 of 25 there).
+- **The control comes from another session and another configuration:** d1 from versions 11 and 12 (two sessions, max-model-len 65,536 instead of 32,768; **11 of 156 runs stopped by the timeout**, counted as recorded; 7 sub-call overflows). The only reproducibility evidence for these runs is the version-21 determinism sample: **6 of 8 depth-1 runs identical** (14 of 16 overall), with the mismatches explained post hoc by the 900 s boundary and concurrent sub-call batches [Src: [results/read-budget-128k.md](../results/read-budget-128k.md)]. No d1 sample in this session (decision 4); session effects cannot be separated from the arm effect.
+- **Overlap with S1 (two counts, two S1 sets):** **606 of 694** distinct questions of the earlier S1 set (747 units) recur at 131K ([results/answer-driven-subcalls-k131.md](../results/answer-driven-subcalls-k131.md), Limits); over the full-coverage S1 set (776 units) the count is **630 of 719**. The planner sees only the question, so the 131K planner inputs are partly of the same kind as at 16K, although the 131K tasks and windows are new.
+- **The 2 argmin tie tasks** are run but not tested (decision 2); the label_independent task is not run.
+- **Power:** MDE 18.0 / 13.3 points from a binary model (a conservative reference for the 20-set mean), without noise between sessions; a STOP can occur even if the method helps.
+- **The labelling cost is not spent in the session** (replay; one labelling per window and set; a real harness labels again for each task).
+- **Sample:** Qwen3-4B, trec_coarse at 131K, 2 windows; post hoc motivation (after version 32).

@@ -316,6 +316,16 @@ Pre-registration: Planner + harness executor (family "planner + harness executor
 | `test_ha.py` | tests (build and pin, session list, plan parser, executor on synthetic text and the 36 real tasks, mock dry runs incl. a missing window, analysis functions, cost) | – |
 | `ha_label_robustness.py` | post hoc, descriptive (2026-12-04): the registered HA executor with version 32's plans on each of the 20 stored S1 label sets of the full-coverage replay (W0-W3 x seeds 1001-1005); fully correct, HA - d1 and exact p per set; prints aggregates only | – |
 
+Replication at 131K (registered 2026-12-07; pre-registration "Planner + harness executor: replication at 131K"):
+
+| File | Purpose | Used by |
+|---|---|---|
+| `ha131_build.py` | runner of session ha131-a (the ha-a runner + edits K1-K3: the codes of the 20 K131 label sets inline, session block, the plan executed on each set with `ha_set_scores`; 156 runs on the 39 h131k tasks with a counting rule); usage history of the K131 sets; the label codes exist only in the built runner | imported by `ha131_cost.py`, `ha131_analysis.py`, `test_ha131.py`; do not move |
+| `ha131_cost.py` | GPU-h estimate of the session (version 32's worker time per run; overhead of versions 27-32) | pinned by `ha131_analysis.py`; `test_ha131.py` |
+| `ha131_mde.py` | MDE at 25 x 4 and 37 x 4 (`ha_mde.py`'s binary model; a conservative reference for the 20-set mean); output `outputs/ha131_mde.txt` | pinned by `ha131_analysis.py` |
+| `ha131_analysis.py` | pre-registered analysis (task score = mean over 20 sets x 4 seeds against d1 of Step A-131K; primary on 25 comparison tasks, secondary on 37, Holm; self-checks incl. the S1 20-set table (1,396) and K131 P0 (19 / 25); descriptive per set, plan quality, agreement, costs) | `test_ha131.py` |
+| `test_ha131.py` | tests (build and pin, session list, usage history, codes, 20-set task score on synthetic data, self-check, full analysis on synthetic rows, mock dry runs incl. a missing window in one set, cost) | – |
+
 ## Decomposition strategies
 Pre-registration: Decomposition strategies (post hoc, descriptive; plan committed before the run). Results: decomposition-strategies.md.
 
