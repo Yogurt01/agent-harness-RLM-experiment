@@ -2975,6 +2975,7 @@ Nothing of arm "lib" (d1) changes.
 - **Sample:** Qwen3-4B, trec_coarse 16K, 2 context windows; post hoc motivation (after version 31).
 
 ### Planner + harness executor: replication at 131K (family "planner + harness executor"; one Kaggle session) — REGISTERED 2026-12-07
+**Approved by project lead 2026-12-07, commit ff48b4f**, with ONE Kaggle push only: session **ha131-a** (kernel `bnnguynhu/rlm-feasibility`, private, `--timeout 2400`, runner `a154f2c9…`; 156 HA runs, the planner on the 39 tasks × 4 seeds, the executor on the 20 K131 label sets). A rejected push is not retried. Any further push needs its own approval.
 **Status:** drafted on the project lead's order of 2026-12-04, after the result of "Planner + harness executor" (`b2d8cb1`, GO, +26.0417 points) and the robustness check across label sets (`8326677`). The draft was checked by the project lead, who decided four points on 2026-12-07 (below); registered 2026-12-07. No run of arm HA at 131K existed at registration. The Kaggle push needs the project lead's approval.
 
 **Decisions of the project lead (2026-12-07) on the draft.**
