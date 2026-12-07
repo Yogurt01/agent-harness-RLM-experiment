@@ -316,7 +316,7 @@ Pre-registration: Planner + harness executor (family "planner + harness executor
 | `test_ha.py` | tests (build and pin, session list, plan parser, executor on synthetic text and the 36 real tasks, mock dry runs incl. a missing window, analysis functions, cost) | – |
 | `ha_label_robustness.py` | post hoc, descriptive (2026-12-04): the registered HA executor with version 32's plans on each of the 20 stored S1 label sets of the full-coverage replay (W0-W3 x seeds 1001-1005); fully correct, HA - d1 and exact p per set; prints aggregates only | – |
 
-Replication at 131K (registered 2026-12-07; pre-registration "Planner + harness executor: replication at 131K"):
+Replication at 131K (registered 2026-12-07; pre-registration "Planner + harness executor: replication at 131K"). Results: `results/planner-harness-executor-131k.md`.
 
 | File | Purpose | Used by |
 |---|---|---|

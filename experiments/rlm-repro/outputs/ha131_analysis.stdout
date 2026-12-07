@@ -1,0 +1,63 @@
+Planner + harness executor at 131K (HA - d1): HA from session ha131-a (20 label sets), d1 from Step A-131K (versions 11-12)
+
+## Self-checks
+Step A-131K d1: fully correct 55 of 160 (40 tasks), 51 of 100 (25 comparison), 0 of 48 (count_one): reproduced
+runner: HA_SET_CODES = the 20 K131 sets rebuilt from the replay (REPLY_ORDER), HA_CODES = set 0: checked
+executor of the built runner, correct plan, gold labels: = answer_of in 39 of 39 tasks, = gold answer in 37, tie in 2: checked
+K131 W0 s1001 (P0's set), correct plans: 19 of 25 comparison, 0 of 12 count_one = P0: reproduced
+S1 (version 32's plans, 20 S1 sets, same 20-set functions): comparison fully correct per set {"W0 s1001": 72, "W1 s1001": 60, "W2 s1001": 72, "W3 s1001": 80, "W0 s1002": 72, "W1 s1002": 60, "W2 s1002": 72, "W3 s1002": 76, "W0 s1003": 72, "W1 s1003": 56, "W2 s1003": 68, "W3 s1003": 76, "W0 s1004": 72, "W1 s1004": 60, "W2 s1004": 68, "W3 s1004": 72, "W0 s1005": 72, "W1 s1005": 64, "W2 s1005": 72, "W3 s1005": 80}; W0 = 72 at all 5 seeds; total 1396 (= 20-set task means x 80: 1396); set 0 = version 32's score in 144 of 144 runs: reproduced
+
+## Infrastructure
+{"ha_rows": 156, "not_ok": 0, "statuses": {"ok": 156}, "rows_without_20_set_scores": 0}
+
+## Data
+tasks complete 39 of 39; excluded none; rows' set scores = plans re-executed on the 20 sets in 156 of 156 runs; d1 = Step A-131K (another session)
+
+## Tests (task score: HA = mean over 20 sets x 4 seeds, d1 = mean over 4 seeds; exact sign-flip per task; Holm over the two at 0.05)
+HA - d1 (25 comparison): tasks 25; HA 63.8000 / d1 51.0000 points; difference +12.8000 points; 13 up / 9 down / 3 tied; exact p = 0.227936 (unit 1/20); Holm rejected (1 = yes) 0 -> NOT DETECTED on the comparison tasks: no difference >= the MDE (not 'no effect')
+HA - d1 (37 tasks): tasks 37; HA 43.7838 / d1 34.4595 points; difference +9.3243 points; 15 up / 9 down / 13 tied; exact p = 0.175276 (unit 1/20); Holm rejected (1 = yes) 0 -> NOT DETECTED on the 37 tasks: no difference >= the MDE (not 'no effect')
+DECISION STOP (primary test not rejected under Holm); MDE reference 18.0 / 13.3 points (binary model, conservative)
+
+## Descriptive (no decision)
+HA - d1 on count_one (12) (no Holm): +2.0833 points, 2 / 0 / 10, exact p = 0.500000
+HA - d1 on 27 comparison incl. the 2 tie tasks (no Holm): +11.8519 points, 14 / 10 / 3, exact p = 0.232590
+HA - d1 on 39 tasks incl. the 2 tie tasks (no Holm): +8.8462 points, 16 / 10 / 13, exact p = 0.179645
+per set (binary per run; d1 comparison 51 of 100): set | comparison fully correct /100 | count_one /48 | HA - d1 comparison points (= runs) | up / down / tied | exact p
+W0 s1001 | 76 | 0 | +25.0000 (+25) | 16 / 6 / 3 | 0.017447
+W1 s1001 | 60 | 0 | +9.0000 (+9) | 13 / 9 / 3 | 0.447634
+W2 s1001 | 60 | 8 | +9.0000 (+9) | 13 / 10 / 2 | 0.491805
+W3 s1001 | 60 | 0 | +9.0000 (+9) | 13 / 9 / 3 | 0.447634
+W0 s1002 | 76 | 0 | +25.0000 (+25) | 16 / 6 / 3 | 0.017447
+W1 s1002 | 60 | 0 | +9.0000 (+9) | 13 / 9 / 3 | 0.447634
+W2 s1002 | 60 | 4 | +9.0000 (+9) | 13 / 10 / 2 | 0.491805
+W3 s1002 | 60 | 0 | +9.0000 (+9) | 13 / 9 / 3 | 0.447634
+W0 s1003 | 76 | 0 | +25.0000 (+25) | 16 / 6 / 3 | 0.017447
+W1 s1003 | 60 | 0 | +9.0000 (+9) | 13 / 9 / 3 | 0.447634
+W2 s1003 | 60 | 4 | +9.0000 (+9) | 13 / 10 / 2 | 0.491805
+W3 s1003 | 60 | 0 | +9.0000 (+9) | 13 / 9 / 3 | 0.447634
+W0 s1004 | 76 | 0 | +25.0000 (+25) | 16 / 6 / 3 | 0.017447
+W1 s1004 | 60 | 0 | +9.0000 (+9) | 13 / 9 / 3 | 0.447634
+W2 s1004 | 60 | 0 | +9.0000 (+9) | 13 / 10 / 2 | 0.491805
+W3 s1004 | 56 | 0 | +5.0000 (+5) | 12 / 10 / 3 | 0.714707
+W0 s1005 | 76 | 0 | +25.0000 (+25) | 16 / 6 / 3 | 0.017447
+W1 s1005 | 60 | 0 | +9.0000 (+9) | 13 / 9 / 3 | 0.447634
+W2 s1005 | 60 | 4 | +9.0000 (+9) | 13 / 10 / 2 | 0.491805
+W3 s1005 | 60 | 0 | +9.0000 (+9) | 13 / 9 / 3 | 0.447634
+W0 s1003 (proposed in the draft as the single set): comparison 76, HA - d1 +25.0000 points, p = 0.017447
+comparison fully correct over the 20 sets: min 56, median 60, max 76
+HA - d1 points over the 20 sets: min 5, median 9, max 25
+exact p over the 20 sets: min 0.0174475, median 0.447634, max 0.714707
+sets with HA - d1 >= 18.0 points: 5 of 20; with HA above d1: 20 of 20; with exact p < 0.05: 5 of 20
+plan status, comparison: ok 108; unparsable 0; invalid 0; other 0; no_reply 0
+plan correct against the task type (metadata, no gold), comparison: operation 108; labels 108; users 108; all three 108
+fully correct (run x set) by plan, comparison: correct plan 1296 of 2160; wrong or no plan 0 of 0
+HA answer = harness-only answer of the same set, comparison (run x set with a harness answer): 2096 of 2096
+plan status, count_one: ok 48; unparsable 0; invalid 0; other 0; no_reply 0
+plan correct against the task type (metadata, no gold), count_one: operation 48; labels 48; users 48; all three 48
+fully correct (run x set) by plan, count_one: correct plan 20 of 960; wrong or no plan 0 of 0
+HA answer = harness-only answer of the same set, count_one (run x set with a harness answer): 960 of 960
+harness-only (correct plan), correct (task x set) by kind: compare_two 279 of 420; argmax 40 of 60; argmin 5 of 60; count_one 5 of 240
+planner prompt tokens per run {"n": 156, "median": 423.0, "p10": 387, "p90": 449, "max": 455, "mean": 419.3}; completion tokens per run {"n": 156, "median": 24.0, "p10": 19, "p90": 39, "max": 44, "mean": 26.5}; wall seconds per run {"n": 156, "median": 1.3, "p10": 1.2, "p90": 1.8, "max": 1.9, "mean": 1.4}
+d1 (Step A-131K) completed sub-calls per run {"n": 156, "median": 9.0, "p10": 0, "p90": 3182, "max": 9567, "mean": 474.6}; wall seconds per run {"n": 156, "median": 102.8, "p10": 36.7, "p90": 541.8, "max": 5016.8, "mean": 286.3}
+labelling cost per window, mean over the 20 sets (replay rows; not spent in the session) {"window 1": {"requests": 269.4, "completion_tokens": 13157.6, "prompt_chars": 226732.2}, "window 2": {"requests": 238.6, "completion_tokens": 11661.8, "prompt_chars": 200774.7}}
+fully correct by kind: argmax d1 6 / 12, HA 160 / 240; argmin d1 2 / 12, HA 20 / 240; compare_two d1 44 / 84, HA 1116 / 1680; count_one d1 0 / 48, HA 20 / 960
