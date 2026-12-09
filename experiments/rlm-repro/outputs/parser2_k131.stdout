@@ -1,0 +1,25 @@
+Parser re-read confirmation (K131)
+
+## Checks
+JSON: 12032 lines valid (replies file, results.jsonl, 156 trajectory files); pins passed
+reproduction: HA-original 1276 of 2000 cells (= 63.8000 points); vs d1 13 up / 9 down / 3 tied; 156 of 156 set scores re-executed: passed
+
+## Tests (exact paired sign-flip, unit = task; Holm over {T1, T2} at 0.05)
+T1 HA-parser2 - HA-original (131K, 25 comparison): -2.8000 points (= -14/5); 2 up / 3 down / 20 tied; exact p = 1.000000 (unit 1/10); Holm-adjusted p = 1.000000; Holm rejected 0
+T2 HA-parser2 - d1 (131K, 25 comparison): +10.0000 points (= 10); 13 up / 9 down / 3 tied; exact p = 0.421443 (unit 1/4); Holm-adjusted p = 0.842886; Holm rejected 0
+line sets (tasks: mean change of the task score, points): 9 tasks: -7.7778 (= -70/9); 8 tasks: -25.0000 (= -25); 6 tasks: +33.3333 (= 100/3); 2 tasks: +0.0000 (= 0)
+   (i) T1 rejected under Holm: 0
+   (ii) T1 mean difference > 0: False
+   (iii) line sets with mean change >= 0: 2 of 4 (need 3): False
+DECISION STOP
+
+## Descriptive (registered, no test)
+before: 20 sets: unknown lines 13815 of 127280 (10.85%); label accuracy 93381 (73.37%); net error per code: g0 +5200 g1 -6786 g2 -4997 g3 -3727 g4 -3670 g5 +165
+after: 20 sets: unknown lines 235 of 127280 (0.18%); label accuracy 102951 (80.89%); net error per code: g0 +5200 g1 +6794 g2 -4997 g3 -3727 g4 -3670 g5 +165
+batching W0 (mean over its 5 seeds, comparison fully correct of 100): before 76.00, after 68.00
+batching W1 (mean over its 5 seeds, comparison fully correct of 100): before 60.00, after 60.00
+batching W2 (mean over its 5 seeds, comparison fully correct of 100): before 60.00, after 56.00
+batching W3 (mean over its 5 seeds, comparison fully correct of 100): before 59.20, after 60.00
+sets (comparison of 100) up / down / equal: 1 / 10 / 9; per set before [76, 60, 60, 60, 76, 60, 60, 60, 76, 60, 60, 60, 76, 60, 60, 56, 76, 60, 60, 60]; after [68, 60, 56, 60, 68, 60, 56, 60, 68, 60, 56, 60, 68, 60, 56, 60, 68, 60, 56, 60]
+count_one fully correct (of 960): before 20, after 20
+model or network calls made by this analysis: 0
