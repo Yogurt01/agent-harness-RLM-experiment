@@ -335,6 +335,9 @@ Majority labels in the harness, offline (registered 2026-12-09; pre-registration
 | `test_mv.py` | tests on synthetic data (majority, codes, task means and exact p, decision with Holm over {T1, T2}, descriptive block, run-file diff, self-check numbers, end to end, DRAFT guard, MDE tool) | – |
 | `w0_diff_descr.py` | post hoc descriptive (2026-12-09, not registered): batching procedures of S1 / K131, net error per code, accuracy and unknown per code per batching (seed 1001), the 25 comparison tasks at 131K per set with gold gap and predicted margin, units that differ between W0-W3 in the user-scoped tasks; output `outputs/w0_diff_descr.txt` | – |
 | `dep_unread_descr.py` | post hoc descriptive (2026-12-09, not registered): task dependence (tasks grouped by their in-scope lines; clusters and components per registered test) and classes of the unreadable items of the 20 stored S1 label sets (S1 rows only); output `outputs/dep_unread_descr.txt` | – |
+| `parser2.py` | parser 2 for batched label replies (frozen 2026-12-09; designed post hoc on S1): the registered parser, plus a unique prefix / suffix / substring match of one label name for items it leaves unreadable; script mode = the S1 development evaluation | `parser2_k131.py`, `test_parser2.py` |
+| `parser2_k131.py` | registered analysis "Parser re-read confirmation (K131)" (not approved, not run; guard `RUN = False`): JSON check, reproduction check, re-read of the 20 K131 sets with both parsers, stored plans with the registered executor, T1 / T2 with Holm, three-condition decision | `test_parser2.py` |
+| `test_parser2.py` | tests on synthetic data with random label names (parser rule, independent re-implementation, guard, decision, helpers, network block, run-file diff) | – |
 
 ## Decomposition strategies
 Pre-registration: Decomposition strategies (post hoc, descriptive; plan committed before the run). Results: decomposition-strategies.md.

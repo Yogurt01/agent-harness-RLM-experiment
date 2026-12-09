@@ -3191,3 +3191,85 @@ A crash before any output allows one re-run, recorded as a deviation. No change 
 - **The controls come from other sessions** (as in the registered HA tests); 630 of 719 S1 questions recur at 131K.
 - **Power:** the MDEs above are from a simple model (no session noise; V4 independent of HA); a STOP can occur even if majority labels help.
 - **Sample:** Qwen3-4B labels, trec_coarse, 2 windows per length; post hoc motivation (after version 33).
+
+### Parser re-read confirmation (K131) — REGISTERED 2026-12-09
+**Status:** registered on the project lead's order of 2026-12-09. **Not approved yet** (no approval commit), and the analysis has not been run. Offline: no GPU, no Kaggle, no model or planner call. **K131 replies have not been read with parser 2 before registration**; `tools/parser2_k131.py` exits 3 before reading any file while `RUN = False`.
+
+**Reliability statements:** the depth-1 results of v2 and v3 are **unreliable**; none of them is used. The d1 control is Step A-131K (versions 11 and 12), as in the registered HA 131K test. Gap 1 is a hypothesis; novelty is not claimed. [Src] `CLAUDE.md`
+
+**Why [doc].** In the 20 stored S1 sets, 1,752 of the 1,787 unreadable items had a label part that matches exactly one label name (always the only 4-word name, g1) by prefix, suffix or substring. The registered parser accepts only the full name or the first word [Src: [results/majority-labels-harness.md](../results/majority-labels-harness.md), "Descriptive (post hoc): task dependence and unreadable labels", C2]. The question: does re-reading the stored K131 replies with a parser that accepts such unique matches raise HA's comparison accuracy at 131K?
+
+**What has been seen [obs].**
+- **Parser 2 was designed post hoc on S1 (16K), the development data.** On S1, with version 32's plans, it was run once as a draft and once more after the freeze; both outputs were identical.
+  - **Labels:** unknown lines fell from 1,787 of 15,520 (11.51%) to 35 (0.23%), and label accuracy rose from 72.26% to 80.82%. The net error of g1 went from −1,046 to +706 (from under-counting to over-counting).
+  - **HA comparison fully correct:** 1,396 → 1,528 of 1,920 cells (72.7083 → 79.5833). All 20 sets were higher; tasks were 5 higher, 2 lower and 17 equal. count_one stayed at 80 of 960.
+- **Known at 131K:** all HA 131K results with the registered parser (20 sets) and the C1 line sets.
+- **Not read:** the K131 replies have not been read with parser 2. The C2 classes were computed for S1 only.
+
+**Data.**
+- **Label sets:** the 20 stored K131 label sets of the full-coverage replay (REPLY_ORDER), exactly the sets of the HA 131K result.
+- **Runs:** the 25 comparison tasks × 4 seeds of version 33, with their stored plans.
+- **Executor:** the registered executor and scorer of the built ha131-a runner.
+
+**Parser 2 (frozen; `tools/parser2.py`, sha256 `142429cf3105b9dbeab114955e90ed42e15de7e5ac1013e5b6be272806b8e658`).**
+- **Rule:** use the registered parser (`sf_analysis.parse_r1` + `strategy_analysis.parse_label`). If an item is unreadable and the label part of its first numbered line matches **exactly one** label name, take that label; everything else stays "unknown". A match means that, after lower-casing and replacing punctuation by spaces, either string is a substring of the other (prefix, suffix or inner substring).
+- **Pinned modules:** `sf_analysis.py` `a6a0a172…`, `strategy_analysis.py` `aef765f4…`, `dep_unread_descr.py` `a82be09f…` (its `classify`).
+
+**Run order (`tools/parser2_k131.py`; any failure gives exit 2 and nothing after it is computed).**
+1. **JSON check:** every line of the replay's replies file, of version 33's `results.jsonl` and of its 156 trajectory files must parse as JSON.
+2. **Pins:** the pinned files, `ha131_build.check_pinned` and `parser2.check_deps`.
+3. **Re-read checks:** the registered-parser re-read of each K131 set must equal `ha131_build.set_labels` and the runner's `HA_SET_CODES`, and the 156 rows' set scores must be re-executed exactly.
+4. **Reproduction (mandatory, before any test):** HA-original must give 1,276 of 2,000 comparison cells (mean 63.8 points) and 13 up / 9 down / 3 tied against d1, as recorded. On a mismatch: **STOP, report, no analysis**.
+5. **Tests and decision** (below).
+6. **Descriptive** (below).
+
+**Tests.**
+- **Task score:** fully correct, mean over 20 sets × 4 seeds (grid 1/80); d1 = mean over 4 seeds.
+- **T1:** HA-parser2 − HA-original. **T2:** HA-parser2 − d1.
+- **Method:** exact two-sided paired sign-flip test, **unit = task (25)**, as in every earlier registration. Holm over {T1, T2} at α = 0.05.
+- **Intention to treat:** items still unreadable stay "unknown".
+
+**Decision.** **GO** only when all three hold; otherwise **STOP**:
+- (i) T1 is rejected after Holm;
+- (ii) the mean difference of T1 is > 0;
+- (iii) the mean change of the task score is ≥ 0 in at least 3 of the 4 C1 line sets of the 25 tasks (9, 8, 6 and 2 tasks; the script stops if the sets differ). This keeps one cluster of tasks that share lines from deciding the result.
+
+T2 is reported in the Holm family and does not change GO or STOP.
+
+**Descriptive (registered, no test).**
+- **Labels:** unknown lines, label accuracy and signed net error per code (sum over the 20 sets), before and after.
+- **By batching:** comparison fully correct per batching W0–W3 (mean over its 5 seeds), before and after.
+- **By set:** sets up / down / equal.
+- **By line set:** mean change per line set.
+- **count_one:** fully correct (of 960), before and after.
+- **Calls:** model or network calls made by the analysis (connections are blocked and counted; expected 0).
+
+**Tests of the tools (`tools/test_parser2.py`, synthetic data only, label names random strings generated at run time): 10 of 10 PASS (2026-12-09).**
+- **P1–P3:** the registered path; class (c) accepted; the other classes refused.
+- **P4:** parse2 equals an independent re-implementation on 3,000 random replies.
+- **P5:** pins.
+- **K1:** the guard (exit 3, nothing read).
+- **K2:** the three GO conditions.
+- **K3:** helpers.
+- **K4:** network block.
+- **K5:** the run file differs only in the RUN line.
+
+**Tools (sha256 as registered).**
+- **`tools/parser2.py`:** `142429cf3105b9dbeab114955e90ed42e15de7e5ac1013e5b6be272806b8e658`.
+- **`tools/parser2_k131.py`:**
+  - pre-run file, `RUN = False`: `eff1aa854f6ba16c90db591effbce5468f3f8641bc43777ed377bdef8e6f5d34`;
+  - **run file**, identical except the line `RUN = True`: `1fd0da9b87dba8c878a477c2c1af09d982121edeb0cfe218499880703d147e44`.
+- **`tools/test_parser2.py`:** `d48dfdc569742f2f11f5f966eafb9b9a8bdb80703fcb312b2a0c1438aeba5160`.
+
+**Command** (from `experiments/rlm-repro/`; once, after an approval commit is pushed):
+1. Set `RUN = True` in `tools/parser2_k131.py`; its sha256 must then equal the run file's.
+2. Run `env -u VIRTUAL_ENV .venv/bin/python -I -B tools/parser2_k131.py --shards '../../../rlm-cache/shards19/data/*.parquet' --out outputs/parser2_k131.txt`, with stdout, stderr, the exit code and the time kept in `outputs/`.
+
+Run exactly once; one re-run is allowed only for a crash before any output, recorded as a deviation. No change of code, threshold or rule after the result is seen.
+
+**Limits.**
+- **Dependent tasks:** the 25 tasks use only 4 line sets (2 independent components), and the task-level p treats them as independent. Condition (iii) guards against one line set deciding the result but does not correct the p.
+- **Scope of the conclusion:** it holds for these tasks, these 2 windows and these 20 stored sets only.
+- **Post hoc design:** the parser was designed post hoc on S1. The rule fits the reply form seen there, and at 131K the replies may take other forms.
+- **Re-read only:** no new labels; the labels come from batches of 10, Qwen3-4B, trec_coarse; the plans are the stored ones.
+- **No MDE:** none was computed for this test.
