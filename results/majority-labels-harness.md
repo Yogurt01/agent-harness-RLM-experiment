@@ -109,3 +109,104 @@ Unknown lines and label accuracy on all lines are measured against the labelled 
 - **The controls come from other sessions** (as in the registered HA tests); 630 of 719 S1 questions recur at 131K.
 - **Power:** the MDEs are from a simple model (no session noise; V4 independent of HA); a STOP can occur even if majority labels help.
 - **Sample:** Qwen3-4B labels, trec_coarse, 2 windows per length; post hoc motivation (after version 33).
+
+## Descriptive (post hoc): why W0 differs
+**Post hoc, 2026-12-09.** This section was requested after the result above. It is not pre-registered and has no test and no decision. Source: `tools/w0_diff_descr.py` (0 GPU-h, no model call), output `experiments/rlm-repro/outputs/w0_diff_descr.txt` (exit 0, stderr empty).
+- **Notation:** label codes g0–g5 are the index in the sorted label set. Tasks t01–t25 are the 25 comparison tasks at 131K in id order; units are anonymous.
+- **The question:** at 131K, W0 gave 76 of 100 comparison runs at all 5 seeds, and W1–W3 gave 56–60.
+
+### A1. Batching procedures [Src: `tools/fc_prepare.py`, `tools/vt_prepare.batchings`, `tools/sf_prepare.r1_batches`, `tools/rk_prepare.partition`]
+| | W0 (original R1-keyed procedure) | W1–W3 (robustness procedure "rk", seeds 1–3) |
+|---|---|---|
+| Unit | one distinct (window, question); repeated lines of a question in a window share one unit (and one label) | the same |
+| Sort key | sha256(fixed salt + unit id) | sha256(unit id + seed) |
+| Batches | consecutive cuts of 10 in that order (last one shorter) | the same |
+| Text order | not used (units of both windows mixed) | not used |
+
+| Length | Batching | Batches (sizes) | Batches with units of both windows | Text neighbours (first occurrence) in one batch | Same question text in the two windows: pairs in one batch | Lines merged into a unit |
+|---|---|---|---|---|---|---|
+| 16K | W0 | 78 (77 × 10, 1 × 6) | 76 | 11 of 774 | 1 of 57 | 0 |
+| 16K | W1 / W2 / W3 | 78 (77 × 10, 1 × 6) | 78 / 78 / 78 | 11 / 10 / 8 of 774 | 0 / 0 / 2 of 57 | 0 |
+| 131K | W0 | 508 (507 × 10, 1 × 5) | 507 | 7 of 5,073 | 2 of 1,592 | 1,289 |
+| 131K | W1 / W2 / W3 | 508 (507 × 10, 1 × 5) | 507 / 507 / 508 | 11 / 7 / 10 of 5,073 | 0 / 0 / 1 of 1,592 | 1,289 |
+
+- **Random-partition reference [Syn]:** under a uniformly random partition into batches of 10, the expected count of neighbours in one batch is about 9 at both lengths. The expected count of same-text pairs in one batch is about 0.7 at 16K and 2.8 at 131K.
+- **Gold codes per unit:** no unit's lines carry more than one gold code (0 at both lengths).
+
+### A2. Signed net error, label accuracy and unknown share per gold code (seed 1001) [Src]
+Net error = predicted lines − gold lines of the code over both windows; "unknown" counts for no code. The unknown share is by gold code.
+
+| Length | Set | g0 net / acc. / unk. | g1 | g2 | g3 | g4 | g5 |
+|---|---|---|---|---|---|---|---|
+| 131K (gold lines 890 / 929 / 1,269 / 991 / 922 / 1,363) | W0 | +260 / 95.84% / 3.26% | −328 / 34.55% / 51.88% | −282 / 52.40% / 9.77% | −167 / 79.72% / 3.23% | −178 / 77.22% / 1.08% | +4 / 96.85% / 1.03% |
+| | W1 | +257 / 97.42% / 2.13% | −345 / 34.02% / 52.42% | −271 / 53.66% / 11.43% | −189 / 78.51% / 2.52% | −177 / 78.63% / 1.30% | +27 / 97.51% / 0.73% |
+| | W2 | +273 / 97.98% / 2.02% | −305 / 37.14% / 49.30% | −239 / 54.45% / 10.01% | −197 / 77.40% / 3.43% | −192 / 76.46% / 0.87% | +0 / 96.63% / 1.10% |
+| | W3 | +259 / 96.97% / 2.13% | −340 / 34.34% / 51.56% | −225 / 54.06% / 9.54% | −189 / 77.50% / 2.52% | −186 / 76.90% / 0.98% | +12 / 96.70% / 1.17% |
+| 16K (gold lines 92 / 147 / 155 / 121 / 138 / 123) | W0 | +23 / 94.57% / 5.43% | −54 / 39.46% / 46.94% | −7 / 61.29% / 8.39% | −24 / 76.86% / 1.65% | −38 / 71.74% / 1.45% | +9 / 100.00% / 0.00% |
+| | W1 | +23 / 92.39% / 4.35% | −54 / 37.41% / 48.30% | −11 / 62.58% / 5.16% | −19 / 80.17% / 1.65% | −36 / 73.19% / 2.17% | +8 / 99.19% / 0.81% |
+| | W2 | +17 / 93.48% / 4.35% | −51 / 42.18% / 44.22% | −8 / 62.58% / 9.03% | −21 / 77.69% / 0.00% | −29 / 76.81% / 1.45% | +7 / 98.37% / 0.00% |
+| | W3 | +16 / 94.57% / 3.26% | −45 / 46.94% / 40.82% | −9 / 61.29% / 8.39% | −19 / 76.03% / 3.31% | −29 / 76.81% / 0.72% | +5 / 97.56% / 0.00% |
+
+**Reading the table:** the net errors have the same signs in all 4 sets at both lengths: g0 and g5 are counted at or above gold, and g1–g4 below. At 131K, W0's accuracy per code differs from each of W1–W3's by 0.15–2.59 points. W0's g2 accuracy (52.40%) is the lowest of the four.
+
+### A3. The 25 comparison tasks at 131K [Src]
+- **Gold gap:** compare_two |a − b| in scope; argmax gold leader − runner-up among the candidates; argmin runner-up − gold lowest.
+- **Predicted margin, in the gold order:** compare_two and argmax pred(gold side) − the largest pred of the other candidates; argmin the smallest pred of the others − pred(gold side). For a compare_two with a gold tie, −|a − b|.
+- **Reading the cells:** "1" / "0" = HA fully correct with that set (the same at the 4 seeds).
+
+| Task | Kind | Scope | In-scope lines | Gold gap | W0 | W1 | W2 | W3 |
+|---|---|---|---|---|---|---|---|---|
+| t01 | argmin | all | 3,182 | 123 | −92, 0 | −122, 0 | −65, 0 | −104, 0 |
+| t02 | argmax | all | 3,182 | 217 | +428, 1 | +448, 1 | +418, 1 | +429, 1 |
+| t03 | compare_two | all | 3,182 | 396 | +246, 1 | +236, 1 | +256, 1 | +253, 1 |
+| t04 | compare_two | all | 3,182 | 95 | +98, 1 | +72, 1 | +77, 1 | +92, 1 |
+| t05 | compare_two | all | 3,182 | 301 | +148, 1 | +164, 1 | +179, 1 | +161, 1 |
+| t06 | compare_two | all | 3,182 | 429 | +60, 1 | +72, 1 | +88, 1 | +72, 1 |
+| t07 | compare_two | all | 3,182 | 518 | +576, 1 | +612, 1 | +597, 1 | +590, 1 |
+| t08 | compare_two | all | 3,182 | 128 | −88, 0 | −92, 0 | −91, 0 | −89, 0 |
+| t09 | compare_two | all | 3,182 | 646 | +488, 1 | +520, 1 | +506, 1 | +501, 1 |
+| t10 | argmax | users | 13 | 2 | −2, 0 | −3, 0 | +0, 0 | −1, 0 |
+| t11 | compare_two | users | 13 | 2 | −1, 0 | −3, 0 | +0, 0 | −1, 0 |
+| t12 | compare_two | all | 3,182 | 146 | +33, 1 | +24, 1 | +28, 1 | +17, 1 |
+| t13 | compare_two | all | 3,182 | 173 | +33, 1 | +40, 1 | +47, 1 | +39, 1 |
+| t14 | compare_two | all | 3,182 | 173 | +271, 1 | +277, 1 | +306, 1 | +275, 1 |
+| t15 | compare_two | all | 3,182 | 179 | −92, 0 | −122, 0 | −65, 0 | −104, 0 |
+| t16 | compare_two | all | 3,182 | 0 | −238, 0 | −237, 0 | −259, 0 | −236, 0 |
+| t17 | argmax | users | 13 | 3 | +3, 1 | +4, 1 | +3, 1 | +4, 1 |
+| **t18** | compare_two | users | 13 | 0 | +0, **1** | −1, 0 | −1, 0 | −1, 0 |
+| t19 | compare_two | users | 13 | 3 | +3, 1 | +5, 1 | +4, 1 | +5, 1 |
+| t20 | compare_two | users | 13 | 0 | +0, 1 | +0, 1 | −1, 0 | +0, 1 |
+| **t21** | compare_two | users | 13 | 1 | +2, **1** | +0, 0 | +0, 0 | +0, 0 |
+| **t22** | compare_two | users | 13 | 1 | +1, **1** | +0, 0 | +0, 0 | +0, 0 |
+| t23 | compare_two | users | 13 | 0 | +0, 1 | −1, 0 | +0, 1 | −1, 0 |
+| t24 | compare_two | users | 13 | 1 | +2, 1 | +1, 1 | +1, 1 | +1, 1 |
+| t25 | compare_two | users | 13 | 1 | +1, 1 | +1, 1 | +1, 1 | +1, 1 |
+
+**Task-level counts:**
+- **Fully correct tasks:** W0 is fully correct on 19 tasks (19 × 4 = 76 runs) and W1–W3 each on 15 (60 runs).
+- **Where the sets differ:** the 14 tasks with scope "all" are right or wrong alike in all 4 sets (t01–t09, t12–t16). Every task where the sets differ has scope "users" and 13 in-scope lines (gold gap 0–1).
+- **Direction:** no task is right with a W1–W3 set and wrong with W0.
+
+**Tasks where W0 is right and W1–W3 are all wrong: t18, t21, t22** (gold gaps 0, 1, 1, all small).
+
+| Task | Net error in scope (pred − gold): gold side / competitor / unknown lines — W0 | W1 | W2 | W3 |
+|---|---|---|---|---|
+| t18 | +0 / +0 / 1 | −1 / +0 / 1 | −1 / +0 / 1 | −1 / +0 / 1 |
+| t21 | +0 / −1 / 1 | −1 / +0 / 1 | −1 / +0 / 1 | −1 / +0 / 1 |
+| t22 | +0 / +0 / 1 | −1 / +0 / 1 | −1 / +0 / 1 | −1 / +0 / 1 |
+
+- **Pooled over these 3 tasks and W1–W3 (9 cells):** the gold side is g2 with a net error of −9 (−1 in each cell); the competitors g3, g4 and g5 have net error +0.
+- **The same 13 lines (A3b):** t17–t25 (9 tasks) share the same 13 in-scope lines (13 units), and t10–t11 share another 13.
+  - **In t17–t25,** two units differ between the sets.
+    - **Unit 1:** gold g3; W0 gives g2 at all 5 seeds, and W1–W3 are right.
+    - **Unit 2:** gold g2; it is wrong in all 4 sets (W0 g1 at all 5 seeds; W1 g0, W2 g1, W3 g0).
+  - **Line counts in these 13 lines:** W0 has 10 right, 2 wrong and 1 unknown; W1–W3 have 11 right, 1 wrong and 1 unknown each.
+  - **Effect on g2:** in W0, unit 1's extra g2 and unit 2's missing g2 give g2 a net error of 0. In W1–W3, g2's net error is −1.
+- **In t10–t11:** 5 units differ between the sets. W0 has 6 right, 6 wrong and 1 unknown; W1, W2 and W3 have 8 / 4 / 1, 8 / 4 / 1 and 9 / 2 / 2. All 4 sets are wrong on both tasks.
+- **Seeds:** in both groups, each unit that differs has the same W0 status at seeds 1001–1005.
+
+**Limits:**
+- **Post hoc:** the question was asked after the result was seen.
+- **Scope:** one seed (1001) for A2–A3, and W0's other seeds for the differing units only.
+- **Shared lines:** the 9 tasks t17–t25 share one set of 13 lines, so they are not independent observations.
+- **Exact pair:** the gold-side and competitor roles are those of the gold counts; other candidates of argmax / argmin are not shown per task.

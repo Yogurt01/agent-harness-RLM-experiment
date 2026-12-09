@@ -1,0 +1,77 @@
+Descriptive (post hoc): why W0 differs. Codes g0-g5 = index in the sorted label set; tasks t01-t25.
+
+## A1 16K: 776 units, 776 lines, 2 windows; units whose lines carry more than one gold code: 0
+16K W0: {"batches": 78, "sizes": {"6": 1, "10": 77}, "batches_two_windows": 76, "neighbour_pairs": 774, "neighbours_same_batch": 11, "same_text_pairs": 57, "same_text_same_batch": 1, "merged_lines": 0}
+16K W1: {"batches": 78, "sizes": {"6": 1, "10": 77}, "batches_two_windows": 78, "neighbour_pairs": 774, "neighbours_same_batch": 11, "same_text_pairs": 57, "same_text_same_batch": 0, "merged_lines": 0}
+16K W2: {"batches": 78, "sizes": {"6": 1, "10": 77}, "batches_two_windows": 78, "neighbour_pairs": 774, "neighbours_same_batch": 10, "same_text_pairs": 57, "same_text_same_batch": 0, "merged_lines": 0}
+16K W3: {"batches": 78, "sizes": {"6": 1, "10": 77}, "batches_two_windows": 78, "neighbour_pairs": 774, "neighbours_same_batch": 8, "same_text_pairs": 57, "same_text_same_batch": 2, "merged_lines": 0}
+
+## A2 16K, seed 1001: per code: gold lines | predicted lines | net (pred - gold) | label accuracy | unknown share (by gold code)
+16K W0: g0 92 | 115 | +23 | 94.57% | 5.43%; g1 147 | 93 | -54 | 39.46% | 46.94%; g2 155 | 148 | -7 | 61.29% | 8.39%; g3 121 | 97 | -24 | 76.86% | 1.65%; g4 138 | 100 | -38 | 71.74% | 1.45%; g5 123 | 132 | +9 | 100.00% | 0.00%
+16K W1: g0 92 | 115 | +23 | 92.39% | 4.35%; g1 147 | 93 | -54 | 37.41% | 48.30%; g2 155 | 144 | -11 | 62.58% | 5.16%; g3 121 | 102 | -19 | 80.17% | 1.65%; g4 138 | 102 | -36 | 73.19% | 2.17%; g5 123 | 131 | +8 | 99.19% | 0.81%
+16K W2: g0 92 | 109 | +17 | 93.48% | 4.35%; g1 147 | 96 | -51 | 42.18% | 44.22%; g2 155 | 147 | -8 | 62.58% | 9.03%; g3 121 | 100 | -21 | 77.69% | 0.00%; g4 138 | 109 | -29 | 76.81% | 1.45%; g5 123 | 130 | +7 | 98.37% | 0.00%
+16K W3: g0 92 | 108 | +16 | 94.57% | 3.26%; g1 147 | 102 | -45 | 46.94% | 40.82%; g2 155 | 146 | -9 | 61.29% | 8.39%; g3 121 | 102 | -19 | 76.03% | 3.31%; g4 138 | 109 | -29 | 76.81% | 0.72%; g5 123 | 128 | +5 | 97.56% | 0.00%
+
+## A1 131K: 5075 units, 6364 lines, 2 windows; units whose lines carry more than one gold code: 0
+131K W0: {"batches": 508, "sizes": {"5": 1, "10": 507}, "batches_two_windows": 507, "neighbour_pairs": 5073, "neighbours_same_batch": 7, "same_text_pairs": 1592, "same_text_same_batch": 2, "merged_lines": 1289}
+131K W1: {"batches": 508, "sizes": {"5": 1, "10": 507}, "batches_two_windows": 507, "neighbour_pairs": 5073, "neighbours_same_batch": 11, "same_text_pairs": 1592, "same_text_same_batch": 0, "merged_lines": 1289}
+131K W2: {"batches": 508, "sizes": {"5": 1, "10": 507}, "batches_two_windows": 507, "neighbour_pairs": 5073, "neighbours_same_batch": 7, "same_text_pairs": 1592, "same_text_same_batch": 0, "merged_lines": 1289}
+131K W3: {"batches": 508, "sizes": {"5": 1, "10": 507}, "batches_two_windows": 508, "neighbour_pairs": 5073, "neighbours_same_batch": 10, "same_text_pairs": 1592, "same_text_same_batch": 1, "merged_lines": 1289}
+
+## A2 131K, seed 1001: per code: gold lines | predicted lines | net (pred - gold) | label accuracy | unknown share (by gold code)
+131K W0: g0 890 | 1150 | +260 | 95.84% | 3.26%; g1 929 | 601 | -328 | 34.55% | 51.88%; g2 1269 | 987 | -282 | 52.40% | 9.77%; g3 991 | 824 | -167 | 79.72% | 3.23%; g4 922 | 744 | -178 | 77.22% | 1.08%; g5 1363 | 1367 | +4 | 96.85% | 1.03%
+131K W1: g0 890 | 1147 | +257 | 97.42% | 2.13%; g1 929 | 584 | -345 | 34.02% | 52.42%; g2 1269 | 998 | -271 | 53.66% | 11.43%; g3 991 | 802 | -189 | 78.51% | 2.52%; g4 922 | 745 | -177 | 78.63% | 1.30%; g5 1363 | 1390 | +27 | 97.51% | 0.73%
+131K W2: g0 890 | 1163 | +273 | 97.98% | 2.02%; g1 929 | 624 | -305 | 37.14% | 49.30%; g2 1269 | 1030 | -239 | 54.45% | 10.01%; g3 991 | 794 | -197 | 77.40% | 3.43%; g4 922 | 730 | -192 | 76.46% | 0.87%; g5 1363 | 1363 | +0 | 96.63% | 1.10%
+131K W3: g0 890 | 1149 | +259 | 96.97% | 2.13%; g1 929 | 589 | -340 | 34.34% | 51.56%; g2 1269 | 1044 | -225 | 54.06% | 9.54%; g3 991 | 802 | -189 | 77.50% | 2.52%; g4 922 | 736 | -186 | 76.90% | 0.98%; g5 1363 | 1375 | +12 | 96.70% | 1.17%
+
+## A3 131K, 25 comparison tasks: kind | scope | in-scope lines | gold gap | per set W0-W3 s1001: predicted margin in the gold order, HA fully correct (1/0, same at the 4 seeds)
+t01 | argmin | all | 3182 | 123 | -92 0 | -122 0 | -65 0 | -104 0
+t02 | argmax | all | 3182 | 217 | +428 1 | +448 1 | +418 1 | +429 1
+t03 | compare_two | all | 3182 | 396 | +246 1 | +236 1 | +256 1 | +253 1
+t04 | compare_two | all | 3182 | 95 | +98 1 | +72 1 | +77 1 | +92 1
+t05 | compare_two | all | 3182 | 301 | +148 1 | +164 1 | +179 1 | +161 1
+t06 | compare_two | all | 3182 | 429 | +60 1 | +72 1 | +88 1 | +72 1
+t07 | compare_two | all | 3182 | 518 | +576 1 | +612 1 | +597 1 | +590 1
+t08 | compare_two | all | 3182 | 128 | -88 0 | -92 0 | -91 0 | -89 0
+t09 | compare_two | all | 3182 | 646 | +488 1 | +520 1 | +506 1 | +501 1
+t10 | argmax | users | 13 | 2 | -2 0 | -3 0 | +0 0 | -1 0
+t11 | compare_two | users | 13 | 2 | -1 0 | -3 0 | +0 0 | -1 0
+t12 | compare_two | all | 3182 | 146 | +33 1 | +24 1 | +28 1 | +17 1
+t13 | compare_two | all | 3182 | 173 | +33 1 | +40 1 | +47 1 | +39 1
+t14 | compare_two | all | 3182 | 173 | +271 1 | +277 1 | +306 1 | +275 1
+t15 | compare_two | all | 3182 | 179 | -92 0 | -122 0 | -65 0 | -104 0
+t16 | compare_two | all | 3182 | 0 | -238 0 | -237 0 | -259 0 | -236 0
+t17 | argmax | users | 13 | 3 | +3 1 | +4 1 | +3 1 | +4 1
+t18 | compare_two | users | 13 | 0 | +0 1 | -1 0 | -1 0 | -1 0
+   t18 net error in scope (pred - gold): W0 side +0, competitor +0, unknown 1; W1 side -1, competitor +0, unknown 1; W2 side -1, competitor +0, unknown 1; W3 side -1, competitor +0, unknown 1
+t19 | compare_two | users | 13 | 3 | +3 1 | +5 1 | +4 1 | +5 1
+t20 | compare_two | users | 13 | 0 | +0 1 | +0 1 | -1 0 | +0 1
+t21 | compare_two | users | 13 | 1 | +2 1 | +0 0 | +0 0 | +0 0
+   t21 net error in scope (pred - gold): W0 side +0, competitor -1, unknown 1; W1 side -1, competitor +0, unknown 1; W2 side -1, competitor +0, unknown 1; W3 side -1, competitor +0, unknown 1
+t22 | compare_two | users | 13 | 1 | +1 1 | +0 0 | +0 0 | +0 0
+   t22 net error in scope (pred - gold): W0 side +0, competitor +0, unknown 1; W1 side -1, competitor +0, unknown 1; W2 side -1, competitor +0, unknown 1; W3 side -1, competitor +0, unknown 1
+t23 | compare_two | users | 13 | 0 | +0 1 | -1 0 | +0 1 | -1 0
+t24 | compare_two | users | 13 | 1 | +2 1 | +1 1 | +1 1 | +1 1
+t25 | compare_two | users | 13 | 1 | +1 1 | +1 1 | +1 1 | +1 1
+tasks with W0 right and W1-W3 wrong: 3 (t18, t21, t22)
+pooled over those tasks and W1-W3 (code, role: n cells, sum of net errors): g2 side: 9, -9; g3 competitor: 3, +0; g4 competitor: 3, +0; g5 competitor: 3, +0
+## A3b 131K user-scoped comparison tasks grouped by their in-scope lines (units anonymous)
+group 1: tasks t10, t11; 13 lines, 13 units
+   W0 s1001: right 6, wrong 6, unknown 1
+   W1 s1001: right 8, wrong 4, unknown 1
+   W2 s1001: right 8, wrong 4, unknown 1
+   W3 s1001: right 9, wrong 2, unknown 2
+   unit 1 (gold g2): W0-W3 s1001 wrong g0 / right / right / right; W0 at seeds 1001-1005 wrong g0 / wrong g0 / wrong g0 / wrong g0 / wrong g0
+   unit 2 (gold g2): W0-W3 s1001 wrong g0 / wrong g0 / wrong g0 / unknown; W0 at seeds 1001-1005 wrong g0 / wrong g0 / wrong g0 / wrong g0 / wrong g0
+   unit 3 (gold g3): W0-W3 s1001 right / wrong g2 / right / right; W0 at seeds 1001-1005 right / right / right / right / right
+   unit 4 (gold g2): W0-W3 s1001 wrong g0 / right / wrong g0 / right; W0 at seeds 1001-1005 wrong g0 / wrong g0 / wrong g0 / wrong g0 / wrong g0
+   unit 5 (gold g3): W0-W3 s1001 wrong g2 / right / right / right; W0 at seeds 1001-1005 wrong g2 / wrong g2 / wrong g2 / wrong g2 / wrong g2
+   units whose label differs between W0-W3 s1001: 5
+group 2: tasks t17, t18, t19, t20, t21, t22, t23, t24, t25; 13 lines, 13 units
+   W0 s1001: right 10, wrong 2, unknown 1
+   W1 s1001: right 11, wrong 1, unknown 1
+   W2 s1001: right 11, wrong 1, unknown 1
+   W3 s1001: right 11, wrong 1, unknown 1
+   unit 1 (gold g3): W0-W3 s1001 wrong g2 / right / right / right; W0 at seeds 1001-1005 wrong g2 / wrong g2 / wrong g2 / wrong g2 / wrong g2
+   unit 2 (gold g2): W0-W3 s1001 wrong g1 / wrong g0 / wrong g1 / wrong g0; W0 at seeds 1001-1005 wrong g1 / wrong g1 / wrong g1 / wrong g1 / wrong g1
+   units whose label differs between W0-W3 s1001: 2

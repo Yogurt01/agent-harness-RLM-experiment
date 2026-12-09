@@ -333,6 +333,7 @@ Majority labels in the harness, offline (registered 2026-12-09; pre-registration
 | `mv_analysis.py` | pre-registered analysis: arm V4 (per-unit plurality label over W0-W3 seed 1001 of the full-coverage replay) with the stored plans of versions 32 / 33 and the registered executor; T1 V4 - HA and T2 V4 - d1 at 131K (Holm over the two), T3 / T4 at 16K descriptive; DRAFT guard (`DRAFT = True` refuses all but `--self-check-only`) | `test_mv.py` |
 | `mv_mde.py` | MDE by simulation with no data input (recorded arm means only); output `outputs/mv_mde.txt` | `test_mv.py` |
 | `test_mv.py` | tests on synthetic data (majority, codes, task means and exact p, decision with Holm over {T1, T2}, descriptive block, run-file diff, self-check numbers, end to end, DRAFT guard, MDE tool) | – |
+| `w0_diff_descr.py` | post hoc descriptive (2026-12-09, not registered): batching procedures of S1 / K131, net error per code, accuracy and unknown per code per batching (seed 1001), the 25 comparison tasks at 131K per set with gold gap and predicted margin, units that differ between W0-W3 in the user-scoped tasks; output `outputs/w0_diff_descr.txt` | – |
 
 ## Decomposition strategies
 Pre-registration: Decomposition strategies (post hoc, descriptive; plan committed before the run). Results: decomposition-strategies.md.
