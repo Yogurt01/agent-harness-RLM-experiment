@@ -1,0 +1,79 @@
+Dataset feasibility at 16384 tokens (local shards; 10 datasets; no model call)
+
+## agnews: 50 questions, 2 windows; num_labels {4: 50}; header label set read in 2 of 2 windows
+agnews label set from header: 4 labels
+agnews label name word counts (sorted): [1, 1, 1, 1]; pairs: substring 0, same first word 0
+agnews data lines per window (HA marker): min 168, median 168, max 168; labelled parse = marker count in 2 of 2 windows; gold labels outside the header set: 0
+agnews task x answer type: LEAST_FREQ/LABEL 4; MOST_FREQ/DATE 1; MOST_FREQ/LABEL 3; MOST_FREQ/USER 8; NUMERIC_ONE_CLASS/NUMERIC 12; RELATIVE_FREQ/COMPARISON 14; RELATIVE_FREQ/USER 6; SECOND_MOST_FREQ/USER 2
+agnews scope_rule kinds: {"argmax": 2, "argmin": 3, "compare_two": 14, "count_one": 12, "excluded": 1, "label_independent": 6, "most_user_label": 6, "two_user": 6}; gold reproduced: {"compare_two": "14 of 14", "argmax": "2 of 2", "argmin": "3 of 3", "count_one": "12 of 12"}
+
+app_reviews header probe (first line of each window): contains 'categories:' 0 of 2; single-quoted strings [0, 0]; contains 'label' 0; digits naming the label count 0
+## app_reviews: 50 questions, 2 windows; num_labels {2: 50}; header label set read in 0 of 2 windows
+app_reviews label set from gold lines (header rule failed): 2 labels
+app_reviews label name word counts (sorted): [1, 1]; pairs: substring 0, same first word 0
+app_reviews data lines per window (HA marker): min 309, median 309, max 309; labelled parse = marker count in 2 of 2 windows; gold labels outside the header set: 0
+app_reviews task x answer type: LEAST_FREQ/LABEL 8; MOST_FREQ/DATE 2; MOST_FREQ/LABEL 7; MOST_FREQ/USER 2; NUMERIC_ONE_CLASS/NUMERIC 13; RELATIVE_FREQ/COMPARISON 12; RELATIVE_FREQ/USER 4; REPRESENTED_N_TIMES/NUMERIC 2
+app_reviews scope_rule kinds: {"argmax": 7, "argmin": 8, "compare_two": 8, "count_one": 13, "excluded": 6, "label_independent": 2, "most_user_label": 2, "two_user": 4}; gold reproduced: {"compare_two": "8 of 8", "argmax": "7 of 7", "argmin": "7 of 8", "count_one": "13 of 13"}
+
+formality header probe (first line of each window): contains 'categories:' 0 of 2; single-quoted strings [0, 0]; contains 'label' 0; digits naming the label count 2
+## formality: 50 questions, 2 windows; num_labels {2: 50}; header label set read in 0 of 2 windows
+formality label set from gold lines (header rule failed): 2 labels
+formality label name word counts (sorted): [1, 1]; pairs: substring 1, same first word 0
+formality data lines per window (HA marker): min 297, median 297, max 297; labelled parse = marker count in 2 of 2 windows; gold labels outside the header set: 0
+formality task x answer type: LEAST_FREQ/LABEL 8; MOST_FREQ/DATE 1; MOST_FREQ/LABEL 7; MOST_FREQ/USER 5; NUMERIC_ONE_CLASS/NUMERIC 12; RELATIVE_FREQ/COMPARISON 11; RELATIVE_FREQ/USER 4; REPRESENTED_N_TIMES/NUMERIC 2
+formality scope_rule kinds: {"argmax": 7, "argmin": 8, "compare_two": 7, "count_one": 12, "excluded": 5, "label_independent": 4, "most_user_label": 3, "two_user": 4}; gold reproduced: {"compare_two": "7 of 7", "argmax": "7 of 7", "argmin": "8 of 8", "count_one": "12 of 12"}
+
+imdb header probe (first line of each window): contains 'categories:' 0 of 2; single-quoted strings [2, 2]; contains 'label' 0; digits naming the label count 0
+## imdb: 50 questions, 2 windows; num_labels {2: 50}; header label set read in 0 of 2 windows
+imdb label set from gold lines (header rule failed): 2 labels
+imdb label name word counts (sorted): [1, 1]; pairs: substring 0, same first word 0
+imdb data lines per window (HA marker): min 40, median 40, max 40; labelled parse = marker count in 1 of 2 windows; gold labels outside the header set: 0
+imdb task x answer type: LEAST_FREQ/LABEL 8; MOST_FREQ/LABEL 7; MOST_FREQ/USER 4; NUMERIC_ONE_CLASS/NUMERIC 13; RELATIVE_FREQ/COMPARISON 10; RELATIVE_FREQ/USER 4; REPRESENTED_N_TIMES/NUMERIC 2; SECOND_MOST_FREQ/USER 2
+imdb scope_rule kinds: {"argmax": 6, "argmin": 7, "compare_two": 6, "count_one": 13, "excluded": 4, "label_independent": 8, "most_user_label": 2, "two_user": 4}; gold reproduced: {"compare_two": "6 of 6", "argmax": "6 of 6", "argmin": "6 of 7", "count_one": "12 of 13"}
+
+metaphors header probe (first line of each window): contains 'categories:' 0 of 2; single-quoted strings [0, 0]; contains 'label' 0; digits naming the label count 2
+## metaphors: 50 questions, 2 windows; num_labels {2: 50}; header label set read in 0 of 2 windows
+metaphors label set from gold lines (header rule failed): 2 labels
+metaphors label name word counts (sorted): [1, 1]; pairs: substring 1, same first word 0
+metaphors data lines per window (HA marker): min 296, median 296, max 296; labelled parse = marker count in 2 of 2 windows; gold labels outside the header set: 0
+metaphors task x answer type: LEAST_FREQ/LABEL 8; MOST_FREQ/DATE 2; MOST_FREQ/LABEL 7; MOST_FREQ/USER 4; NUMERIC_ONE_CLASS/NUMERIC 13; RELATIVE_FREQ/COMPARISON 10; RELATIVE_FREQ/USER 4; REPRESENTED_N_TIMES/NUMERIC 2
+metaphors scope_rule kinds: {"argmax": 7, "argmin": 8, "compare_two": 6, "count_one": 13, "excluded": 6, "label_independent": 3, "most_user_label": 3, "two_user": 4}; gold reproduced: {"compare_two": "6 of 6", "argmax": "7 of 7", "argmin": "8 of 8", "count_one": "13 of 13"}
+
+multinli header probe (first line of each window): contains 'categories:' 0 of 2; single-quoted strings [3, 3]; contains 'label' 0; digits naming the label count 2
+## multinli: 50 questions, 2 windows; num_labels {3: 50}; header label set read in 0 of 2 windows
+multinli label set from gold lines (header rule failed): 3 labels
+multinli label name word counts (sorted): [1, 1, 1]; pairs: substring 0, same first word 0
+multinli data lines per window (HA marker): min 216, median 216, max 216; labelled parse = marker count in 2 of 2 windows; gold labels outside the header set: 0
+multinli task x answer type: LEAST_FREQ/LABEL 6; MOST_FREQ/LABEL 6; MOST_FREQ/USER 5; NUMERIC_ONE_CLASS/NUMERIC 8; RELATIVE_FREQ/COMPARISON 16; RELATIVE_FREQ/USER 6; REPRESENTED_N_TIMES/NUMERIC 2; SECOND_MOST_FREQ/USER 1
+multinli scope_rule kinds: {"argmax": 4, "argmin": 4, "compare_two": 10, "count_one": 8, "excluded": 6, "label_independent": 9, "most_user_label": 3, "two_user": 6}; gold reproduced: {"compare_two": "10 of 10", "argmax": "4 of 4", "argmin": "4 of 4", "count_one": "8 of 8"}
+
+negation header probe (first line of each window): contains 'categories:' 0 of 2; single-quoted strings [0, 0]; contains 'label' 0; digits naming the label count 0
+## negation: 50 questions, 2 windows; num_labels {2: 50}; header label set read in 0 of 2 windows
+negation label set from gold lines (header rule failed): 2 labels
+negation label name word counts (sorted): [1, 1]; pairs: substring 0, same first word 0
+negation data lines per window (HA marker): min 337, median 337, max 337; labelled parse = marker count in 2 of 2 windows; gold labels outside the header set: 0
+negation task x answer type: LEAST_FREQ/LABEL 8; MOST_FREQ/DATE 1; MOST_FREQ/LABEL 5; MOST_FREQ/USER 3; NUMERIC_ONE_CLASS/NUMERIC 14; RELATIVE_FREQ/COMPARISON 7; RELATIVE_FREQ/MONTH_YEAR 2; RELATIVE_FREQ/NUMERIC 4; RELATIVE_FREQ/USER 4; REPRESENTED_N_TIMES/NUMERIC 2
+negation scope_rule kinds: {"argmax": 3, "argmin": 6, "compare_two": 3, "count_one": 14, "excluded": 11, "label_independent": 6, "most_user_label": 3, "two_user": 4}; gold reproduced: {"compare_two": "3 of 3", "argmax": "3 of 3", "argmin": "6 of 6", "count_one": "14 of 14"}
+
+spam header probe (first line of each window): contains 'categories:' 0 of 2; single-quoted strings [0, 0]; contains 'label' 0; digits naming the label count 2
+## spam: 50 questions, 2 windows; num_labels {2: 50}; header label set read in 0 of 2 windows
+spam label set from gold lines (header rule failed): 2 labels
+spam label name word counts (sorted): [1, 1]; pairs: substring 0, same first word 0
+spam data lines per window (HA marker): min 266, median 266, max 266; labelled parse = marker count in 2 of 2 windows; gold labels outside the header set: 0
+spam task x answer type: LEAST_FREQ/LABEL 8; MOST_FREQ/LABEL 7; MOST_FREQ/USER 6; NUMERIC_ONE_CLASS/NUMERIC 12; RELATIVE_FREQ/COMPARISON 10; RELATIVE_FREQ/USER 4; REPRESENTED_N_TIMES/NUMERIC 2; SECOND_MOST_FREQ/USER 1
+spam scope_rule kinds: {"argmax": 5, "argmin": 6, "compare_two": 6, "count_one": 12, "excluded": 4, "label_independent": 9, "most_user_label": 4, "two_user": 4}; gold reproduced: {"compare_two": "6 of 6", "argmax": "5 of 5", "argmin": "5 of 6", "count_one": "12 of 12"}
+
+## trec_coarse: 50 questions, 2 windows; num_labels {6: 50}; header label set read in 2 of 2 windows
+trec_coarse label set from header: 6 labels
+trec_coarse label name word counts (sorted): [1, 1, 1, 2, 2, 4]; pairs: substring 0, same first word 0
+trec_coarse data lines per window (HA marker): min 388, median 388, max 388; labelled parse = marker count in 2 of 2 windows; gold labels outside the header set: 0
+trec_coarse task x answer type: LEAST_FREQ/LABEL 3; MOST_FREQ/LABEL 3; MOST_FREQ/USER 2; NUMERIC_ONE_CLASS/NUMERIC 14; RELATIVE_FREQ/COMPARISON 27; SECOND_MOST_FREQ/USER 1
+trec_coarse scope_rule kinds: {"argmax": 2, "argmin": 3, "compare_two": 27, "count_one": 14, "label_independent": 4}; gold reproduced: {"compare_two": "27 of 27", "argmax": "2 of 2", "argmin": "2 of 3", "count_one": "14 of 14"}
+
+## yahoo: 50 questions, 2 windows; num_labels {10: 50}; header label set read in 2 of 2 windows
+yahoo label set from header: 10 labels
+yahoo label name word counts (sorted): [1, 1, 3, 3, 3, 3, 3, 3, 3, 3]; pairs: substring 0, same first word 0
+yahoo data lines per window (HA marker): min 204, median 204, max 204; labelled parse = marker count in 2 of 2 windows; gold labels outside the header set: 0
+yahoo task x answer type: LEAST_FREQ/LABEL 2; MOST_FREQ/LABEL 1; NUMERIC_ONE_CLASS/NUMERIC 5; RELATIVE_FREQ/COMPARISON 42
+yahoo scope_rule kinds: {"argmax": 1, "argmin": 2, "compare_two": 42, "count_one": 5}; gold reproduced: {"compare_two": "42 of 42", "argmax": "1 of 1", "argmin": "1 of 2", "count_one": "5 of 5"}
+

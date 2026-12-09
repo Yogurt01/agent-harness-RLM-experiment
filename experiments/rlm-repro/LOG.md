@@ -2933,3 +2933,9 @@ Entries above this section are kept verbatim; their paths refer to the old layou
 - **Tool [obs]:** `tools/cost_accounting.py`, run once, 2026-12-09 23:30:43–23:31:05 +07, exit 0, stderr empty; `outputs/cost_accounting.txt` (identical `.stdout`).
 - **Result [obs]:** mean (median) all tokens per run: d1 16K 34,891.4 (15,087.5), L0 16K 12,381.2 (7,804.0), d1 131K 101,857.8 (37,928.5), HA planner 443.2 / 445.8. HA labelling per window (mean over 20 sets): 16K 39.0 requests and about 9,785 tokens per window; 131K 269.4 / 238.6 requests and 69,021.4 / 61,160.0 tokens. Per question: (i) not shared 10,229.3 (16K) and 66,040.4 (131K) tokens; (ii) shared 986.9 and 3,783.8. Break-even q* against the mean d1 run 0.28 (16K) and 0.60–0.68 (131K); against the median d1 run (by hand) 0.67 and 1.63–1.84.
 - **Recorded [doc]:** `results/cost-accounting.md`; index line in `results/README.md`; tools/README; HANDOFF State.
+
+## Dataset feasibility (check only) recorded (2026-12-10; 0 GPU-h)
+- **Order [doc]** (project lead, 2026-12-10, after checking `3df29e3`): commit D3 (the feasibility check of 2026-12-09) with an aggregate-only results file; D2 (batch size k) set aside, draft kept, not committed.
+- **Run [obs]:** `tools/dataset_feasibility.py` (sha256 `9611510f…`, unchanged since the check of 2026-12-09) re-run into `outputs/`, 2026-12-10 00:47:53–00:47:56 +07, exit 0, stderr empty; `outputs/dataset_feasibility.txt` byte-identical to the first run's scratch output and to `.stdout`.
+- **Result [obs]:** 10 datasets, 50 questions and 2 windows each at 16K; header label set read in 3 of 10 (trec_coarse, yahoo, agnews); imdb labelled parse = marker count in 1 of 2 windows; 1 substring label pair in formality and in metaphors; comparison tasks 12–45 per dataset.
+- **Recorded [doc]:** `results/dataset-feasibility.md`; index line in `results/README.md`; tools/README; HANDOFF State.
