@@ -1,11 +1,11 @@
-# BACKUP_MANIFEST.txt — sha256 of every non-regenerable or authored file in experiments/rlm-repro/ (regenerated 2026-12-09T23:34:42+07:00; previous version: BACKUP_MANIFEST-2026-10-22.txt)
+# BACKUP_MANIFEST.txt — sha256 of every non-regenerable or authored file in experiments/rlm-repro/ (regenerated 2026-12-09T23:36:25+07:00; previous version: BACKUP_MANIFEST-2026-10-22.txt)
 # Format: sha256sum (two spaces, path relative to experiments/rlm-repro/). Verify: cd experiments/rlm-repro && sha256sum -c BACKUP_MANIFEST.txt
 # Covered: LOG.md, HANDOFF.md, compare.py, local-env-lock.txt, BACKUP_MANIFEST-2026-10-22.txt, kernel/, kernel_labelcheck/, kernel_replay/, tools/, outputs/ (all Kaggle results, trajectories, logs, freezes, derived files).
 # Excluded (regenerable): .venv/, __pycache__/ folders, BACKUP_MANIFEST.txt itself; upstream clones live in ../../third_party/ (d04208a / 973f8d4).
 # Regenerate (from experiments/rlm-repro/): find . -type f -not -path './.venv/*' -not -path '*/__pycache__/*' -not -name BACKUP_MANIFEST.txt | sed 's|^\./||' | LC_ALL=C sort | xargs -d '\n' sha256sum  (then put these header lines back on top)
 7b1e0ae67ea07486b7289a2894b431b2bd0ed9aabd2a24448ed87b82e6f18a53  BACKUP_MANIFEST-2026-10-22.txt
-237963a21ab27367815fbc710512870e6a4df8cc5a8e99378d1e3532f75ab89a  HANDOFF.md
-937f33a02c9d2bc740385f66798796c9723e1a6ccbf36b09f9a7f1a27e82309b  LOG.md
+45dd863d1c24796c687a805f0e736133ff559f2bd92bbf8c15a2e87d3d96affd  HANDOFF.md
+c0cd58877a7f1cc3ffbcd51a0153c2c9626c0c8025067bc6c95eca021e741ae3  LOG.md
 f2ddec6e174c89641591dfeea2d8fc293c00ee0e7f148b82deb4a7834b9c5769  compare.py
 18e651eb770ebcff53ec84c768bfb67dc3f93eca7a6ed317408f03a6e3b151af  kernel/kernel-metadata.json
 1a06e1248dcc126f5977fe82ac7682a25908fb23aba595d76e241d2578b8e77f  kernel/rlm-lock.txt
@@ -929,6 +929,7 @@ e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  outputs/cb_ana
 73223c87aa27d4639847cc5332d6fe2fab419e6c45924f9f21468b4fce742888  outputs/cb_analysis.when
 9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa  outputs/cost_accounting.exit
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  outputs/cost_accounting.stderr
+997772c80de91ac330cfd61a9e301061b90512935ab7ccd61ad112b5898b755f  outputs/cost_accounting.stdout
 997772c80de91ac330cfd61a9e301061b90512935ab7ccd61ad112b5898b755f  outputs/cost_accounting.txt
 96401a263f167e72b136c6fe89a82c6323195f554e0d705592816bed11fdcf5c  outputs/cost_accounting.when
 8cfa970af421b9dbee99712ee59bffbe1dff00ce677c0d38bf2e17b531e91517  outputs/coverage_analysis.txt
@@ -5469,7 +5470,7 @@ ac33d346977f5923dbb7e016a80e086c20991b054be27cf71783ec5bf6015922  outputs/wrep/w
 0e54f50e713f04911dd382df01ef78ca583983ce8a9ea4c032d32feacdf78f11  outputs/wrep_analysis.txt
 59027203a8fc712570077efc346092bcde25c6533bb0169569e73452ff4f9cb4  outputs/wrep_kernel.log
 547331560c3124c2439fb465d916e566bf9c57dd0889c4d0983de734ba176e55  outputs/wrep_t2_decomposition.txt
-ca616dc7edb6c606f406a2de698d7395dc844706d2b4c13a43546c1141a1111a  tools/README.md
+a434f63f74a1b30d64d2470f2c92676d30693f192bea99fe9080a1a1754a21fa  tools/README.md
 9b8449e8d768950f39005b10c11ce6e7e41a79b75ec6566ec675623e3fdecc6f  tools/aac_analysis.py
 e33f663d6e80fbac909efa32892fb165b56d622703a28a812f5060766a22859b  tools/ads_k131_confirm.py
 be467c5b65399134ac1c943c879379acadab3dc9e279003bbff799324fefb83c  tools/ads_s1_explore.py

@@ -1,0 +1,77 @@
+Cost accounting (descriptive; tokenizer sha256 aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4)
+
+## d1 16K: 160 runs (40 tasks); status ok 160; checks {"iterations equal": 160, "sub-calls equal subcalls_attempted": 159, "usage rows without sub-calls": 73, "  root tokens equal to recorded usage": 66}
+measure | mean | median | total
+root_calls | 5.1 | 4.0 | 814
+root_in | 18181.0 | 9632.5 | 2908963
+root_out | 1925.9 | 1416.0 | 308141
+sub_calls | 94.8 | 1.0 | 15171
+sub_in | 7445.9 | 295.5 | 1191347
+sub_out | 7338.6 | 14.5 | 1174180
+wall_secs | 86.7 | 47.2 | 13867
+all tokens (in + out) | 34891.4 | 15087.5 | 5582631
+output tokens | 9264.5 | 1767.0 | 1482321
+
+## L0 16K: 160 runs (40 tasks); status ok 160; checks {"usage rows without sub-calls": 160, "  root tokens equal to recorded usage": 149, "rows with max_root_prompt_tokens": 160, "  max root prompt equal": 160, "iterations equal": 160, "sub-calls equal subcalls_attempted": 160}
+measure | mean | median | total
+root_calls | 6.1 | 5.0 | 976
+root_in | 11022.1 | 6716.5 | 1763537
+root_out | 1359.1 | 987.0 | 217449
+sub_calls | 0.0 | 0.0 | 0
+sub_in | 0.0 | 0.0 | 0
+sub_out | 0.0 | 0.0 | 0
+wall_secs | 40.3 | 27.8 | 6454
+all tokens (in + out) | 12381.2 | 7804.0 | 1980986
+output tokens | 1359.1 | 987.0 | 217449
+
+## d1 131K: 160 runs (40 tasks); status ok 149; checks {"iterations equal": 160, "sub-calls equal subcalls_attempted": 152, "usage rows without sub-calls": 44, "  root tokens equal to recorded usage": 39}
+measure | mean | median | total
+root_calls | 6.0 | 5.0 | 963
+root_in | 24438.1 | 16277.5 | 3910102
+root_out | 2359.6 | 2037.0 | 377540
+sub_calls | 462.8 | 8.0 | 74044
+sub_in | 55738.3 | 975.0 | 8918121
+sub_out | 19321.8 | 76.5 | 3091491
+wall_secs | 279.6 | 98.2 | 44728
+all tokens (in + out) | 101857.8 | 37928.5 | 16297254
+output tokens | 21681.4 | 3221.0 | 3469031
+
+## HA 16K: 144 runs (36 tasks); status ok 144
+measure | mean | median | total
+root_calls | 1.0 | 1.0 | 144
+root_in | 418.1 | 423.0 | 60212
+root_out | 25.1 | 23.0 | 3612
+sub_calls | 0.0 | 0.0 | 0
+sub_in | 0.0 | 0.0 | 0
+sub_out | 0.0 | 0.0 | 0
+wall_secs | 0.8 | 0.7 | 109
+all tokens (in + out) | 443.2 | 446.0 | 63824
+output tokens | 25.1 | 23.0 | 3612
+
+## HA 131K: 156 runs (39 tasks); status ok 156
+measure | mean | median | total
+root_calls | 1.0 | 1.0 | 156
+root_in | 419.3 | 423.0 | 65412
+root_out | 26.5 | 24.0 | 4128
+sub_calls | 0.0 | 0.0 | 0
+sub_in | 0.0 | 0.0 | 0
+sub_out | 0.0 | 0.0 | 0
+wall_secs | 1.4 | 1.3 | 214
+all tokens (in + out) | 445.8 | 448.0 | 69540
+output tokens | 26.5 | 24.0 | 4128
+
+## HA labelling 16K (full-coverage replay, 20 sets; one labelling = one set; mean over the sets)
+16K: units 776, lines 776; requests per set 78.0
+window | lines | units | HA tasks on it | requests | prompt tokens | completion tokens | all tokens | (i) per question: calls, all tokens, output tokens | (ii) per question: calls, all tokens, output tokens | break-even q* all tokens | q* output tokens
+window 1 | 388 | 388 | 19 | 39.0 | 7910.8 | 1884.6 | 9795.4 | 40.0, 10238.6, 1909.7 | 3.05, 958.8, 124.3 | 0.28 | 0.20
+window 2 | 388 | 388 | 17 | 39.0 | 7894.2 | 1881.5 | 9775.7 | 40.0, 10218.9, 1906.6 | 3.29, 1018.3, 135.8 | 0.28 | 0.20
+16K per question over the 36 HA tasks: planner 443.2 tokens (25.1 output); (i) not shared: calls 40.0, all tokens 10229.3, output 1908.2; (ii) shared: calls 3.17, all tokens 986.9, output 129.7; d1 per run: all tokens 34891.4, output 9264.5
+
+## HA labelling 131K (full-coverage replay, 20 sets; one labelling = one set; mean over the sets)
+131K: units 5075, lines 6364; requests per set 508.0
+window | lines | units | HA tasks on it | requests | prompt tokens | completion tokens | all tokens | (i) per question: calls, all tokens, output tokens | (ii) per question: calls, all tokens, output tokens | break-even q* all tokens | q* output tokens
+window 1 | 3182 | 2692 | 22 | 269.4 | 55863.8 | 13157.6 | 69021.4 | 270.4, 69467.2, 13184.1 | 13.25, 3583.1, 624.5 | 0.68 | 0.61
+window 2 | 3182 | 2383 | 17 | 238.6 | 49498.2 | 11661.8 | 61160.0 | 239.6, 61605.7, 11688.3 | 15.03, 4043.4, 712.5 | 0.60 | 0.54
+131K per question over the 39 HA tasks: planner 445.8 tokens (26.5 output); (i) not shared: calls 257.0, all tokens 66040.4, output 12532.0; (ii) shared: calls 14.03, all tokens 3783.8, output 662.9; d1 per run: all tokens 101857.8, output 21681.4
+
+replay timings.json entries: 13 (phase names and seconds in the file; no per-request time)
