@@ -3071,6 +3071,7 @@ Nothing of arm "lib" (d1) changes.
 - **Sample:** Qwen3-4B, trec_coarse at 131K, 2 windows; post hoc motivation (after version 32).
 
 ### Majority labels in the harness (offline) — REGISTERED 2026-12-09
+**Approved by project lead 2026-12-09, commit c7d5fa1**, with the decisions below: one offline run of `tools/mv_analysis.py` (run file `b7824c11…`) after this approval is pushed; no GPU, no Kaggle push.
 **Status:** drafted on 2026-12-09; the project lead decided the four open points of the draft on 2026-12-09 (below); registered 2026-12-09. An offline re-execution of stored plans on stored labels: no GPU, no Kaggle session, nothing sent to a model. No V4 value existed at registration: the analysis script refuses to compute one while `DRAFT = True`, and only `--self-check-only` was run (below).
 
 **Reliability statements:** the depth-1 results of v2 and v3 are **unreliable**; none of them is used here. The d1 controls are those of the registered HA tests: versions 27/28 at 16K and Step A-131K (versions 11 and 12) at 131K. Gap 1 is a hypothesis; novelty is not claimed. [Src] `CLAUDE.md`
