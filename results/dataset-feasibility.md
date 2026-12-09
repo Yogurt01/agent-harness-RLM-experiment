@@ -1,6 +1,6 @@
 # Feasibility of the HA pipeline on the other OOLONG-synth datasets (check only; 0 GPU-h)
 
-**Status: check only, offline, no model call, no test, no decision.** Ordered by the project lead on 2026-12-09 (D3) and recorded on 2026-12-10 after checking `3df29e3`. The tool reads the 16K rows of the local shards and checks what the planner + harness executor (HA) pipeline of versions 32 / 33 would need to run on each dataset. No dataset file is committed.
+**Status: check only, offline, no model call, no test, no decision.** Code changes made on 2026-12-10 for the places listed below are recorded under "Code changes (2026-12-10)". Ordered by the project lead on 2026-12-09 (D3) and recorded on 2026-12-10 after checking `3df29e3`. The tool reads the 16K rows of the local shards and checks what the planner + harness executor (HA) pipeline of versions 32 / 33 would need to run on each dataset. No dataset file is committed.
 
 **Reliability statements (from CLAUDE.md):**
 - Depth-1 results of v2 and v3 are **unreliable** (batching bug; v2 also a 300 s timeout); none of them is used here.
@@ -67,3 +67,29 @@ Labels: [Src] source with locator, [Syn], [Hyp], [OQ], [Unv]. Aggregates only: d
 - **One length:** only 16K was checked, with 2 windows per dataset.
 - **Check, not a run:** the fallback label set uses gold labels, which are not available to HA, and no model was called.
 - **Untested points:** the planner's behaviour with 2-label sets and the label accuracy of the sub-model on these datasets are unknown [OQ].
+
+## Code changes (2026-12-10) [Src]
+Ordered by the project lead on 2026-12-10, after checking `2f97201`. No model was run. No registered tool and no runner file was edited: their sha256 are pinned by registrations, so the changes are new files and build-time edits.
+
+| Place | Change |
+|---|---|
+| Label set | `tools/dataset_config.py`: `metadata_label_set` takes the label set from the dataset's metadata instead of the header. The shards carry `num_labels` but no label-name column, so the names are the dataset's label vocabulary over all its rows (the rule of the runner's `oracle_label_set`), checked against `num_labels` of every row and the configured count (at most 10, for one-digit codes). The set is the same for every window, and no line-level label reaches HA. |
+| HA runner | `tools/hg_build.make_generic`: edits G1–G3 on a built HA runner (ha-a or ha131-a). It adds `HA_WINDOW_LABELS` {window sha256: label set} and `ha_window_labels()`, which replace `ha_label_set` in `ha_execute` and `ha_run_one`; the header rule is no longer called. The built text holds label names and is never committed. |
+| Parser | The registered parser (`sf_analysis.parse_r1` + `strategy_analysis.parse_label`) is kept; parser 2 is not used. Its whole-word match separates a name from a longer name that contains it, which was checked with fake labels. |
+| `strategy_analysis.py:351` | Not on the run path of HA or d1, so it was not changed. It lies in `main()` of the post hoc trajectory analysis. `kernel/run_rlm.py`, the labelling kernel sources and the built HA runner neither import `strategy_analysis` nor call its `main()`; the labelling kernel copies only `labels_in` and `parse_label`. |
+| trec_coarse constants | `tools/dataset_config.py`: `DATASETS` holds the split, label count, instruction kind, header flag and support of each of the 10 datasets, and `shards()` reads a dataset's shards and sha256 from `tools/oolong_inventory.json`. `TREC` copies the trec_coarse constants of the registered tools (shards, task and run counts, reference counts); `tools/test_hg.py` checks them against those tools. |
+| imdb | Not supported (`config("imdb")` raises `Unsupported`). Its items span several lines, so the item marker count and the labelled parse differ in 1 of 2 windows at 16K, and line labels cannot be aligned with items without a new item splitter. `check_single_line` refuses such windows. |
+
+**Tests:**
+- `tools/test_hg.py` passed 9 of 9. Its fake label names are generated at run time (2, 3, 4 and 10 labels, a substring pair and 3-word names). The checks cover the config and the trec_coarse constants, the metadata set, refusal of multi-line items, the generic build, the executor on header-less windows, the plan parser, `ha_run_one` with an in-process fake planner, the registered parser, and `strategy_analysis.py:351` being off the run paths.
+- The committed test files were re-run; see LOG.md (2026-12-10) for the counts.
+
+**Reproduction on trec_coarse** [Src] `experiments/rlm-repro/outputs/hg_repro_check.txt`:
+- **Label sets:** the metadata set equals the header set in 4 of 4 HA windows.
+- **16K (version 32):** the generic answers equal the original runner's in 144 of 144 runs, and the scores equal the stored scores in 144 of 144. Comparison fully correct is 72 of 96, as registered.
+- **131K (version 33):** the generic set scores equal the stored `ha_set_scores` in 156 of 156 runs on all 20 sets. The comparison cells are 1,276 of 2,000, as registered.
+- **All 10 datasets at 16K:**
+  - the metadata set is read for all 9 supported datasets;
+  - it equals the header set wherever the header is read (agnews, trec_coarse, yahoo);
+  - all windows are single-line except one imdb window.
+- **Verdict:** RESULT REPRODUCED; 0 network calls.

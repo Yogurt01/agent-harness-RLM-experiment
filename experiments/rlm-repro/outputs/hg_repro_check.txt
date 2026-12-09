@@ -1,0 +1,20 @@
+Generic HA runner: reproduction on trec_coarse (counts only)
+
+label set: metadata set = header set (lower case) in 4 of 4 HA windows; = ha131_build label set; 6 labels
+16K (version 32, 144 runs): generic answers = original in 144; generic scores = stored row scores in 144; stored fully correct 76 of 144; comparison fully correct (generic) 72 of 96 (registered 72 of 96)
+131K (version 33, 156 runs x 20 sets): generic set scores = stored ha_set_scores in 156; = original runner in 156; comparison cells fully correct 1276 of 2000 (registered 1276 of 2000)
+
+16K, all datasets | labels from metadata | header set read / = metadata set | windows single-line
+agnews | 4 | 2 / 2 of 2 | 2 of 2
+app_reviews | 2 | 0 / 0 of 2 | 2 of 2
+formality | 2 | 0 / 0 of 2 | 2 of 2
+imdb | unsupported | 0 / 0 of 2 | 1 of 2
+metaphors | 2 | 0 / 0 of 2 | 2 of 2
+multinli | 3 | 0 / 0 of 2 | 2 of 2
+negation | 2 | 0 / 0 of 2 | 2 of 2
+spam | 2 | 0 / 0 of 2 | 2 of 2
+trec_coarse | 6 | 2 / 2 of 2 | 2 of 2
+yahoo | 10 | 2 / 2 of 2 | 2 of 2
+
+RESULT: REPRODUCED (16K True, 131K True, datasets True)
+model or network calls made by this check: 0
