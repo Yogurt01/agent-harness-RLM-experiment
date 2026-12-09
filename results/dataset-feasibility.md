@@ -93,3 +93,8 @@ Ordered by the project lead on 2026-12-10, after checking `2f97201`. No model wa
   - it equals the header set wherever the header is read (agnews, trec_coarse, yahoo);
   - all windows are single-line except one imdb window.
 - **Verdict:** RESULT REPRODUCED; 0 network calls.
+
+## Correction (2026-12-10): date scopes in HA
+- **Item 5 of "Places that need a code change"** says that the scope regular expressions (user, month, date range) do not depend on the dataset, under "No change needed". That is true of `tools/subcall_repeat_analysis.scope_rule` / `in_scope`, the offline tool that selects tasks, checks gold answers and builds correct plans. It is **wrong for HA** [Src]: the planner prompt offers no date field, `ha_parse_plan` keeps only "operation", "labels" and "users", and `ha_execute` filters lines by user only. On a task scoped by month or date range, HA counts all lines of the window.
+- **Counts [obs]** (kept comparison tasks at 16K): agnews 0 of 19 date-scoped, yahoo 0 of 44, **spam 10 of 16** (4 month, 6 date range); trec_coarse: 0 of S1's 24 and 0 of K131's 25 registered comparison tasks.
+- **Consequence:** the registration "Generalization G" (`docs/gap1-go-stop-rules.md`) uses the tasks scoped to all lines or users as its primary set; adding a date scope to HA's plan is future work.

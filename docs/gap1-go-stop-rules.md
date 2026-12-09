@@ -3358,3 +3358,110 @@ Run exactly once; one re-run is allowed only for a crash before any output, reco
 - **One family, one dataset:** the 8B is of the same family as the 4B; trec_coarse only (S1 and K131 windows).
 - **Definitions:** written by hand from a public source; their wording is one choice among many.
 - **Thresholds:** 50%, 30% and 5% are the project lead's fixed values, not derived from a power analysis; the measures are descriptive.
+
+### Generalization G: HA against d1 on agnews, yahoo and spam (16K) — REGISTERED 2026-12-10
+**Status:** registered on the project lead's orders of 2026-12-10 (design; then the primary set without date scopes), from the draft `docs/draft-generalization-16k.md` (not committed). **Not approved yet** (no approval commit), **not run**, and **not pushed to Kaggle**: no GPU was used. Both kernels were built only to check their size and their rebuild.
+
+**Reliability statements:** the depth-1 results of v2 and v3 are **unreliable** (batching bug; v2 also a 300 s timeout); none of them is used here. v1 has only 5 tasks; v4 is depth 0 only. The Table 1 cell GPT-5, OOLONG, depth 1 (56.5 in v1/v2, 56.0 in v3) is unexplained. Gap 1 is a hypothesis; novelty is not claimed. [Src] `CLAUDE.md`
+
+**Question.** At 16K, does the planner + harness executor (HA) answer the comparison questions of three other OOLONG-synth datasets fully correctly more often than d1?
+
+**Data (`tools/gen_prepare.py`; record `tools/gen_units.json`: ids, counts, window sha256, unit ids per data line; no text, no label names, no gold).**
+- **Datasets and shards:** agnews (test, shards test-00028 and test-00029), yahoo (test-00020), spam (validation-00001); 16K rows only. Size and LFS sha256 of every shard are checked against `tools/oolong_inventory.json`. Each dataset has 2 windows.
+- **Label sets:** `tools/dataset_config.metadata_label_set` over the dataset's 16K rows: 4, 10 and 2 labels. Codes are the index in the sorted lower-case set.
+- **Task exclusion (one fixed rule, both arms):** a task is kept iff the counting rule (`subcall_repeat_analysis.scope_rule` and `answer_of`) applied to the gold labels of its labelled window reproduces the gold answer.
+
+| Dataset | Comparison tasks kept (compare_two + argmax + argmin) | Excluded | count_one kept (HA only, descriptive) | Lines per window | Units (distinct items) |
+|---|---|---|---|---|---|
+| agnews | 19 | 0 | 12 | 168 | 336 |
+| yahoo | 44 | 1 argmin | 5 | 204 | 408 |
+| spam | 16 | 1 argmin | 12 | 266 | 530 (532 lines) |
+| **Total** | **79** | 2 | **29** | | |
+
+- **Run order:** round robin over agnews, yahoo, spam (ids sorted within a dataset); the comparison tasks first, then the count_one tasks.
+
+**Date scopes and the task sets (fixed 2026-12-10, before any run; structural rule, the same for both arms).**
+- **Why [Src]:** HA's plan holds an operation, labels and users only. The planner prompt (`HA_PLANNER_PROMPT`) offers no date field, `ha_parse_plan` keeps only "operation", "labels" and "users", and `ha_execute` filters lines by user only. On a task scoped by month or date range, HA therefore counts **all lines of the window** (or answers nothing if the planner returns "other").
+- **Where the date regular expressions are:** in `tools/subcall_repeat_analysis.scope_rule` / `in_scope`, an offline tool that selects tasks, checks the gold answer and builds the correct plan for analyses. It is not in the planner or the executor. The statement of the dataset feasibility check (D3) that "the scope regular expressions (user, month, date range) do not depend on the dataset" is true of that tool, but it was wrongly listed as "no change needed" for HA (correction appended to [results/dataset-feasibility.md](../results/dataset-feasibility.md) on 2026-12-10).
+- **Counts of kept comparison tasks by scope [obs]:** agnews all 14, users 5, date 0; yahoo all 44, date 0; **spam all 6, month 4, date range 6**. For comparison, S1's 24 registered comparison tasks (all 15, users 9) and K131's 25 (all 14, users 11) have no date scope.
+- **PRIMARY set:** the comparison tasks scoped to all lines or to users: **agnews 19, yahoo 44, spam 6 = 69** (`tools/gen_units.json`, key `primary_comparison`). Every dataset keeps at least 5 tasks.
+- **SECONDARY set (intention to treat):** all 79 comparison tasks; reported in full with the same statistic, test and conditions; it does not change the decision.
+- **Date-scoped tasks (10, spam):** described alone (HA and d1 fully correct, mean d, tasks up / down / tied).
+- d1 still runs all 79 comparison tasks (needed for the secondary set).
+
+**Label list in d1's context (checked; `tools/gen_prepare.py`).**
+- **Rule:** a dataset "has the list" iff the header rule of the HA runners (`ha_label_set` of the built ha-a runner) reads, in **every** window of the dataset, exactly its metadata label set (case ignored).
+- **Result [obs]:** agnews yes (2 of 2 windows), yahoo yes (2 of 2), **spam no** (its header names no category list).
+- **Done:** for **spam only**, the list line "The label of each instance is one of <n> categories: '<l1>', …, '<ln>'." (metadata order; the form the header rule reads, checked by reading it back) is appended to d1's instruction after a newline (runner edit N2). agnews and yahoo keep the instruction unchanged. HA's root prompt is the same as d1's, so HA's root prompt changes in the same way.
+- **Planner:** the planner's user message gets the same list line from the metadata label set for **every** dataset, unless its root prompt already holds it (spam), so the line appears exactly once (runner edit N3). At S1 the planner saw the categories only inside the trec_coarse instruction.
+
+**Arms.**
+- **d1:** arm "lib" of the registered runner (the library prompt and settings of versions 27/28; 12 iterations, root max_tokens 2048, 900 s per task, temperature 0.7 / top_p 0.8 / top_k 20, Qwen3-4B-Instruct-2507 at `cdbee75…`, depth 1, 20,000-character cut). Instruction: the dataset-neutral `_INSTANCE_INSTRUCTION`, plus the list line for spam. **R2:** the 79 comparison tasks × seeds 1–2 = 158 runs; seed 1 for every task before seed 2.
+- **HA:** the generic runner (`tools/hg_build.make_generic` on version 32's ha-a; label set from metadata); planner seeds 1–4 on the 108 tasks (79 comparison + 29 count_one) = 432 planner calls. Each stored plan is executed **offline** on the 4 label sets (below) by the built runner's executor and scorer. The registered parser reads the labels.
+- **Label sets (session 1):** Qwen3-4B labels every distinct item of the 6 windows with the R1-keyed prompt (k = 10, the dataset's metadata label list), in the 4 batchings **W0–W3 at sampling seed 1001** (`tools/vt_prepare.batchings`: W0 the sha256 order with the R1 salt, W1–W3 the robustness partitions with seeds 1–3); 4 × 128 = 512 requests. The registered parser (`sf_analysis.parse_r1` + `strategy_analysis.parse_label`, whole-word match; not parser 2) gives one code per data line, "u" for no label.
+
+**Sessions.**
+1. **Labelling** (`bnnguynhu/rlm-gen-labelling`, built from `kernel_labelcheck/gl_src.py`): the 512 requests. Then `tools/gen_analysis.py codes` writes the codes (git-ignored) and applies the **labelling gate**: at most 5% of the requests with an error, no reply or finish_reason "length"; on failure no runner is built and nothing is analysed.
+2. **d1 and the HA planner** (`bnnguynhu/rlm-gen-16k`): `tools/gen_build.py runner --codes …` builds the runner with the W0 codes (the runner refuses a window without codes). Phases: gen_ha (432 HA runs), gen_d1_s1 (79), gen_d1_s2 (79). The runner's sha256 is recorded at build time, after session 1; today only a build with placeholder "u" codes exists, which has the same size and is not for a push.
+
+**Primary measure, test and decision (`tools/gen_analysis.py analyse`).**
+- **Infrastructure:** every HA row (not skipped) must have status "ok" and ha_label_ok = 1, else **INVALID** (no test is read). Unreadable plans, labels outside the set and operation "other" answer nothing and count as wrong (intention to treat). A d1 run that fails counts as wrong.
+- **Self-check:** the offline execution on W0 must give the runner's stored score in every HA run.
+- **Per task:** HA_t = share fully correct over 4 planner seeds × 4 label sets (grid 1/16); d1_t = share over seeds 1–2; d_t = HA_t − d1_t.
+- **Data rule:** a comparison task enters iff it has its 4 HA rows and both d1 seeds. If seed 2 is missing for some task but every one of the 79 tasks has seed 1, d1_t uses seed 1 for every task. If more than 8 of the 79 tasks are still incomplete, or a dataset has no complete primary task → **INCOMPLETE**, no decision.
+- **Statistic (primary set):** T = (1/3) × the sum over agnews, yahoo and spam of the mean d_t of the dataset's primary tasks (each dataset weighted equally; 19, 44 and 6 tasks).
+- **Test:** exact sign-flip, two-sided, signs flipped **per task** with weights 1/(3 n_dataset); exact distribution by integer convolution (checked against brute force); p = P(|T*| ≥ |T|); α = 0.05.
+- **GO** iff all three hold on the primary set: (i) p < 0.05; (ii) T > 0; (iii) the mean d_t ≥ 0 in at least 2 of the 3 datasets. Otherwise **STOP**.
+- **Secondary:** the same T, p and conditions on the 79 tasks, reported in full; no effect on GO / STOP.
+
+**MDE (computed before registration; `tools/gen_mde.py`, output `outputs/gen_mde.txt`).**
+- **Method:** the 24 S1 comparison-task differences HA − d1 (version 32 against versions 27/28; mean 26.04 points, = 72/96 − 47/96), centred on their mean rounded to a whole point; each simulated study draws the G task counts with replacement, adds the shift δ and clips to [−1, 1], then applies the registered exact test and the three GO conditions; 1,000 simulations per δ, `random.Random(20261210)`; MDE = the smallest δ on the grid with P(GO) ≥ 80%. Spread B (d1 over seeds 1–2, as in G) is the **registered** MDE; spread A (d1 over 4 seeds) is shown for reference.
+
+| Task set | Sizes (agnews, yahoo, spam) | MDE, spread B (registered) | MDE, spread A | Output |
+|---|---|---|---|---|
+| **Primary** (scope all lines or users) | 19, 44, 6 | **30 points** (P(GO) 0.800) | 26 points (0.809) | `outputs/gen_mde_primary.txt` |
+| Secondary (intention to treat) | 19, 44, 16 | 21 points (0.814) | 19 points (0.800) | `outputs/gen_mde.txt` |
+
+- **Reading:** the primary MDE (30 points) is **larger than 20 points** and larger than the difference seen at S1 (26.04 points); see Limits.
+- **Monte Carlo noise:** about ±1.3 points of power at 80%; the curves are not monotone point by point (primary A: 0.809 at 26, 0.799 at 27). P(GO) at δ = 0 is 4.0–5.4% rather than the nominal one-sided 2.5%, because clipping at ±1 shifts the centred values slightly upwards.
+- **Run:** `outputs/gen_mde.txt` came from `tools/gen_mde.py` before the `--sizes` option was added (sha256 `9050e77f…`; the default sizes and the code path are unchanged); `outputs/gen_mde_primary.txt` from the registered file with `--sizes agnews=19,yahoo=44,spam=6`. Both exit 0, empty stderr.
+
+**Descriptive (registered, no test).**
+- **Per dataset (primary set):** mean d, exact sign-flip p (no correction), tasks up / down / tied; HA and d1 fully correct %.
+- **Per line set and component:** mean d (C1 rule of `tools/dep_unread_descr.clusters`), over every complete comparison task, each line set flagged primary or not.
+- **Per label set (primary set):** T with HA on W0, W1, W2 or W3 alone.
+- **Date-scoped tasks:** see above.
+- **count_one:** HA fully correct share and mean score (d1 does not run them under R2).
+- **Plan status:** ok / unparsable / invalid / other / no reply.
+- **Labels:** accuracy against gold per set; share "u"; confusion per gold code (codes only).
+- **Systematic errors (E3 type, 4 sets):** lines by w = sets wrong (0, 1, 2–3, 4); share of wrong labels on lines with w = 4 against the Binomial(4, p) reference p³; consistency of the wrong code on lines with w ≥ 2.
+- **Cost (as D1):** labelling requests, completion tokens and seconds per window; planner tokens and seconds per run; d1 seconds per run (mean, median); (i) not shared (each question re-labels its window) and (ii) shared (one labelling per window divided over its questions); break-even questions per window against the mean and the median d1 run.
+- **Sensitivity (primary set):** T, p and the GO conditions without the **9** yahoo comparison tasks that d1 ran in the window replication (version 15; 9 of its 10 yahoo tasks are among the primary tasks, 1 is not among the kept tasks).
+
+**What has been seen [obs].** `results/dataset-feasibility.md` (task counts and kinds, header probe, line counts); the C1 counts of the draft; the window replication's d1 results on 10 yahoo tasks of the test-00020 windows (`results/window-replication.md`). No labelling, HA run or d1 run exists on agnews or spam, and no HA run on yahoo.
+
+**Kernels and files.**
+- **Labelling kernel:** `kernel_labelcheck/gl_src.py` (`3e41f4c0341a2beb3a8196b723380a19629be396346c9e60563ffe96c2577647`), built by `tools/gen_build.py labelling` (helpers of commit `5015be1` via `tools/fc_build.py`, pinned). Built `gl_vllm.py` sha256 `bad74aba3f84594bea2f7fd6cf0cdced429b9a918f310b73839a788d7e7e2a43`, **169,540 bytes** (< 1 MiB), cap **3,600 s**; inputs (git-ignored) `kernel_labelcheck/gl_kinput.json` `9e33f6d383330dbfd51ca54bc9ac331bfaf0622aea37d994609bee47b4f3bb67`, `kernel_labelcheck/gl_spec.json` `61cd76ae2bf3555969b6fb4458c45b3b01095efdfb02d42e167ccbf63fdcf49a`.
+- **Runner (session 2):** `tools/gen_build.py runner`: version 32's ha-a text (pinned sha256 `25bb313b…`), edits N0–N4 (codes, shard groups and task sets, d1 list line, planner list line, session phases) and G1–G3. Placeholder build (codes all "u"; **not for a push**): `run_rlm.py` sha256 `b435bfeba3a0b11f5cb2a22cd737162a698f6f33607cb9bfad38abd1ef1bd5d5`, **163,327 bytes** (< 1 MiB; the real codes have the same length), cap **41,400 s**. It holds label names, so it is written only outside the repository.
+- **Rule for the real runner:** after session 1 and the codes step, the runner is built with the real W0 codes; its sha256 is recorded in LOG.md and committed **before** session 2 is pushed. Just before the push the runner is built again with `--expect-sha <recorded sha256>`, which refuses (exit 4, no folder) any other runner. The push of session 2 needs the project lead's approval of that sha256.
+- **Committed:** `tools/gen_prepare.py` `2cd403542e31b81f042844d0bc62e73fa22c58a91fda2e7be91b3e612f442a6d`, `tools/gen_units.json` `296f914f558c157eb8983b83ba942a1463c7ffe6ff24efc38f42c9af70c858f0`, `tools/gen_build.py` `98a44e80cfefe1c9fe555184dab5e60fa2889e0d126ec2ac6a2aed3d7ac2fc3a`, `tools/gen_analysis.py` `edf088b1171349563bdf84d9ccbcce5e5fab85568b02bb2ee05ea56966cc0946`, `tools/gen_mde.py` `f96b8c9997797e6ca90acfde660cc9e1f502c1551825c2c52f36b6cf63c3a9b1`, `tools/test_gen.py` `cf2a8073342f4aa084796782e06f2d1bc539d3905b01346e4ebcd6c66be33760` (7 of 7 PASS on 2026-12-10); MDE outputs `outputs/gen_mde.*` and `outputs/gen_mde_primary.*`.
+- **Commands (once each, in this order):** session 1; `tools/gen_analysis.py codes --replies <S1>/labelcheck/replies.jsonl --kinput kernel_labelcheck/gl_kinput.json --spec kernel_labelcheck/gl_spec.json --out kernel_labelcheck/gen_codes.json`; `tools/gen_build.py runner --shards '<glob>' --codes kernel_labelcheck/gen_codes.json --out <new folder>` (sha256 recorded and committed); `tools/gen_build.py runner … --expect-sha <sha256>` just before the push; session 2; `tools/gen_analysis.py analyse --codes kernel_labelcheck/gen_codes.json --s2 <S2> --s1 <S1> --shards '<glob>' --out outputs/gen_analysis.txt`.
+
+**Resources (estimates) [Hyp].**
+
+| Session | Point | Upper bound | Cap | Basis |
+|---|---|---|---|---|
+| 1, labelling (512 requests) | about 390 s = 0.11 GPU-h | about 920 s = 0.26 GPU-h | 3,600 s | replay setup 258 s; about 0.25 s per request (items longer than trec_coarse's); upper: install 366 s, 0.6 s per request |
+| 2, d1 (158 runs) + HA planner (432 calls) | about 14,500 s = 4.0 GPU-h | about 28,900 s = 8.0 GPU-h | 41,400 s | D1: mean d1 run 86.7 s at 16K (versions 27/28); planner 0.8 s per call; upper = kb-1's ratio 9.03 / 4.55 |
+| **Total** | **about 4.1 GPU-h** | **about 8.3 GPU-h** | 12.5 h | |
+
+**Limits.**
+- **Dependence:** the 79 tasks rest on **11 line sets in 6 components**; yahoo's 44 tasks use only 2 line sets (all lines of each window). The task-level sign-flip treats tasks as independent, so its p is optimistic [Syn]. Condition (iii) works per dataset; per-line-set results are descriptive.
+- **d1's instruction:** dataset-neutral (plus the list line for spam), unlike S1's trec_coarse instruction; d1's configuration matches S1 except for that instruction.
+- **d1 seeds:** only 2 (S1 had 4), so d1_t is noisier (grid 1/2).
+- **Power: the primary MDE is 30 points (> 20).** Only an effect larger than the one seen at S1 (26.04 points) would be found with 80% probability. A STOP therefore means "no effect of 30 points or more found", not "no effect"; spam enters the primary with 6 tasks.
+- **HA has no date scope:** the primary set leaves out the 10 date-scoped comparison tasks of spam (and 6 of its 12 count_one tasks are date-scoped too), so spam enters the primary with only 6 tasks and the conclusion does not cover date-scoped questions. Extending the plan with a date scope is future work, not part of G.
+- **Prompt wording:** the R1-keyed template says "questions", while agnews, yahoo and spam items are news texts, questions with answers, and messages. It is kept unchanged as at S1.
+- **Seen data:** d1's results on 9 of the yahoo comparison tasks are known (window replication); sensitivity 1 drops them.
+- **Label set source:** the metadata label set is the dataset's label vocabulary over its 16K rows (the shards have no label-name column). It is the same for every window; no line-level label reaches HA or d1.
+- **Scope of the conclusion:** one length (16K), three datasets, 2 windows each; one model (Qwen3-4B).

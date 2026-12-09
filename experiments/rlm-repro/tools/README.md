@@ -351,6 +351,12 @@ Majority labels in the harness, offline (registered 2026-12-09; pre-registration
 | `sd_build.py` | builds the kernel of diagnosis S from `kernel_labelcheck/sd_src.py` (4B then 8B in one session; checks < 1 MiB, constants and the exact rebuild of the request list; cap 7,200 s); prints the push command, never pushes | `test_sd.py` |
 | `sd_analysis.py` | analysis of diagnosis S (registered, not run): majority of 5 seeds per unit; right / old wrong code / broken control per arm, parser 2 primary; the registered decision rule | `test_sd.py` |
 | `test_sd.py` | tests of diagnosis S (synthetic labels; end to end on the real units with in-memory replies; 8 checks) | – |
+| `gen_prepare.py` | generalization G (registered 2026-12-10): agnews / yahoo / spam 16K rows, metadata label sets, the 79 comparison and 29 count_one tasks (gold reproduced), primary set (scope all lines or users: 19 / 44 / 6) and date-scoped set, the label-list check of d1's context (list line added for spam), labelling inputs (W0–W3, seed 1001); writes the git-ignored kernel input and request list and `gen_units.json` | `gen_build.py`, `gen_analysis.py`, `test_gen.py` |
+| `gen_units.json` | record of G: task ids per set, run order, window sha256, unit ids per data line, flags and sha256 (no text, no labels, no gold) | `gen_build.py`, `gen_analysis.py`, `test_gen.py` |
+| `gen_build.py` | builds G's labelling kernel (`kernel_labelcheck/gl_src.py`, cap 3,600 s) and session-2 runner (ha-a + edits N0–N4 + G1–G3; cap 41,400 s; `--placeholder-codes` for the size check, `--expect-sha` before the push); prints the push command, never pushes | `gen_analysis.py`, `test_gen.py` |
+| `gen_analysis.py` | G after session 1 (`codes`: registered parser, labelling gate) and after session 2 (`analyse`: HA plans executed on W0–W3, exact sign-flip on the equally weighted dataset means, GO rule on the primary set, secondary on 79, descriptive) | `gen_mde.py`, `test_gen.py` |
+| `gen_mde.py` | MDE of G by resampling the S1 per-task HA − d1 differences (exact test and GO rule per simulation; `--sizes` for the primary set) | – |
+| `test_gen.py` | tests of G (synthetic labels; real inputs and runner; synthetic session end to end; 7 checks) | – |
 
 ## Decomposition strategies
 Pre-registration: Decomposition strategies (post hoc, descriptive; plan committed before the run). Results: decomposition-strategies.md.
