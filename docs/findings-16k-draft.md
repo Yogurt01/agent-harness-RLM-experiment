@@ -1,7 +1,7 @@
 # What depth adds once the depth-0 baseline is controlled: 16K findings with Qwen3-4B on OOLONG-synth
 
 > **Notes for the mentor (process, not findings).**
-> - **Status (updated 2026-11-16):** first DRAFT for the mentor; not for circulation; format and length not fixed. Both are asked of the mentor in Report 05 [C55]. Added on 2026-11-16: post hoc 95% intervals for the main effects, the read-budget experiment at 128K (131,072 tokens; exploratory only) and a descriptive table across settings [C69–C93]. Added on 2026-11-19: the second-model results (Qwen3-8B, redesign (c')) in Sections 5, 6, 7 and 9 [C94–C105]. Added on 2026-11-30: the clean depth-0 baseline L0 (end of Section 4, Limits, Open questions) [C106–C112] and a descriptive summary of the root-level labelling formats (Section 10) [C113–C120].
+> - **Status (updated 2026-11-16):** first DRAFT for the mentor; not for circulation; format and length not fixed. Both are asked of the mentor in Report 05 [C55]. Added on 2026-11-16: post hoc 95% intervals for the main effects, the read-budget experiment at 128K (131,072 tokens; exploratory only) and a descriptive table across settings [C69–C93]. Added on 2026-11-19: the second-model results (Qwen3-8B, redesign (c')) in Sections 5, 6, 7 and 9 [C94–C105]. Added on 2026-11-30: the clean depth-0 baseline L0 (end of Section 4, Limits, Open questions) [C106–C112] and a descriptive summary of the root-level labelling formats (Section 10) [C113–C120]. Added on 2026-12-09: splitting responsibility between the LLM and the harness (Section 11: formats and helpers for the root, the harness-labelled context, the planner + harness executor at 16K and its replication at 131K) [C121–C134].
 > - **Why this draft:** after the review of Report 04 (received 2026-11-07, recorded 2026-11-09), the next step is the 16K findings with an explicit scope; a second model comes only after this draft, and both directions at 128K (131,072 tokens) come later [C55]. Since then, the read-budget direction at 128K has results, exploratory only because its registered determinism sample failed (Section 6 and the appendix) [C85–C91]; the second model (Qwen3-8B, redesign (c')) is complete; neither of its confirmatory tests was detected (Section 6) [C96, C97]. *Updated 2026-11-19: this sentence previously said that the second model was running and had no results yet.*
 > - **What is where:** claim IDs in square brackets refer to the ledger in [findings-16k-outline.md](findings-16k-outline.md) (value, exact p, n, role, source); its unrounded values are written by `experiments/rlm-repro/tools/findings_values.py` to `experiments/rlm-repro/outputs/findings_values.txt`. Labels: [Syn], [Hyp], [OQ], [Unv]. Aggregates only.
 
@@ -209,6 +209,63 @@ A lower bound of +0.0 (T2; H-131K on 35 tasks) touches zero because the task-lev
 - **Not fully independent data:** 606 of S1's 694 question texts recur among the 131K units, and the 131K setting differs (131,072 tokens, max-model-len 65,536) [C120].
 - **Ceiling:** the ceiling estimate for comparison runs lies below the task-level MDE [C118].
 - **Scope:** one model. Novelty is not claimed; the prior-work check covers the sources searched only [C51].
+
+## 11. Splitting responsibility between the LLM and the harness
+
+**Added 2026-12-09.** After the labelling formats (Section 10), the method phase moved work from the root to the harness in steps, following the mentor's directions of 2026-11-30 and 2026-12-03 [C121–C134].
+- **Tests:** every test below was pre-registered. It used the comparison tasks × 4 seeds (24 tasks at 16K, 25 at 131K), intention to treat, the exact sign-flip test with the task as the unit, and Holm within each experiment's family of two tests.
+- **MDE:** about 18.3 points at 24 × 4 and 18.0 at 25 × 4 [C121, C128].
+- **Control (d1):** the library-prompt depth-1 root of versions 27/28 at 16K (47 of 96 comparison runs fully correct) and Step A-131K (versions 11/12) at 131K (51 of 100) [C132].
+
+**Asking the root to follow a format or use a helper.** In these three experiments the root rarely did what it was asked:
+- **Numbered batches (K):** with guidance for numbered batches of 10, the root sent a numbered batch in 14 of 160 runs. K − d1 = +7.2917 points (p = 0.345032, Holm-adjusted 0.690063): STOP [C121].
+- **REPL helper (H):** with a REPL helper that labels lines, described in the prompt, the root called it in 0 of 160 runs. H − d1 = −3.1250 points (p = 0.725098): STOP [C122].
+- **Helper listed by the library (H2 pilot):** with the helper listed among the library's REPL functions and a short example, the root called it in 0 of 24 runs. The gate of 12 was not passed, so this direction stopped [C123].
+
+**The harness labels, the root counts (HL).** The harness had the sub-model label every line and wrote the labels into the context; the root used the label field in 130 of 160 runs. HL − d1 = +10.4167 points (57 against 47 of 96; p = 0.361523, Holm-adjusted 0.554810): STOP [C124].
+
+**The LLM only plans, the harness labels and counts (HA).** One planner call returns a JSON plan (operation, labels, users) from the question alone, with no context; code counts the harness's labels and computes the answer.
+- **16K (registered):** on one label set (W0 seed 1001), HA − d1 = +26.0417 points (72 against 47 of 96). The exact p was 0.041624, Holm-adjusted 0.047134: GO [C125].
+- **16K (post hoc):** across the 20 stored label sets, comparison fully correct ranged from 56 to 80 of 96 (mean 72.7083 points). HA was above d1 on all 20 sets and at least the MDE above it on 15 of 20 (descriptive) [C127].
+- **131K (registered replication):** HA's task score was the mean over all 20 label sets, and the 131K tasks and windows are new. HA − d1 = +12.8000 points (63.8000 against 51.0000; p = 0.227936, Holm-adjusted 0.350552): STOP [C128].
+- **131K (per set, descriptive):** HA was above d1 on all 20 sets (+5 to +25 points), but only the 5 W0 sets reached the MDE [C129].
+- **Plans:** the planner's plan was readable in every run at both lengths. It was correct against the task type in 156 of 156 runs at 131K and in 140 of 144 at 16K; there, the 4 argmax runs listed 6 labels instead of 5, without changing the answer [C130].
+
+**The ladder of responsibility (comparison tasks, fully correct).**
+
+| Rung | The LLM | The harness | 16K (24 tasks × 4 seeds) | 131K (25 tasks × 4 seeds) |
+|---|---|---|---|---|
+| d1 | the root reads, labels through sub-calls and counts | – | 47 / 96 = 48.96 points (control) [C132] | 51 / 100 = 51.00 points (control) [C132] |
+| HL | the root counts | labels every line in the context | 57 / 96 = 59.38; +10.4167, p = 0.361523, Holm 0.554810 (**registered**, STOP) [C124] | not run |
+| HA | one planner call (plan only) | labels, counts, computes the answer | set W0 s1001: 72 / 96 = 75.00; +26.0417, p = 0.041624, Holm 0.047134 (**registered**, GO) [C125]. Mean of 20 sets: 72.7083; +23.7500 (**post hoc**, no test) [C127] | mean of 20 sets: 63.8000; +12.8000, p = 0.227936, Holm 0.350552 (**registered**, STOP) [C128]. Set W0 s1001: 76 / 100 = 76.00; +25.0000, p = 0.017447 (**descriptive**) [C129] |
+| Harness-only | none (the correct plan by construction) | everything | set W0 s1001: 18 of 24 tasks = 75.0% (reference, no test) [C126] | set W0 s1001: 76.00% of the 25 tasks (P0, K131 confirmation; reference) [C132]; mean of 20 sets: equal to HA's, because every plan was correct [C130] [Syn] |
+
+**Cost and time per run.**
+- **HA:** one planner call (about 420 prompt and 25 completion tokens). Mean wall time was 0.8 s at 16K and 1.4 s at 131K [C131].
+- **Other arms at 16K:** d1 took 86.7 s (mean 94.8 completed sub-calls), K 100.3 s, H 85.0 s and HL 18.6 s [C131].
+- **d1 at 131K:** 286.3 s (mean 474.6 completed sub-calls) [C131].
+- **Labelling cost of HL and HA:** it was not spent in their sessions. It is about 39 requests per 388-line window at 16K, and 239–269 requests per 3,182-line window at 131K (mean over the 20 sets) [C131].
+- **Repeated labelling:** a harness that runs for real labels again for each task [C133].
+- **Compact table:** [method-summary-table.md](../results/method-summary-table.md).
+
+**Reading [Syn].**
+- **Instructions:** they did not change what the root did: 14 of 160, 0 of 160 and 0 of 24 runs used the offered format or helper [C121–C123].
+- **Planner:** once the harness labelled and counted, the planner's part was reliable [C130]. HA's accuracy is then the accuracy of the labels counted in code, so it moves with the label set and not with the plan [C126, C129].
+- **Label sets:** at 16K the registered single set gave GO, and post hoc all 20 sets lay above d1 [C125, C127]. At 131K the registered 20-set mean was not detected; the W0 sets gave the same 76 of 100 as the single set would have, and the other 15 sets gave 56–60 [C128, C129].
+- **Holm level:** the 16K GO has a Holm-adjusted p of 0.047, close to α [C125]. Holm is applied within each family only [C134].
+
+**Limits.**
+- **The harness knows OOLONG's format:** it splits lines by the dataset's instance marker, reads the label set from the first line and implements four operations (compare_two, argmax, argmin, count_one) [C133].
+- **Scope of the operations:** HA answers only questions within those operations. At 16K, with the 4 label_independent tasks counted as wrong for HA, HA − d1 on all 40 tasks was +9.3750 points (p = 0.334641) [C133].
+- **Labels reused:** every task and seed of a window uses the same stored labels of the full-coverage replay, so label errors are correlated across tasks [C133]. At 131K, 8 of the 20 sets had entered the K131 confirmation [C133]. At 16K the 20-set check was done after the result was known [C127].
+- **Controls from other sessions:**
+  - **16K:** H, HL and HA are compared with the d1 runs of versions 27/28 [C132].
+  - **131K:** HA is compared with the d1 runs of versions 11/12 (max-model-len 65,536; 11 of 156 runs stopped by the timeout; 6 of 8 depth-1 runs identical in the only determinism sample) [C133].
+  - **Session effects:** they cannot be separated from the arm effects [C133].
+- **Overlap with S1:** at 131K, 630 of the 719 distinct questions of the full-coverage S1 set recur, and the planner sees only the question [C133].
+- **Labelling not in the session:** the labelling cost is not part of the sessions [C131].
+- **Sample:** one model (Qwen3-4B), trec_coarse, 2 windows per length; the 131K replication was motivated by the 16K result [C133].
+- **Novelty:** it is not claimed; the prior-work check covers the sources searched only [C51].
 
 ## Appendix: 128K (131,072 tokens) results
 
