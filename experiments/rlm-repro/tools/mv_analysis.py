@@ -33,7 +33,7 @@ from fractions import Fraction
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, "..")
-DRAFT = True
+DRAFT = False
 ALPHA = 0.05
 PINNED = {  # registered 2026-12-09
     "tools/ha131_analysis.py": "7fa4e3988ec798425c3bb0c27a2384a8672c7de5b36a209a99b0523cbbc35d82",

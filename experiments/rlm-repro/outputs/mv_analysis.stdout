@@ -1,0 +1,30 @@
+Majority labels in the harness (offline): V4 against HA (20-set mean) and d1
+
+## Self-checks
+K131: 20 sets rebuilt = the runner's HA_SET_CODES; 156 of 156 rows' set scores re-executed; HA comparison 1276 of 2000 cells (= 63.8 points); d1 51 of 100
+S1: version 32's plans on the 20 sets: total 1396; set 0 = version 32 in 144 of 144; d1 (versions 27/28) 47 of 96; V4 inputs = REPLY_ORDER 0-3 (W0-W3 seed 1001); gold lines = unit lines per window ({"131K": [3182, 3182], "16K": [388, 388]}): passed
+
+## Tests (exact sign-flip per task; Holm over {T1, T2} at 0.05)
+T1 V4 - HA (131K, 25 comparison): -3.8000 points (= -19/5); 1 up / 4 down / 20 tied; exact p = 0.312500 (unit 1/20); Holm-adjusted p = 0.625000; Holm rejected 0
+T2 V4 - d1 (131K, 25 comparison): +9.0000 points (= 9); 13 up / 9 down / 3 tied; exact p = 0.447634 (unit 1/4); Holm-adjusted p = 0.625000; Holm rejected 0
+DECISION STOP (T1 not rejected under Holm over {T1, T2})
+
+## Descriptive (no Holm, no decision)
+T3 V4 - HA (16K, 24 comparison): +10.6250 points (= 85/8); 6 / 3 / 15; exact p = 0.113281 (unit 1/20)
+T4 V4 - d1 (16K, 24 comparison): +34.3750 points (= 275/8); 16 / 4 / 4; exact p = 0.001953 (unit 1/4)
+131K V4 units: {"ties": 381, "all_unknown": 251, "unknown": 632} of 5075 units
+131K label set | unknown lines | correct lines (label accuracy, all lines) | comparison fully correct /100 | count_one /48
+W0 s1001 | 691 of 6364 (10.86%) | 4661 (73.24%) | 76 | 0
+W1 s1001 | 698 of 6364 (10.97%) | 4696 (73.79%) | 60 | 0
+W2 s1001 | 660 of 6364 (10.37%) | 4697 (73.81%) | 60 | 8
+W3 s1001 | 669 of 6364 (10.51%) | 4663 (73.27%) | 60 | 0
+V4 | 675 of 6364 (10.61%) | 4889 (76.82%) | 60 | 0
+131K labelling cost of the 4 input sets: 2032 requests (0 errors); per window: window 1 1077.7 requests, 52649.0 completion tokens; window 2 954.3 requests, 46681.0 completion tokens; one set = these / 4
+16K V4 units: {"ties": 63, "all_unknown": 23, "unknown": 86} of 776 units
+16K label set | unknown lines | correct lines (label accuracy, all lines) | comparison fully correct /96 | count_one /48
+W0 s1001 | 91 of 776 (11.73%) | 555 (71.52%) | 72 | 4
+W1 s1001 | 89 of 776 (11.47%) | 557 (71.78%) | 60 | 4
+W2 s1001 | 85 of 776 (10.95%) | 566 (72.94%) | 72 | 4
+W3 s1001 | 81 of 776 (10.44%) | 569 (73.32%) | 80 | 4
+V4 | 86 of 776 (11.08%) | 599 (77.19%) | 80 | 4
+16K labelling cost of the 4 input sets: 312 requests (0 errors); per window: window 1 156.1 requests, 7538.1 completion tokens; window 2 155.9 requests, 7532.9 completion tokens; one set = these / 4

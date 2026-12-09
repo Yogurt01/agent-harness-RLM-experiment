@@ -326,7 +326,7 @@ Replication at 131K (registered 2026-12-07; pre-registration "Planner + harness 
 | `ha131_analysis.py` | pre-registered analysis (task score = mean over 20 sets x 4 seeds against d1 of Step A-131K; primary on 25 comparison tasks, secondary on 37, Holm; self-checks incl. the S1 20-set table (1,396) and K131 P0 (19 / 25); descriptive per set, plan quality, agreement, costs) | `test_ha131.py` |
 | `test_ha131.py` | tests (build and pin, session list, usage history, codes, 20-set task score on synthetic data, self-check, full analysis on synthetic rows, mock dry runs incl. a missing window in one set, cost) | – |
 
-Majority labels in the harness, offline (registered 2026-12-09; pre-registration "Majority labels in the harness (offline)"):
+Majority labels in the harness, offline (registered 2026-12-09; pre-registration "Majority labels in the harness (offline)"). Results: `results/majority-labels-harness.md`.
 
 | File | Purpose | Used by |
 |---|---|---|
