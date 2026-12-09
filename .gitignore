@@ -95,3 +95,7 @@ experiments/rlm-repro/kernel_labelcheck/vt_vllm.py
 experiments/rlm-repro/kernel_labelcheck/fc_spec.json
 experiments/rlm-repro/kernel_labelcheck/fc_kinput.json
 experiments/rlm-repro/kernel_labelcheck/fc_vllm.py
+experiments/rlm-repro/kernel_labelcheck/sd_definitions.json
+experiments/rlm-repro/kernel_labelcheck/sd_spec.json
+experiments/rlm-repro/kernel_labelcheck/sd_kinput.json
+experiments/rlm-repro/kernel_labelcheck/sd_vllm.py

@@ -3273,3 +3273,88 @@ Run exactly once; one re-run is allowed only for a crash before any output, reco
 - **Post hoc design:** the parser was designed post hoc on S1. The rule fits the reply form seen there, and at 131K the replies may take other forms.
 - **Re-read only:** no new labels; the labels come from batches of 10, Qwen3-4B, trec_coarse; the plans are the stored ones.
 - **No MDE:** none was computed for this test.
+
+### Diagnosis S: systematic label errors — REGISTERED 2026-12-10
+**Status:** registered on the project lead's order of 2026-12-10. **Not approved yet** (no approval commit), **not run**, and **not pushed to Kaggle**: no GPU was used. The kernel was built only to check its size and its rebuild.
+
+**This is a DIAGNOSIS, NOT A METHOD.** The units are chosen with gold labels and with the 4B model's own past errors. No result of S can be used as a method, or as evidence for the accuracy of a method.
+
+**Reliability statements:** the depth-1 results of v2 and v3 are **unreliable** (batching bug; v2 also a 300 s timeout); none of them is used here. Gap 1 is a hypothesis; novelty is not claimed. [Src] `CLAUDE.md`
+
+**Question.** Do the systematic label errors found by E3 belong to the 4B model, or to the items and their gold labels? The four arms below separate model size, label definitions and batch context.
+
+**Background [Src: [results/label-error-structure.md](../results/label-error-structure.md), "E3 results"].**
+- Under parser 2, 51.14% (16K) and 60.01% (131K) of the wrong line labels come from lines that are wrong in at least 15 of the 20 stored sets.
+- On those lines, a mean of 85–86% of the wrong sets give the same wrong outcome.
+- The most common pair is gold g2 read as g1.
+
+**Units (`tools/sd_prepare.py`; record `tools/sd_units.json`; ids only).**
+- **Unit:** a distinct (window, question) of the full-coverage replay (`tools/fc_prepare.py`).
+- **Systematic:** units whose label, read with parser 2 (`tools/parser2.py`), differs from gold in **≥ 15 of the 20** stored sets (REPLY_ORDER: W0–W3 × seeds 1001–1005). "Unknown" counts as wrong. S1 (16K) and K131 (131K) are counted separately. The tool stops unless it finds 87 (S1) and 742 (K131), the E3 counts.
+- **Control:** `random.Random(20261210).sample` of the sorted units that are right in 20 of 20 sets, with the same count per set: 87 of 485 (S1) and 742 of 3,111 (K131). No matching by gold code (the K131 pool has only 265 g2 units against 373 systematic ones).
+- **Gold codes of the systematic units [Src: scratch count with the E3 code, counts only]:** S1 g0 4, g1 11, g2 35, g3 15, g4 22, g5 0 (24 gold g2 with old wrong code g1); K131 g0 2, g1 81, g2 373, g3 138, g4 141, g5 7 (226).
+- **Self-checks:** the parser-2 error share of the stored sets is 19.18% (S1) and 21.42% (K131), as in E3; every unit's question text equals the replay input (`kernel_labelcheck/fc_kinput.json`, sha256 checked).
+
+**Batching (one batching for every arm).**
+- The 1,658 units (systematic and control, S1 and K131, **mixed**) in sorted id order, shuffled with `random.Random(20261211)`, cut into consecutive batches of k = 10: 166 batches, the last of 8.
+- 165 of the 166 batches hold both systematic and control units; 110 hold units of both lengths.
+- Prompt: the R1-keyed template and the label list in the replay's order (from the replay input, sha256 checked).
+
+**Arms (seeds 1001–1005; the replay's sampling: temperature 0.7, top_p 0.8, top_k 20, max_tokens 1024, non-thinking).**
+
+| Arm | Model | Prompt | Requests |
+|---|---|---|---|
+| (a) | Qwen3-4B-Instruct-2507 (`cdbee75…`) | R1-keyed | 166 × 5 = 830 |
+| (d) | Qwen3-4B-Instruct-2507 | R1-keyed with definitions | 830 |
+| (b) | Qwen3-8B (`b968826d…`, fp16, TP = 2, non-thinking) | R1-keyed | 830 |
+| (c) | Qwen3-8B | R1-keyed with definitions | 830 |
+
+- **Order in the session:** the 4B server serves (a), then (d); it is stopped (whole process tree, GPU memory checked); the 8B server serves (b), then (c). 3,320 requests in all.
+- **R1-keyed with definitions:** the R1-keyed template with the block "Category definitions:" plus one line "- <label>: <sentence>" per label, in label order, inserted after the label sentence (`tools/sd_prepare.def_template`). Arms (c) and (d) use exactly the same definitions.
+- **Definitions:** one sentence per label, paraphrased by the agent on 2026-12-10 from the public description of the coarse classes of the TREC question classification taxonomy (Li and Roth 2002, "Learning Question Classifiers": coarse classes and their fine classes). No dataset text was copied and no gold label or dataset example was read for them. They name the labels, so they are stored in the git-ignored `kernel_labelcheck/sd_definitions.json` (sha256 `965b4e404503555950bb36dfb974f120db5adc660ad39d0644cabb400f3fc7ee`), pinned in `tools/sd_prepare.py`.
+
+**Measures (`tools/sd_analysis.py`; descriptive, no test).** Given per arm and per parser: **parser 2 is primary** (it selected the units), and the registered parser (`sf_analysis.parse_r1` + `strategy_analysis.parse_label`) is secondary. Each measure is given for S1, K131 and pooled.
+- **Unit outcome:** the majority of the 5 seeds, i.e. the code given by ≥ 3 seeds. Without a majority the outcome is "none", which is never right. An error row or a missing row gives "u" for its units at that seed.
+- **sys_right:** % of systematic units whose majority equals gold.
+- **sys_old:** % of systematic units whose majority equals the **old wrong code**: the most frequent non-gold outcome over the 20 stored sets ("u" included; ties go to the first code in the order g0…g5, u).
+- **pair g2 → g1:** sys_right among the systematic units with gold g2 and old wrong code g1.
+- **ctrl_broken:** % of control units whose majority differs from gold (no majority counts as broken).
+- **Stability:** the mean over units of (count of the modal outcome over 5 seeds) / 5, and the % of units with all 5 seeds equal; systematic and control separately.
+- **Per gold code:** sys_right, sys_old and ctrl_broken per code g0–g5.
+- **Completeness:** requests answered without error, per arm; rows ending by length.
+
+**Decision rule (registered; descriptive, no test; parser 2, pooled S1 + K131).**
+- **fixes(X):** sys_right(X) ≥ 50% **and** ctrl_broken(X) ≤ 5%.
+- **INCOMPLETE:** if any arm has fewer than 95% of its requests answered without error → report only, no decision.
+- **METHOD_4B_DEFINITIONS:** if (d) fixes → register the method "label definitions in the 4B prompt" (a new registration with units not chosen by gold).
+- **CASCADE:** else, if (b) or (c) fixes → design a cascade that chooses the items for the larger model **without gold**.
+- **CEILING:** else, if every arm has sys_right < 30% → treat the errors as a ceiling set by the items or the gold labels, and stop the label-improvement direction.
+- **NO_DECISION:** otherwise (an arm in 30–50%, or ≥ 50% with more than 5% of control units broken) → report, no decision.
+- **Flag BATCH_CONTEXT** (independent of the decision): if sys_right(a) ≥ 50%, the errors depend on the batch context, and E3 is to be revisited.
+- The INCOMPLETE gate and the NO_DECISION case for "≥ 50% with too many broken" were added by the agent to make the rule complete; neither changes any branch of the project lead's rule.
+
+**What has been seen [obs].** E3 (counts, systematic shares, consistency), the parser-2 re-read of the 20 stored sets, and the full-coverage replay's replies. No reply of any arm of S exists. The 8B and the definitions have never been run on these units.
+
+**Kernel and files.**
+- **Kernel:** `kernel_labelcheck/sd_src.py` (`1d6e9eee45102e3732c694d14ff8e6dcd8e372dc79f1a271897e594eddf1bfd0`), built by `tools/sd_build.py` (`d4a633f1aa849393645894b9fa6045ca06fd2f3dbc3eb2d16cd3ac020a6abb76`) from the full-coverage replay's template: helpers copied from `kernel/run_rlm.py` of commit `5015be1`, `fill` and `r1_prompt` from `tools/sf_prepare.py`, `r1def_prompt` from `tools/sd_prepare.py`. Its `load_spec` rebuilds the 3,320 requests and stops unless their sha256 is the registered one.
+- **Built kernel (outside the repository, git-ignored: dataset text and label names):** `sd_vllm.py` sha256 `2dfc5db79de75ac9446141ace8a8c96e39dbf3a67c16b37938b43297c358fa45`, **103,802 bytes** (< 1 MiB), cap **7,200 s**; private kernel `bnnguynhu/rlm-diagnosis-s`; push command `kaggle kernels push -p <folder> --accelerator NvidiaTeslaT4 --timeout 7200` (needs the project lead's approval of that push).
+- **Inputs (git-ignored):** `kernel_labelcheck/sd_kinput.json` `cc9e0d09c96f205be18abd249df8f684280390177c526acf3b9134df08b01868`, `kernel_labelcheck/sd_spec.json` `9eaa0272db86a6c9004bcb2336227cfea3e1510326a33716facf102d048f6f42`.
+- **Committed:** `tools/sd_prepare.py` `390c2ff6c1382bc2fd8a0f1960513985393fa37fcdb2fd1720440b1591183d67`, `tools/sd_units.json` `e5ee9eadd06f98fceed4ccff85dac917e4bae84ffac6760a1ed0268a895ba291`, `tools/sd_analysis.py` `197cd97b972ff6d38e98dedf32d1622900d1e7e181c4cd844670fc22f104639e`, `tools/test_sd.py` `16fbe6a9a097c7ae164ec2d32f18ae01f807f8e99c3f8223b36e308eede330a8` (8 of 8 PASS on 2026-12-10).
+- **Analysis command (once, after the session):** `env -u VIRTUAL_ENV .venv/bin/python -I -B tools/sd_analysis.py --replies <OUT>/labelcheck/replies.jsonl --spec kernel_labelcheck/sd_spec.json --shards '<shards glob>' --out outputs/sd_analysis.txt`.
+
+**Resources (estimates) [Hyp].**
+
+| Part | Point | Upper bound | Basis |
+|---|---|---|---|
+| Install, 4B download and start | about 265 s | about 570 s | full-coverage replay: install 57.3 s, download 71.3 s, start 129.1 s; slowest install seen 366.2 s |
+| (a) + (d), 1,660 requests | about 320 s | about 480 s | replay: 0.18 s per R1-keyed request of 10 items; (d) has longer prompts |
+| 8B download and start | about 320 s | about 320 s | label-check session 2: download 146.6 s, start 173.4 s |
+| (b) + (c), 1,660 requests | about 600 s | about 900 s | assumed 2–3 × the 4B's time per request [Hyp]; label-check session 2 served 3,785 8B requests in 1,264.8 s |
+| **Total** | **about 1,520 s = 0.42 GPU-h** | **about 2,300 s = 0.64 GPU-h** | cap 7,200 s = 2.0 h |
+
+**Limits.**
+- **Selection by gold:** the systematic units are chosen by gold and by the 4B's past errors. Arm (a) has a regression-to-the-mean component, small at ≥ 15 of 20.
+- **Batch context:** arm (a) changes the batch neighbours (mixed batches of hard and easy units, both lengths) but keeps k = 10 and the template. It does not separate the neighbours from the position in the batch.
+- **One family, one dataset:** the 8B is of the same family as the 4B; trec_coarse only (S1 and K131 windows).
+- **Definitions:** written by hand from a public source; their wording is one choice among many.
+- **Thresholds:** 50%, 30% and 5% are the project lead's fixed values, not derived from a power analysis; the measures are descriptive.
