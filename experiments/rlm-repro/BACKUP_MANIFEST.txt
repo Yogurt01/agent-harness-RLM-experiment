@@ -1,4 +1,4 @@
-# BACKUP_MANIFEST.txt — sha256 of every non-regenerable or authored file in experiments/rlm-repro/ (regenerated 2026-12-09T17:36:32+07:00; previous version: BACKUP_MANIFEST-2026-10-22.txt)
+# BACKUP_MANIFEST.txt — sha256 of every non-regenerable or authored file in experiments/rlm-repro/ (regenerated 2026-12-09T21:54:27+07:00; previous version: BACKUP_MANIFEST-2026-10-22.txt)
 # Format: sha256sum (two spaces, path relative to experiments/rlm-repro/). Verify: cd experiments/rlm-repro && sha256sum -c BACKUP_MANIFEST.txt
 # Covered: LOG.md, HANDOFF.md, compare.py, local-env-lock.txt, BACKUP_MANIFEST-2026-10-22.txt, kernel/, kernel_labelcheck/, kernel_replay/, tools/, outputs/ (all Kaggle results, trajectories, logs, freezes, derived files).
 # Excluded (regenerable): .venv/, __pycache__/ folders, BACKUP_MANIFEST.txt itself; upstream clones live in ../../third_party/ (d04208a / 973f8d4).
@@ -5569,7 +5569,7 @@ cc50e85a55a85f1836d6883290925dca1511e130d1dd60ba311216c364f00be6  tools/oolong_p
 005ac51101f3d83c3eab323b8f63f121ecfebaf2683005d86f47b914842b43d1  tools/oracle_mock_check.py
 55e53a744968724c3078d97238b2c25b950bef20aac5c823c2b02451ae8fe08d  tools/oracle_secondary_tasks.json
 142429cf3105b9dbeab114955e90ed42e15de7e5ac1013e5b6be272806b8e658  tools/parser2.py
-eff1aa854f6ba16c90db591effbce5468f3f8641bc43777ed377bdef8e6f5d34  tools/parser2_k131.py
+1fd0da9b87dba8c878a477c2c1af09d982121edeb0cfe218499880703d147e44  tools/parser2_k131.py
 d654673edd8308f5a3c0f6aaf1e0202e42a7bcbc211a3f09ac5627d567edb67b  tools/pclean_analysis.py
 b476b28b3c9041b911432578966fb340dbe293acf12b07601132c97afbec0fd5  tools/pclean_exploratory.py
 2d81b2a1a5dfd4cddf793bd78677a6d13e14759c58eacaa40715f400e8e21c5a  tools/pilot8b_report.py

@@ -36,7 +36,7 @@ from fractions import Fraction
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, "..")
-RUN = False
+RUN = True
 ALPHA = 0.05
 PINNED = {  # registered 2026-12-09
     "tools/parser2.py": "142429cf3105b9dbeab114955e90ed42e15de7e5ac1013e5b6be272806b8e658",
