@@ -1,0 +1,101 @@
+Descriptive (post hoc): E3, systematic or random label errors. Codes g0-g5. No test, no decision.
+
+## Self-checks 16K: old-parser sets = stored; parser 2 one item per unit; unit-level error shares old 27.74%, parser 2 19.18% (= E2); lines 776, units 776: passed
+## Self-checks 131K: old-parser sets = stored; parser 2 one item per unit; unit-level error shares old 30.85%, parser 2 21.42% (= E2); lines 6364, units 5075: passed
+## Self-check 131K tasks: in-scope lines t10, t11, t17-t25 = 13, others 3182; t17-t25 one set, t10-t11 another: passed
+
+## 16K old parser, lines (776): levels of w (sets of 20 wrong) | items | % | Binomial(20, p = 27.74%) expected items
+16K old lines w 0 | 397 | 51.16 | 1.17
+16K old lines w 1-5 | 101 | 13.02 | 391.08
+16K old lines w 6-14 | 131 | 16.88 | 383.74
+16K old lines w 15-20 | 147 | 18.94 | 0.01
+16K old lines systematic share (wrong items from w >= 15): 2573 of 4306 = 59.75%
+
+## 16K old parser, units (776): levels of w (sets of 20 wrong) | items | % | Binomial(20, p = 27.74%) expected items
+16K old units w 0 | 397 | 51.16 | 1.17
+16K old units w 1-5 | 101 | 13.02 | 391.08
+16K old units w 6-14 | 131 | 16.88 | 383.74
+16K old units w 15-20 | 147 | 18.94 | 0.01
+16K old units systematic share (wrong items from w >= 15): 2573 of 4306 = 59.75%
+16K old lines with w >= 15, consistency of the wrong outcome | gold code | lines | mean c | lines with c = 1 | modal wrong outcome counts
+16K old cons | g0 | 4 | 0.8333 | 2 | g1 1, unknown 3
+16K old cons | g1 | 71 | 0.8984 | 51 | g0 12, g2 5, g3 2, g5 2, unknown 50
+16K old cons | g2 | 35 | 0.7478 | 10 | g0 9, g1 13, g3 2, g5 1, unknown 10
+16K old cons | g3 | 15 | 0.8744 | 10 | g1 1, g2 12, g5 1, unknown 1
+16K old cons | g4 | 22 | 0.8182 | 10 | g1 8, g2 12, g5 1, unknown 1
+16K old cons | g5 | 0 | - | 0 | -
+16K old cons | all | 147 | 0.8463 | 83 | g0 21, g1 23, g2 29, g3 4, g5 5, unknown 65
+
+## 16K parser 2, lines (776): levels of w (sets of 20 wrong) | items | % | Binomial(20, p = 19.18%) expected items
+16K p2 lines w 0 | 485 | 62.50 | 10.98
+16K p2 lines w 1-5 | 99 | 12.76 | 633.36
+16K p2 lines w 6-14 | 105 | 13.53 | 131.66
+16K p2 lines w 15-20 | 87 | 11.21 | 0.00
+16K p2 lines systematic share (wrong items from w >= 15): 1522 of 2976 = 51.14%
+
+## 16K parser 2, units (776): levels of w (sets of 20 wrong) | items | % | Binomial(20, p = 19.18%) expected items
+16K p2 units w 0 | 485 | 62.50 | 10.98
+16K p2 units w 1-5 | 99 | 12.76 | 633.36
+16K p2 units w 6-14 | 105 | 13.53 | 131.66
+16K p2 units w 15-20 | 87 | 11.21 | 0.00
+16K p2 units systematic share (wrong items from w >= 15): 1522 of 2976 = 51.14%
+16K p2 lines with w >= 15, consistency of the wrong outcome | gold code | lines | mean c | lines with c = 1 | modal wrong outcome counts
+16K p2 cons | g0 | 4 | 0.9167 | 3 | g1 4
+16K p2 cons | g1 | 11 | 0.8212 | 6 | g0 6, g2 3, g3 1, g5 1
+16K p2 cons | g2 | 35 | 0.8352 | 17 | g0 8, g1 24, g3 1, g5 1, unknown 1
+16K p2 cons | g3 | 15 | 0.8744 | 10 | g1 2, g2 12, g5 1
+16K p2 cons | g4 | 22 | 0.8561 | 12 | g1 9, g2 12, g5 1
+16K p2 cons | g5 | 0 | - | 0 | -
+16K p2 cons | all | 87 | 0.8492 | 48 | g0 14, g1 39, g2 27, g3 2, g5 4, unknown 1
+
+## 131K old parser, lines (6364): levels of w (sets of 20 wrong) | items | % | Binomial(20, p = 26.63%) expected items
+131K old lines w 0 | 3601 | 56.58 | 12.99
+131K old lines w 1-5 | 723 | 11.36 | 3491.38
+131K old lines w 6-14 | 744 | 11.69 | 2859.57
+131K old lines w 15-20 | 1296 | 20.36 | 0.06
+131K old lines systematic share (wrong items from w >= 15): 23219 of 33899 = 68.49%
+
+## 131K old parser, units (5075): levels of w (sets of 20 wrong) | items | % | Binomial(20, p = 30.85%) expected items
+131K old units w 0 | 2565 | 50.54 | 3.17
+131K old units w 1-5 | 626 | 12.33 | 1946.83
+131K old units w 6-14 | 669 | 13.18 | 3124.69
+131K old units w 15-20 | 1215 | 23.94 | 0.31
+131K old units systematic share (wrong items from w >= 15): 21807 of 31314 = 69.64%
+131K old lines with w >= 15, consistency of the wrong outcome | gold code | lines | mean c | lines with c = 1 | modal wrong outcome counts
+131K old cons | g0 | 12 | 1.0000 | 12 | unknown 12
+131K old cons | g1 | 554 | 0.9158 | 407 | g0 87, g2 18, g3 2, g4 1, g5 7, unknown 439
+131K old cons | g2 | 444 | 0.7824 | 169 | g0 153, g1 159, g3 14, g4 8, g5 13, unknown 97
+131K old cons | g3 | 138 | 0.8604 | 83 | g0 9, g1 9, g2 101, g4 1, g5 2, unknown 16
+131K old cons | g4 | 141 | 0.8486 | 77 | g0 5, g1 25, g2 93, g3 1, g5 10, unknown 7
+131K old cons | g5 | 7 | 0.8389 | 4 | g2 2, g3 1, g4 2, unknown 2
+131K old cons | all | 1296 | 0.8572 | 752 | g0 254, g1 193, g2 214, g3 18, g4 12, g5 32, unknown 573
+131K old 13 shared lines (t17-t25) levels: w 0: 9, w 1-5: 2, w 6-14: 0, w 15-20: 2; w >= 15: 2
+131K old 13 shared lines with w >= 15 (gold code, w, modal wrong outcome, its count): g1, 20, unknown, 20; g2, 20, g0, 10
+131K old 13 shared lines, w per line (sorted): [0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 5, 20, 20]
+
+## 131K parser 2, lines (6364): levels of w (sets of 20 wrong) | items | % | Binomial(20, p = 19.11%) expected items
+131K p2 lines w 0 | 4147 | 65.16 | 91.44
+131K p2 lines w 1-5 | 754 | 11.85 | 5204.64
+131K p2 lines w 6-14 | 640 | 10.06 | 1067.92
+131K p2 lines w 15-20 | 823 | 12.93 | 0.00
+131K p2 lines systematic share (wrong items from w >= 15): 14599 of 24329 = 60.01%
+
+## 131K parser 2, units (5075): levels of w (sets of 20 wrong) | items | % | Binomial(20, p = 21.42%) expected items
+131K p2 units w 0 | 3111 | 61.30 | 40.87
+131K p2 units w 1-5 | 657 | 12.95 | 3792.34
+131K p2 units w 6-14 | 565 | 11.13 | 1241.79
+131K p2 units w 15-20 | 742 | 14.62 | 0.00
+131K p2 units systematic share (wrong items from w >= 15): 13187 of 21744 = 60.65%
+131K p2 lines with w >= 15, consistency of the wrong outcome | gold code | lines | mean c | lines with c = 1 | modal wrong outcome counts
+131K p2 cons | g0 | 12 | 1.0000 | 12 | g1 12
+131K p2 cons | g1 | 81 | 0.9129 | 58 | g0 59, g2 13, g3 1, g5 7, unknown 1
+131K p2 cons | g2 | 444 | 0.8512 | 247 | g0 144, g1 263, g3 13, g4 7, g5 12, unknown 5
+131K p2 cons | g3 | 138 | 0.8737 | 88 | g0 9, g1 27, g2 99, g4 1, g5 2
+131K p2 cons | g4 | 141 | 0.8585 | 81 | g0 5, g1 33, g2 91, g3 1, g5 10, unknown 1
+131K p2 cons | g5 | 7 | 0.8389 | 4 | g1 3, g2 2, g3 1, g4 1
+131K p2 cons | all | 823 | 0.8644 | 490 | g0 217, g1 338, g2 205, g3 16, g4 9, g5 31, unknown 7
+131K p2 13 shared lines (t17-t25) levels: w 0: 11, w 1-5: 1, w 6-14: 0, w 15-20: 1; w >= 15: 1
+131K p2 13 shared lines with w >= 15 (gold code, w, modal wrong outcome, its count): g2, 20, g0, 10
+131K p2 13 shared lines, w per line (sorted): [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 20]
+
+model or network calls made by this analysis: 0
