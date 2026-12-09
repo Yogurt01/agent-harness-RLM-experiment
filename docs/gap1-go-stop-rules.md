@@ -3069,3 +3069,124 @@ Nothing of arm "lib" (d1) changes.
 - **Power:** MDE 18.0 / 13.3 points from a binary model (a conservative reference for the 20-set mean), without noise between sessions; a STOP can occur even if the method helps.
 - **The labelling cost is not spent in the session** (replay; one labelling per window and set; a real harness labels again for each task).
 - **Sample:** Qwen3-4B, trec_coarse at 131K, 2 windows; post hoc motivation (after version 32).
+
+### Majority labels in the harness (offline) — REGISTERED 2026-12-09
+**Status:** drafted on 2026-12-09; the project lead decided the four open points of the draft on 2026-12-09 (below); registered 2026-12-09. An offline re-execution of stored plans on stored labels: no GPU, no Kaggle session, nothing sent to a model. No V4 value existed at registration: the analysis script refuses to compute one while `DRAFT = True`, and only `--self-check-only` was run (below).
+
+**Reliability statements:** the depth-1 results of v2 and v3 are **unreliable**; none of them is used here. The d1 controls are those of the registered HA tests: versions 27/28 at 16K and Step A-131K (versions 11 and 12) at 131K. Gap 1 is a hypothesis; novelty is not claimed. [Src] `CLAUDE.md`
+
+**Decisions of the project lead (2026-12-09) on the draft.**
+1. **Rule B:** GO iff T1 (131K, V4 − HA 20-set mean, 25 comparison tasks) is rejected under Holm with V4 above HA.
+2. **Majority rule as drafted:** "unknown" is not a vote; a tie for the top count, or no readable label, gives "unknown". Added as descriptive: the share of "unknown" lines and the label accuracy of V4 and of each input set W0–W3 seed 1001.
+3. **Holm over {T1, T2} only** (131K). T3 and T4 (16K) are descriptive only, with no decision.
+4. **`--self-check-only` on the real data before registration;** it must reproduce 1,396 (16K), 63.8 (131K), 47 / 96 and 51 / 100, else stop. Passed (below).
+
+**Why [doc].**
+- **HA's accuracy is the label sets' accuracy:** with a correct plan in every run, HA's accuracy equals the accuracy of the labels counted in code. At 131K it varied with the label set: 56–76 of 100 comparison runs; the 5 W0 sets gave 76 and the other 15 gave 56–60 [Src: [results/planner-harness-executor-131k.md](../results/planner-harness-executor-131k.md), "Per label set"].
+- **The question:** does a label that is the majority over several labellings of the same line (4 batchings, about 4 times the labelling cost) give HA a higher accuracy than a single labelling?
+- **Prior evidence:** voting over batch compositions in the sources searched; effects at the level of counts are untested there [Src: [method-prior-work.md](method-prior-work.md), "Splitting responsibility: prior evidence"; not read by the agent, Unv].
+
+**What has been seen [obs].** The four input sets were looked at one by one; their majority combination has never been computed.
+- **The four input sets:** W0–W3 at seed 1001 (REPLY_ORDER indices 0–3) of both sets, S1 (16K) and K131 (131K).
+- **Use as single sets:** each has been used and its HA result read:
+  - **131K, comparison of 100:** W0 76, W1 60, W2 60, W3 60 (version 33).
+  - **16K, comparison of 96:** W0 72, W1 60, W2 72, W3 80 (version 32's plans, post hoc robustness).
+  - **K131 index 0:** it was P0's set (19 of 25), and indices 1–3 entered B-all and the P3 / P4 re-asks of the K131 confirmation.
+- **Never computed:** no line-level or answer-level result of the per-line majority over these four sets has been computed, for S1 or K131. The cross-partition voting of 2026-11-30 voted over the replies of its own session (`bnnguynhu/rlm-voting-131k`) on the single-question units of the Step A-131K and read-budget runs, not over the full-coverage replay. Its 16K counterpart (exploratory A) voted over 20 replies of the R1-keyed robustness batchings [Src: [results/voting-131k.md](../results/voting-131k.md); [results/r1keyed-robustness.md](../results/r1keyed-robustness.md)].
+- **Label accuracy of the input sets:** the K131 sets' label accuracy on all lines has not been computed (the 16K values are in [results/planner-harness-executor.md](../results/planner-harness-executor.md), robustness section).
+- **Consequence [Syn]:** the design is not blind to its inputs' single-set results. V4's inputs (seed 1001, the first four sets in REPLY_ORDER) are fixed by their position, not by those results.
+
+**Arm V4 (offline) [Src: `tools/mv_analysis.py`].**
+- **Labels:** each unit's label = the plurality over the 4 items of W0–W3 at seed 1001 of the full-coverage replay, counting readable labels only. A tie for the top count, or no readable item, gives "unknown", counted for no label as in the executor. Units of repeated questions keep one label per unit, as in the registered codes.
+- **Plans and executor:** the stored plans are unchanged: version 33's 156 plans at 131K and version 32's 144 at 16K. The registered executor (`ha_execute` of the built ha131-a runner, byte-identical to version 32's) runs each plan once on the V4 codes, and the runner's scorer scores the answer.
+- **Labelling cost:** 4 times one set's labelling. The script prints the 4 input sets' requests and completion tokens per window (descriptive); as a guide, the 20-set means are about 39 requests per 388-line window at 16K and 239–269 per 3,182-line window at 131K [Syn].
+- **Task scores (fully correct):**
+  - V4 = mean over the 4 planner seeds (one label set; grid 1/4);
+  - HA = mean over 20 sets × 4 seeds (as registered at 131K; post hoc at 16K; grid 1/80);
+  - d1 = mean over 4 seeds.
+
+**Tests (task as the unit; exact two-sided sign-flip test on the common grid, `tools/stepa_analysis.exact_p`; intention to treat).**
+
+| Test | Length | Tasks | Contrast | Role |
+|---|---|---|---|---|
+| **T1** | 131K | 25 comparison | V4 − HA (20-set mean) | **primary**; Holm over {T1, T2} |
+| T2 | 131K | 25 comparison | V4 − d1 (Step A-131K) | secondary; Holm over {T1, T2} |
+| T3 | 16K | 24 comparison | V4 − HA (20-set mean) | descriptive (no Holm, no decision) |
+| T4 | 16K | 24 comparison | V4 − d1 (versions 27/28) | descriptive (no Holm, no decision) |
+
+- **Decision:** **GO iff T1 is rejected under Holm over {T1, T2} at α = 0.05 with V4 above HA**; else **STOP** ("no difference ≥ the MDE", not "no effect"). The script prints the exact p and the Holm-adjusted p of T1 and T2.
+- **Descriptive (no decision):**
+  - per length, for V4 and each input set W0–W3 seed 1001: unknown lines (share), label accuracy on all lines against the labelled text, and comparison and count_one fully correct;
+  - V4's unit counts (ties, all unknown);
+  - the labelling cost of the 4 input sets (requests, completion tokens per window) against one set.
+- **Data rule:** all tasks and seeds of both arms are present by construction (stored rows); a missing row stops the analysis (self-checks).
+
+**MDE [Src: `tools/mv_mde.py`, output `outputs/mv_mde.txt`].**
+- **Model:** a simulation with no data input (2,000 replicates per cell, seed 20261209). It uses only the recorded arm means: HA 63.8 and d1 51.0 points at 131K (25 tasks), 72.7083 and 48.9583 at 16K (24 tasks).
+- **Per task:**
+  - p ~ Beta with HA's mean and dispersion κ ∈ {0.5, 1, 2};
+  - HA = Binomial(20, p) / 20;
+  - V4 = Bernoulli(p + δ);
+  - d1 = Binomial(4, q) / 4, with q ~ Beta with d1's mean.
+- **Holm levels:** with Holm over two tests, T1's level lies between 0.025 (tested first) and 0.05 (tested second).
+
+| Contrast (power 0.80) | Level 0.025 | Level 0.05 | False GO at δ = 0 (0.025 / 0.05) |
+|---|---|---|---|
+| **T1: V4 − HA, 131K** | **20.9–22.8 points** | 19.1–20.2 | 0.011–0.018 / 0.020–0.033 |
+| T2: V4 − d1, 131K (total difference) | 35.3–36.2 (not reached for κ = 0.5) | 32.9–35.4 | – |
+| T3: V4 − HA, 16K (descriptive) | 18.6–18.7 (not reached for κ = 0.5) | 16.6–17.5 | – |
+| T4: V4 − d1, 16K (descriptive, total difference) | 36.9–39.4 | 34.5–36.3 | – |
+
+- **A reference only [Hyp]:**
+  - the model treats the 20 sets as independent given p, and V4 as independent of HA. The real V4 is built from 4 of the 20 sets and the W0 sets are identical at 131K, so V4 − HA has less noise than in the model (the MDE is conservative);
+  - there is no session noise;
+  - V4 starts at HA's mean, so the MDEs of T2 and T4 are total V4 − d1 differences.
+  - For comparison, the registered binary-model MDE at 25 × 4 is 18.0 points (`outputs/ha131_mde.txt`).
+
+**Self-checks (`tools/mv_analysis.py`; stop on failure, exit 2; all before any V4 value).**
+- **Pins and replies:** the pinned files (`ha131_analysis.py`, `ha131_build.py`, `ha_build.py`, `ha_analysis.py`, `stepa_analysis.py`, `label_check_analysis.py`, `subcall_repeat_analysis.py`, `kb_analysis.py`, `ads_sim.py`, `kernel/run_rlm.py`, plus `ha131_build.check_pinned`) and the replies' sha256.
+- **V4 inputs:** REPLY_ORDER 0–3 = W0–W3 at seed 1001.
+- **131K:**
+  - the 20 K131 sets rebuilt = the runner's `HA_SET_CODES`;
+  - the plans re-executed on them = the rows' `ha_set_scores` in 156 of 156;
+  - HA comparison 1,276 of 2,000 cells (63.8 points);
+  - d1 51 of 100.
+- **16K:**
+  - version 32's plans on the 20 S1 sets: total 1,396;
+  - set 0 = version 32 in 144 of 144;
+  - d1 47 of 96.
+- **Gold lines:** they equal the unit lines per window (counts only).
+- **Run before registration (decision 4):** `--self-check-only` was run once on the real data, 2026-12-09 16:14 +07, exit 0, stderr empty. It reproduced 1,276 / 2,000 (63.8), 51 / 100, 1,396, 144 / 144 and 47 / 96; the gold lines per window were 3,182 and 3,182 (131K) and 388 and 388 (16K). Output in `outputs/mv_selfcheck.stdout` (`.stderr`, `.exit`, `.when`). No V4 value was computed.
+
+**Tests (`tools/test_mv.py`, synthetic data only): 13 of 13 PASS (2026-12-09).**
+- **V1–V3:** majority, ties and all-unknown; the majority set; V4 codes through `ha131_build.window_codes`.
+- **T1–T2:** task means on the 1/4 and 1/80 grids; the exact p equals brute-force enumeration.
+- **D1:** the decision with Holm over {T1, T2}; another family refused; Holm-adjusted p.
+- **L1:** line measures and the descriptive block.
+- **R1:** the run file differs only in the DRAFT line.
+- **S1:** the self-check numbers.
+- **E1:** end to end through `ha131_analysis.set_scores_of`.
+- **G1:** the DRAFT guard.
+- **M1–M2:** the MDE tool's exact p and its null simulation.
+
+**Tools (sha256 as registered).**
+- **`tools/mv_analysis.py`:**
+  - pre-run file, `DRAFT = True`: `744edf23e522765b22ec3b81c6a77e7d544385a707525be54051cdbc2be3ef90`;
+  - **run file**, identical except the line `DRAFT = False`: `b7824c1127cc1efe898be7eddce207167411f41994ac9dc9d3cd63e1db9408ec`.
+- **The other files:** `tools/mv_mde.py` `92e86b38ba43490fa9f06db9fabd23ac011902990f39ecb749659f6cc80c5d8a`; `tools/test_mv.py` `a121f8132da26c470ed76949d2758297a165af0c9a60f857a9f67350df7c4007`; `outputs/mv_mde.txt` `5d0a8f22b0c861d219898a184c449e7ec988dd5f009e4fd3366db467d105b0eb`.
+
+**Command** (from `experiments/rlm-repro/`; once, after the approval commit is pushed):
+1. Set `DRAFT = False` in `tools/mv_analysis.py` (its sha256 must then equal the run file's).
+2. Run `env -u VIRTUAL_ENV .venv/bin/python -I -B tools/mv_analysis.py --shards '../../../rlm-cache/shards19/data/*.parquet' --out outputs/mv_analysis.txt`, with stdout, stderr and the exit code kept in `outputs/`.
+
+A crash before any output allows one re-run, recorded as a deviation. No change of code, threshold or rule after the result is seen.
+
+**Limits.**
+- **Not blind to its inputs:** each of the 4 input sets has been seen as a single set (16K and 131K HA results above). V4 is fixed by position, but the per-set results of its inputs are known.
+- **HA's 20-set mean contains V4's inputs:** the comparator averages 20 sets, 4 of which are V4's inputs. V4 and HA are therefore not independent.
+- **One fixed combination:** V4 is one combination (4 batchings at one seed). Other combinations (more sets, other seeds, weighting) are not tested.
+- **The harness knows OOLONG's format and the defined operations**, as in HA. The plans are the stored ones, so the result holds for these plans only.
+- **The labelling cost is not spent** (replay). A real harness labels 4 times per window, and again for each task.
+- **The controls come from other sessions** (as in the registered HA tests); 630 of 719 S1 questions recur at 131K.
+- **Power:** the MDEs above are from a simple model (no session noise; V4 independent of HA); a STOP can occur even if majority labels help.
+- **Sample:** Qwen3-4B labels, trec_coarse, 2 windows per length; post hoc motivation (after version 33).

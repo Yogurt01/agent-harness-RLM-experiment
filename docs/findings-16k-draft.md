@@ -230,6 +230,7 @@ A lower bound of +0.0 (T2; H-131K on 35 tasks) touches zero because the task-lev
 - **131K (registered replication):** HA's task score was the mean over all 20 label sets, and the 131K tasks and windows are new. HA − d1 = +12.8000 points (63.8000 against 51.0000; p = 0.227936, Holm-adjusted 0.350552): STOP [C128].
 - **131K (per set, descriptive):** HA was above d1 on all 20 sets (+5 to +25 points), but only the 5 W0 sets reached the MDE [C129].
 - **Plans:** the planner's plan was readable in every run at both lengths. It was correct against the task type in 156 of 156 runs at 131K and in 140 of 144 at 16K; there, the 4 argmax runs listed 6 labels instead of 5, without changing the answer [C130].
+- *Correction 2026-12-09:* at 16K, HA's answer equalled the answer of counting the labels in code (harness-only) in 144 of 144 runs, but the plan was correct in all three fields in only 140 of 144 (the 4 argmax runs listed extra labels); at 131K the plan was correct in 156 of 156. Statements that the planner was "correct in every run" hold for 131K only [C126, C130].
 
 **The ladder of responsibility (comparison tasks, fully correct).**
 

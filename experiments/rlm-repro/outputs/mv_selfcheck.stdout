@@ -1,0 +1,5 @@
+Majority labels in the harness (offline): V4 against HA (20-set mean) and d1
+
+## Self-checks
+K131: 20 sets rebuilt = the runner's HA_SET_CODES; 156 of 156 rows' set scores re-executed; HA comparison 1276 of 2000 cells (= 63.8 points); d1 51 of 100
+S1: version 32's plans on the 20 sets: total 1396; set 0 = version 32 in 144 of 144; d1 (versions 27/28) 47 of 96; V4 inputs = REPLY_ORDER 0-3 (W0-W3 seed 1001); gold lines = unit lines per window ({"131K": [3182, 3182], "16K": [388, 388]}): passed

@@ -78,3 +78,18 @@ Added 2026-11-27 for the pre-registration "Sub-call formats" (`docs/gap1-go-stop
 - **Numbered batches:** a one-label-per-numbered-item format loses little accuracy with 7–8B models (Wang, Kodner & Rambow, arXiv 2406.10786); it has not been tried below 7B in these sources.
 - **Batch size:** grouping 5 items per call changed 9–16% of the decisions with Qwen3-4B and Qwen3-8B (Xie & Alanwar 2026, arXiv 2610.40241).
 - **Count correction:** the Rogan–Gladen correction of Dobi 2026 (arXiv 2602.18518) corrects a binary prevalence for the labeller's sensitivity r and specificity f, which need gold labels to estimate; a multi-class form is a direction not yet tried here.
+
+## Splitting responsibility: prior evidence (vault report 2026-12-09)
+Added 2026-12-09 for the results of "Planner + harness executor" ([results/planner-harness-executor.md](../results/planner-harness-executor.md), [results/planner-harness-executor-131k.md](../results/planner-harness-executor-131k.md)). The sources were relayed by the project lead from the vault report of 2026-12-09; the agent has not read them [Unv]. "Version not captured" marks an arXiv identifier given without a version. Novelty is not claimed; every absence holds only "in the sources searched".
+- **Code or database aggregation against LLM-only answering on Oolong (direction only; the numbers are not comparable across papers: other models, lengths, splits and scorers):**
+  - **Coding agents:** 71.75 against 59.22 with the full context; $0.194 against $1.421 per query (arXiv 2603.20432, version not captured).
+  - **SLIDERS:** 64.67 against 45.56 for the base model at 256K (arXiv 2604.22294v3).
+  - **RAH:** 81.36; no cost data (arXiv 2606.13643, version not captured).
+  - **Informal replication on GitHub** (Cornjebus/rlm-replication-study; commit not captured): classify-and-count 63.38 against 44.0 for base GPT-5 at 131K; exact count 5.8%, N = 12. Not peer-reviewed; its scorer was not checked [Unv].
+- **Gold labels in the context:** in OOLONG (arXiv 2511.02817v1, §4.5), gold labels in the context add 0.79–10.9 points for GPT-5 models, so aggregation is the main bottleneck of LLM-only answering there.
+- **Plan or engine + executor systems:** UQE (arXiv 2407.09522v2), LOTUS (arXiv 2407.11418v3), Palimpzest (arXiv 2405.14696v2), EnumGRPO (arXiv 2606.03152v2). In the sources searched, none has the LLM see only the question and return one structured plan while the harness counts labels.
+- **Voting over batch compositions:**
+  - **Judged in Company** (arXiv 2610.40241v1, §5.4): votes over 3 / 5 / 9 permutations leave 71–76% / 60–69% / 52–60% of the flips, at a cost that grows linearly.
+  - **BatchPrompt** (arXiv 2309.00384v3): voting recovers BoolQ accuracy from 72.8% to 86.3% with GPT-4, and fails when the base accuracy is low.
+  - **Counts:** effects at the level of counts are untested in the sources searched.
+- **Relation to this project [Syn]:** HA's planner sees only the question, as described above. Voting over the 4 batchings of a line is tested offline in "Majority labels in the harness (offline)" (`docs/gap1-go-stop-rules.md`).

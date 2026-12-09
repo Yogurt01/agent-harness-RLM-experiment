@@ -326,6 +326,14 @@ Replication at 131K (registered 2026-12-07; pre-registration "Planner + harness 
 | `ha131_analysis.py` | pre-registered analysis (task score = mean over 20 sets x 4 seeds against d1 of Step A-131K; primary on 25 comparison tasks, secondary on 37, Holm; self-checks incl. the S1 20-set table (1,396) and K131 P0 (19 / 25); descriptive per set, plan quality, agreement, costs) | `test_ha131.py` |
 | `test_ha131.py` | tests (build and pin, session list, usage history, codes, 20-set task score on synthetic data, self-check, full analysis on synthetic rows, mock dry runs incl. a missing window in one set, cost) | – |
 
+Majority labels in the harness, offline (registered 2026-12-09; pre-registration "Majority labels in the harness (offline)"):
+
+| File | Purpose | Used by |
+|---|---|---|
+| `mv_analysis.py` | pre-registered analysis: arm V4 (per-unit plurality label over W0-W3 seed 1001 of the full-coverage replay) with the stored plans of versions 32 / 33 and the registered executor; T1 V4 - HA and T2 V4 - d1 at 131K (Holm over the two), T3 / T4 at 16K descriptive; DRAFT guard (`DRAFT = True` refuses all but `--self-check-only`) | `test_mv.py` |
+| `mv_mde.py` | MDE by simulation with no data input (recorded arm means only); output `outputs/mv_mde.txt` | `test_mv.py` |
+| `test_mv.py` | tests on synthetic data (majority, codes, task means and exact p, decision with Holm over {T1, T2}, descriptive block, run-file diff, self-check numbers, end to end, DRAFT guard, MDE tool) | – |
+
 ## Decomposition strategies
 Pre-registration: Decomposition strategies (post hoc, descriptive; plan committed before the run). Results: decomposition-strategies.md.
 
