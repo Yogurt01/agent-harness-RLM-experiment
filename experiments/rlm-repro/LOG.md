@@ -2971,3 +2971,7 @@ Entries above this section are kept verbatim; their paths refer to the old layou
 - **Kernel [obs]** (`tools/sd_build.py`, built outside the repository, not pushed): `sd_vllm.py` sha256 `2dfc5db79de75ac9446141ace8a8c96e39dbf3a67c16b37938b43297c358fa45`, 103,802 bytes (< 1 MiB), cap 7,200 s; its rebuild equals the registered request list. Estimate 0.42 GPU-h (upper 0.64).
 - **Tests [obs]:** `tools/test_sd.py` 8 of 8 PASS.
 - **Additions by the agent [doc]:** an INCOMPLETE gate (< 95% of an arm's requests answered → no decision) and NO_DECISION for an arm with ≥ 50% right but > 5% of control units broken; neither changes a branch of the project lead's rule.
+
+## Diagnosis S approved (2026-12-10; 0 GPU-h; not run)
+- **Approval [doc]** (project lead, 2026-12-10): "Diagnosis S: systematic label errors" (registered in `05dc307`) approved; row in `docs/decision-log.md`. The Kaggle push waits for the quota reset and a separate approval.
+- **Run file check [obs]:** the pinned inputs (`tools/sd_prepare.py`, `tools/sd_build.py`, `kernel_labelcheck/sd_src.py`, the git-ignored definitions, kernel input and request list) match their registered sha256; a new build outside the repository gives `sd_vllm.py` sha256 `2dfc5db79de75ac9446141ace8a8c96e39dbf3a67c16b37938b43297c358fa45`, 103,802 bytes, as registered; its rebuild equals the registered request list. The registration has no run flag, so no file was changed.

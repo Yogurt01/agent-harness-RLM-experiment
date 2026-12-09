@@ -1,11 +1,11 @@
-# BACKUP_MANIFEST.txt — sha256 of every non-regenerable or authored file in experiments/rlm-repro/ (regenerated 2026-12-10T02:58:13+07:00; previous version: BACKUP_MANIFEST-2026-10-22.txt)
+# BACKUP_MANIFEST.txt — sha256 of every non-regenerable or authored file in experiments/rlm-repro/ (regenerated 2026-12-10T03:11:06+07:00; previous version: BACKUP_MANIFEST-2026-10-22.txt)
 # Format: sha256sum (two spaces, path relative to experiments/rlm-repro/). Verify: cd experiments/rlm-repro && sha256sum -c BACKUP_MANIFEST.txt
 # Covered: LOG.md, HANDOFF.md, compare.py, local-env-lock.txt, BACKUP_MANIFEST-2026-10-22.txt, kernel/, kernel_labelcheck/, kernel_replay/, tools/, outputs/ (all Kaggle results, trajectories, logs, freezes, derived files).
 # Excluded (regenerable): .venv/, __pycache__/ folders, BACKUP_MANIFEST.txt itself; upstream clones live in ../../third_party/ (d04208a / 973f8d4).
 # Regenerate (from experiments/rlm-repro/): find . -type f -not -path './.venv/*' -not -path '*/__pycache__/*' -not -name BACKUP_MANIFEST.txt | sed 's|^\./||' | LC_ALL=C sort | xargs -d '\n' sha256sum  (then put these header lines back on top)
 7b1e0ae67ea07486b7289a2894b431b2bd0ed9aabd2a24448ed87b82e6f18a53  BACKUP_MANIFEST-2026-10-22.txt
 c7d88a7b2f852c28bf7ddda3e1f4c2ea4ae9c6d6a9ed4c355ab749389af03a34  HANDOFF.md
-766c28bcdfb98a3bce406ce498496c668218f677192e856d06eb858e697ebacc  LOG.md
+7290e8a874c407241027a1260066da431597aecc039d5b46a4e798edb312cb38  LOG.md
 f2ddec6e174c89641591dfeea2d8fc293c00ee0e7f148b82deb4a7834b9c5769  compare.py
 18e651eb770ebcff53ec84c768bfb67dc3f93eca7a6ed317408f03a6e3b151af  kernel/kernel-metadata.json
 1a06e1248dcc126f5977fe82ac7682a25908fb23aba595d76e241d2578b8e77f  kernel/rlm-lock.txt
@@ -992,6 +992,9 @@ ac297189afaf3eb64d6371f31a2908750688bf32d60992858fa5eb4edcf1608d  outputs/gap3_f
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  outputs/gen_mde.stderr
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  outputs/gen_mde.txt
 28a3c01a52089466296f6d76fd67db32e6c2ce3d6f0d7efe478e8bfa84d9a12e  outputs/gen_mde.when
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  outputs/gen_mde_primary.stderr
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  outputs/gen_mde_primary.txt
+4060f5cc32c92504db3988efbea0773fbae6155190c5b6c8fbfbae30f7cd97a7  outputs/gen_mde_primary.when
 31aeda665d76913e0c914636640ca7ce37da958642d28cee6c6729f6138c1c52  outputs/h131k/data_versions.json
 100dd8b45b452a7edd3c8aa6b2d7a20db6c9d79097303270dda54983784bbe8f  outputs/h131k/env.json
 1a06e1248dcc126f5977fe82ac7682a25908fb23aba595d76e241d2578b8e77f  outputs/h131k/freeze_rlm-env.txt
@@ -5545,7 +5548,7 @@ a4f01b939a859f9c4b8efe6d85dba359b7a51dcfaec08742c977595e62756e56  tools/fc_gate.
 a3fe930f3e79a492c01d085bfc8542e8fa7bebd0b680e96690e9bc2bf363c960  tools/gap3_failure_modes.py
 9aafaae9d78ad0a07b36bbb533a43bc2b8d9adb935d5f0c7cab1b937ce855c10  tools/gen_analysis.py
 e7a8414ed6a40260ac15d7c032d2b019bdcf8ee345048c09b63135b25770487c  tools/gen_build.py
-9050e77f98f90b6084f58741312091827baf5c43ac1e58a2a94eb3d1964887c9  tools/gen_mde.py
+f96b8c9997797e6ca90acfde660cc9e1f502c1551825c2c52f36b6cf63c3a9b1  tools/gen_mde.py
 dc2c23ff04346384cf5fb9c94edee876ddeeec2bb5c8e72b2a49b2d903732956  tools/gen_prepare.py
 a8b2c7af7a1372ad21e25a12a21e9907383efbe65dce145cb8b34ec497988c24  tools/gen_units.json
 89f986757634fbbbbb62c5de321907ceae1a41b0c287cf6825900f64848aef04  tools/h131k_analysis.py
