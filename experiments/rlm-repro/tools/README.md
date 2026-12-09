@@ -334,6 +334,7 @@ Majority labels in the harness, offline (registered 2026-12-09; pre-registration
 | `mv_mde.py` | MDE by simulation with no data input (recorded arm means only); output `outputs/mv_mde.txt` | `test_mv.py` |
 | `test_mv.py` | tests on synthetic data (majority, codes, task means and exact p, decision with Holm over {T1, T2}, descriptive block, run-file diff, self-check numbers, end to end, DRAFT guard, MDE tool) | – |
 | `w0_diff_descr.py` | post hoc descriptive (2026-12-09, not registered): batching procedures of S1 / K131, net error per code, accuracy and unknown per code per batching (seed 1001), the 25 comparison tasks at 131K per set with gold gap and predicted margin, units that differ between W0-W3 in the user-scoped tasks; output `outputs/w0_diff_descr.txt` | – |
+| `dep_unread_descr.py` | post hoc descriptive (2026-12-09, not registered): task dependence (tasks grouped by their in-scope lines; clusters and components per registered test) and classes of the unreadable items of the 20 stored S1 label sets (S1 rows only); output `outputs/dep_unread_descr.txt` | – |
 
 ## Decomposition strategies
 Pre-registration: Decomposition strategies (post hoc, descriptive; plan committed before the run). Results: decomposition-strategies.md.

@@ -210,3 +210,57 @@ Net error = predicted lines − gold lines of the code over both windows; "unkno
 - **Scope:** one seed (1001) for A2–A3, and W0's other seeds for the differing units only.
 - **Shared lines:** the 9 tasks t17–t25 share one set of 13 lines, so they are not independent observations.
 - **Exact pair:** the gold-side and competitor roles are those of the gold counts; other candidates of argmax / argmin are not shown per task.
+
+## Descriptive (post hoc): task dependence and unreadable labels
+**Post hoc, 2026-12-09.** Requested after the results above; not pre-registered; no test, no decision, no p value recomputed. Source: `tools/dep_unread_descr.py` (0 GPU-h, no model call), output `experiments/rlm-repro/outputs/dep_unread_descr.txt` (exit 0, stderr empty). Codes g0–g5 = index in the sorted label set.
+
+### C1. Task dependence [Src]
+A task's in-scope lines = its window and the data lines in scope of its rule (all lines or a set of users; no task here uses a month or a date range). A cluster = tasks with exactly the same in-scope lines. A component = clusters linked when they share a line.
+
+| Length | Tasks (comparison + count_one) | Distinct line sets | Cluster: lines, scope, tasks (kinds; of them in the registered test) |
+|---|---|---|---|
+| 16K | 36 (24 + 12) | 3 | 388, all, 17 (11 compare_two, 1 argmin, 5 count_one; 12 tested) |
+| | | | 14, users, 10 (8 compare_two, 1 argmax, 1 count_one; 9 tested) |
+| | | | 388, all, 9 (2 compare_two, 1 argmin, 6 count_one; 3 tested) |
+| 131K | 39 (27 + 12) | 4 | 3,182, all, 14 (7 compare_two, 1 argmax, 6 count_one; 8 tested) |
+| | | | 3,182, all, 12 (5 compare_two, 1 argmin, 6 count_one; 6 tested) |
+| | | | 13, users, 10 (8 compare_two, 1 argmax, 1 argmin; 9 tested) |
+| | | | 13, users, 3 (1 compare_two, 1 argmax, 1 argmin; 2 tested) |
+
+| Registered test | Tasks | Distinct line sets (tasks per set) | Components (tasks per component) |
+|---|---|---|---|
+| 16K comparison | 24 | 3 (12, 9, 3) | 2 (12, 12) |
+| 131K comparison | 25 | 4 (9, 8, 6, 2) | 2 (15, 10) |
+
+- **Reading:** the registered tests count 24 or 25 tasks as independent units, but the tasks use 3 or 4 sets of labelled lines. All tasks of a window with scope "all" count the same lines with the same labels; the user-scoped sets are subsets of a window's lines.
+- **Distinct questions:** tasks with the same lines ask different questions (different labels or operations), so their outcomes need not be equal.
+- **Cluster-level test bound [Syn]:** with 3 or 4 clusters as units, an exact two-sided sign-flip test has a smallest possible p of 2 / 2³ = 0.25 or 2 / 2⁴ = 0.125.
+
+### C2. Unreadable items of S1 (16K), 20 stored label sets [Src]
+- **Rows read:** only the 1,560 S1 rows of the full-coverage replay were read. K131 rows were skipped by their key prefix and not parsed.
+- **Classes:** each item that the registered parser left unreadable is put in exactly one class by a fixed rule:
+  - (a) no line for its number;
+  - (b) empty label part;
+  - (c) exactly one label matches, (d) two or more match, (e) none matches. A label matches when, after lower-casing and replacing punctuation by spaces, the label and the label part are substrings of one another.
+- **Label name length:** g0 1 word, g1 4, g2 1, g3 2, g4 1, g5 2.
+
+| Gold code | Items | Unreadable (share) | Error | (a) | (b) | (c) | (d) | (e) | (c): matched code = gold |
+|---|---|---|---|---|---|---|---|---|---|
+| g0 | 1,840 | 82 (4.46%) | 0 | 0 | 0 | 82 | 0 | 0 | 0 of 82 (all matched g1) |
+| g1 | 2,940 | 1,335 (45.41%) | 0 | 0 | 0 | 1,330 | 0 | 5 | 1,330 of 1,330 (100.00%) |
+| g2 | 3,100 | 290 (9.35%) | 0 | 0 | 0 | 266 | 0 | 24 | 0 of 266 (all matched g1) |
+| g3 | 2,420 | 41 (1.69%) | 0 | 0 | 0 | 41 | 0 | 0 | 0 of 41 (all matched g1) |
+| g4 | 2,760 | 37 (1.34%) | 0 | 0 | 0 | 33 | 0 | 4 | 0 of 33 (all matched g1) |
+| g5 | 2,460 | 2 (0.08%) | 0 | 0 | 0 | 0 | 0 | 2 | – |
+| **All** | **15,520** | **1,787 (11.51%)** | 0 | 0 | 0 | **1,752** | 0 | 35 | **1,330 of 1,752 (75.91%)** |
+
+- **What the unreadable items are:**
+  - **Form of the reply:** every unreadable item has a numbered line with a non-empty label part, so no item is in class (a) or (b).
+  - **Which label they point to:** 1,752 of the 1,787 (98.0%) match exactly one label, and that label is always g1, the only 4-word name. The registered parser accepts only the full name or the first word of a label.
+- **Most frequent form for g1:** class (c), 1,330 of its 1,335 unreadable items.
+- **Matches by gold:** 75.91% of the class-(c) matches equal gold. The other 422 are items with another gold code (g0 82, g2 266, g3 41, g4 33).
+
+**Limits:**
+- **Development data only:** S1 only. K131's replies were not read for this step.
+- **The rule:** the classes depend on the fixed matching rule above.
+- **Post hoc:** this is a description of the development data, not a test of any parser.

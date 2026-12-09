@@ -263,6 +263,7 @@ A lower bound of +0.0 (T2; H-131K on 35 tasks) touches zero because the task-lev
   - **16K:** H, HL and HA are compared with the d1 runs of versions 27/28 [C132].
   - **131K:** HA is compared with the d1 runs of versions 11/12 (max-model-len 65,536; 11 of 156 runs stopped by the timeout; 6 of 8 depth-1 runs identical in the only determinism sample) [C133].
   - **Session effects:** they cannot be separated from the arm effects [C133].
+- **Tasks not independent (post hoc, 2026-12-09):** the exact sign-flip tests take the task as the unit, but tasks share in-scope lines. The 24 comparison tasks at 16K use 3 distinct line sets (12, 9 and 3 tasks; 2 groups of overlapping lines), and the 25 at 131K use 4 (9, 8, 6 and 2 tasks; 2 groups). Every task with scope "all" in a window counts the same labelled lines. The p values in this section therefore treat correlated tasks as independent; they were not recomputed ([results/majority-labels-harness.md](../results/majority-labels-harness.md), "Descriptive (post hoc): task dependence and unreadable labels").
 - **Overlap with S1:** at 131K, 630 of the 719 distinct questions of the full-coverage S1 set recur, and the planner sees only the question [C133].
 - **Labelling not in the session:** the labelling cost is not part of the sessions [C131].
 - **Sample:** one model (Qwen3-4B), trec_coarse, 2 windows per length; the 131K replication was motivated by the 16K result [C133].
