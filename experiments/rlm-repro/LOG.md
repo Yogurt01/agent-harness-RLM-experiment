@@ -2993,3 +2993,6 @@ Entries above this section are kept verbatim; their paths refer to the old layou
 - **Checks [obs]** (output in `../analysis-raw/sd/`, not committed): `replies.jsonl` 3,320 lines, all valid JSON, 3,320 unique keys; 830 per arm, 0 errors, 0 empty replies, 0 cut at the length limit; `env.json` and `timings.json` valid; every phase sent 830 with 0 skipped; kernel log 43 lines with 0 Traceback / "INFRASTRUCTURE ERROR" / "Error" / "failed". Every arm 100% answered (INCOMPLETE rule: ≥ 95%).
 - **Analysis [obs]:** `tools/sd_analysis.py` once, exit 0, empty stderr → `outputs/sd_analysis.txt`. Parser 2, pooled S1 + K131: systematic right / control broken (a) 28.35 / 3.02, (d) 55.73 / 2.90, (b) 37.64 / 14.72, (c) 60.43 / 8.69 → **METHOD_4B_DEFINITIONS**; flags none. Registered parser (secondary): (d) 55.49 / 4.34. No deviation.
 - **Result:** [results/diagnosis-systematic.md](../../results/diagnosis-systematic.md); a diagnosis, not a method.
+
+## Generalization G approved (2026-12-10; 0 GPU-h at approval)
+- **Approval [doc]** (project lead, 2026-12-10): registration `75a549c` approved; one Kaggle push of session 1 (labelling, `gl_vllm.py` sha256 `bad74aba3f84594bea2f7fd6cf0cdced429b9a918f310b73839a788d7e7e2a43`, 169,540 bytes, cap 3,600 s) is allowed. Session 2 is not approved for a push.
