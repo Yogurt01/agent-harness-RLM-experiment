@@ -141,7 +141,8 @@ def parse_codes(replies_lines, spec, kin, rec, sfa, st):
         ds, W = x["arm"].rsplit("_", 1)
         r = got.get(k)
         n = len(x["units"])
-        labs = sfa.parse_r1(r["reply"], n, kin["labels"][ds], st.parse_label) \
+        # deviation 2026-12-10 (registration "Amendment"): the label list is lower-cased as the parser lower-cases the reply
+        labs = sfa.parse_r1(r["reply"], n, [l.lower() for l in kin["labels"][ds]], st.parse_label) \
             if r is not None and r.get("error") is None and r.get("reply") is not None else [None] * n
         for u, l in zip(x["units"], labs):
             lab[W][u] = l

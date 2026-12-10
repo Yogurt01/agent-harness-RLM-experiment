@@ -10,6 +10,9 @@ Synthetic parts (made-up labels and items; no dataset text):
   N4 analysis functions: exact sign-flip p equals brute force over all sign vectors (200 random cases); the statistic's
      weights 1/(3 n); every branch of decide; w levels; parse_codes (gate counts with a missing, an error and a
      truncated row; codes per line).
+  N5 (deviation 2026-12-10, run after E2 because it needs the built runner): made-up labels with capitals, "&", "/" and
+     several words: parse_codes reads them (the call before the deviation reads none); the planner's plan in any case
+     is mapped to codes, executed and scored case-insensitively.
 End to end (real windows from the local shards; nothing printed but counts and PASS/FAIL):
   E1 inputs: 19 / 44 / 16 comparison and 12 / 5 / 12 count_one tasks; the label list is in the context of agnews and
      yahoo, not spam; request list and kernel input as tools/gen_units.json; the real labelling build.
@@ -215,6 +218,34 @@ check("E2 runner: phases; list line in d1's instruction for spam only; once in e
       and R.LH_D1_ARMS == ["lib", "HA"] and R.KAGGLE_BUDGET_S == 41400 and instr_ok and planner_ok
       and n_ok + n_date == 108 and n_date == 16 and prim_ok and 'gen_planner_user(task["root_prompt"], labels)' in text
       and len(text.encode()) < gb.MAX_BYTES)
+
+# N5 (deviation 2026-12-10): made-up labels with capitals, "&", "/" and several words
+FL = ["Alpha & Beta", "Gamma/Delta", "Epsilon Zeta Eta", "THETA"]
+fcn = sorted(l.lower() for l in FL)
+rep5 = "1: ALPHA & BETA\n2: gamma/delta\n3: Epsilon Zeta Eta\n4: Theta"
+spec5 = {"requests": [{"key": f"dmx_W{j}|b000|1", "arm": f"dmx_W{j}", "units": ["u1", "u2", "u3", "u4"]} for j in range(4)]}
+rows5 = [json.dumps({"key": f"dmx_W{j}|b000|1", "reply": rep5, "error": None, "finish_reason": "stop"}) for j in range(4)]
+rec5 = {"windows": {"s5": {"dataset": "dmx", "line_units": ["u4", "u3", "u2", "u1", "u1"]}}}
+c5, g5 = ga.parse_codes(rows5, spec5, {"labels": {"dmx": FL}}, rec5, sfa, st)
+want5 = "".join(str(fcn.index(FL[i].lower())) for i in (3, 2, 1, 0, 0))
+unfixed = sfa.parse_r1(rep5, 4, FL, st.parse_label)  # the registered call before the deviation
+text5 = "\n".join(f"Date: Jan 0{1 + i % 3}, 2020 || User: {100 + i % 2} || Instance: x{i}" for i in range(7))
+sha5 = h(text5.encode())
+R.HA_WINDOW_LABELS[sha5] = FL
+codes5 = {sha5: "".join(str(fcn.index(FL[i].lower())) for i in (2, 2, 2, 3, 0, 1, 0))}
+st1, pl1 = R.ha_parse_plan('{"operation": "argmax", "labels": ["epsilon zeta eta", "THETA", "Alpha & Beta"], "users": []}', FL)
+st2, pl2 = R.ha_parse_plan('{"operation": "compare_two", "labels": ["gamma/delta", "ALPHA & BETA"], "users": ["101"]}', FL)
+st3, _ = R.ha_parse_plan('{"operation": "count_one", "labels": ["Alpha and Beta"]}', FL)
+a1, f1 = R.ha_execute(text5, pl1, codes5)
+a2, f2 = R.ha_execute(text5, pl2, codes5)
+sc1 = R.oolong_synth_score({"answer": "['Epsilon Zeta Eta']", "answer_type": "ANSWER_TYPE.LABEL"}, f"Answer: {a1}")
+check("N5 mixed-case labels with '&', '/' and several words: parse_codes gives every code (the unfixed call gives none); "
+      "planner plan -> codes -> executor -> score, case-insensitive",
+      c5["W0"]["s5"] == want5 and all(c5[W]["s5"] == want5 for W in ("W1", "W2", "W3")) and g5["bad"] == 0
+      and unfixed == [None] * 4
+      and st1 == "ok" and pl1["labels"] == ["epsilon zeta eta", "theta", "alpha & beta"] and a1 == "epsilon zeta eta"
+      and f1["ha_in_scope_lines"] == 7 and sc1 == 1.0
+      and st2 == "ok" and f2["ha_in_scope_lines"] == 3 and a2 == "more common than" and st3 == "invalid")
 
 # E3
 tmp = tempfile.mkdtemp(prefix="test-gen-e3-")

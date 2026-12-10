@@ -1,0 +1,1 @@
+labelling gate: {"requests": 512, "bad": 0, "bad_share": 0.0, "pass": true, "unknown_lines": {"W0": 3, "W1": 3, "W2": 3, "W3": 1}}
