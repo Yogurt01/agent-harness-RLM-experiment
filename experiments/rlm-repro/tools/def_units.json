@@ -1,0 +1,38 @@
+{
+ "arms_order": [
+  "S1_W0",
+  "S1_W1",
+  "S1_W2",
+  "S1_W3",
+  "K131_W0",
+  "K131_W1",
+  "K131_W2",
+  "K131_W3"
+ ],
+ "definitions_sha256": "965b4e404503555950bb36dfb974f120db5adc660ad39d0644cabb400f3fc7ee",
+ "fc_kinput_sha256": "7c6694589841ccba6f411a2466a9f820e400c9ee453e22be521115056e84ed86",
+ "fc_spec_sha256": "832cdd4c9b4b80dfe745045de55a4df9ee69ef9a6fa140c807b4711598c04cf4",
+ "format": "def-1",
+ "k_batch": 10,
+ "kinput_sha256": "0e7bac74aef1b6124cce13530009a31d4cfbd73ad5b5165ba3c95c0be8d4d456",
+ "note": "DEF inputs (2026-12-10): the full-coverage replay's requests with the definitions template of diagnosis S; sha256 and counts only (no text, no labels, no gold).",
+ "request_counts": {
+  "K131": 10160,
+  "S1": 1560,
+  "requests": 11720
+ },
+ "sd_prepare_sha256": "390c2ff6c1382bc2fd8a0f1960513985393fa37fcdb2fd1720440b1591183d67",
+ "seeds": [
+  1001,
+  1002,
+  1003,
+  1004,
+  1005
+ ],
+ "sf_prepare_sha256": "2eb0ee1812b62abfb2b1bd18b4452aa2310e0cd4abc4a4980101278c34ddd0c3",
+ "spec_sha256": "034f9a615a4c5c39650fc61b3d804576d764d80330e5af8a9d6fad468bbbf879",
+ "units": {
+  "K131": 5075,
+  "S1": 776
+ }
+}

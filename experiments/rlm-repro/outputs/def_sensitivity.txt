@@ -1,0 +1,65 @@
+{
+ "tasks": 25,
+ "holm": "T1 rejected iff p1 <= 0.025, or p1 <= 0.05 and p2 <= 0.025",
+ "same_direction_p_equals_2_over_2_to_k": true,
+ "same_direction_p_by_k": {
+  "1": 1.0,
+  "2": 0.5,
+  "3": 0.25,
+  "4": 0.125,
+  "5": 0.0625,
+  "6": 0.03125,
+  "7": 0.015625,
+  "8": 0.0078125,
+  "9": 0.00390625,
+  "10": 0.001953125
+ },
+ "min_tasks_same_direction": {
+  "0.025": 7,
+  "0.05": 6
+ },
+ "equal_magnitudes_with_opposite_tasks": [
+  {
+   "down": 0,
+   "min_up_for_p_le_0.025": 7,
+   "p_at_that_k_0.025": 0.015625,
+   "min_up_for_p_le_0.05": 6,
+   "p_at_that_k_0.05": 0.03125
+  },
+  {
+   "down": 1,
+   "min_up_for_p_le_0.025": 9,
+   "p_at_that_k_0.025": 0.021484,
+   "min_up_for_p_le_0.05": 8,
+   "p_at_that_k_0.05": 0.039062
+  },
+  {
+   "down": 2,
+   "min_up_for_p_le_0.025": 11,
+   "p_at_that_k_0.025": 0.022461,
+   "min_up_for_p_le_0.05": 10,
+   "p_at_that_k_0.05": 0.038574
+  },
+  {
+   "down": 3,
+   "min_up_for_p_le_0.025": 13,
+   "p_at_that_k_0.025": 0.021271,
+   "min_up_for_p_le_0.05": 12,
+   "p_at_that_k_0.05": 0.035156
+  },
+  {
+   "down": 4,
+   "min_up_for_p_le_0.025": 15,
+   "p_at_that_k_0.025": 0.019211,
+   "min_up_for_p_le_0.05": 13,
+   "p_at_that_k_0.05": 0.049042
+  },
+  {
+   "down": 5,
+   "min_up_for_p_le_0.025": 17,
+   "p_at_that_k_0.025": 0.016901,
+   "min_up_for_p_le_0.05": 15,
+   "p_at_that_k_0.05": 0.041389
+  }
+ ]
+}

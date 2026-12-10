@@ -357,6 +357,11 @@ Majority labels in the harness, offline (registered 2026-12-09; pre-registration
 | `gen_analysis.py` | G after session 1 (`codes`: registered parser, labelling gate) and after session 2 (`analyse`: HA plans executed on W0–W3, exact sign-flip on the equally weighted dataset means, GO rule on the primary set, secondary on 79, descriptive) | `gen_mde.py`, `test_gen.py` |
 | `gen_mde.py` | MDE of G by resampling the S1 per-task HA − d1 differences (exact test and GO rule per simulation; `--sizes` for the primary set) | – |
 | `test_gen.py` | tests of G (synthetic labels; real inputs and runner; synthetic session end to end; 7 checks) | – |
+| `def_prepare.py` | DEF (registered 2026-12-10): the full-coverage replay's 11,720 requests with the definitions template of diagnosis S (same order, keys, units, seeds); writes the git-ignored kernel input and request list and `def_units.json` | `def_build.py`, `test_def.py` |
+| `def_units.json` | record of DEF's inputs (sha256 and counts only) | `def_build.py`, `test_def.py` |
+| `def_build.py` | builds DEF's kernel from `kernel_labelcheck/def_src.py` (cap 7,200 s; below 1 MiB; the kernel's rebuild equals the request list); prints the push command, never pushes | `test_def.py` |
+| `def_sensitivity.py` | exact sensitivity of DEF's T1 (sign-flip on 25 tasks with Holm over {T1, T2}): p = 2 / 2^k for k same-direction tasks; smallest task counts by enumeration | `test_def.py` |
+| `test_def.py` | tests of DEF (inputs against the replay; build; kernel paths against a mock server; sensitivity; 4 checks) | – |
 
 ## Decomposition strategies
 Pre-registration: Decomposition strategies (post hoc, descriptive; plan committed before the run). Results: decomposition-strategies.md.

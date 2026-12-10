@@ -3473,3 +3473,78 @@ Run exactly once; one re-run is allowed only for a crash before any output, reco
 - **Test:** `tools/test_gen.py` N5 (sha256 `9fe6cc5eee5d35496f7c33987ac424bcba054e2e02ffc586953111c88fa7db62`): made-up labels with capitals, "&", "/" and several words; `parse_codes` reads every item (the call before the fix reads none); a plan in mixed case is mapped to codes, executed and scored. 8 of 8 PASS. The trec_coarse reproduction (`tools/hg_repro_check.py`) gives output identical to `outputs/hg_repro_check.txt` (HA 16K 72 of 96, 131K 1,276 of 2,000).
 - **Why the deviation is valid:** the defect is in pre-processing (reading the model's labels into codes); no HA result exists (session 2 has not run), no label was compared with gold, and no threshold, test, task set or decision rule changes.
 - **Rule:** the codes step is run again **once** with the fixed file; the first output is kept (`outputs/gen_codes.txt`; its codes file moved outside the repository). Its counts of unreadable items per dataset are reported; no accuracy against gold is computed before session 2.
+
+### Label definitions in the 4B prompt (DEF) at 131K — REGISTERED 2026-12-10
+
+**Status:** registered on the project lead's order of 2026-12-10, from the draft `docs/draft-def-labels.md` (not committed). Not approved, not run, not pushed. Family: "planner + harness executor". Labels: [Src], [Syn], [Hyp], [OQ], [Unv]; [obs] = counted for this registration. No dataset text, gold answers, label names, model responses or prompts appear here; label codes are g0–g5.
+
+**Reliability statements (from CLAUDE.md):** the depth-1 results of v2 and v3 are **unreliable** (batching bug; v2 also a 300 s timeout); none of them is used here, and the d1 control is Step A-131K (versions 11 and 12). v1 has only 5 tasks; v4 is depth 0 only, and its 2,000- and 5,000-character limits were "untested". The Table 1 cell GPT-5, OOLONG, depth 1 (56.5 in v1/v2, 56.0 in v3) is unexplained. Gap 1 is a hypothesis; novelty is not claimed ([reading-list.md](reading-list.md)).
+
+**Question.** Does the 4B labelling prompt with one definition sentence per label (arm (d) of diagnosis S) raise HA's comparison accuracy at 131K, when every line of the windows is labelled again under the design of the HA 131K result, and the planner's stored plans are executed on the new labels?
+
+**Origin [Src].**
+- Diagnosis S ([results/diagnosis-systematic.md](../results/diagnosis-systematic.md)): arm (d), parser 2, pooled S1 + K131: 55.73% of the systematic units right (arm (a) 28.35%), 2.90% of the control units broken → METHOD_4B_DEFINITIONS, which calls for a new registration with units not chosen by gold. S is a diagnosis: its units were chosen with gold labels.
+- HA at 131K read with parser 2 ([results/parser-reread-k131.md](../results/parser-reread-k131.md)): HA-original = **61.0 points** on the 25 comparison tasks (63.8 − 2.8); d1 (Step A-131K) = 51.0 points.
+
+**Intervention (fixed).**
+- **Prompt:** the R1-keyed template with the definitions block, exactly as arm (d) of S (`tools/sd_prepare.def_template`, `r1def_prompt`): "Category definitions:" and one line per label, in label order, after the label sentence.
+- **Definitions:** the git-ignored file `kernel_labelcheck/sd_definitions.json`, sha256 `965b4e404503555950bb36dfb974f120db5adc660ad39d0644cabb400f3fc7ee`, **not one character changed**.
+- **Model:** Qwen3-4B-Instruct-2507 (`cdbee75…`), non-thinking; the replay's sampling (temperature 0.7, top_p 0.8, top_k 20, max_tokens 1024); k = 10 items per request.
+- **Parser:** parser 2 (`tools/parser2.py`, sha256 `142429cf3105b9dbeab114955e90ed42e15de7e5ac1013e5b6be272806b8e658`); intention to treat: an item still unreadable stays unknown.
+
+**Data.**
+- **K131 (primary):** the 2 windows of the HA 131K result, **every line**: 5,075 units (distinct (window, question)) covering 6,364 lines [obs: `tools/fc_units.json`]. The **20 sets** of the HA 131K design: the 4 batchings W0–W3 of the full-coverage replay (508 batches of 10 each) × seeds 1001–1005 (`tools/ads_sim.REPLY_ORDER`): **10,160 requests**.
+- **Plans:** the stored plans of version 33 (25 comparison tasks × seeds 1–4), executed with the registered executor (`ha_execute` of the built ha131-a runner). **No planner call.**
+- **S1 (16K, descriptive only):** the same design on S1's window: 776 units, 78 batches × 20 = **1,560 requests**; stored plans of version 32; no test, no effect on the decision.
+- **Total:** 11,720 requests in exactly the replay's order, keys, units and seeds (`bnnguynhu/rlm-fullcover-replay` version 1); only the prompt differs (checked by `tools/test_def.py` D1: removing the definitions block gives the replay's prompt of the same key).
+
+**Tests and decision.**
+- **Task score:** HA = mean fully correct over 20 sets × 4 seeds (grid 1/80); d1 = mean over its 4 seeds.
+- **T1:** HA-DEF − HA-original, both read with parser 2. **T2:** HA-DEF − d1.
+- Exact two-sided paired sign-flip test, unit = task (25 comparison tasks; `tools/stepa_analysis.exact_p`); Holm over {T1, T2} at α = 0.05.
+- **GO** iff all three hold: (i) T1 rejected after Holm; (ii) T1's mean difference > 0; (iii) the mean change of the task score ≥ 0 in at least **3 of the 4 C1 line sets** (tasks with exactly the same in-scope lines, `tools/dep_unread_descr.clusters`; 9, 8, 6 and 2 tasks). Otherwise **STOP**. T2 is in the Holm family and does not change GO / STOP.
+- **Reproduction check before any test:** HA-original with the registered parser = 1,276 of 2,000 cells (63.8) and with parser 2 = 61.0; otherwise STOP, no analysis.
+- **INCOMPLETE:** fewer than 95% of the K131 requests answered without error → no decision.
+
+**Descriptive (no test).**
+- Label accuracy against gold and share "unknown", K131 and S1, DEF against the stored original sets (both parser 2).
+- Signed net error per gold code g0–g5 (sum over the 20 sets).
+- E3-type systematic share: lines wrong in ≥ 15 of 20 sets (parser 2), DEF against the original.
+- Per batching W0–W3: comparison fully correct (mean over its 5 seeds), DEF against the original; sets up / down / equal.
+- Results read with the registered parser (`sf_analysis.parse_r1` + `strategy_analysis.parse_label`).
+- **Cost of the definitions:** the prompt is about **2.23 times longer in characters** (K131 requests: mean 1,875.5 against 841.5 characters; S1 1,850.9 against 816.9) [obs: `kernel_labelcheck/def_spec.json` against the replay's request list]. Tokens per call: input about 448 against 199 tokens (text only, ×2.25) [Unv: a local copy of the Qwen3-4B-Instruct-2507 tokenizer of unknown revision; no chat template]; output 49.4 against 48.9 completion tokens per call in S (arms (d) and (a)), 48.9 in the replay at K131 [obs]. The run measures both exactly: each reply row records `prompt_tokens` and `completion_tokens`, and a tokenize phase after the generation counts the chat tokens of the DEF prompt and of the original prompt of every request (vLLM `/tokenize`, no generation; `labelcheck/tokens.jsonl`, counts only). Seconds per request against the replay.
+- **16K (S1):** HA-DEF, HA-original (parser 2) and d1 (versions 27/28) on S1's 24 comparison tasks; descriptive only.
+- count_one fully correct, before and after.
+
+**What has been seen [obs].**
+- The result of S: arm (d)'s replies on 1,658 units chosen with gold labels. These units overlap the DEF data: **1,484 of the 5,075 K131 units (29.2%)** and 174 of the 776 S1 units (22.4%) were labelled by arm (d) in S (in other batches of 10, mixed by design).
+- The full-coverage replay's replies (original prompt), the parser-2 re-read and HA's result at 131K with both parsers; d1 of Step A-131K.
+- The definitions were written once on 2026-12-10 from the public TREC coarse-class taxonomy (Li and Roth 2002), before any reply of S existed, and are not changed after seeing S [Src: "Diagnosis S", "Definitions"].
+- A resampling MDE was tried on 2026-12-10 and dropped on the project lead's order (P(GO) at shift 0 = 0.784 with the parser step's differences; the tool and its output stay uncommitted).
+
+**Sensitivity of T1 (exact; replaces an MDE) [obs: `tools/def_sensitivity.py` → `outputs/def_sensitivity.txt`].** Holm over {T1, T2} at 0.05 rejects T1 iff p1 ≤ 0.025, or p1 ≤ 0.05 and p2 ≤ 0.025.
+
+| Tasks changed (of 25) | p1 | Rejected under Holm |
+|---|---|---|
+| k tasks in the same direction, the others tied, **any magnitudes** | **2 / 2^k exactly** (only the two all-same-sign vectors reach the observed sum; checked by enumeration) | — |
+| 5 same-direction | 0.0625 | no |
+| **6 same-direction** | 0.03125 | only if T2 has p2 ≤ 0.025 (T1 the larger p) |
+| **7 same-direction** | 0.015625 | **yes** (p1 ≤ 0.025) |
+
+With equal magnitudes and m tasks in the opposite direction (sign-test case, full enumeration): the smallest number of tasks up for p1 ≤ 0.025 / ≤ 0.05 is 7 / 6 (m = 0), 9 / 8 (m = 1), 11 / 10 (m = 2), 13 / 12 (m = 3), 15 / 13 (m = 4), 17 / 15 (m = 5); with unequal magnitudes the answer depends on the sizes.
+- **Rough reference only** [Src: `experiments/rlm-repro/outputs/mv_mde.txt`, 131K]: the power model of "Majority labels in the harness" gives an MDE of 20.9–22.8 points for its T1 at level 0.025. It has a **different structure** (one label set against the 20-set mean, a beta-binomial model with no session noise), so it is not DEF's MDE.
+
+**Kernel and run.**
+- **Inputs:** `tools/def_prepare.py` → git-ignored `kernel_labelcheck/def_kinput.json` (sha256 `0e7bac74aef1b6124cce13530009a31d4cfbd73ad5b5165ba3c95c0be8d4d456`, 569,917 bytes) and `def_spec.json` (sha256 `034f9a615a4c5c39650fc61b3d804576d764d80330e5af8a9d6fad468bbbf879`); record `tools/def_units.json`.
+- **Kernel:** template `kernel_labelcheck/def_src.py` (a copy of the replay's `fc_src.py`; changes: the definitions prompt, `prompt_tokens` in each row, the tokenize phase), built by `tools/def_build.py` (helpers from `kernel/run_rlm.py` of commit `5015be1`, prompt functions from `tools/sf_prepare.py` and `tools/sd_prepare.py`, all sha256-pinned; the kernel's own rebuild must equal the request list). Built file (outside the repository, git-ignored: dataset text and label names): `def_vllm.py` sha256 **`b06f494dc6b4015528f99cda7e2a6f083cc2b2937f182c29ce009cbb96960751`**, **342,881 bytes** (< 1 MiB), cap **7,200 s**; private kernel `bnnguynhu/rlm-def-labels`; push command `kaggle kernels push -p <folder> --accelerator NvidiaTeslaT4 --timeout 7200` (needs the project lead's approval of that push).
+- **Estimate [Syn]:** 0.259 s per request with definitions (S arm (d): 214.8 s for 830) × 11,720 ≈ 3,030 s, plus about 260 s set-up and about 60 s for the tokenize phase ≈ **3,350 s = 0.93 GPU-h**; upper (requests 1.5× slower) about 4,900 s = 1.36 GPU-h. The replay took 2,417 s = 0.67 GPU-h.
+- **Analysis file:** `tools/def_analysis.py` (the rules above, built on `tools/parser2_k131.py`'s registered steps) is written, tested and committed with its sha256 **before** any push of DEF; the approval of DEF covers that sha256.
+- **Committed:** `tools/def_prepare.py` `77ccb50559f3d038021555d0941441484bb827072289f85fe721b9eba41fecd4`, `tools/def_units.json` `e55ed258183e5c15263f27a6ce1dfb0e5b548a81ea3fbde367db6c27e5e61fe8`, `tools/def_build.py` `e1c3ab00d201f9749d3fd29719fbabd5060fb955be64e9972731d5cb884e3d11`, `kernel_labelcheck/def_src.py` `1b5a59b20d5d1d8bcbf014edea74e4b8e155892d0992d34991faeb01c2959a6d`, `tools/def_sensitivity.py` `d97147ebcc5114e5ff065315849a0e624cbf867e3d6ecefd6862eb54696cb6bd`, `tools/test_def.py` `c4ee24417e3c9212792bd134d75de4ef2e11417be5c28c0c89f7691c1c0198e2` (4 of 4 PASS on 2026-12-10).
+
+**Limits.**
+- **Task dependence (C1):** the 25 tasks use only 4 line sets (2 independent components), and the task-level p treats them as independent; condition (iii) covers this only in part.
+- **Few tasks change:** in the parser step at K131, 20 of the 25 task differences were exactly 0. If DEF moves equally few tasks, a STOP only means that too few tasks changed (at least 7 in the same direction are needed for p1 ≤ 0.025), not that the definitions have no effect on labels.
+- **No MDE:** the sensitivity above is in tasks, not points; "not rejected" does not mean "no effect".
+- **Scope:** Qwen3-4B, trec_coarse, the 2 K131 windows, batches of 10; the planner's stored plans.
+- **Overlap with S:** 29.2% of the K131 units were labelled with definitions in S (units chosen by gold); the definitions were not tuned on them, but the decision to run DEF follows from S.
+- **One definition text:** one wording among many; a STOP does not rule out other definitions.

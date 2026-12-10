@@ -103,3 +103,6 @@ experiments/rlm-repro/kernel_labelcheck/gl_spec.json
 experiments/rlm-repro/kernel_labelcheck/gl_kinput.json
 experiments/rlm-repro/kernel_labelcheck/gl_vllm.py
 experiments/rlm-repro/kernel_labelcheck/gen_codes.json
+experiments/rlm-repro/kernel_labelcheck/def_kinput.json
+experiments/rlm-repro/kernel_labelcheck/def_spec.json
+experiments/rlm-repro/kernel_labelcheck/def_vllm.py
