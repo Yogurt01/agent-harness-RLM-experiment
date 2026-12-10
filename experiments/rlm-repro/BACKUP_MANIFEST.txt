@@ -1,11 +1,11 @@
-# BACKUP_MANIFEST.txt — sha256 of every non-regenerable or authored file in experiments/rlm-repro/ (regenerated 2026-12-10T12:32:37+07:00; previous version: BACKUP_MANIFEST-2026-10-22.txt)
+# BACKUP_MANIFEST.txt — sha256 of every non-regenerable or authored file in experiments/rlm-repro/ (regenerated 2026-12-10T12:53:42+07:00; previous version: BACKUP_MANIFEST-2026-10-22.txt)
 # Format: sha256sum (two spaces, path relative to experiments/rlm-repro/). Verify: cd experiments/rlm-repro && sha256sum -c BACKUP_MANIFEST.txt
 # Covered: LOG.md, HANDOFF.md, compare.py, local-env-lock.txt, BACKUP_MANIFEST-2026-10-22.txt, kernel/, kernel_labelcheck/, kernel_replay/, tools/, outputs/ (all Kaggle results, trajectories, logs, freezes, derived files).
 # Excluded (regenerable): .venv/, __pycache__/ folders, BACKUP_MANIFEST.txt itself; upstream clones live in ../../third_party/ (d04208a / 973f8d4).
 # Regenerate (from experiments/rlm-repro/): find . -type f -not -path './.venv/*' -not -path '*/__pycache__/*' -not -name BACKUP_MANIFEST.txt | sed 's|^\./||' | LC_ALL=C sort | xargs -d '\n' sha256sum  (then put these header lines back on top)
 7b1e0ae67ea07486b7289a2894b431b2bd0ed9aabd2a24448ed87b82e6f18a53  BACKUP_MANIFEST-2026-10-22.txt
 60313ee951eb615d469a24fa6b1d98c681469ac60ae88086f30cdc41e9ed5892  HANDOFF.md
-d0e400d1f23201dabf1261ca834081a727698edf6e0778f07d848f77a22d59b5  LOG.md
+8d540dd89f0ba552048372e4fddcf9a6613eac5790fd85c48da2ddbcbcf63b71  LOG.md
 f2ddec6e174c89641591dfeea2d8fc293c00ee0e7f148b82deb4a7834b9c5769  compare.py
 18e651eb770ebcff53ec84c768bfb67dc3f93eca7a6ed317408f03a6e3b151af  kernel/kernel-metadata.json
 1a06e1248dcc126f5977fe82ac7682a25908fb23aba595d76e241d2578b8e77f  kernel/rlm-lock.txt
@@ -5524,7 +5524,7 @@ ac33d346977f5923dbb7e016a80e086c20991b054be27cf71783ec5bf6015922  outputs/wrep/w
 0e54f50e713f04911dd382df01ef78ca583983ce8a9ea4c032d32feacdf78f11  outputs/wrep_analysis.txt
 59027203a8fc712570077efc346092bcde25c6533bb0169569e73452ff4f9cb4  outputs/wrep_kernel.log
 547331560c3124c2439fb465d916e566bf9c57dd0889c4d0983de734ba176e55  outputs/wrep_t2_decomposition.txt
-e0d88516693cce75e4b1065c1efd2975d4edabecf203068f79f24d6ff848f440  tools/README.md
+dc483ecc5dacf74c634cfbb2ce5ff3c1d131904341ad3b16b45ecc210e07452a  tools/README.md
 9b8449e8d768950f39005b10c11ce6e7e41a79b75ec6566ec675623e3fdecc6f  tools/aac_analysis.py
 e33f663d6e80fbac909efa32892fb165b56d622703a28a812f5060766a22859b  tools/ads_k131_confirm.py
 be467c5b65399134ac1c943c879379acadab3dc9e279003bbff799324fefb83c  tools/ads_s1_explore.py
@@ -5564,6 +5564,7 @@ b4714d3ef488677343465a598b255a52b2b83e8beb53b7a18d1c0059da69ac46  tools/csc_cost
 51c21279c3dd65e8abf5a9e1d1d140e307d3ff39936123462d7b4b4dd1c77101  tools/dataset_config.py
 9611510f1fb7da6afbf065b97c550a660ff5befee34130721c274dc4867c5343  tools/dataset_feasibility.py
 3ef26562e115bf95ff38655db195f4f5fa12fd0741d6e3b3d0c6d3a9ca3830e0  tools/decomposition_analysis.py
+47148ddb0d4a5cbe00b6311cbbd95dff592d5da6b9cb354b23bf69a418bf01a7  tools/def_analysis.py
 e1c3ab00d201f9749d3fd29719fbabd5060fb955be64e9972731d5cb884e3d11  tools/def_build.py
 f9d93837c554eddf0b996c5bce580eba6764877ad9cfd1843705bd880f33c3e2  tools/def_mde.py
 77ccb50559f3d038021555d0941441484bb827072289f85fe721b9eba41fecd4  tools/def_prepare.py
@@ -5722,7 +5723,7 @@ b2010f8099e27dfbcdfd063e70b4e6b0d77910affe2fac03075bda2aeebe308a  tools/test_cb.
 680204e73c23314290f1fe8f7a44bed9ef30b9439075adcbf29a330ebe361783  tools/test_cprime_runner.py
 486259c91993ec17d3d4c78daa753edb4bedcccaa9d2461a03ce96c84538b810  tools/test_csc_analysis.py
 9bfd9d9d1785c59c3a4350182285b75485bef15f6ec931a517203aab0e7d7619  tools/test_decomposition_analysis.py
-c4ee24417e3c9212792bd134d75de4ef2e11417be5c28c0c89f7691c1c0198e2  tools/test_def.py
+279b2e486529c731de1a7a7949aee5e4f9fa88eee81a269da1585c9263ee2f53  tools/test_def.py
 75ed7b7e71a0673c79f8ec53fef9c09e8d9245d6ad332d8dde45b50ea5a2a9a2  tools/test_fc.py
 9fe6cc5eee5d35496f7c33987ac424bcba054e2e02ffc586953111c88fa7db62  tools/test_gen.py
 bdceaf00a376aa53b8b11e397b251fde82ed5399fdf5576a9b17eccdcead329e  tools/test_ha.py

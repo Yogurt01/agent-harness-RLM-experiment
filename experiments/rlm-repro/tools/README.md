@@ -361,7 +361,8 @@ Majority labels in the harness, offline (registered 2026-12-09; pre-registration
 | `def_units.json` | record of DEF's inputs (sha256 and counts only) | `def_build.py`, `test_def.py` |
 | `def_build.py` | builds DEF's kernel from `kernel_labelcheck/def_src.py` (cap 7,200 s; below 1 MiB; the kernel's rebuild equals the request list); prints the push command, never pushes | `test_def.py` |
 | `def_sensitivity.py` | exact sensitivity of DEF's T1 (sign-flip on 25 tasks with Holm over {T1, T2}): p = 2 / 2^k for k same-direction tasks; smallest task counts by enumeration | `test_def.py` |
-| `test_def.py` | tests of DEF (inputs against the replay; build; kernel paths against a mock server; sensitivity; 4 checks) | – |
+| `def_analysis.py` | registered analysis of DEF (`RUN = False` until approved): JSON check, pins, reproduction (61.0 / 51.0), DEF labels with parser 2, stored plans executed, T1 / T2 with Holm, three-condition decision, descriptive | `test_def.py` |
+| `test_def.py` | tests of DEF (inputs against the replay; build; kernel paths against a mock server; sensitivity; decision rule; guard; reproduction; end to end; 8 checks) | – |
 
 ## Decomposition strategies
 Pre-registration: Decomposition strategies (post hoc, descriptive; plan committed before the run). Results: decomposition-strategies.md.
