@@ -1,0 +1,515 @@
+{
+ "data": {
+  "comparison_complete": 79,
+  "d1_seeds_used": [
+   1,
+   2
+  ],
+  "excluded": 0,
+  "excluded_by_dataset": {},
+  "primary_complete": {
+   "agnews": 19,
+   "spam": 6,
+   "yahoo": 44
+  }
+ },
+ "date_scoped_descriptive": {
+  "HA_fc_pct": 90.0,
+  "by_dataset": {
+   "spam": 10
+  },
+  "d1_fc_pct": 55.0,
+  "down": 0,
+  "mean_d_points": 35.0,
+  "tasks": 10,
+  "tied": 6,
+  "up": 4
+ },
+ "descriptive": {
+  "T_per_label_set_points": {
+   "W0": 46.24,
+   "W1": 44.48,
+   "W2": 46.0,
+   "W3": 44.72
+  },
+  "cost": {
+   "d1_secs_mean": 123.6,
+   "d1_secs_median": 36.2,
+   "labelling_per_window": {
+    "agnews#1": {
+     "completion_tokens": 776,
+     "requests": 16.93,
+     "seconds": 4.6
+    },
+    "agnews#4": {
+     "completion_tokens": 775,
+     "requests": 17.07,
+     "seconds": 4.6
+    },
+    "spam#2": {
+     "completion_tokens": 1086,
+     "requests": 26.5,
+     "seconds": 6.1
+    },
+    "spam#3": {
+     "completion_tokens": 1086,
+     "requests": 26.5,
+     "seconds": 6.1
+    },
+    "yahoo#0": {
+     "completion_tokens": 1162,
+     "requests": 20.5,
+     "seconds": 5.3
+    },
+    "yahoo#5": {
+     "completion_tokens": 1165,
+     "requests": 20.5,
+     "seconds": 5.3
+    }
+   },
+   "per_window": {
+    "agnews#1": {
+     "break_even_questions_vs_mean": 1,
+     "break_even_questions_vs_median": 1,
+     "not_shared_secs_per_question": 5.3,
+     "questions_in_window": 13,
+     "shared_secs_per_question": 1.1
+    },
+    "agnews#4": {
+     "break_even_questions_vs_mean": 1,
+     "break_even_questions_vs_median": 1,
+     "not_shared_secs_per_question": 5.3,
+     "questions_in_window": 18,
+     "shared_secs_per_question": 1.0
+    },
+    "spam#2": {
+     "break_even_questions_vs_mean": 1,
+     "break_even_questions_vs_median": 1,
+     "not_shared_secs_per_question": 6.8,
+     "questions_in_window": 14,
+     "shared_secs_per_question": 1.2
+    },
+    "spam#3": {
+     "break_even_questions_vs_mean": 1,
+     "break_even_questions_vs_median": 1,
+     "not_shared_secs_per_question": 6.8,
+     "questions_in_window": 14,
+     "shared_secs_per_question": 1.2
+    },
+    "yahoo#0": {
+     "break_even_questions_vs_mean": 1,
+     "break_even_questions_vs_median": 1,
+     "not_shared_secs_per_question": 6.0,
+     "questions_in_window": 24,
+     "shared_secs_per_question": 1.0
+    },
+    "yahoo#5": {
+     "break_even_questions_vs_mean": 1,
+     "break_even_questions_vs_median": 1,
+     "not_shared_secs_per_question": 6.0,
+     "questions_in_window": 25,
+     "shared_secs_per_question": 1.0
+    }
+   },
+   "planner_secs_mean": 0.74,
+   "planner_tokens_mean": 473.8
+  },
+  "count_one_HA": {
+   "fc_pct": 21.55,
+   "mean_score": 0.4632,
+   "tasks": 29
+  },
+  "labels": {
+   "accuracy_pct": {
+    "W0": 85.97,
+    "W1": 84.72,
+    "W2": 84.87,
+    "W3": 86.21
+   },
+   "confusion": {
+    "agnews|g0|g0": 254,
+    "agnews|g0|g1": 50,
+    "agnews|g0|g2": 4,
+    "agnews|g0|g3": 12,
+    "agnews|g1|g0": 40,
+    "agnews|g1|g1": 307,
+    "agnews|g1|g2": 2,
+    "agnews|g1|g3": 19,
+    "agnews|g2|g0": 6,
+    "agnews|g2|g1": 1,
+    "agnews|g2|g2": 242,
+    "agnews|g2|g3": 7,
+    "agnews|g3|g0": 29,
+    "agnews|g3|g1": 7,
+    "agnews|g3|g2": 18,
+    "agnews|g3|g3": 345,
+    "agnews|g3|u": 1,
+    "spam|g0|g0": 848,
+    "spam|g0|g1": 92,
+    "spam|g1|g0": 121,
+    "spam|g1|g1": 1067,
+    "yahoo|g0|g0": 108,
+    "yahoo|g0|g1": 7,
+    "yahoo|g0|g2": 3,
+    "yahoo|g0|g3": 1,
+    "yahoo|g0|g4": 2,
+    "yahoo|g0|g5": 1,
+    "yahoo|g0|g6": 4,
+    "yahoo|g0|g7": 6,
+    "yahoo|g0|g8": 4,
+    "yahoo|g1|g0": 13,
+    "yahoo|g1|g1": 192,
+    "yahoo|g1|g2": 2,
+    "yahoo|g1|g3": 2,
+    "yahoo|g1|g7": 3,
+    "yahoo|g2|g0": 22,
+    "yahoo|g2|g1": 1,
+    "yahoo|g2|g2": 152,
+    "yahoo|g2|g3": 2,
+    "yahoo|g2|g4": 4,
+    "yahoo|g2|g7": 25,
+    "yahoo|g2|g8": 9,
+    "yahoo|g2|u": 1,
+    "yahoo|g3|g0": 2,
+    "yahoo|g3|g1": 7,
+    "yahoo|g3|g2": 1,
+    "yahoo|g3|g3": 120,
+    "yahoo|g3|g4": 5,
+    "yahoo|g3|g6": 1,
+    "yahoo|g3|g7": 6,
+    "yahoo|g3|g8": 10,
+    "yahoo|g3|g9": 3,
+    "yahoo|g3|u": 1,
+    "yahoo|g4|g3": 4,
+    "yahoo|g4|g4": 95,
+    "yahoo|g4|g5": 2,
+    "yahoo|g4|g8": 7,
+    "yahoo|g5|g0": 2,
+    "yahoo|g5|g2": 1,
+    "yahoo|g5|g3": 2,
+    "yahoo|g5|g4": 6,
+    "yahoo|g5|g5": 156,
+    "yahoo|g5|g7": 6,
+    "yahoo|g5|g8": 3,
+    "yahoo|g6|g0": 12,
+    "yahoo|g6|g3": 1,
+    "yahoo|g6|g6": 70,
+    "yahoo|g6|g7": 3,
+    "yahoo|g6|g8": 13,
+    "yahoo|g6|g9": 1,
+    "yahoo|g7|g0": 4,
+    "yahoo|g7|g2": 4,
+    "yahoo|g7|g3": 4,
+    "yahoo|g7|g4": 1,
+    "yahoo|g7|g5": 7,
+    "yahoo|g7|g6": 1,
+    "yahoo|g7|g7": 176,
+    "yahoo|g7|g8": 3,
+    "yahoo|g8|g0": 1,
+    "yahoo|g8|g2": 4,
+    "yahoo|g8|g3": 3,
+    "yahoo|g8|g4": 3,
+    "yahoo|g8|g5": 8,
+    "yahoo|g8|g6": 15,
+    "yahoo|g8|g7": 7,
+    "yahoo|g8|g8": 64,
+    "yahoo|g8|u": 7,
+    "yahoo|g9|g0": 6,
+    "yahoo|g9|g1": 10,
+    "yahoo|g9|g2": 6,
+    "yahoo|g9|g3": 15,
+    "yahoo|g9|g4": 2,
+    "yahoo|g9|g5": 1,
+    "yahoo|g9|g6": 6,
+    "yahoo|g9|g7": 4,
+    "yahoo|g9|g8": 1,
+    "yahoo|g9|g9": 165
+   },
+   "systematic_E3": {
+    "agnews": {
+     "binomial_reference_pct": 0.31,
+     "error_pct": 14.58,
+     "lines": 336,
+     "w_levels": {
+      "0": 239,
+      "1": 39,
+      "2-3": 48,
+      "4": 10
+     },
+     "wrong_code_consistency_w_ge_2": 0.898,
+     "wrong_from_w4_pct": 20.41
+    },
+    "spam": {
+     "binomial_reference_pct": 0.1,
+     "error_pct": 10.01,
+     "lines": 532,
+     "w_levels": {
+      "0": 408,
+      "1": 71,
+      "2-3": 42,
+      "4": 11
+     },
+     "wrong_code_consistency_w_ge_2": 1.0,
+     "wrong_from_w4_pct": 20.66
+    },
+    "yahoo": {
+     "binomial_reference_pct": 0.86,
+     "error_pct": 20.47,
+     "lines": 408,
+     "w_levels": {
+      "0": 258,
+      "1": 59,
+      "2-3": 59,
+      "4": 32
+     },
+     "wrong_code_consistency_w_ge_2": 0.8132,
+     "wrong_from_w4_pct": 38.32
+    }
+   },
+   "unknown_pct": {
+    "W0": 0.24,
+    "W1": 0.24,
+    "W2": 0.24,
+    "W3": 0.08
+   }
+  },
+  "line_sets_note": "all complete comparison tasks (primary and date-scoped)",
+  "per_component": [
+   {
+    "dataset": "agnews",
+    "mean_d_points": 31.82,
+    "tasks": 11
+   },
+   {
+    "dataset": "agnews",
+    "mean_d_points": 43.75,
+    "tasks": 8
+   },
+   {
+    "dataset": "spam",
+    "mean_d_points": 38.89,
+    "tasks": 9
+   },
+   {
+    "dataset": "spam",
+    "mean_d_points": 50.0,
+    "tasks": 7
+   },
+   {
+    "dataset": "yahoo",
+    "mean_d_points": 48.96,
+    "tasks": 24
+   },
+   {
+    "dataset": "yahoo",
+    "mean_d_points": 31.25,
+    "tasks": 20
+   }
+  ],
+  "per_dataset": {
+   "agnews": {
+    "down": 0,
+    "mean_d_points": 36.84,
+    "p_exact": 0.000977,
+    "tasks": 19,
+    "tied": 8,
+    "up": 11
+   },
+   "spam": {
+    "down": 0,
+    "mean_d_points": 58.33,
+    "p_exact": 0.0625,
+    "tasks": 6,
+    "tied": 1,
+    "up": 5
+   },
+   "yahoo": {
+    "down": 2,
+    "mean_d_points": 40.91,
+    "p_exact": 0.0,
+    "tasks": 44,
+    "tied": 12,
+    "up": 30
+   }
+  },
+  "per_line_set": [
+   {
+    "dataset": "agnews",
+    "lines": 168,
+    "mean_d_points": 43.75,
+    "primary": true,
+    "tasks": 8
+   },
+   {
+    "dataset": "agnews",
+    "lines": 168,
+    "mean_d_points": 50.0,
+    "primary": true,
+    "tasks": 6
+   },
+   {
+    "dataset": "agnews",
+    "lines": 6,
+    "mean_d_points": 10.0,
+    "primary": true,
+    "tasks": 5
+   },
+   {
+    "dataset": "spam",
+    "lines": 266,
+    "mean_d_points": 50.0,
+    "primary": true,
+    "tasks": 3
+   },
+   {
+    "dataset": "spam",
+    "lines": 57,
+    "mean_d_points": 66.67,
+    "primary": false,
+    "tasks": 3
+   },
+   {
+    "dataset": "spam",
+    "lines": 266,
+    "mean_d_points": 66.67,
+    "primary": true,
+    "tasks": 3
+   },
+   {
+    "dataset": "spam",
+    "lines": 22,
+    "mean_d_points": 0.0,
+    "primary": false,
+    "tasks": 3
+   },
+   {
+    "dataset": "spam",
+    "lines": 135,
+    "mean_d_points": 50.0,
+    "primary": false,
+    "tasks": 3
+   },
+   {
+    "dataset": "spam",
+    "lines": 26,
+    "mean_d_points": 0.0,
+    "primary": false,
+    "tasks": 1
+   },
+   {
+    "dataset": "yahoo",
+    "lines": 204,
+    "mean_d_points": 48.96,
+    "primary": true,
+    "tasks": 24
+   },
+   {
+    "dataset": "yahoo",
+    "lines": 204,
+    "mean_d_points": 31.25,
+    "primary": true,
+    "tasks": 20
+   }
+  ],
+  "sensitivity_without_seen_yahoo": {
+   "T_points": 46.25,
+   "conditions": {
+    "T_gt_0": true,
+    "datasets_ge_0": 3,
+    "p_lt_alpha": true
+   },
+   "dataset_mean_d_points": {
+    "agnews": 36.84,
+    "spam": 58.33,
+    "yahoo": 43.57
+   },
+   "dropped": 9,
+   "p_exact": 0.0,
+   "result": "GO"
+  }
+ },
+ "infrastructure": {
+  "d1_rows": 158,
+  "d1_skipped": 0,
+  "d1_status": {
+   "ok": 158
+  },
+  "ha_label_not_ok": 0,
+  "ha_live": 432,
+  "ha_rows": 432,
+  "ha_status_not_ok": 0,
+  "plan_status": {
+   "ok": 432
+  }
+ },
+ "labelling_gate": {
+  "bad": 0,
+  "bad_share": 0.0,
+  "pass": true,
+  "requests": 512,
+  "unknown_lines": {
+   "W0": 3,
+   "W1": 3,
+   "W2": 3,
+   "W3": 1
+  }
+ },
+ "note": "Generalization G (16K): aggregates only; codes g0-g9, u.",
+ "primary": {
+  "HA_fc_pct": {
+   "agnews": 92.11,
+   "spam": 100.0,
+   "yahoo": 84.09
+  },
+  "T_points": 45.36,
+  "conditions": {
+   "T_gt_0": true,
+   "datasets_ge_0": 3,
+   "p_lt_alpha": true
+  },
+  "d1_fc_pct": {
+   "agnews": 55.26,
+   "spam": 41.67,
+   "yahoo": 43.18
+  },
+  "dataset_mean_d_points": {
+   "agnews": 36.84,
+   "spam": 58.33,
+   "yahoo": 40.91
+  },
+  "p_exact": 0.0,
+  "result": "GO"
+ },
+ "result": "GO",
+ "secondary_intention_to_treat": {
+  "HA_fc_pct": {
+   "agnews": 92.11,
+   "spam": 93.75,
+   "yahoo": 84.09
+  },
+  "T_points": 40.5,
+  "conditions": {
+   "T_gt_0": true,
+   "datasets_ge_0": 3,
+   "p_lt_alpha": true
+  },
+  "d1_fc_pct": {
+   "agnews": 55.26,
+   "spam": 50.0,
+   "yahoo": 43.18
+  },
+  "dataset_mean_d_points": {
+   "agnews": 36.84,
+   "spam": 43.75,
+   "yahoo": 40.91
+  },
+  "note": "all 79 comparison tasks; reported in full; does not change the decision",
+  "p_exact": 0.0,
+  "result": "GO",
+  "tasks": {
+   "agnews": 19,
+   "spam": 16,
+   "yahoo": 44
+  }
+ }
+}
