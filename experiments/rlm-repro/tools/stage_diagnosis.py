@@ -38,6 +38,9 @@ TRUNC = 20000  # REPL output cut of the library (kernel/run_rlm.py REPL_TRUNCATI
 COMPARE_PHRASES = ("more common than", "less common than", "same frequency as")
 ANSWER_NAMES = {"answer", "ans", "result", "final", "final_answer"}
 STAGES = ("H", "A", "P", "D", "unknown")
+# G datasets by neutral codes in the output (amendment of 2026-12-11, before any run: the key "G:<dataset>" holds a
+# label name for one dataset and would trip the output scan).
+G_CODES = {"agnews": "ag", "yahoo": "ya", "spam": "sp"}
 # Sets of d1 runs (arm "lib", depth 1; first row per (task, seed); rows skipped by the budget are not runs).
 SETS = {
     "S1_16K": ["outputs/kb/kb/results.jsonl", "outputs/kb2/kb2/results.jsonl"],
@@ -530,7 +533,7 @@ def run(a):
                 raise Fail(f"{name}: a task is missing from the shards")
             task = make_task(x, sorted(labels_of[x["dataset"]]), sra)
             rn = load_run(r, tdir)
-            key = f"{name}:{x['dataset']}" if name == "G" else name
+            key = f"{name}:{G_CODES[x['dataset']]}" if name == "G" else name
             d = by_ds.setdefault(key, {"diags": [], "not_diagnosable": 0, "no_trajectory": 0})
             if task is None:
                 d["not_diagnosable"] += 1

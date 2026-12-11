@@ -80,34 +80,69 @@ Every other detector that fires is a secondary flag; a run has one primary stage
 Known limits of the operational definitions [Syn]: substring matching can miss reformatted lines (coverage too low) and can match a short line inside a longer one; the counterfactual is not computable when sub-calls return free text or counts over a user / date scope, which pushes runs to P (if some evaluable output is wrong), D or unknown; keyword detection needs a label literal in the `if` body or a keyword dict.
 
 ## 4. Mapping to other failure taxonomies
-Sources: MAST, Cemri et al., arXiv 2503.13657 (Section 4, Appendix A; failure modes FM-1.1 to FM-3.3) [Src]; TRAIL, Deshpande et al., arXiv 2505.08638 (Section 3) [Src]; Wang 2026, "Think, But Don't Overthink: Reproducing Recursive Language Models", arXiv 2603.02615 (Section 4.3, Figure 5; Section 4.4) [Src]. Names were read from the arXiv HTML pages on 2026-12-11; the exact name of MAST FM-1.5 ("Unaware of termination conditions" or "… stopping conditions") is [Unv].
+Sources: MAST, Cemri et al., arXiv 2503.13657 (Section 4, Appendix A; failure modes FM-1.1 to FM-3.3) [Src]; TRAIL, Deshpande et al., arXiv 2505.08638 (Section 3) [Src]; Wang et al., "Dependable Long-Horizon LLM Agents: A Trajectory-Centered Empirical Study of Where Errors Enter and Which Controls Reach Them", arXiv 2611.13254 v1 (9 Nov 2026; Section 2.3, Table 1: operational phases P0–P7) [Src]. Names were read from the arXiv HTML pages on 2026-12-11; the exact name of MAST FM-1.5 ("Unaware of termination conditions" or "… stopping conditions") is [Unv].
 
-**[OQ] "Wang et al. (P0–P7)":** Wang 2026 has no P0–P7 codes; it names three failure modes (1 "Parametric Hallucination (Context Anchoring Loss)", 2 "Formatting Collapse in REPL", 3 "Performative Reasoning & Endless Verification"). The column below uses those three. If P0–P7 refers to another paper, the column must be redone from that paper.
+**Correction (2026-12-11, project lead):** the first version of this section used Wang 2026, arXiv 2603.02615 (an RLM reproduction with three named failure modes), by mistake; "Wang et al. (P0–P7)" is arXiv 2611.13254. Only this documentation changed: no detector and no attribution rule changed.
 
-| Stage / flag | MAST | TRAIL | Wang 2026 |
+**Wang et al. phases → stages (mapping proposed by the project lead on 2026-12-11; not the authors' mapping).** Wang et al.'s P0–P7 are operational phases of an agent trajectory (Table 1), not failure categories; the mapping places each stage of this scheme in the phase where its error enters.
+
+| Wang et al. phase (Table 1) | Stage(s) of this scheme |
+|---|---|
+| P0 Scope and authorize | none |
+| P1 Deliberate and decompose | D, S |
+| P2 Dispatch and execute | S |
+| P3 Observe and integrate | P, A |
+| P4 Verify and decide | H, P |
+| P5 Recover and escalate | H |
+| P6 Terminate and hand off | H |
+| P7 Audit and govern | none |
+
+| Stage / flag | MAST | TRAIL | Wang et al. phase (proposed) |
 |---|---|---|---|
-| D coverage < 1 (context not split over sub-calls) | none (partial: FM-1.1 Disobey task specification) | none (partial: Context Handling Failures) | none |
-| D keyword labelling | partial: FM-1.1 | partial: Tool Selection Error | none |
-| S none | partial: FM-1.1 | Tool Selection Error | none |
-| S per line, S repeats | FM-1.3 Step repetition (repeats) | Resource Abuse | none |
-| S no label list / no definitions | partial: FM-2.4 Information withholding | partial: Task Orchestration Errors | none |
-| P wrong sub-call labels or counts | partial: FM-3.2 No or incomplete verification (the root does not check) | none (the sub-model's own error) | partial: Failure Mode 1 (answers from parametric knowledge) |
-| A aggregation (counterfactual correct, code wrong; hand copy) | none (partial: FM-2.5 Ignored other agent's input, FM-2.6 Reasoning-action mismatch) | none (partial: Tool output Misinterpretation) | none |
-| H answer ≠ code's value | FM-2.6 Reasoning-action mismatch | Instruction Non-compliance | none |
-| H FINAL / FINAL_VAR misuse; answer-dict misuse; answer typed by hand | none | none (partial: Formatting Errors) | none (partial: Failure Mode 2) |
-| H default_answer, out of turns | FM-1.5 (termination conditions); FM-3.1 Premature termination | Timeout Issues (partial) | none |
-| H truncated output | partial: FM-1.4 Loss of conversation history | Context Handling Failures | none |
-| H repeated sub-call phase | FM-1.3 Step repetition; FM-3.3 Incorrect verification | Resource Abuse | Failure Mode 3 (endless verification) |
-| H plan as answer | none | none (partial: Instruction Non-compliance) | partial: Failure Mode 2 (code returned instead of the final string; a prose plan is not covered) |
+| D coverage < 1 (context not split over sub-calls) | none (partial: FM-1.1 Disobey task specification) | none (partial: Context Handling Failures) | P1 |
+| D keyword labelling | partial: FM-1.1 | partial: Tool Selection Error | P1 |
+| S none | partial: FM-1.1 | Tool Selection Error | P1, P2 |
+| S per line, S repeats | FM-1.3 Step repetition (repeats) | Resource Abuse | P1, P2 |
+| S no label list / no definitions | partial: FM-2.4 Information withholding | partial: Task Orchestration Errors | P1, P2 |
+| P wrong sub-call labels or counts | partial: FM-3.2 No or incomplete verification (the root does not check) | none (the sub-model's own error) | P3, P4 |
+| A aggregation (counterfactual correct, code wrong; hand copy) | none (partial: FM-2.5 Ignored other agent's input, FM-2.6 Reasoning-action mismatch) | none (partial: Tool output Misinterpretation) | P3 |
+| H answer ≠ code's value | FM-2.6 Reasoning-action mismatch | Instruction Non-compliance | P4, P5, P6 |
+| H FINAL / FINAL_VAR misuse; answer-dict misuse; answer typed by hand | none | none (partial: Formatting Errors) | P4, P5, P6 |
+| H default_answer, out of turns | FM-1.5 (termination conditions); FM-3.1 Premature termination | Timeout Issues (partial) | P4, P5, P6 |
+| H truncated output | partial: FM-1.4 Loss of conversation history | Context Handling Failures | P4, P5, P6 |
+| H repeated sub-call phase | FM-1.3 Step repetition; FM-3.3 Incorrect verification | Resource Abuse | P4, P5, P6 |
+| H plan as answer | none | none (partial: Instruction Non-compliance) | P4, P5, P6 |
 
-**Not covered by any of the three** [Syn]: aggregation of sub-call outputs (A), decomposition of the context over sub-calls (D), a plan given as the answer, and misuse of FINAL / FINAL_VAR (or of the library's answer dict). The overlaps above are partial: the three taxonomies describe agents and multi-agent systems in general, not a root that must split a long context, call a sub-model and aggregate its outputs in code.
+**Not covered by MAST or TRAIL** [Syn] (Wang et al.'s phases locate where an error enters but name no failure, so they cover every stage only as a place): aggregation of sub-call outputs (A), decomposition of the context over sub-calls (D), a plan given as the answer, and misuse of FINAL / FINAL_VAR (or of the library's answer dict). The overlaps above are partial: the taxonomies describe agents and multi-agent systems in general, not a root that must split a long context, call a sub-model and aggregate its outputs in code.
 
-## 5. Agreement check (proposal only; not done)
-- **Sample:** 40 wrong runs from the primary sets, stratified by set (S1 16K, K131, G) and by the tool's primary stage, proportional with at least 2 per non-empty stratum; drawn with `random.Random(20261211)` over runs sorted by (set, task id, seed).
-- **Annotator:** one person, independent of the tool's output (stages and flags hidden), labels each run with the scheme (primary stage by the rule of Section 3 and every flag), from the local trajectory files (nothing committed).
-- **Report:** Cohen's κ between person and tool on the primary stage (5 categories), with its 95% interval; agreement and κ per flag; the confusion table. Proposed reading (to be fixed before the check): κ ≥ 0.6 on the primary stage before the tool's counts are reported as stage shares.
+## 5. Automatic validation (replaces the human agreement check; written 2026-12-11 before any run on real traces)
+The human agreement check of the first version (40 wrong runs, one annotator, κ) is **dropped** on the project lead's order of 2026-12-11. In its place, two automatic checks run on the primary sets (S1 16K, K131, G per dataset) with the detectors of `tools/stage_diagnosis.py` unchanged (`tools/stage_validation.py`; descriptive, no test, no decision).
+
+**a. Oracle repair (offline).** For every wrong run, each repair is applied alone and the run is scored again by the registered answer form (`norm_answer` against the task's gold):
+- **H:** the code's last value (Section 2, "code's last value") becomes the answer.
+- **A:** the correct aggregation of the run's own sub-call outputs (the counterfactual of Section 2) becomes the answer.
+- **P:** the sub-call outputs are replaced by gold labels, **only** where the code's rule is determinable: the counterfactual is computable (every in-scope line has a sub-call output) and the code's last value equals it (the code aggregates its sub-call outputs correctly). The code then gives the gold answer, which counts as rescued only if the run's final answer equals the code's value (the final step is kept). Every other run is recorded as **"needs a rerun"**, with no estimate.
+- **Reported:** runs rescued per repair and set; the cross table of the primary stage (Section 3) against the first repair that rescues (order H, A, P, as the rule; else "needs a rerun" or "none"); the match rate (the primary stage's own repair rescues the run); accuracy points per repair = rescued runs / all runs of the set × 100.
+
+**b. Error injection into real correct runs.** Every correct run of the primary sets, in the order (set, task, seed), with `random.Random(20261211)`; one mutant per run and mutation where it applies; the detectors run on the original and the mutant:
+
+| Mutation | Change (in a copy) | Detector |
+|---|---|---|
+| M1 repeated sub-call phase | a copy of a random block that made sub-calls is appended | `H_repeat_phase` |
+| M2 plan as answer | the final answer is replaced by one of three fixed plan texts (a "Step 1" list, a "First, …" sentence, three plain lines) | `H_plan_as_answer` |
+| M3 answer typed by hand | a block assigns a wrong literal (count + 1, another phrase, another candidate label or another in-scope user) to `answer["content"]`; it becomes the answer | `H_answer_typed` (`H_answer_ne_code` reported beside it) |
+| M4 label list removed | one random label is removed from every context sub-call prompt that named all labels | `S_no_label_list` |
+| M5 keyword labelling | all sub-calls removed; a keyword-labelling block (one of three forms: keyword dict, `in` test, `re.search`) inserted first | `D_keyword` |
+
+- **Precision** = flagged mutants / (flagged mutants + flagged originals); **recall** = flagged mutants / mutants. An original that is flagged may be a real occurrence, so precision is a lower bound [Syn]. M3–M5 use fixed templates, so their recall measures the detector on these forms only [Syn].
+- Mutants are written only to `../analysis-raw/stage-mutation/` (outside the repository; never committed).
+
+**Consistency check.** `tools/stage_validation.py` recomputes the primary-stage counts and stops (FAIL) if they differ from the output of `tools/stage_diagnosis.py`.
 
 ## 6. Tool and tests [obs]
-- `tools/stage_diagnosis.py` (sha256 `e46aa300264333fdf823dc864d271dd419fc435e6083a05c05f2e59e4814b0e8`): detectors and rule above; `RUN = False` (exit 3 before reading any file); with `RUN = True` it reads the sets of Section 1 (primary and secondary 4B sets; G per dataset), the OOLONG shards for the tasks, and writes aggregates only (stage counts among wrong runs, flag counts among wrong and correct runs, mean coverage, sub-call accuracy), with an output scan for label names and questions.
+- `tools/stage_diagnosis.py` (sha256 `91ca5cae3a80a1b278aeedca43f4f8563e442cb8e18e58074d29abebefdceb33` with `RUN = False`; before: `e46aa300…`, see the amendment below): detectors and rule above; `RUN = False` (exit 3 before reading any file); with `RUN = True` it reads the sets of Section 1 (primary and secondary 4B sets; G per dataset), the OOLONG shards for the tasks, and writes aggregates only (stage counts among wrong runs, flag counts among wrong and correct runs, mean coverage, sub-call accuracy), with an output scan for label names and questions.
 - `tools/test_stage.py` (sha256 `8515a2c6edf932a9c45ebc11c98982f2d1707d6b93d6380695938915e965684a`): 16 of 16 PASS on synthetic traces with made-up labels and lines, one test per branch of the rule (H, A per-line, A counts with hand copy, P per-line, P counts, D coverage, D keyword, unknown), the H-type flags, the detectors' positive and negative cases, a user-scoped task, the summary, the guard, the answer-dict submission, and the real-data path (`make_task`, `load_run`) on made-up files in the runner's format.
-- Running on real traces needs the project lead's approval.
+- **Amendment (2026-12-11, before any run on real traces):** the output key of G was "G:<dataset>"; for one dataset the name is also a label name, so the tool's own output scan would refuse the output (checked by a scan of the key strings only). The keys are now neutral codes `G:ag`, `G:ya`, `G:sp` (`G_CODES`); no detector, rule or set changed; `tools/test_stage.py` 16 of 16 PASS after the change.
+- `tools/stage_validation.py` (sha256 `2a10585c735b2a75c5a851481e36c6edc444597852f59bafaf293f3820693a1a`): Section 5 (a, b) and the per-run aggregates of `results/stage-diagnosis-d1.md`; pins `tools/stage_diagnosis.py` by the sha256 above (read with `RUN = False`).
+- `tools/test_stage_validation.py` (sha256 `5611fe947b0f9a46258ec5dc1d85a14e63b7ce4d2a34ad4502413b09ebe0f1f3`): 9 of 9 PASS on synthetic traces (V1–V4 each repair and "needs a rerun", V5 cross table and match rate, V6 each mutation flags its detector and leaves the original unchanged, V7 mutations that do not apply, V8 precision and recall counts, V9 the sha256 pin).
+- Running on real traces: ordered by the project lead on 2026-12-11 (one run of each tool).
