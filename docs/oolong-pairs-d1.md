@@ -2,6 +2,8 @@
 
 **Status:** registered on the project lead's order of 2026-12-11. Descriptive baseline: **no test, no GO / STOP rule**. Not approved, not run, not pushed when this file was first committed. Labels: [Src] source with locator, [Syn], [Hyp], [OQ], [Unv]; [obs] = counted for this document.
 
+**Update 2026-12-11:** approved (`d73fef1`), pushed once (version 1), run: **INCOMPLETE, 20 of 80 runs** (one runaway run used the session); result in [results/oolong-pairs-d1.md](../results/oolong-pairs-d1.md).
+
 **Reliability statements (from CLAUDE.md):** the depth-1 results of v2 and v3 are **unreliable** (batching bug; v2 also a 300 s timeout); none of them is used here. v1 has only 5 tasks; v4 is depth 0 only, and its 2,000- and 5,000-character limits were "untested". The Table 1 cell GPT-5, OOLONG, depth 1 (56.5 in v1/v2, 56.0 in v3) is unexplained. Gap 1 is a hypothesis; novelty is not claimed.
 
 **Question.** What F1 does d1 (the pinned library's default depth-1 RLM, unchanged) reach on the 20 OOLONG-Pairs queries at 32K tokens with Qwen3-4B-Instruct-2507, and where in the trajectory do its runs go wrong? This baseline describes; it decides nothing.
