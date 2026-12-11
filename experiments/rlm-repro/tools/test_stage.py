@@ -16,6 +16,9 @@ made-up lines; no real trace, shard or dataset text is read).
   T12 user-scoped task (two_user): counterfactual from per-line labels; counts cannot aggregate a user scope
   T13 summarize: stage and flag counts
   T14 guard: RUN = False exits 3 and reads nothing
+  T16 answer-dict submission (pinned library): content = variable -> code value; content typed as a literal while the
+      REPL held the correct value -> H with H_answer_typed; content = a variable's name as a string -> H_answer_dict_misuse;
+      ready without content -> H_answer_dict_misuse
   T15 real-data path on synthetic files: make_task (tools/subcall_repeat_analysis rules) on a made-up labelled window
       and load_run on a made-up trajectory file in the runner's format -> the same stage as the in-memory trace
 Run: env -u VIRTUAL_ENV .venv/bin/python -I -B tools/test_stage.py
@@ -214,6 +217,22 @@ d15 = sd.diagnose(rr, tk)
 check("T15 make_task + load_run on synthetic files: count_one, 10 in-scope lines, gold 5; stage A as T3; missing trajectory -> None",
       tk["rule"]["kind"] == "count_one" and len(tk["in_scope"]) == 10 and tk["gold"] == "5" and rr["max_iterations"] == 10
       and len(rr["blocks"]) == 1 and d15["stage"] == "A" and d15["coverage"] == 1 and none is None)
+
+# T16
+r16a = run([block("total = labels.count('alpha')\nanswer['content'] = total\nanswer['ready'] = True", "", per_line_ok, {"total": 5})], "5")
+d16a = sd.diagnose(r16a, T)
+r16b = run([block("print(total)", "5", per_line_ok, {"total": 5}), block("answer['content'] = '7'\nanswer['ready'] = True")], "7")
+d16b = sd.diagnose(r16b, T)
+r16c = run([block("total = 5", "", per_line_ok, {"total": 5}), block("answer['content'] = 'total'\nanswer['ready'] = True")], "total")
+d16c = sd.diagnose(r16c, T)
+r16d = run([block("answer['ready'] = True", "", per_line_ok)], "")
+d16d = sd.diagnose(r16d, T)
+check("T16 answer dict: variable -> correct, code value 5; typed literal over a correct REPL value -> H, H_answer_typed; "
+      "variable name as string -> H_answer_dict_misuse; ready without content -> H_answer_dict_misuse",
+      d16a["stage"] == "correct" and sd.code_value(r16a) == "5" and not d16a["flags"]["H_answer_typed"]
+      and d16b["stage"] == "H" and d16b["flags"]["H_answer_typed"] and not d16b["flags"]["H_answer_dict_misuse"]
+      and d16c["flags"]["H_answer_dict_misuse"] and d16d["flags"]["H_answer_dict_misuse"]
+      and sd.answer_assignments("answer['content'] = f(x)") == [("expr", None)] and sd.answer_assignments("nonsense (") == [])
 
 print(f"{sum(RES)}/{len(RES)} PASS")
 sys.exit(0 if all(RES) else 1)

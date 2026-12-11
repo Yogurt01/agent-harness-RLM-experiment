@@ -1,11 +1,11 @@
-# BACKUP_MANIFEST.txt — sha256 of every non-regenerable or authored file in experiments/rlm-repro/ (regenerated 2026-12-11T14:03:28+07:00; previous version: BACKUP_MANIFEST-2026-10-22.txt)
+# BACKUP_MANIFEST.txt — sha256 of every non-regenerable or authored file in experiments/rlm-repro/ (regenerated 2026-12-11T14:15:56+07:00; previous version: BACKUP_MANIFEST-2026-10-22.txt)
 # Format: sha256sum (two spaces, path relative to experiments/rlm-repro/). Verify: cd experiments/rlm-repro && sha256sum -c BACKUP_MANIFEST.txt
 # Covered: LOG.md, HANDOFF.md, compare.py, local-env-lock.txt, BACKUP_MANIFEST-2026-10-22.txt, kernel/, kernel_labelcheck/, kernel_replay/, tools/, outputs/ (all Kaggle results, trajectories, logs, freezes, derived files).
 # Excluded (regenerable): .venv/, __pycache__/ folders, BACKUP_MANIFEST.txt itself; upstream clones live in ../../third_party/ (d04208a / 973f8d4).
 # Regenerate (from experiments/rlm-repro/): find . -type f -not -path './.venv/*' -not -path '*/__pycache__/*' -not -name BACKUP_MANIFEST.txt | sed 's|^\./||' | LC_ALL=C sort | xargs -d '\n' sha256sum  (then put these header lines back on top)
 7b1e0ae67ea07486b7289a2894b431b2bd0ed9aabd2a24448ed87b82e6f18a53  BACKUP_MANIFEST-2026-10-22.txt
 2d9f5d9a08f0cef53247f1443dad8ded6a95314a80f266321e4e95f1de199e41  HANDOFF.md
-ef7a0d06e0476e635a34c9bdc9a04f01046b5f8d7c665dcdda34538aa13c7acc  LOG.md
+72a386086c216b89612c5e2625f6bea15611780b709eac90abe2043bfb81f4ba  LOG.md
 f2ddec6e174c89641591dfeea2d8fc293c00ee0e7f148b82deb4a7834b9c5769  compare.py
 18e651eb770ebcff53ec84c768bfb67dc3f93eca7a6ed317408f03a6e3b151af  kernel/kernel-metadata.json
 1a06e1248dcc126f5977fe82ac7682a25908fb23aba595d76e241d2578b8e77f  kernel/rlm-lock.txt
@@ -5532,7 +5532,7 @@ ac33d346977f5923dbb7e016a80e086c20991b054be27cf71783ec5bf6015922  outputs/wrep/w
 0e54f50e713f04911dd382df01ef78ca583983ce8a9ea4c032d32feacdf78f11  outputs/wrep_analysis.txt
 59027203a8fc712570077efc346092bcde25c6533bb0169569e73452ff4f9cb4  outputs/wrep_kernel.log
 547331560c3124c2439fb465d916e566bf9c57dd0889c4d0983de734ba176e55  outputs/wrep_t2_decomposition.txt
-88c4794b1eda06d7e90f01a4838adf155e2e0cbf6f12d9b05d4267afe5274314  tools/README.md
+1f1054d4da5d8298c6a8db068d1d0bda9e6cecc768eaa20ffae0ee86e3c71476  tools/README.md
 9b8449e8d768950f39005b10c11ce6e7e41a79b75ec6566ec675623e3fdecc6f  tools/aac_analysis.py
 e33f663d6e80fbac909efa32892fb165b56d622703a28a812f5060766a22859b  tools/ads_k131_confirm.py
 be467c5b65399134ac1c943c879379acadab3dc9e279003bbff799324fefb83c  tools/ads_s1_explore.py
@@ -5711,7 +5711,7 @@ b6cba48b6c4560bc20d2fda13afb4e67045f82f6b9f8c14fbc79fc3640b5d951  tools/sf_explo
 bff970fafdd9814a28361948b89f261a0404d56f9682731fbb4b652dc4bdf710  tools/si_cost.py
 00a6e28606fb9420a06d9480ea1e62bfc9005dccd92d0e5cf3c371b166e87281  tools/si_prepare.py
 4f440c0ca956e7dfcc4f113f81ebdf9f23a9c4d0acbee72bf9cce506d5cef435  tools/si_units.json
-438d8ea8f8f50ad5e5a675cfc68a41393503939f6824ed25fe95e0cf54e91af8  tools/stage_diagnosis.py
+e46aa300264333fdf823dc864d271dd419fc435e6083a05c05f2e59e4814b0e8  tools/stage_diagnosis.py
 3afe7dca32283c1902575175be7d7e79c0edeb8948d2c04e29bed64191fc93bf  tools/stepa131k_analysis.py
 4e415bf1d61479c586c12600084aafaa417a0589a7c758a9d7c2d61ce9d073f4  tools/stepa131k_exploratory.py
 7f83c8ab138d0e5c5ee412ec060a49eabbe6a5ea55f27041d6978315caaa9f70  tools/stepa131k_rerun2_prepare.py
@@ -5766,7 +5766,7 @@ ffafcbafe457e1bde566bead11d5deefb8fe804399fd23ce532cf90578b90f58  tools/test_rb_
 16fbe6a9a097c7ae164ec2d32f18ae01f807f8e99c3f8223b36e308eede330a8  tools/test_sd.py
 6f272fcae3dbad26dda4c242f63216117a643cdb2c2e6e3c2f19420a2105faed  tools/test_sf.py
 45cdfcbd159ec2285e0effa4f95d7943f6489d968f751c38a9d0bc788ace9490  tools/test_si.py
-521751bc8cb0d198864d18de5f55d03281a963a6541b6eaa3de952f33501422f  tools/test_stage.py
+8515a2c6edf932a9c45ebc11c98982f2d1707d6b93d6380695938915e965684a  tools/test_stage.py
 29e50a63e408c0d8766a9df9d40f7cb2ffd908d896182858fa7da7bbe09609fb  tools/test_subcall_errors.py
 0ba8c014cd5f6f71e0da2aca985927af17d305427c41ae9687999ae66d126103  tools/test_subcall_repeat_analysis.py
 884bd84f4cdd0b4ed48f4c609d074c1202f4b20c12c1a9cb7439d151b9239a44  tools/test_vt.py

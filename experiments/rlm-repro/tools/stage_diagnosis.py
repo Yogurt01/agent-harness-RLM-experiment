@@ -12,7 +12,9 @@ Five stages, automatic detectors (operational definitions in the scheme; functio
                                     (against the chunk's gold counts), or "not evaluable"
   A  aggregation                    counterfactual: the correct aggregation of the run's own sub-call outputs; the
                                     code's value against it; numbers copied by hand into code
-  H  answer                         final answer against the code's last value; FINAL / FINAL_VAR misuse;
+  H  answer                         final answer against the code's last value; FINAL / FINAL_VAR misuse (paper
+                                    prompt) and answer-dict submission (`answer["content"]`, `answer["ready"]`;
+                                    the pinned library's mechanism): answer typed as a literal, dict misuse;
                                     default_answer; cut output; out of turns; repeated sub-call phase; plan as answer
 Attribution of a wrong run (fixed order, backwards from the end of the pipeline; one primary stage per run):
   H if the correct value was in the REPL and the final answer is wrong; else A if the correct aggregation of the run's
@@ -238,6 +240,30 @@ def final_calls(text):
     return [(m.group(1), m.group(2).strip()) for m in re.finditer(r"\b(FINAL_VAR|FINAL)\(([^()]*)\)", t)]
 
 
+def answer_assignments(code):
+    """Submissions through the pinned library's answer dict (third_party/rlm d04208a has no FINAL / FINAL_VAR):
+    [(kind, value)] for `answer["content"] = ...` (kind 'name' with the variable name, 'literal' with the constant,
+    'expr') and `answer["ready"] = True` (kind 'ready')."""
+    try:
+        tree = ast.parse(code or "")
+    except SyntaxError:
+        return []
+    out = []
+    for n in ast.walk(tree):
+        if not isinstance(n, ast.Assign):
+            continue
+        for t in n.targets:
+            if isinstance(t, ast.Subscript) and isinstance(t.value, ast.Name) and t.value.id == "answer" \
+                    and isinstance(t.slice, ast.Constant):
+                if t.slice.value == "content":
+                    v = n.value
+                    out.append(("name", v.id) if isinstance(v, ast.Name) else
+                               ("literal", v.value) if isinstance(v, ast.Constant) else ("expr", None))
+                elif t.slice.value == "ready" and isinstance(n.value, ast.Constant) and n.value.value is True:
+                    out.append(("ready", True))
+    return out
+
+
 # ---------------------------------------------------------------- per-run diagnosis
 def subcall_outputs(run, task):
     """Per-line labels and per-chunk counts from the run's context sub-calls.
@@ -310,6 +336,12 @@ def code_value(run):
                 for b in reversed(run["blocks"]):
                     if arg in (b.get("locals") or {}):
                         return str(b["locals"][arg])
+    for bi in range(len(run["blocks"]) - 1, -1, -1):
+        names = [v for k, v in answer_assignments(run["blocks"][bi].get("code")) if k == "name"]
+        if names:
+            for b in run["blocks"][bi:]:
+                if names[-1] in (b.get("locals") or {}):
+                    return str(b["locals"][names[-1]])
     for b in reversed(run["blocks"]):
         out = [l for l in (b.get("stdout") or "").splitlines() if l.strip()]
         if out:
@@ -360,6 +392,10 @@ def diagnose(run, task):
     names = set().union(*[set((b.get("locals") or {}).keys()) for b in run["blocks"]]) if run["blocks"] else set()
     fv_misuse = any(k == "FINAL_VAR" and (not re.fullmatch(r"[A-Za-z_]\w*", a) or a not in names) for k, a in fin)
     f_misuse = any(k == "FINAL" and re.fullmatch(r"[A-Za-z_]\w*", a or "") and a in names for k, a in fin)
+    subs = [x for b in run["blocks"] for x in answer_assignments(b.get("code"))]
+    typed = any(k == "literal" for k, _ in subs)
+    dict_misuse = any(k == "literal" and isinstance(v, str) and v in names - {"answer"} for k, v in subs) \
+        or (any(k == "ready" for k, _ in subs) and not any(k in ("name", "literal", "expr") for k, _ in subs))
     sent, repeat_phase = set(), False
     for b in run["blocks"]:
         ps = {c.get("prompt") or "" for c in b["calls"]}
@@ -378,6 +414,7 @@ def diagnose(run, task):
         "A_cf_correct": cf is not None and cf == gold, "A_code_ne_cf": cf is not None and cv_n is not None and cv_n != cf,
         "A_hand_copied": manual,
         "H_answer_ne_code": cv_n is not None and ans != cv_n, "H_final_misuse": f_misuse, "H_final_var_misuse": fv_misuse,
+        "H_answer_typed": typed, "H_answer_dict_misuse": dict_misuse,
         "H_default_answer": run.get("ended_by") == "default_answer", "H_truncated": trunc,
         "H_out_of_turns": (run.get("iterations") or 0) >= (run.get("max_iterations") or 10 ** 9) and run.get("ended_by") != "answer_ready",
         "H_repeat_phase": repeat_phase, "H_plan_as_answer": plan,

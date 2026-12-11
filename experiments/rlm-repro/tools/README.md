@@ -364,7 +364,7 @@ Majority labels in the harness, offline (registered 2026-12-09; pre-registration
 | `def_analysis.py` | registered analysis of DEF (`RUN = False` until approved): JSON check, pins, reproduction (61.0 / 51.0), DEF labels with parser 2, stored plans executed, T1 / T2 with Holm, three-condition decision, descriptive | `test_def.py` |
 | `test_def.py` | tests of DEF (inputs against the replay; build; kernel paths against a mock server; sensitivity; decision rule; guard; reproduction; end to end; 8 checks) | – |
 | `stage_diagnosis.py` | stage diagnosis of d1 traces (D / S / P / A / H detectors, fixed attribution rule; `docs/stage-diagnosis-scheme.md`); `RUN = False`, not run on real traces | `test_stage.py` |
-| `test_stage.py` | tests of the stage diagnosis on synthetic traces made at run time (every branch of the rule, flags, detectors, loader, guard; 15 checks) | – |
+| `test_stage.py` | tests of the stage diagnosis on synthetic traces made at run time (every branch of the rule, flags, detectors, answer dict, loader, guard; 16 checks) | – |
 
 ## Decomposition strategies
 Pre-registration: Decomposition strategies (post hoc, descriptive; plan committed before the run). Results: decomposition-strategies.md.
