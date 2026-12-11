@@ -369,6 +369,8 @@ Majority labels in the harness, offline (registered 2026-12-09; pre-registration
 | `test_stage_validation.py` | 9 checks of `stage_validation.py` on synthetic traces (repairs, cross table, mutations, precision / recall counts, sha256 pin) | – |
 | `stage_followup1.py` | Follow-up 1 of the stage diagnosis (`docs/stage-diagnosis-scheme.md`): registered correctness, D counterfactual on the read lines, accuracy by workflow level W0–W3 and coverage with chance levels, causes of runs without sub-calls; pins `stage_validation.py` | – |
 | `test_stage_followup1.py` | 9 checks of `stage_followup1.py` on synthetic traces | – |
+| `opd1_analysis.py` | scoring (registered F1) and stage diagnosis of the OOLONG-Pairs d1 runs (`docs/oolong-pairs-d1.md`, `docs/stage-diagnosis-scheme.md` "OOLONG-Pairs"); gold and questions pinned by sha256, read outside the repository | – |
+| `test_opd1_analysis.py` | 7 checks of `opd1_analysis.py` on synthetic data | – |
 | `oolong_pairs_check.py` | OOLONG-Pairs check: the 20 answer sets recomputed from the local trec_coarse 32K windows, compared with a downloaded answer file (counts only; `docs/benchmark-feasibility.md`) | – |
 | `codeqa_tokens.py` | Qwen3 token counts of the 50 LongBench-v2 code-repository tasks (counts only; `docs/benchmark-feasibility.md`) | – |
 | `opd1_build.py` | builds the kernel of "OOLONG-Pairs: d1 baseline at 32K" (`docs/oolong-pairs-d1.md`): the ha-a runner of version 32 with edits P1–P3 (20 queries on trec_coarse 32K window 0, d1 × seeds 1–4, cap 21,600 s); queries file and shard pinned by sha256; built runner never committed | – |
