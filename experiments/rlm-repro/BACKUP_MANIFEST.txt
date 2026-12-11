@@ -1,11 +1,11 @@
-# BACKUP_MANIFEST.txt — sha256 of every non-regenerable or authored file in experiments/rlm-repro/ (regenerated 2026-12-11T15:25:46+07:00; previous version: BACKUP_MANIFEST-2026-10-22.txt)
+# BACKUP_MANIFEST.txt — sha256 of every non-regenerable or authored file in experiments/rlm-repro/ (regenerated 2026-12-11T15:34:23+07:00; previous version: BACKUP_MANIFEST-2026-10-22.txt)
 # Format: sha256sum (two spaces, path relative to experiments/rlm-repro/). Verify: cd experiments/rlm-repro && sha256sum -c BACKUP_MANIFEST.txt
 # Covered: LOG.md, HANDOFF.md, compare.py, local-env-lock.txt, BACKUP_MANIFEST-2026-10-22.txt, kernel/, kernel_labelcheck/, kernel_replay/, tools/, outputs/ (all Kaggle results, trajectories, logs, freezes, derived files).
 # Excluded (regenerable): .venv/, __pycache__/ folders, BACKUP_MANIFEST.txt itself; upstream clones live in ../../third_party/ (d04208a / 973f8d4).
 # Regenerate (from experiments/rlm-repro/): find . -type f -not -path './.venv/*' -not -path '*/__pycache__/*' -not -name BACKUP_MANIFEST.txt | sed 's|^\./||' | LC_ALL=C sort | xargs -d '\n' sha256sum  (then put these header lines back on top)
 7b1e0ae67ea07486b7289a2894b431b2bd0ed9aabd2a24448ed87b82e6f18a53  BACKUP_MANIFEST-2026-10-22.txt
-fa6e3399d10afdb38893174064962c8648c3f30c5e8e0b9db3016e2b19155278  HANDOFF.md
-d987ff09fdb001b8c16b00cc3ed1db0eff4ce33c695f00f3cb12e4b485eba7de  LOG.md
+f6568d83d4b332bd9b4364536ac938ec8641d24e7cd4b617c9885e987bcb64e7  HANDOFF.md
+dbcfa53ac6731354b158d96ccfa3a8b64153387ed4ad5d8f9a7814bd67938e3b  LOG.md
 f2ddec6e174c89641591dfeea2d8fc293c00ee0e7f148b82deb4a7834b9c5769  compare.py
 18e651eb770ebcff53ec84c768bfb67dc3f93eca7a6ed317408f03a6e3b151af  kernel/kernel-metadata.json
 1a06e1248dcc126f5977fe82ac7682a25908fb23aba595d76e241d2578b8e77f  kernel/rlm-lock.txt
@@ -4040,6 +4040,16 @@ e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  outputs/sf_ana
 b0251108f55f08ad9cf4fe5f1214f513173e4a9440c25dc4adb12dcf9f8a214e  outputs/sf_analysis.when
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  outputs/sf_exploratory.stderr
 310c5e8343283370d6896c3d9e3e9a84138934fbb80a0b7c92149e594c755951  outputs/sf_exploratory.txt
+9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa  outputs/stage_diagnosis.exit
+a23fd6de7cf0e06cae668ea61a764b24339a929e07a41db05f422c5a84bc34a9  outputs/stage_diagnosis.json
+b02af00c86db777586e7ddf971ab303421087e83bd4acc3904216528995afd3d  outputs/stage_diagnosis.stderr
+a23fd6de7cf0e06cae668ea61a764b24339a929e07a41db05f422c5a84bc34a9  outputs/stage_diagnosis.txt
+b7e280e7fd5a650a6b51fc82e0cfe91b650d2cfaac954b2c5dfb42c4c80cc942  outputs/stage_diagnosis.when
+9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa  outputs/stage_validation.exit
+ed6c41cc4a7e075656769780d121f2a6d1e873e52153120a54602ba29bac73b7  outputs/stage_validation.json
+f71d01f750ffe6fac52479e8f0aabbd9a2debe1050a40624db3d31604774d39c  outputs/stage_validation.stderr
+ed6c41cc4a7e075656769780d121f2a6d1e873e52153120a54602ba29bac73b7  outputs/stage_validation.txt
+0358300126fea102a4160c207c69a5687e08c65f2601d88b3cb7dddec132c247  outputs/stage_validation.when
 1e2da9709d8bc165d6918f7f731e824472218274b091af66873776900f952902  outputs/status_last.txt
 4796e314d3f59381be4acf50cba3bc999f190e7cb9ebeefe4400aa79eaa7f5bb  outputs/status_replay.txt
 1e2da9709d8bc165d6918f7f731e824472218274b091af66873776900f952902  outputs/status_v2.txt
@@ -5714,7 +5724,7 @@ b6cba48b6c4560bc20d2fda13afb4e67045f82f6b9f8c14fbc79fc3640b5d951  tools/sf_explo
 bff970fafdd9814a28361948b89f261a0404d56f9682731fbb4b652dc4bdf710  tools/si_cost.py
 00a6e28606fb9420a06d9480ea1e62bfc9005dccd92d0e5cf3c371b166e87281  tools/si_prepare.py
 4f440c0ca956e7dfcc4f113f81ebdf9f23a9c4d0acbee72bf9cce506d5cef435  tools/si_units.json
-91ca5cae3a80a1b278aeedca43f4f8563e442cb8e18e58074d29abebefdceb33  tools/stage_diagnosis.py
+e93a40226100617d6726259a782cae1b30982595786e0b149b85076674aac7b2  tools/stage_diagnosis.py
 2a10585c735b2a75c5a851481e36c6edc444597852f59bafaf293f3820693a1a  tools/stage_validation.py
 3afe7dca32283c1902575175be7d7e79c0edeb8948d2c04e29bed64191fc93bf  tools/stepa131k_analysis.py
 4e415bf1d61479c586c12600084aafaa417a0589a7c758a9d7c2d61ce9d073f4  tools/stepa131k_exploratory.py

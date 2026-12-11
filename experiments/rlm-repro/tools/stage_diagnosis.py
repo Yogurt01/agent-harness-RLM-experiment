@@ -32,7 +32,7 @@ from collections import Counter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, "..")
-RUN = False
+RUN = True
 MIN_TEXT = 8  # shorter line texts are not matched (they occur inside other text)
 TRUNC = 20000  # REPL output cut of the library (kernel/run_rlm.py REPL_TRUNCATION_CHARS)
 COMPARE_PHRASES = ("more common than", "less common than", "same frequency as")

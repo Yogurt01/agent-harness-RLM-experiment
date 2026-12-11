@@ -1,0 +1,1515 @@
+{
+ "pooled": {
+  "part1": {
+   "H_primary": 5,
+   "H_primary_by_flag": {
+    "H_answer_dict_misuse": 0,
+    "H_answer_ne_code": 5,
+    "H_answer_typed": 2,
+    "H_default_answer": 1,
+    "H_final_misuse": 0,
+    "H_final_var_misuse": 0,
+    "H_out_of_turns": 1,
+    "H_plan_as_answer": 1,
+    "H_repeat_phase": 0,
+    "H_truncated": 0
+   },
+   "H_primary_with_no_H_flag": 0,
+   "calls_per_run": {
+    "bins": {
+     "1-10": 89,
+     "11-50": 62,
+     "201-1000": 55,
+     "51-200": 27,
+     "<=0": 205,
+     ">1000": 20
+    },
+    "max": 41616,
+    "median": 2.0,
+    "min": 0,
+    "n": 458,
+    "q1": 0,
+    "q3": 21
+   },
+   "correct": 168,
+   "coverage": {
+    "mean": 0.4218,
+    "share_eq_1": 0.3559,
+    "share_lt_half": 0.5852
+   },
+   "flag_S_no_definitions": {
+    "acc_with": 0.3587,
+    "acc_without": 0.3745,
+    "with": 223,
+    "with_correct": 80,
+    "without": 235,
+    "without_correct": 88
+   },
+   "flag_S_no_label_list": {
+    "acc_with": 0.25,
+    "acc_without": 0.3721,
+    "with": 20,
+    "with_correct": 5,
+    "without": 438,
+    "without_correct": 163
+   },
+   "flags_correct": {
+    "A_cf_correct": 24,
+    "A_code_ne_cf": 0,
+    "A_hand_copied": 2,
+    "D_coverage_lt_1": 101,
+    "D_keyword": 35,
+    "H_answer_dict_misuse": 0,
+    "H_answer_ne_code": 11,
+    "H_answer_typed": 67,
+    "H_default_answer": 5,
+    "H_final_misuse": 0,
+    "H_final_var_misuse": 0,
+    "H_out_of_turns": 5,
+    "H_plan_as_answer": 5,
+    "H_repeat_phase": 9,
+    "H_truncated": 2,
+    "P_not_evaluable": 53,
+    "P_wrong_in_scope": 58,
+    "S_no_definitions": 80,
+    "S_no_label_list": 5,
+    "S_none": 75,
+    "S_per_line": 35,
+    "S_repeats": 28
+   },
+   "flags_wrong": {
+    "A_cf_correct": 5,
+    "A_code_ne_cf": 5,
+    "A_hand_copied": 4,
+    "D_coverage_lt_1": 194,
+    "D_keyword": 51,
+    "H_answer_dict_misuse": 0,
+    "H_answer_ne_code": 67,
+    "H_answer_typed": 107,
+    "H_default_answer": 18,
+    "H_final_misuse": 0,
+    "H_final_var_misuse": 0,
+    "H_out_of_turns": 18,
+    "H_plan_as_answer": 22,
+    "H_repeat_phase": 10,
+    "H_truncated": 4,
+    "P_not_evaluable": 104,
+    "P_wrong_in_scope": 103,
+    "S_no_definitions": 143,
+    "S_no_label_list": 15,
+    "S_none": 130,
+    "S_per_line": 49,
+    "S_repeats": 36
+   },
+   "keyword_runs": 86,
+   "lines_per_context_call": {
+    "max": 3182,
+    "median": 1.0,
+    "min": 1,
+    "n": 132650,
+    "q1": 1,
+    "q3": 1,
+    "share_one": 0.8
+   },
+   "no_subcall_runs": 205,
+   "primary": {
+    "A": 5,
+    "D": 166,
+    "H": 5,
+    "P": 96,
+    "unknown": 18
+   },
+   "runs": 458,
+   "subcall_label_accuracy": 0.7505,
+   "subcall_label_items": 69196,
+   "subcall_label_right": 51934,
+   "wrong": 290
+  },
+  "part2": {
+   "P_needs_rerun": 286,
+   "cross": {
+    "A": {
+     "A": 5,
+     "H": 0,
+     "P": 0,
+     "P_rerun": 0,
+     "none": 0
+    },
+    "D": {
+     "A": 0,
+     "H": 0,
+     "P": 0,
+     "P_rerun": 166,
+     "none": 0
+    },
+    "H": {
+     "A": 0,
+     "H": 5,
+     "P": 0,
+     "P_rerun": 0,
+     "none": 0
+    },
+    "P": {
+     "A": 0,
+     "H": 0,
+     "P": 4,
+     "P_rerun": 92,
+     "none": 0
+    },
+    "unknown": {
+     "A": 0,
+     "H": 0,
+     "P": 0,
+     "P_rerun": 18,
+     "none": 0
+    }
+   },
+   "match": {
+    "first_repair_equals_stage": 14,
+    "n": 106,
+    "own_repair_rescues": 14
+   },
+   "points": {
+    "A": 1.09,
+    "H": 1.09,
+    "P": 0.87
+   },
+   "rescued": {
+    "A": 5,
+    "H": 5,
+    "P": 4
+   },
+   "runs": 458,
+   "wrong": 290
+  },
+  "part3": {
+   "keyword": {
+    "applied": 168,
+    "fn": 0,
+    "fp": 35,
+    "not_applicable": 0,
+    "precision": 0.8276,
+    "recall": 1.0,
+    "tn": 133,
+    "tp": 168
+   },
+   "no_label_list": {
+    "applied": 76,
+    "fn": 0,
+    "fp": 1,
+    "not_applicable": 92,
+    "precision": 0.987,
+    "recall": 1.0,
+    "tn": 75,
+    "tp": 76
+   },
+   "plan_as_answer": {
+    "applied": 168,
+    "fn": 0,
+    "fp": 5,
+    "not_applicable": 0,
+    "precision": 0.9711,
+    "recall": 1.0,
+    "tn": 163,
+    "tp": 168
+   },
+   "repeat_phase": {
+    "applied": 93,
+    "fn": 0,
+    "fp": 9,
+    "not_applicable": 75,
+    "precision": 0.9118,
+    "recall": 1.0,
+    "tn": 84,
+    "tp": 93
+   },
+   "typed_answer": {
+    "also_H_answer_ne_code": 24,
+    "applied": 168,
+    "fn": 0,
+    "fp": 67,
+    "not_applicable": 0,
+    "precision": 0.7149,
+    "recall": 1.0,
+    "tn": 101,
+    "tp": 168
+   }
+  }
+ },
+ "seed": 20261211,
+ "sets": {
+  "G:ag": {
+   "part1": {
+    "H_primary": 1,
+    "H_primary_by_flag": {
+     "H_answer_dict_misuse": 0,
+     "H_answer_ne_code": 1,
+     "H_answer_typed": 1,
+     "H_default_answer": 0,
+     "H_final_misuse": 0,
+     "H_final_var_misuse": 0,
+     "H_out_of_turns": 0,
+     "H_plan_as_answer": 0,
+     "H_repeat_phase": 0,
+     "H_truncated": 0
+    },
+    "H_primary_with_no_H_flag": 0,
+    "calls_per_run": {
+     "bins": {
+      "1-10": 5,
+      "11-50": 1,
+      "201-1000": 1,
+      "51-200": 7,
+      "<=0": 24,
+      ">1000": 0
+     },
+     "max": 392,
+     "median": 0.0,
+     "min": 0,
+     "n": 38,
+     "q1": 0,
+     "q3": 10
+    },
+    "correct": 21,
+    "coverage": {
+     "mean": 0.3415,
+     "share_eq_1": 0.2895,
+     "share_lt_half": 0.6579
+    },
+    "flag_S_no_definitions": {
+     "acc_with": 0.6429,
+     "acc_without": 0.5,
+     "with": 14,
+     "with_correct": 9,
+     "without": 24,
+     "without_correct": 12
+    },
+    "flag_S_no_label_list": {
+     "acc_with": null,
+     "acc_without": 0.5526,
+     "with": 0,
+     "with_correct": 0,
+     "without": 38,
+     "without_correct": 21
+    },
+    "flags_correct": {
+     "A_cf_correct": 6,
+     "A_code_ne_cf": 0,
+     "A_hand_copied": 0,
+     "D_coverage_lt_1": 13,
+     "D_keyword": 9,
+     "H_answer_dict_misuse": 0,
+     "H_answer_ne_code": 2,
+     "H_answer_typed": 5,
+     "H_default_answer": 0,
+     "H_final_misuse": 0,
+     "H_final_var_misuse": 0,
+     "H_out_of_turns": 0,
+     "H_plan_as_answer": 0,
+     "H_repeat_phase": 2,
+     "H_truncated": 1,
+     "P_not_evaluable": 3,
+     "P_wrong_in_scope": 5,
+     "S_no_definitions": 9,
+     "S_no_label_list": 0,
+     "S_none": 12,
+     "S_per_line": 6,
+     "S_repeats": 2
+    },
+    "flags_wrong": {
+     "A_cf_correct": 2,
+     "A_code_ne_cf": 0,
+     "A_hand_copied": 1,
+     "D_coverage_lt_1": 14,
+     "D_keyword": 9,
+     "H_answer_dict_misuse": 0,
+     "H_answer_ne_code": 1,
+     "H_answer_typed": 7,
+     "H_default_answer": 1,
+     "H_final_misuse": 0,
+     "H_final_var_misuse": 0,
+     "H_out_of_turns": 1,
+     "H_plan_as_answer": 1,
+     "H_repeat_phase": 0,
+     "H_truncated": 1,
+     "P_not_evaluable": 2,
+     "P_wrong_in_scope": 3,
+     "S_no_definitions": 5,
+     "S_no_label_list": 0,
+     "S_none": 12,
+     "S_per_line": 3,
+     "S_repeats": 0
+    },
+    "keyword_runs": 18,
+    "lines_per_context_call": {
+     "max": 168,
+     "median": 1.0,
+     "min": 1,
+     "n": 1538,
+     "q1": 1,
+     "q3": 1,
+     "share_one": 0.9324
+    },
+    "most_subcalls_run": {
+     "coverage": 1.0,
+     "flags": [
+      "A_cf_correct",
+      "H_repeat_phase",
+      "P_not_evaluable",
+      "P_wrong_in_scope",
+      "S_no_definitions",
+      "S_repeats"
+     ],
+     "n_calls_in_trajectory": 392,
+     "repairs": null,
+     "stage": "correct",
+     "subcalls_attempted": 392
+    },
+    "no_subcall_runs": 24,
+    "primary": {
+     "A": 2,
+     "D": 12,
+     "H": 1,
+     "P": 1,
+     "unknown": 1
+    },
+    "runs": 38,
+    "subcall_label_accuracy": 0.9204,
+    "subcall_label_items": 1282,
+    "subcall_label_right": 1180,
+    "wrong": 17
+   },
+   "part2": {
+    "P_needs_rerun": 17,
+    "cross": {
+     "A": {
+      "A": 2,
+      "H": 0,
+      "P": 0,
+      "P_rerun": 0,
+      "none": 0
+     },
+     "D": {
+      "A": 0,
+      "H": 0,
+      "P": 0,
+      "P_rerun": 12,
+      "none": 0
+     },
+     "H": {
+      "A": 0,
+      "H": 1,
+      "P": 0,
+      "P_rerun": 0,
+      "none": 0
+     },
+     "P": {
+      "A": 0,
+      "H": 0,
+      "P": 0,
+      "P_rerun": 1,
+      "none": 0
+     },
+     "unknown": {
+      "A": 0,
+      "H": 0,
+      "P": 0,
+      "P_rerun": 1,
+      "none": 0
+     }
+    },
+    "match": {
+     "first_repair_equals_stage": 3,
+     "n": 4,
+     "own_repair_rescues": 3
+    },
+    "points": {
+     "A": 5.26,
+     "H": 2.63,
+     "P": 0.0
+    },
+    "rescued": {
+     "A": 2,
+     "H": 1,
+     "P": 0
+    },
+    "runs": 38,
+    "wrong": 17
+   },
+   "part3": {
+    "keyword": {
+     "applied": 21,
+     "fn": 0,
+     "fp": 9,
+     "not_applicable": 0,
+     "precision": 0.7,
+     "recall": 1.0,
+     "tn": 12,
+     "tp": 21
+    },
+    "no_label_list": {
+     "applied": 9,
+     "fn": 0,
+     "fp": 0,
+     "not_applicable": 12,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tn": 9,
+     "tp": 9
+    },
+    "plan_as_answer": {
+     "applied": 21,
+     "fn": 0,
+     "fp": 0,
+     "not_applicable": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tn": 21,
+     "tp": 21
+    },
+    "repeat_phase": {
+     "applied": 9,
+     "fn": 0,
+     "fp": 2,
+     "not_applicable": 12,
+     "precision": 0.8182,
+     "recall": 1.0,
+     "tn": 7,
+     "tp": 9
+    },
+    "typed_answer": {
+     "also_H_answer_ne_code": 7,
+     "applied": 21,
+     "fn": 0,
+     "fp": 5,
+     "not_applicable": 0,
+     "precision": 0.8077,
+     "recall": 1.0,
+     "tn": 16,
+     "tp": 21
+    }
+   }
+  },
+  "G:sp": {
+   "part1": {
+    "H_primary": 1,
+    "H_primary_by_flag": {
+     "H_answer_dict_misuse": 0,
+     "H_answer_ne_code": 1,
+     "H_answer_typed": 1,
+     "H_default_answer": 0,
+     "H_final_misuse": 0,
+     "H_final_var_misuse": 0,
+     "H_out_of_turns": 0,
+     "H_plan_as_answer": 0,
+     "H_repeat_phase": 0,
+     "H_truncated": 0
+    },
+    "H_primary_with_no_H_flag": 0,
+    "calls_per_run": {
+     "bins": {
+      "1-10": 3,
+      "11-50": 0,
+      "201-1000": 1,
+      "51-200": 0,
+      "<=0": 28,
+      ">1000": 0
+     },
+     "max": 266,
+     "median": 0.0,
+     "min": 0,
+     "n": 32,
+     "q1": 0,
+     "q3": 0
+    },
+    "correct": 15,
+    "coverage": {
+     "mean": 0.0938,
+     "share_eq_1": 0.0938,
+     "share_lt_half": 0.9062
+    },
+    "flag_S_no_definitions": {
+     "acc_with": 0.3333,
+     "acc_without": 0.4828,
+     "with": 3,
+     "with_correct": 1,
+     "without": 29,
+     "without_correct": 14
+    },
+    "flag_S_no_label_list": {
+     "acc_with": null,
+     "acc_without": 0.4688,
+     "with": 0,
+     "with_correct": 0,
+     "without": 32,
+     "without_correct": 15
+    },
+    "flags_correct": {
+     "A_cf_correct": 0,
+     "A_code_ne_cf": 0,
+     "A_hand_copied": 0,
+     "D_coverage_lt_1": 14,
+     "D_keyword": 2,
+     "H_answer_dict_misuse": 0,
+     "H_answer_ne_code": 3,
+     "H_answer_typed": 2,
+     "H_default_answer": 0,
+     "H_final_misuse": 0,
+     "H_final_var_misuse": 0,
+     "H_out_of_turns": 0,
+     "H_plan_as_answer": 0,
+     "H_repeat_phase": 1,
+     "H_truncated": 0,
+     "P_not_evaluable": 1,
+     "P_wrong_in_scope": 0,
+     "S_no_definitions": 1,
+     "S_no_label_list": 0,
+     "S_none": 14,
+     "S_per_line": 0,
+     "S_repeats": 1
+    },
+    "flags_wrong": {
+     "A_cf_correct": 0,
+     "A_code_ne_cf": 0,
+     "A_hand_copied": 0,
+     "D_coverage_lt_1": 15,
+     "D_keyword": 2,
+     "H_answer_dict_misuse": 0,
+     "H_answer_ne_code": 1,
+     "H_answer_typed": 7,
+     "H_default_answer": 2,
+     "H_final_misuse": 0,
+     "H_final_var_misuse": 0,
+     "H_out_of_turns": 2,
+     "H_plan_as_answer": 2,
+     "H_repeat_phase": 0,
+     "H_truncated": 0,
+     "P_not_evaluable": 2,
+     "P_wrong_in_scope": 1,
+     "S_no_definitions": 2,
+     "S_no_label_list": 0,
+     "S_none": 14,
+     "S_per_line": 0,
+     "S_repeats": 1
+    },
+    "keyword_runs": 4,
+    "lines_per_context_call": {
+     "max": 265,
+     "median": 1.0,
+     "min": 1,
+     "n": 268,
+     "q1": 1,
+     "q3": 1,
+     "share_one": 0.9664
+    },
+    "most_subcalls_run": {
+     "coverage": 1.0,
+     "flags": [
+      "H_answer_typed",
+      "P_not_evaluable",
+      "P_wrong_in_scope",
+      "S_no_definitions",
+      "S_repeats"
+     ],
+     "n_calls_in_trajectory": 266,
+     "repairs": {
+      "A": false,
+      "H": false,
+      "P": "rerun"
+     },
+     "stage": "P",
+     "subcalls_attempted": 266
+    },
+    "no_subcall_runs": 28,
+    "primary": {
+     "A": 0,
+     "D": 14,
+     "H": 1,
+     "P": 1,
+     "unknown": 1
+    },
+    "runs": 32,
+    "subcall_label_accuracy": 0.9368,
+    "subcall_label_items": 190,
+    "subcall_label_right": 178,
+    "wrong": 17
+   },
+   "part2": {
+    "P_needs_rerun": 17,
+    "cross": {
+     "A": {
+      "A": 0,
+      "H": 0,
+      "P": 0,
+      "P_rerun": 0,
+      "none": 0
+     },
+     "D": {
+      "A": 0,
+      "H": 0,
+      "P": 0,
+      "P_rerun": 14,
+      "none": 0
+     },
+     "H": {
+      "A": 0,
+      "H": 1,
+      "P": 0,
+      "P_rerun": 0,
+      "none": 0
+     },
+     "P": {
+      "A": 0,
+      "H": 0,
+      "P": 0,
+      "P_rerun": 1,
+      "none": 0
+     },
+     "unknown": {
+      "A": 0,
+      "H": 0,
+      "P": 0,
+      "P_rerun": 1,
+      "none": 0
+     }
+    },
+    "match": {
+     "first_repair_equals_stage": 1,
+     "n": 2,
+     "own_repair_rescues": 1
+    },
+    "points": {
+     "A": 0.0,
+     "H": 3.12,
+     "P": 0.0
+    },
+    "rescued": {
+     "A": 0,
+     "H": 1,
+     "P": 0
+    },
+    "runs": 32,
+    "wrong": 17
+   },
+   "part3": {
+    "keyword": {
+     "applied": 15,
+     "fn": 0,
+     "fp": 2,
+     "not_applicable": 0,
+     "precision": 0.8824,
+     "recall": 1.0,
+     "tn": 13,
+     "tp": 15
+    },
+    "no_label_list": {
+     "applied": 1,
+     "fn": 0,
+     "fp": 0,
+     "not_applicable": 14,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tn": 1,
+     "tp": 1
+    },
+    "plan_as_answer": {
+     "applied": 15,
+     "fn": 0,
+     "fp": 0,
+     "not_applicable": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tn": 15,
+     "tp": 15
+    },
+    "repeat_phase": {
+     "applied": 1,
+     "fn": 0,
+     "fp": 1,
+     "not_applicable": 14,
+     "precision": 0.5,
+     "recall": 1.0,
+     "tn": 0,
+     "tp": 1
+    },
+    "typed_answer": {
+     "also_H_answer_ne_code": 5,
+     "applied": 15,
+     "fn": 0,
+     "fp": 2,
+     "not_applicable": 0,
+     "precision": 0.8824,
+     "recall": 1.0,
+     "tn": 13,
+     "tp": 15
+    }
+   }
+  },
+  "G:ya": {
+   "part1": {
+    "H_primary": 0,
+    "H_primary_by_flag": {
+     "H_answer_dict_misuse": 0,
+     "H_answer_ne_code": 0,
+     "H_answer_typed": 0,
+     "H_default_answer": 0,
+     "H_final_misuse": 0,
+     "H_final_var_misuse": 0,
+     "H_out_of_turns": 0,
+     "H_plan_as_answer": 0,
+     "H_repeat_phase": 0,
+     "H_truncated": 0
+    },
+    "H_primary_with_no_H_flag": 0,
+    "calls_per_run": {
+     "bins": {
+      "1-10": 6,
+      "11-50": 2,
+      "201-1000": 22,
+      "51-200": 2,
+      "<=0": 55,
+      ">1000": 1
+     },
+     "max": 41616,
+     "median": 0.0,
+     "min": 0,
+     "n": 88,
+     "q1": 0,
+     "q3": 204
+    },
+    "correct": 38,
+    "coverage": {
+     "mean": 0.3249,
+     "share_eq_1": 0.2955,
+     "share_lt_half": 0.6705
+    },
+    "flag_S_no_definitions": {
+     "acc_with": 0.6452,
+     "acc_without": 0.3158,
+     "with": 31,
+     "with_correct": 20,
+     "without": 57,
+     "without_correct": 18
+    },
+    "flag_S_no_label_list": {
+     "acc_with": 1.0,
+     "acc_without": 0.4253,
+     "with": 1,
+     "with_correct": 1,
+     "without": 87,
+     "without_correct": 37
+    },
+    "flags_correct": {
+     "A_cf_correct": 3,
+     "A_code_ne_cf": 0,
+     "A_hand_copied": 0,
+     "D_coverage_lt_1": 20,
+     "D_keyword": 0,
+     "H_answer_dict_misuse": 0,
+     "H_answer_ne_code": 0,
+     "H_answer_typed": 21,
+     "H_default_answer": 2,
+     "H_final_misuse": 0,
+     "H_final_var_misuse": 0,
+     "H_out_of_turns": 2,
+     "H_plan_as_answer": 2,
+     "H_repeat_phase": 2,
+     "H_truncated": 0,
+     "P_not_evaluable": 17,
+     "P_wrong_in_scope": 19,
+     "S_no_definitions": 20,
+     "S_no_label_list": 1,
+     "S_none": 17,
+     "S_per_line": 15,
+     "S_repeats": 5
+    },
+    "flags_wrong": {
+     "A_cf_correct": 1,
+     "A_code_ne_cf": 0,
+     "A_hand_copied": 0,
+     "D_coverage_lt_1": 42,
+     "D_keyword": 8,
+     "H_answer_dict_misuse": 0,
+     "H_answer_ne_code": 0,
+     "H_answer_typed": 23,
+     "H_default_answer": 1,
+     "H_final_misuse": 0,
+     "H_final_var_misuse": 0,
+     "H_out_of_turns": 1,
+     "H_plan_as_answer": 1,
+     "H_repeat_phase": 0,
+     "H_truncated": 1,
+     "P_not_evaluable": 9,
+     "P_wrong_in_scope": 9,
+     "S_no_definitions": 11,
+     "S_no_label_list": 0,
+     "S_none": 38,
+     "S_per_line": 9,
+     "S_repeats": 2
+    },
+    "keyword_runs": 8,
+    "lines_per_context_call": {
+     "max": 189,
+     "median": 1.0,
+     "min": 1,
+     "n": 46696,
+     "q1": 1,
+     "q3": 1,
+     "share_one": 0.9988
+    },
+    "most_subcalls_run": {
+     "coverage": 1.0,
+     "flags": [
+      "P_not_evaluable",
+      "P_wrong_in_scope",
+      "S_no_definitions",
+      "S_per_line",
+      "S_repeats"
+     ],
+     "n_calls_in_trajectory": 41616,
+     "repairs": {
+      "A": false,
+      "H": false,
+      "P": "rerun"
+     },
+     "stage": "P",
+     "subcalls_attempted": 41616
+    },
+    "no_subcall_runs": 55,
+    "primary": {
+     "A": 1,
+     "D": 41,
+     "H": 0,
+     "P": 8,
+     "unknown": 0
+    },
+    "runs": 88,
+    "subcall_label_accuracy": 0.6972,
+    "subcall_label_items": 4971,
+    "subcall_label_right": 3466,
+    "wrong": 50
+   },
+   "part2": {
+    "P_needs_rerun": 50,
+    "cross": {
+     "A": {
+      "A": 1,
+      "H": 0,
+      "P": 0,
+      "P_rerun": 0,
+      "none": 0
+     },
+     "D": {
+      "A": 0,
+      "H": 0,
+      "P": 0,
+      "P_rerun": 41,
+      "none": 0
+     },
+     "H": {
+      "A": 0,
+      "H": 0,
+      "P": 0,
+      "P_rerun": 0,
+      "none": 0
+     },
+     "P": {
+      "A": 0,
+      "H": 0,
+      "P": 0,
+      "P_rerun": 8,
+      "none": 0
+     },
+     "unknown": {
+      "A": 0,
+      "H": 0,
+      "P": 0,
+      "P_rerun": 0,
+      "none": 0
+     }
+    },
+    "match": {
+     "first_repair_equals_stage": 1,
+     "n": 9,
+     "own_repair_rescues": 1
+    },
+    "points": {
+     "A": 1.14,
+     "H": 0.0,
+     "P": 0.0
+    },
+    "rescued": {
+     "A": 1,
+     "H": 0,
+     "P": 0
+    },
+    "runs": 88,
+    "wrong": 50
+   },
+   "part3": {
+    "keyword": {
+     "applied": 38,
+     "fn": 0,
+     "fp": 0,
+     "not_applicable": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tn": 38,
+     "tp": 38
+    },
+    "no_label_list": {
+     "applied": 19,
+     "fn": 0,
+     "fp": 0,
+     "not_applicable": 19,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tn": 19,
+     "tp": 19
+    },
+    "plan_as_answer": {
+     "applied": 38,
+     "fn": 0,
+     "fp": 2,
+     "not_applicable": 0,
+     "precision": 0.95,
+     "recall": 1.0,
+     "tn": 36,
+     "tp": 38
+    },
+    "repeat_phase": {
+     "applied": 21,
+     "fn": 0,
+     "fp": 2,
+     "not_applicable": 17,
+     "precision": 0.913,
+     "recall": 1.0,
+     "tn": 19,
+     "tp": 21
+    },
+    "typed_answer": {
+     "also_H_answer_ne_code": 3,
+     "applied": 38,
+     "fn": 0,
+     "fp": 21,
+     "not_applicable": 0,
+     "precision": 0.6441,
+     "recall": 1.0,
+     "tn": 17,
+     "tp": 38
+    }
+   }
+  },
+  "K131": {
+   "part1": {
+    "H_primary": 2,
+    "H_primary_by_flag": {
+     "H_answer_dict_misuse": 0,
+     "H_answer_ne_code": 2,
+     "H_answer_typed": 0,
+     "H_default_answer": 0,
+     "H_final_misuse": 0,
+     "H_final_var_misuse": 0,
+     "H_out_of_turns": 0,
+     "H_plan_as_answer": 0,
+     "H_repeat_phase": 0,
+     "H_truncated": 0
+    },
+    "H_primary_with_no_H_flag": 0,
+    "calls_per_run": {
+     "bins": {
+      "1-10": 46,
+      "11-50": 33,
+      "201-1000": 5,
+      "51-200": 14,
+      "<=0": 40,
+      ">1000": 18
+     },
+     "max": 9567,
+     "median": 9.0,
+     "min": 0,
+     "n": 156,
+     "q1": 0,
+     "q3": 32
+    },
+    "correct": 50,
+    "coverage": {
+     "mean": 0.5336,
+     "share_eq_1": 0.391,
+     "share_lt_half": 0.4872
+    },
+    "flag_S_no_definitions": {
+     "acc_with": 0.3,
+     "acc_without": 0.3571,
+     "with": 100,
+     "with_correct": 30,
+     "without": 56,
+     "without_correct": 20
+    },
+    "flag_S_no_label_list": {
+     "acc_with": 0.0714,
+     "acc_without": 0.3451,
+     "with": 14,
+     "with_correct": 1,
+     "without": 142,
+     "without_correct": 49
+    },
+    "flags_correct": {
+     "A_cf_correct": 6,
+     "A_code_ne_cf": 0,
+     "A_hand_copied": 1,
+     "D_coverage_lt_1": 28,
+     "D_keyword": 11,
+     "H_answer_dict_misuse": 0,
+     "H_answer_ne_code": 2,
+     "H_answer_typed": 15,
+     "H_default_answer": 1,
+     "H_final_misuse": 0,
+     "H_final_var_misuse": 0,
+     "H_out_of_turns": 1,
+     "H_plan_as_answer": 2,
+     "H_repeat_phase": 2,
+     "H_truncated": 0,
+     "P_not_evaluable": 22,
+     "P_wrong_in_scope": 20,
+     "S_no_definitions": 30,
+     "S_no_label_list": 1,
+     "S_none": 13,
+     "S_per_line": 0,
+     "S_repeats": 16
+    },
+    "flags_wrong": {
+     "A_cf_correct": 1,
+     "A_code_ne_cf": 2,
+     "A_hand_copied": 1,
+     "D_coverage_lt_1": 67,
+     "D_keyword": 15,
+     "H_answer_dict_misuse": 0,
+     "H_answer_ne_code": 33,
+     "H_answer_typed": 24,
+     "H_default_answer": 7,
+     "H_final_misuse": 0,
+     "H_final_var_misuse": 0,
+     "H_out_of_turns": 7,
+     "H_plan_as_answer": 13,
+     "H_repeat_phase": 6,
+     "H_truncated": 1,
+     "P_not_evaluable": 59,
+     "P_wrong_in_scope": 46,
+     "S_no_definitions": 70,
+     "S_no_label_list": 13,
+     "S_none": 27,
+     "S_per_line": 1,
+     "S_repeats": 24
+    },
+    "keyword_runs": 26,
+    "lines_per_context_call": {
+     "max": 3182,
+     "median": 1.0,
+     "min": 1,
+     "n": 73210,
+     "q1": 1,
+     "q3": 2,
+     "share_one": 0.6431
+    },
+    "most_subcalls_run": {
+     "coverage": 0.9994,
+     "flags": [
+      "D_coverage_lt_1",
+      "H_answer_ne_code",
+      "H_plan_as_answer",
+      "H_repeat_phase",
+      "P_not_evaluable",
+      "P_wrong_in_scope",
+      "S_no_definitions",
+      "S_repeats"
+     ],
+     "n_calls_in_trajectory": 9567,
+     "repairs": {
+      "A": false,
+      "H": false,
+      "P": "rerun"
+     },
+     "stage": "P",
+     "subcalls_attempted": 9567
+    },
+    "no_subcall_runs": 40,
+    "primary": {
+     "A": 1,
+     "D": 51,
+     "H": 2,
+     "P": 44,
+     "unknown": 8
+    },
+    "runs": 156,
+    "subcall_label_accuracy": 0.7526,
+    "subcall_label_items": 55082,
+    "subcall_label_right": 41453,
+    "wrong": 106
+   },
+   "part2": {
+    "P_needs_rerun": 106,
+    "cross": {
+     "A": {
+      "A": 1,
+      "H": 0,
+      "P": 0,
+      "P_rerun": 0,
+      "none": 0
+     },
+     "D": {
+      "A": 0,
+      "H": 0,
+      "P": 0,
+      "P_rerun": 51,
+      "none": 0
+     },
+     "H": {
+      "A": 0,
+      "H": 2,
+      "P": 0,
+      "P_rerun": 0,
+      "none": 0
+     },
+     "P": {
+      "A": 0,
+      "H": 0,
+      "P": 0,
+      "P_rerun": 44,
+      "none": 0
+     },
+     "unknown": {
+      "A": 0,
+      "H": 0,
+      "P": 0,
+      "P_rerun": 8,
+      "none": 0
+     }
+    },
+    "match": {
+     "first_repair_equals_stage": 3,
+     "n": 47,
+     "own_repair_rescues": 3
+    },
+    "points": {
+     "A": 0.64,
+     "H": 1.28,
+     "P": 0.0
+    },
+    "rescued": {
+     "A": 1,
+     "H": 2,
+     "P": 0
+    },
+    "runs": 156,
+    "wrong": 106
+   },
+   "part3": {
+    "keyword": {
+     "applied": 50,
+     "fn": 0,
+     "fp": 11,
+     "not_applicable": 0,
+     "precision": 0.8197,
+     "recall": 1.0,
+     "tn": 39,
+     "tp": 50
+    },
+    "no_label_list": {
+     "applied": 30,
+     "fn": 0,
+     "fp": 1,
+     "not_applicable": 20,
+     "precision": 0.9677,
+     "recall": 1.0,
+     "tn": 29,
+     "tp": 30
+    },
+    "plan_as_answer": {
+     "applied": 50,
+     "fn": 0,
+     "fp": 2,
+     "not_applicable": 0,
+     "precision": 0.9615,
+     "recall": 1.0,
+     "tn": 48,
+     "tp": 50
+    },
+    "repeat_phase": {
+     "applied": 37,
+     "fn": 0,
+     "fp": 2,
+     "not_applicable": 13,
+     "precision": 0.9487,
+     "recall": 1.0,
+     "tn": 35,
+     "tp": 37
+    },
+    "typed_answer": {
+     "also_H_answer_ne_code": 4,
+     "applied": 50,
+     "fn": 0,
+     "fp": 15,
+     "not_applicable": 0,
+     "precision": 0.7692,
+     "recall": 1.0,
+     "tn": 35,
+     "tp": 50
+    }
+   }
+  },
+  "S1_16K": {
+   "part1": {
+    "H_primary": 1,
+    "H_primary_by_flag": {
+     "H_answer_dict_misuse": 0,
+     "H_answer_ne_code": 1,
+     "H_answer_typed": 0,
+     "H_default_answer": 1,
+     "H_final_misuse": 0,
+     "H_final_var_misuse": 0,
+     "H_out_of_turns": 1,
+     "H_plan_as_answer": 1,
+     "H_repeat_phase": 0,
+     "H_truncated": 0
+    },
+    "H_primary_with_no_H_flag": 0,
+    "calls_per_run": {
+     "bins": {
+      "1-10": 29,
+      "11-50": 26,
+      "201-1000": 26,
+      "51-200": 4,
+      "<=0": 58,
+      ">1000": 1
+     },
+     "max": 2995,
+     "median": 4.0,
+     "min": 0,
+     "n": 144,
+     "q1": 0,
+     "q3": 15
+    },
+    "correct": 44,
+    "coverage": {
+     "mean": 0.4541,
+     "share_eq_1": 0.4306,
+     "share_lt_half": 0.5486
+    },
+    "flag_S_no_definitions": {
+     "acc_with": 0.2667,
+     "acc_without": 0.3478,
+     "with": 75,
+     "with_correct": 20,
+     "without": 69,
+     "without_correct": 24
+    },
+    "flag_S_no_label_list": {
+     "acc_with": 0.6,
+     "acc_without": 0.295,
+     "with": 5,
+     "with_correct": 3,
+     "without": 139,
+     "without_correct": 41
+    },
+    "flags_correct": {
+     "A_cf_correct": 9,
+     "A_code_ne_cf": 0,
+     "A_hand_copied": 1,
+     "D_coverage_lt_1": 26,
+     "D_keyword": 13,
+     "H_answer_dict_misuse": 0,
+     "H_answer_ne_code": 4,
+     "H_answer_typed": 24,
+     "H_default_answer": 2,
+     "H_final_misuse": 0,
+     "H_final_var_misuse": 0,
+     "H_out_of_turns": 2,
+     "H_plan_as_answer": 1,
+     "H_repeat_phase": 2,
+     "H_truncated": 1,
+     "P_not_evaluable": 10,
+     "P_wrong_in_scope": 14,
+     "S_no_definitions": 20,
+     "S_no_label_list": 3,
+     "S_none": 19,
+     "S_per_line": 14,
+     "S_repeats": 4
+    },
+    "flags_wrong": {
+     "A_cf_correct": 1,
+     "A_code_ne_cf": 3,
+     "A_hand_copied": 2,
+     "D_coverage_lt_1": 56,
+     "D_keyword": 17,
+     "H_answer_dict_misuse": 0,
+     "H_answer_ne_code": 32,
+     "H_answer_typed": 46,
+     "H_default_answer": 7,
+     "H_final_misuse": 0,
+     "H_final_var_misuse": 0,
+     "H_out_of_turns": 7,
+     "H_plan_as_answer": 5,
+     "H_repeat_phase": 4,
+     "H_truncated": 1,
+     "P_not_evaluable": 32,
+     "P_wrong_in_scope": 44,
+     "S_no_definitions": 55,
+     "S_no_label_list": 2,
+     "S_none": 39,
+     "S_per_line": 36,
+     "S_repeats": 9
+    },
+    "keyword_runs": 30,
+    "lines_per_context_call": {
+     "max": 388,
+     "median": 1.0,
+     "min": 1,
+     "n": 10938,
+     "q1": 1,
+     "q3": 1,
+     "share_one": 0.9796
+    },
+    "most_subcalls_run": {
+     "coverage": 1.0,
+     "flags": [
+      "H_repeat_phase",
+      "H_truncated",
+      "P_not_evaluable",
+      "S_no_definitions",
+      "S_no_label_list",
+      "S_per_line",
+      "S_repeats"
+     ],
+     "n_calls_in_trajectory": 2995,
+     "repairs": null,
+     "stage": "correct",
+     "subcalls_attempted": 2995
+    },
+    "no_subcall_runs": 58,
+    "primary": {
+     "A": 1,
+     "D": 48,
+     "H": 1,
+     "P": 42,
+     "unknown": 8
+    },
+    "runs": 144,
+    "subcall_label_accuracy": 0.7375,
+    "subcall_label_items": 7671,
+    "subcall_label_right": 5657,
+    "wrong": 100
+   },
+   "part2": {
+    "P_needs_rerun": 96,
+    "cross": {
+     "A": {
+      "A": 1,
+      "H": 0,
+      "P": 0,
+      "P_rerun": 0,
+      "none": 0
+     },
+     "D": {
+      "A": 0,
+      "H": 0,
+      "P": 0,
+      "P_rerun": 48,
+      "none": 0
+     },
+     "H": {
+      "A": 0,
+      "H": 1,
+      "P": 0,
+      "P_rerun": 0,
+      "none": 0
+     },
+     "P": {
+      "A": 0,
+      "H": 0,
+      "P": 4,
+      "P_rerun": 38,
+      "none": 0
+     },
+     "unknown": {
+      "A": 0,
+      "H": 0,
+      "P": 0,
+      "P_rerun": 8,
+      "none": 0
+     }
+    },
+    "match": {
+     "first_repair_equals_stage": 6,
+     "n": 44,
+     "own_repair_rescues": 6
+    },
+    "points": {
+     "A": 0.69,
+     "H": 0.69,
+     "P": 2.78
+    },
+    "rescued": {
+     "A": 1,
+     "H": 1,
+     "P": 4
+    },
+    "runs": 144,
+    "wrong": 100
+   },
+   "part3": {
+    "keyword": {
+     "applied": 44,
+     "fn": 0,
+     "fp": 13,
+     "not_applicable": 0,
+     "precision": 0.7719,
+     "recall": 1.0,
+     "tn": 31,
+     "tp": 44
+    },
+    "no_label_list": {
+     "applied": 17,
+     "fn": 0,
+     "fp": 0,
+     "not_applicable": 27,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tn": 17,
+     "tp": 17
+    },
+    "plan_as_answer": {
+     "applied": 44,
+     "fn": 0,
+     "fp": 1,
+     "not_applicable": 0,
+     "precision": 0.9778,
+     "recall": 1.0,
+     "tn": 43,
+     "tp": 44
+    },
+    "repeat_phase": {
+     "applied": 25,
+     "fn": 0,
+     "fp": 2,
+     "not_applicable": 19,
+     "precision": 0.9259,
+     "recall": 1.0,
+     "tn": 23,
+     "tp": 25
+    },
+    "typed_answer": {
+     "also_H_answer_ne_code": 5,
+     "applied": 44,
+     "fn": 0,
+     "fp": 24,
+     "not_applicable": 0,
+     "precision": 0.6471,
+     "recall": 1.0,
+     "tn": 20,
+     "tp": 44
+    }
+   }
+  }
+ }
+}

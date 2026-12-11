@@ -1,6 +1,6 @@
 # Stage diagnosis of depth-1 traces: where does the 4B model fail? (scheme, 2026-12-11)
 
-**Status: DESIGN ONLY.** Written on the project lead's order of 2026-12-11. The tool (`experiments/rlm-repro/tools/stage_diagnosis.py`, `RUN = False`) and its tests (`tools/test_stage.py`, 16 of 16 PASS on synthetic traces) are committed; **no real trace has been read by the tool**. The scheme is descriptive: no test, no GO / STOP. From this point on, HA (planner + harness executor) is a reference point only and is not developed further.
+**Status: RUN (2026-12-11).** Written on the project lead's order of 2026-12-11 as a design (tests on synthetic traces only); Sections 4–6 amended before any run (Wang et al. mapping, automatic validation, output keys). Run once on the 478 primary d1 runs on 2026-12-11 on the project lead's order: results in [results/stage-diagnosis-d1.md](../results/stage-diagnosis-d1.md).
 
 **Reliability statements (from CLAUDE.md):**
 - Depth-1 results of v2 and v3 are **unreliable** (batching bug; v2 also a 300 s timeout). They are listed in the inventory for completeness and are **not** to be diagnosed or used as evidence for or against recursion.
