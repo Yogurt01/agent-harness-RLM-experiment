@@ -41,7 +41,7 @@ from fractions import Fraction
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, "..")
-RUN = False
+RUN = True
 ALPHA = 0.05
 KERNEL_SHA = "b06f494dc6b4015528f99cda7e2a6f083cc2b2937f182c29ce009cbb96960751"
 PINNED = {  # registered with this file, 2026-12-10

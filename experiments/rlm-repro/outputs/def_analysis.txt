@@ -1,0 +1,40 @@
+Label definitions in the 4B prompt (DEF) at 131K
+
+## Checks
+JSON: 35618 lines and files valid; pins passed; kernel sha256 as registered; 11720 DEF rows, keys in the request list once each
+reproduction: HA-original 131K registered parser 1276 of 2000 (63.8000), parser 2 1220 (61.0000); d1 51 of 100; 16K registered 1396 of 1920, parser 2 1528, d1 47 of 96: passed
+K131 requests answered without error: 100.00% of 10160 (rule: >= 95%)
+
+## Tests (exact paired sign-flip, unit = task; Holm over {T1, T2} at 0.05)
+HA-DEF (parser 2) 79.2000; HA-original (parser 2) 61.0000; d1 51.0000
+T1 HA-DEF - HA-original (parser 2; 131K, 25 comparison): +18.2000 points (= 91/5); 9 up / 0 down / 16 tied; exact p = 0.003906 (unit 1/20); Holm-adjusted p = 0.004105; Holm rejected 1
+T2 HA-DEF - d1 (131K, 25 comparison): +28.2000 points (= 141/5); 16 up / 5 down / 4 tied; exact p = 0.002052 (unit 1/20); Holm-adjusted p = 0.004105; Holm rejected 1
+line sets (tasks: mean change of the task score, points): 9 tasks: +19.4444; 8 tasks: +28.7500; 6 tasks: +0.0000; 2 tasks: +25.0000
+   (i) T1 rejected under Holm: 1
+   (ii) T1 mean difference > 0: True
+   (iii) line sets with mean change >= 0: 4 of 4 (need 3): True
+DECISION GO
+
+## Descriptive (registered, no decision)
+K131 labels, parser2: original: unknown lines 235 of 127280 (0.18%); label accuracy 102951 (80.89%); net error per code: g0 +5200 g1 +6794 g2 -4997 g3 -3727 g4 -3670 g5 +165; lines wrong in >= 15 of 20 sets: 823 of 6364 (12.93%)
+K131 labels, parser2: DEF: unknown lines 509 of 127280 (0.40%); label accuracy 112657 (88.51%); net error per code: g0 +295 g1 +1150 g2 +3054 g3 -2231 g4 -2467 g5 -310; lines wrong in >= 15 of 20 sets: 454 of 6364 (7.13%)
+K131 labels, registered: original: unknown lines 13815 of 127280 (10.85%); label accuracy 93381 (73.37%); net error per code: g0 +5200 g1 -6786 g2 -4997 g3 -3727 g4 -3670 g5 +165; lines wrong in >= 15 of 20 sets: 1296 of 6364 (20.36%)
+K131 labels, registered: DEF: unknown lines 1945 of 127280 (1.53%); label accuracy 111742 (87.79%); net error per code: g0 +295 g1 -286 g2 +3054 g3 -2231 g4 -2467 g5 -310; lines wrong in >= 15 of 20 sets: 478 of 6364 (7.51%)
+S1 labels, parser2: original: unknown lines 35 of 15520 (0.23%); label accuracy 12544 (80.82%); net error per code: g0 +383 g1 +706 g2 -209 g3 -399 g4 -663 g5 +147; lines wrong in >= 15 of 20 sets: 87 of 776 (11.21%)
+S1 labels, parser2: DEF: unknown lines 39 of 15520 (0.25%); label accuracy 13569 (87.43%); net error per code: g0 -106 g1 +57 g2 +666 g3 -193 g4 -519 g5 +56; lines wrong in >= 15 of 20 sets: 64 of 776 (8.25%)
+S1 labels, registered: original: unknown lines 1787 of 15520 (11.51%); label accuracy 11214 (72.26%); net error per code: g0 +383 g1 -1046 g2 -209 g3 -399 g4 -663 g5 +147; lines wrong in >= 15 of 20 sets: 147 of 776 (18.94%)
+S1 labels, registered: DEF: unknown lines 260 of 15520 (1.68%); label accuracy 13415 (86.44%); net error per code: g0 -106 g1 -164 g2 +666 g3 -193 g4 -519 g5 +56; lines wrong in >= 15 of 20 sets: 66 of 776 (8.51%)
+131K batching W0 (parser 2; mean of its 5 seeds, comparison fully correct of 100): original 68.00, DEF 76.00
+131K batching W1 (parser 2; mean of its 5 seeds, comparison fully correct of 100): original 60.00, DEF 76.80
+131K batching W2 (parser 2; mean of its 5 seeds, comparison fully correct of 100): original 56.00, DEF 88.00
+131K batching W3 (parser 2; mean of its 5 seeds, comparison fully correct of 100): original 60.00, DEF 76.00
+131K sets (comparison of 100) up / down / equal: 20 / 0 / 0
+registered parser, 131K: HA-DEF 80.0000 against HA-original 63.8000: +16.2000 points; 8 / 2 / 15; exact p = 0.046875 (no Holm, no decision)
+16K (S1, 24 comparison, parser 2; descriptive only): HA-DEF 90.0000, HA-original 79.5833, d1 48.9583; HA-DEF - HA-original +10.4167 (6 / 3 / 15; exact p 0.101562); HA-DEF - d1 +41.0417 (17 / 1 / 6; exact p 0.000031)
+K131 count_one fully correct (parser 2, of 960): original 20, DEF 24
+S1 count_one fully correct (parser 2, of 960): original 80, DEF 192
+tokens K131_: DEF prompt tokens per call 456.41 (n 10160), completion 50.0 (n 10160); tokenize: definitions prompt 456.41 against original prompt 207.41 (n 10160; ratio 2.201; tokenize errors 0); replay completion tokens per call 48.86 (n 10160)
+seconds per request K131: DEF 0.2548, replay 0.1843
+tokens S1_: DEF prompt tokens per call 451.63 (n 1560), completion 49.32 (n 1560); tokenize: definitions prompt 451.63 against original prompt 202.63 (n 1560; ratio 2.229; tokenize errors 0); replay completion tokens per call 48.28 (n 1560)
+seconds per request S1: DEF 0.2507, replay 0.1803
+model or network calls made by this analysis: 0
