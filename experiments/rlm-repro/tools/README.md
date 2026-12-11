@@ -365,6 +365,8 @@ Majority labels in the harness, offline (registered 2026-12-09; pre-registration
 | `test_def.py` | tests of DEF (inputs against the replay; build; kernel paths against a mock server; sensitivity; decision rule; guard; reproduction; end to end; 8 checks) | – |
 | `stage_diagnosis.py` | stage diagnosis of d1 traces (D / S / P / A / H detectors, fixed attribution rule; `docs/stage-diagnosis-scheme.md`); `RUN = False`, not run on real traces | `test_stage.py` |
 | `test_stage.py` | tests of the stage diagnosis on synthetic traces made at run time (every branch of the rule, flags, detectors, answer dict, loader, guard; 16 checks) | – |
+| `oolong_pairs_check.py` | OOLONG-Pairs check: the 20 answer sets recomputed from the local trec_coarse 32K windows, compared with a downloaded answer file (counts only; `docs/benchmark-feasibility.md`) | – |
+| `codeqa_tokens.py` | Qwen3 token counts of the 50 LongBench-v2 code-repository tasks (counts only; `docs/benchmark-feasibility.md`) | – |
 
 ## Decomposition strategies
 Pre-registration: Decomposition strategies (post hoc, descriptive; plan committed before the run). Results: decomposition-strategies.md.

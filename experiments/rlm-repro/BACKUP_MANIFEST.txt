@@ -1,11 +1,11 @@
-# BACKUP_MANIFEST.txt — sha256 of every non-regenerable or authored file in experiments/rlm-repro/ (regenerated 2026-12-11T14:15:56+07:00; previous version: BACKUP_MANIFEST-2026-10-22.txt)
+# BACKUP_MANIFEST.txt — sha256 of every non-regenerable or authored file in experiments/rlm-repro/ (regenerated 2026-12-11T14:18:16+07:00; previous version: BACKUP_MANIFEST-2026-10-22.txt)
 # Format: sha256sum (two spaces, path relative to experiments/rlm-repro/). Verify: cd experiments/rlm-repro && sha256sum -c BACKUP_MANIFEST.txt
 # Covered: LOG.md, HANDOFF.md, compare.py, local-env-lock.txt, BACKUP_MANIFEST-2026-10-22.txt, kernel/, kernel_labelcheck/, kernel_replay/, tools/, outputs/ (all Kaggle results, trajectories, logs, freezes, derived files).
 # Excluded (regenerable): .venv/, __pycache__/ folders, BACKUP_MANIFEST.txt itself; upstream clones live in ../../third_party/ (d04208a / 973f8d4).
 # Regenerate (from experiments/rlm-repro/): find . -type f -not -path './.venv/*' -not -path '*/__pycache__/*' -not -name BACKUP_MANIFEST.txt | sed 's|^\./||' | LC_ALL=C sort | xargs -d '\n' sha256sum  (then put these header lines back on top)
 7b1e0ae67ea07486b7289a2894b431b2bd0ed9aabd2a24448ed87b82e6f18a53  BACKUP_MANIFEST-2026-10-22.txt
 2d9f5d9a08f0cef53247f1443dad8ded6a95314a80f266321e4e95f1de199e41  HANDOFF.md
-72a386086c216b89612c5e2625f6bea15611780b709eac90abe2043bfb81f4ba  LOG.md
+1f41b5ad10b122ac83c019197106e4c92ba14ba5a5b47052b984890166d54bb3  LOG.md
 f2ddec6e174c89641591dfeea2d8fc293c00ee0e7f148b82deb4a7834b9c5769  compare.py
 18e651eb770ebcff53ec84c768bfb67dc3f93eca7a6ed317408f03a6e3b151af  kernel/kernel-metadata.json
 1a06e1248dcc126f5977fe82ac7682a25908fb23aba595d76e241d2578b8e77f  kernel/rlm-lock.txt
@@ -5532,7 +5532,7 @@ ac33d346977f5923dbb7e016a80e086c20991b054be27cf71783ec5bf6015922  outputs/wrep/w
 0e54f50e713f04911dd382df01ef78ca583983ce8a9ea4c032d32feacdf78f11  outputs/wrep_analysis.txt
 59027203a8fc712570077efc346092bcde25c6533bb0169569e73452ff4f9cb4  outputs/wrep_kernel.log
 547331560c3124c2439fb465d916e566bf9c57dd0889c4d0983de734ba176e55  outputs/wrep_t2_decomposition.txt
-1f1054d4da5d8298c6a8db068d1d0bda9e6cecc768eaa20ffae0ee86e3c71476  tools/README.md
+92c5db073bf369ff0923daa315b6ea294996e33699fcde2408f0bafde80bd6e6  tools/README.md
 9b8449e8d768950f39005b10c11ce6e7e41a79b75ec6566ec675623e3fdecc6f  tools/aac_analysis.py
 e33f663d6e80fbac909efa32892fb165b56d622703a28a812f5060766a22859b  tools/ads_k131_confirm.py
 be467c5b65399134ac1c943c879379acadab3dc9e279003bbff799324fefb83c  tools/ads_s1_explore.py
@@ -5556,6 +5556,7 @@ be92b4f4c47307e54217ea4395239f838ab9a58ca2d93816385d0f86d832ebfb  tools/build_re
 3b3748df5b4c0a8b1e788a92808e2fbb68ba1a1bd0e5bd1565d569d517e8a564  tools/cb_prepare.py
 4acfebd4494d38018bf88d9dad2d28eec7116c642bed9add80aeeab31b5243f2  tools/cb_runs.json
 779b1eb931b55b2748e5fa515fef07735778dedabe8355bed64c2db097de001f  tools/check_batched_logging.py
+33d3adc3947f3dc6ffe554e01db4942671dca39980894f36e0cb4e3342e6a4cc  tools/codeqa_tokens.py
 3d9e56962d43c1618121de0b170eccfc2c1b22e602ca356096e7c05d4b3f9eaa  tools/cost_accounting.py
 9782f597dddf13bf9384f00380d99d536fc899a4a211796aeaa52bab8c1b63e6  tools/coverage_analysis.py
 4c9432524a970ae0ced8b2e3a3a111070d672a78a72d2a96e38ad8ebca41a67b  tools/cprime_build.py
@@ -5656,6 +5657,7 @@ d96b8672f6372a566e9cd94fcdfbeb8f4caf3ddf801550b98e152b4da98c3e10  tools/noisy_pr
 3f40ad8b0f6a8ea1d099e4a673a804eff1625b72cfc61540596a1a0dc475f848  tools/oolong_inventory.json
 df360cf18658b846a77515e9304a86bf369bf9d32436405b90bf51f90db967ee  tools/oolong_inventory.py
 c43d87319c75c912db88702ce4039074730ae2bfa3a26081e5d5fbf6947a67ba  tools/oolong_meta.py
+e0a9b3dbc1453edf0b018b1019cd7b673f07cc004bcebed059ceec8c7470fa7a  tools/oolong_pairs_check.py
 42bef03fa7610a8872a16a46c8472f4d9989920482cc52c0cd0a7c3d850c66a2  tools/oolong_pick.json
 8a8307d7255bf432adf27ff53b413d1edee8e3c7e3b013576b3dee0dae5b7db3  tools/oolong_pick_h131k.json
 a27d942c823fddde4e70a205c1036893bf187405b0acb9900bccb3efe4792670  tools/oolong_pick_pilot_d1.json
