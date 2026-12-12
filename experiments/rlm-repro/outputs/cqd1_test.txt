@@ -1,0 +1,7 @@
+PASS Q1 19 tasks <= 262,144 tokens, sum 1,896,582, the other 31 above, ids unique, no gold field
+PASS Q2 kernels: byte-identical rebuild, compile, < 1 MiB, differ only in session and seeds, no dataset text
+  k1 82918cf156f5c1558c85039e3d43968a8db0e1fa76084af2e501c096385e8d85, k2 3b44d2a802a345eeb7c87575de9aec2594c876b2147c84024ed9ad4715a12959, differing lines 6, text matches 0
+PASS Q3 answer reading (official, lenient, none) and scores
+  dry run: exit 0, rows 2, statuses ['ok', 'ok'], data sha256 matches True, root calls holding the registered root prompt 4 of 4
+PASS Q4 mock dry run of kernel k1 (2 runs): ok, codeqa rows without gold, guard on, pinned data
+4/4 PASS

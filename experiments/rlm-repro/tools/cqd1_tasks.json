@@ -1,0 +1,203 @@
+{
+ "source": {
+  "repo": "zai-org/LongBench-v2",
+  "revision": "2b48e494f2c7a2f0af81aae178e05c7e1dde0fe9",
+  "file": "data.json",
+  "sha256": "15d61c22d92c96900b3c4948b6aeea218d3214b676a65df48e7b8555604c7fe2"
+ },
+ "tokenizer_sha256": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+ "rule": "domain 'Code Repository Understanding', context <= 262144 tokens",
+ "root_fn_sha256": "478b88e1446653eb1b9ab50841c06773c1df0f28bfd84b829e631b4edfc74cd6",
+ "tasks": [
+  {
+   "id": "66fa50acbb02136c067c6827",
+   "tokens": 76649,
+   "chars": 327523,
+   "context_sha256": "02a33510b8c05623c876ab81cf8db53fa0030b8fdc5ec50a53133c6724024118",
+   "root_prompt_sha256": "fe0fc7fb3646cd8ab151821ef233a19730b173495051424b98595694eab82603",
+   "root_prompt_chars": 839,
+   "difficulty": "easy",
+   "length": "short"
+  },
+  {
+   "id": "66ebd3ba5a08c7b9b35e0446",
+   "tokens": 117449,
+   "chars": 453895,
+   "context_sha256": "4d93bbc0582e58ae89ef65c53600b7899ace1681e71a2697d024dd586d101a71",
+   "root_prompt_sha256": "2769fdb09478f713ab12ea45de97cba0f886417b1ec1bfb9c25f9ee0cf3ec735",
+   "root_prompt_chars": 2394,
+   "difficulty": "hard",
+   "length": "medium"
+  },
+  {
+   "id": "66fcfb5fbb02136c067c93ae",
+   "tokens": 29939,
+   "chars": 129805,
+   "context_sha256": "7febd40cff552161b1913596c8c399eee7004d05d02eb159d1f5e570ae9cd449",
+   "root_prompt_sha256": "1ec4cba97aeeb4a10632b71b87a5d8b4938252a2ef9f53f053bb3d2e0b0e6197",
+   "root_prompt_chars": 2249,
+   "difficulty": "hard",
+   "length": "short"
+  },
+  {
+   "id": "66f530ce821e116aacb32f09",
+   "tokens": 47349,
+   "chars": 193423,
+   "context_sha256": "2172f4f2016c5f0faccc6a4e621159dab801f8b5816c2c61889040d33db94894",
+   "root_prompt_sha256": "ec03b5424b1fb8f85f136f35bd9f5307c5a2258e8763c74c56ad583642269391",
+   "root_prompt_chars": 2205,
+   "difficulty": "easy",
+   "length": "short"
+  },
+  {
+   "id": "66f3ad93821e116aacb2e29f",
+   "tokens": 31034,
+   "chars": 101348,
+   "context_sha256": "2dd9c42c561b893add8a1e8e56053123d56309eace5997fd6a6d82217dd15eb6",
+   "root_prompt_sha256": "76e9452835259ab04b920b997f96c136ca75fd8881e8d08b13bb3b3f8bde6091",
+   "root_prompt_chars": 1084,
+   "difficulty": "hard",
+   "length": "short"
+  },
+  {
+   "id": "66fa7c81bb02136c067c6e09",
+   "tokens": 75563,
+   "chars": 299000,
+   "context_sha256": "24e298b66e485701e03bae73ae6f0c996936c7d99ca1082e315d2dcb20c18afe",
+   "root_prompt_sha256": "c1d64c237a319015265735e26a0ad67f4376314f478c66f348dcf6cbe53b42c0",
+   "root_prompt_chars": 539,
+   "difficulty": "hard",
+   "length": "short"
+  },
+  {
+   "id": "66fcf36fbb02136c067c919e",
+   "tokens": 68402,
+   "chars": 295339,
+   "context_sha256": "ccf38b8b29dd964b9f80d9c78e38964a383acd83cef7634c047774e581942c74",
+   "root_prompt_sha256": "ff8e092248dccefc1a2eb3f8b6941b188a51d508ff6265b4915db3e6029ed376",
+   "root_prompt_chars": 1876,
+   "difficulty": "hard",
+   "length": "short"
+  },
+  {
+   "id": "66ecf139821e116aacb1e0e1",
+   "tokens": 50413,
+   "chars": 197578,
+   "context_sha256": "b4aa20078ab9681e6a87213971ad0c3e291e9cc959d57d034e25a717fab6d0ad",
+   "root_prompt_sha256": "35f43d4ce217c488157b9972ca8d6894c977536871f4c7f412a7ad1ef8ce7134",
+   "root_prompt_chars": 793,
+   "difficulty": "hard",
+   "length": "short"
+  },
+  {
+   "id": "66f39ac5821e116aacb2da81",
+   "tokens": 94520,
+   "chars": 344992,
+   "context_sha256": "4de3997bb18d989204126e66d8e6b0eb9fccac12b1ccb482c6e226d7351919cd",
+   "root_prompt_sha256": "5f818aa1e05835f28bb01000f2e58d299dab2e4abbf40dc1416ae3eabe12d1a6",
+   "root_prompt_chars": 344,
+   "difficulty": "easy",
+   "length": "short"
+  },
+  {
+   "id": "66ed3e90821e116aacb1f82f",
+   "tokens": 61418,
+   "chars": 278183,
+   "context_sha256": "ec6734bcce7ba90cb87da58832af6376b7297188d1cde022232d3f67619f1557",
+   "root_prompt_sha256": "14125ade02a16a379695b495073e2055e47e2e68815044b6cae841cec35e3f9f",
+   "root_prompt_chars": 458,
+   "difficulty": "easy",
+   "length": "short"
+  },
+  {
+   "id": "6708a096bb02136c067d1789",
+   "tokens": 24386,
+   "chars": 108019,
+   "context_sha256": "4d948db1afd2645766f2a57d9c393841dd1ac68098fc1d1f05a4a6e5b6b38946",
+   "root_prompt_sha256": "7c24e35deba744f41203e4fe6c5160d140248a8f3936369b38b16ea94e186b7f",
+   "root_prompt_chars": 959,
+   "difficulty": "easy",
+   "length": "short"
+  },
+  {
+   "id": "66fa7269bb02136c067c6c73",
+   "tokens": 159535,
+   "chars": 634754,
+   "context_sha256": "b00e384481433ea2452841b8a0611227055466b8cd13e347214a17cec7297a9d",
+   "root_prompt_sha256": "6b20a56587c55c5d203ccd4cc447c23233f44071ee5a53d6f9a399054d525ab4",
+   "root_prompt_chars": 638,
+   "difficulty": "hard",
+   "length": "medium"
+  },
+  {
+   "id": "66ece545821e116aacb1dd77",
+   "tokens": 220720,
+   "chars": 544828,
+   "context_sha256": "6fb01d54d9cbec849324d518d4d7c235ae45017a8ab35a0f7133d6072b52b4da",
+   "root_prompt_sha256": "7c47f62bc0720b665e487d727ffaecb3579f33ed08f76260d9e31c334a804258",
+   "root_prompt_chars": 922,
+   "difficulty": "easy",
+   "length": "short"
+  },
+  {
+   "id": "66fa700bbb02136c067c6c06",
+   "tokens": 100168,
+   "chars": 425025,
+   "context_sha256": "8f9c95d1c6ee693b9e817785b7ba956e29f1bddde44f14dab07374315b68c7eb",
+   "root_prompt_sha256": "04b09c9b58741695a7c31088db1a6a084b6059e9ffe8666683cca8c60838a60e",
+   "root_prompt_chars": 537,
+   "difficulty": "easy",
+   "length": "medium"
+  },
+  {
+   "id": "66f3c219821e116aacb2eb4e",
+   "tokens": 116180,
+   "chars": 485212,
+   "context_sha256": "84ad0bcc69564a0a4b75279f0ef9e6f1f45efd51cb2d10c0c4991df950ba53be",
+   "root_prompt_sha256": "73a73c298b94b68cd82883e71d4572a0fc1344fac284f4995db3fcfd267a814f",
+   "root_prompt_chars": 756,
+   "difficulty": "hard",
+   "length": "medium"
+  },
+  {
+   "id": "66f3cb88821e116aacb2eeb9",
+   "tokens": 97846,
+   "chars": 369293,
+   "context_sha256": "79ac905657bbf85a7fea135e917028a65f210a7fb7621af18ed7d17ed4e60b03",
+   "root_prompt_sha256": "1a60f22060abead8d90e90daf78dea199e189f0f7ab929c4545c5b531c91b158",
+   "root_prompt_chars": 1204,
+   "difficulty": "hard",
+   "length": "medium"
+  },
+  {
+   "id": "66f2e874821e116aacb2c0af",
+   "tokens": 177381,
+   "chars": 614556,
+   "context_sha256": "57546d7b51de3109d03494fa05b886f674a499d530bf291f0188871e4bd0791e",
+   "root_prompt_sha256": "5e736f99db22a2b7b67f6eac5c37612765d876a6f9bc0c6bbdf3e123b46f0730",
+   "root_prompt_chars": 515,
+   "difficulty": "hard",
+   "length": "medium"
+  },
+  {
+   "id": "66ec3644821e116aacb1c312",
+   "tokens": 93503,
+   "chars": 395334,
+   "context_sha256": "4843afdc1b59ccad818a4a517df09c05939edd09fee3cecb5b116041a57721d2",
+   "root_prompt_sha256": "49f9e4c83e284da4ac664162398027d4506699844609797c7c93f25c545496ac",
+   "root_prompt_chars": 2596,
+   "difficulty": "hard",
+   "length": "short"
+  },
+  {
+   "id": "66fa788abb02136c067c6d75",
+   "tokens": 254127,
+   "chars": 915974,
+   "context_sha256": "37fecc16ca2c2a6d00af92d6e0ed14eacf000cb2e1f96ccb7c4e9e01448b2805",
+   "root_prompt_sha256": "39a5a5598318215d19155f96815895ef4c95e99a4287a1e8cfd3c2d387e56f9b",
+   "root_prompt_chars": 627,
+   "difficulty": "hard",
+   "length": "medium"
+  }
+ ]
+}

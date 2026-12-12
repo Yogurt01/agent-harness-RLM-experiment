@@ -373,6 +373,11 @@ Majority labels in the harness, offline (registered 2026-12-09; pre-registration
 | `test_opd1_analysis.py` | 7 checks of `opd1_analysis.py` on synthetic data | – |
 | `deadline_guard.py` | deadline guard for d1 runners (2026-12-13): the 900 s task limit enforced inside running code blocks (checks at turn start, block start, every sub-call request and the root call; watchdog interrupt; hard stop with row and worker restart); `apply()` inserts it into a runner text | read by `cqd1_build.py` |
 | `test_deadline_guard.py` | 8 checks of the guard on the ha-a runner with an in-process mock (normal runs unchanged; endless blocks stopped; hard stop through the worker; `--long`: the 900 s case) | – |
+| `cqd1_prepare.py` | fixes the 19 CodeQA tasks (LongBench-v2 code tasks <= 262,144 Qwen3 tokens) and writes `cqd1_tasks.json` (`docs/codeqa-d1.md`) | – |
+| `cqd1_tasks.json` | the 19 CodeQA tasks: ids, token and character counts, sha256 of context and root prompt, difficulty, length class (no text, no gold) | read by `cqd1_build.py`, `test_cqd1.py` |
+| `cqd1_build.py` | builds the two CodeQA d1 kernels (k1 seeds 1-2, k2 seeds 3-4; ha-a runner + edits C1-C4 + deadline guard) | – |
+| `cqd1_score.py` | CodeQA answer reading (LongBench-v2 `extract_answer`, lenient secondary) and scores, fixed before any run | – |
+| `test_cqd1.py` | 4 checks of the CodeQA task list, kernels, answer reading and a mock dry run of kernel k1 | – |
 | `oolong_pairs_check.py` | OOLONG-Pairs check: the 20 answer sets recomputed from the local trec_coarse 32K windows, compared with a downloaded answer file (counts only; `docs/benchmark-feasibility.md`) | – |
 | `codeqa_tokens.py` | Qwen3 token counts of the 50 LongBench-v2 code-repository tasks (counts only; `docs/benchmark-feasibility.md`) | – |
 | `opd1_build.py` | builds the kernel of "OOLONG-Pairs: d1 baseline at 32K" (`docs/oolong-pairs-d1.md`): the ha-a runner of version 32 with edits P1–P3 (20 queries on trec_coarse 32K window 0, d1 × seeds 1–4, cap 21,600 s); queries file and shard pinned by sha256; built runner never committed | – |
