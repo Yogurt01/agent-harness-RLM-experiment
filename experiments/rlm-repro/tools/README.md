@@ -371,6 +371,8 @@ Majority labels in the harness, offline (registered 2026-12-09; pre-registration
 | `test_stage_followup1.py` | 9 checks of `stage_followup1.py` on synthetic traces | – |
 | `opd1_analysis.py` | scoring (registered F1) and stage diagnosis of the OOLONG-Pairs d1 runs (`docs/oolong-pairs-d1.md`, `docs/stage-diagnosis-scheme.md` "OOLONG-Pairs"); gold and questions pinned by sha256, read outside the repository | – |
 | `test_opd1_analysis.py` | 7 checks of `opd1_analysis.py` on synthetic data | – |
+| `deadline_guard.py` | deadline guard for d1 runners (2026-12-13): the 900 s task limit enforced inside running code blocks (checks at turn start, block start, every sub-call request and the root call; watchdog interrupt; hard stop with row and worker restart); `apply()` inserts it into a runner text | read by `cqd1_build.py` |
+| `test_deadline_guard.py` | 8 checks of the guard on the ha-a runner with an in-process mock (normal runs unchanged; endless blocks stopped; hard stop through the worker; `--long`: the 900 s case) | – |
 | `oolong_pairs_check.py` | OOLONG-Pairs check: the 20 answer sets recomputed from the local trec_coarse 32K windows, compared with a downloaded answer file (counts only; `docs/benchmark-feasibility.md`) | – |
 | `codeqa_tokens.py` | Qwen3 token counts of the 50 LongBench-v2 code-repository tasks (counts only; `docs/benchmark-feasibility.md`) | – |
 | `opd1_build.py` | builds the kernel of "OOLONG-Pairs: d1 baseline at 32K" (`docs/oolong-pairs-d1.md`): the ha-a runner of version 32 with edits P1–P3 (20 queries on trec_coarse 32K window 0, d1 × seeds 1–4, cap 21,600 s); queries file and shard pinned by sha256; built runner never committed | – |

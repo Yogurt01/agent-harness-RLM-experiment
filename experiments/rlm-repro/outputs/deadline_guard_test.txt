@@ -1,0 +1,23 @@
+PASS D0 base = the ha-a runner of version 32 (sha256 pinned in tools/ha_build.py)
+PASS D1 apply: compiles, < 1 MiB, a second apply is refused
+  normal: rows equal True (differing keys []), requests 8 vs 8 equal as multisets True, ended_by answer_ready, subcalls 6
+  outofturns: rows equal True (differing keys []), requests 9 vs 9 equal as multisets True, ended_by default_answer, subcalls 5
+PASS D2 normal runs unchanged (answer ready; out of turns -> default answer): same rows and request bodies
+  loop_single: status timeout stop poke lag 0.016 s, run 8.5 s, pokes 4, subcalls sent 489, default answer 0.0 s
+  loop_batched: status timeout stop poke lag 0.012 s, run 8.5 s, pokes 3, subcalls sent 1124, default answer 0.0 s
+  loop_catch: status timeout stop poke lag 0.003 s, run 8.5 s, pokes 1, subcalls sent 405, default answer 0.0 s
+  loop_bare: status timeout stop poke lag 2.81 s, run 11.4 s, pokes 206, subcalls sent 403, default answer 0.0 s
+  busy: status timeout stop poke lag 0.006 s, run 8.1 s, pokes 1, subcalls sent 0, default answer 0.0 s
+PASS D3 endless blocks (single, batched, except Exception, bare except, pure loop) stop within 30 s of the limit
+  turn_start: status timeout stop turn_start lag 1.021 s, run 4.5 s
+  block_start: status timeout stop block_start lag 1.032 s, run 4.5 s
+  root_hang: status timeout stop root_call lag 5.0 s, run 8.0 s
+PASS D4 stops at a turn start, at a block start and during a hanging root call
+PASS D5 cap recorded only: 8 sub-calls with cap 5 -> ok, 8 completed, cap passed
+PASS D6 every patched entry point restored
+  worker: exit 0, rows 2, statuses ['timeout', 'ok'], stops ['hard', None], lag 20.005 s, 27.5 s
+PASS D7 hard stop: row by the watchdog, worker restarted, next run finished
+  long: status timeout stop poke lag 0.015 s, run 900.5 s (default answer 0.0 s), subcalls sent 52814
+PASS D8 endless llm_query at the real 900 s limit: stopped within 900 + 30 s
+9/9 PASS
+exit 0
