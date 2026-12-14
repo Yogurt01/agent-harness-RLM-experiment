@@ -14,7 +14,11 @@ Prints PASS / FAIL per check and counts only (no dataset text).
   G7  coverage_gate patches and restores RLM._completion_turn and rlm.core.rlm.format_iteration; note appended once
   R1  decision rule: GO when all three conditions hold; STOP when each fails alone; Holm boundaries
   R2  sensitivity at 40 tasks: 6 / 7 tasks one direction; same method as tools/def_sensitivity at 25 tasks
-  R3  reproduction: B1 S1 = 38.125 (61 / 160), official mean 40.330; B1 CodeQA = 35.53 (27 / 76)
+  R3  reproduction: B1 S1 official mean (primary) 40.330, fully correct (secondary) 38.125 (61 / 160); B1 CodeQA 35.53
+      (27 / 76)
+  R5  primary test on the official score: exact_p_cont = stepa_analysis.exact_p on integer D, = full enumeration on
+      rational D (partial-credit values 0.75^k, tiny values), runs on 40 distinct magnitudes; paired() uses the official
+      score (fully correct tied, official differs -> T1 sees it)
   R4  guard: RUN = False exits 3 and reads nothing
   K1  four kernels: byte-identical rebuild, compile, < 1 MiB, pairs differ only in the session lines, no dataset text
   K2  mock dry run, cg-cf-oolong (2 tasks): low-coverage task prompted twice then accepted; covering task accepted;
@@ -195,7 +199,33 @@ def main():
           and [(r["min_up_p_le_0.025"], r["min_up_p_le_0.05"]) for r in s25["with_tasks_down"]]
           == [(r["min_up_for_p_le_0.025"], r["min_up_for_p_le_0.05"]) for r in ref25])
     rep = can.reproduce([k1, k2], data_path, can.load("cqd1_score.py"), can.cq_task_ids())
-    check("R3 reproduction: S1 38.125 (61/160), official 40.330; CodeQA 35.53 (27/76)", rep["ok"])
+    check("R3 reproduction: S1 official 40.330 (primary), fully correct 38.125 (61/160); CodeQA 35.53 (27/76)", rep["ok"])
+    from fractions import Fraction
+    rng = random.Random(20261214)
+    ok5 = all(can.exact_p_cont(D) == sa.exact_p(D) for D in
+              ([rng.randint(-4, 4) for _ in range(40)] for _ in range(30)))
+    vals = [0.75 ** k for k in range(1, 40)] + [1.0, 0.5, 7.8e-37, 1e-9]
+
+    def brute(D):
+        F = [abs(Fraction(x)) for x in D if x]
+        T = abs(sum((Fraction(x) for x in D), Fraction(0)))
+        import itertools
+        return sum(abs(sum(sg * f for sg, f in zip(signs, F))) >= T
+                   for signs in itertools.product((1, -1), repeat=len(F))) / 2 ** len(F)
+    for _ in range(40):
+        D = [rng.choice([1, -1]) * sum(rng.choice(vals) for _ in range(rng.randint(0, 3))) for _ in range(rng.randint(1, 12))]
+        ok5 &= can.exact_p_cont(D) == brute(D)
+    t0 = time.monotonic()
+    p40 = can.exact_p_cont([0.75 ** k for k in range(1, 41)])
+    secs40 = time.monotonic() - t0
+    rows_a = {(t, s): {"score": 0.0} for t in ("a", "b") for s in can.SEEDS}
+    rows_b = {(t, s): {"score": 0.5625 if t == "a" else 0.0} for t in ("a", "b") for s in can.SEEDS}
+    pr5 = can.paired(rows_a, rows_b, ["a", "b"])
+    pf5 = can.paired_fc(rows_a, rows_b, ["a", "b"], sa.exact_p)
+    ok5 &= (0 < p40 <= 1 and abs(pr5["effect_points"] - 28.125) < 1e-9 and pr5["up"] == 1 and pf5["effect_points"] == 0
+            and pf5["tied"] == 2)
+    check("R5 official-score test: exact_p_cont = exact_p on integers, = enumeration on rationals; paired uses official", ok5)
+    print(f"  40 distinct magnitudes: {secs40:.1f} s")
     pr = subprocess.run([sys.executable, "-I", "-B", os.path.join(HERE, "cg_analysis.py"), "--out", os.path.join(tempfile.mkdtemp(), "x")],
                         capture_output=True, text=True)
     check("R4 guard: RUN = False exits 3", pr.returncode == 3 and "NOT APPROVED" in pr.stderr)

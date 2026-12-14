@@ -11,7 +11,9 @@ PASS G6 gate coverage equals tools/cqd1_analysis.coverage on synthetic texts
 PASS G7 coverage_gate patches and restores; note appended once as a user message; None context = no patch
 PASS R1 GO only when all hold; each condition fails alone; Holm (0.04 with T2 0.02 rejected); -5.0 passes c3
 PASS R2 sensitivity: 40 tasks need 6 (p <= 0.05) / 7 (p <= 0.025) in one direction; equals DEF's method at 25
-PASS R3 reproduction: S1 38.125 (61/160), official 40.330; CodeQA 35.53 (27/76)
+PASS R3 reproduction: S1 official 40.330 (primary), fully correct 38.125 (61/160); CodeQA 35.53 (27/76)
+PASS R5 official-score test: exact_p_cont = exact_p on integers, = enumeration on rationals; paired uses official
+  40 distinct magnitudes: 0.9 s
 PASS R4 guard: RUN = False exits 3
   cg-b2-oolong: sha256 0a403aebfc7ce851f7512592e88b984daa68388def491eab9f1989690cecf224, 185328 bytes
   cg-cf-oolong: sha256 4b3e0d7e1d396bf0dabe0ec83e2613dc89cc13848a849579512ba85838660564, 185328 bytes
@@ -25,4 +27,4 @@ PASS K2 dry run cg-cf-oolong: prompted twice then accepted; covering task accept
 PASS K3 dry run cg-b2-oolong: passive records, no prompt, rows ok
 PASS K4 dry run cg-cf-codeqa: prompted twice, accepted, no gold
   gate seconds per check [0.03, 0.02, 0.02]
-18/18 PASS
+19/19 PASS

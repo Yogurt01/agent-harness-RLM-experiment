@@ -5,20 +5,25 @@ Arms: B1 = the stored d1 runs (library prompt; S1: versions 27/28 arm "lib", out
 the CodeQA d1 kernels k1/k2), B2 = the paper's prompt 1d adapted (tools/cg_prompt.py), CF = B2 + the coverage gate.
 Order of the run (any failure: exit 2, nothing after it is computed):
   1. pins (PINS) of the reused tools; JSON check of every results line;
-  2. reproduction (before any test): B1 S1 fully correct = 38.125 (61 of 160; official partial-credit mean 40.330) and
-     B1 CodeQA accuracy = 35.53 (27 of 76, official reading); else STOP (exit 2);
+  2. reproduction (before any test): B1 S1 official partial-credit mean = 40.330 and fully correct = 38.125 (61 of
+     160), B1 CodeQA accuracy = 35.53 (27 of 76, official reading); else STOP (exit 2);
   3. completeness: every arm has a row with a status other than skipped_budget for each of its runs (160 S1, 76 CodeQA);
      else INCOMPLETE (exit 0, no test, no decision; the missing runs go to a continuation kernel, docs/coverage-gate.md);
-  4. T1 = CF - B2 and T2 = B2 - B1 on S1: per task the number of fully correct seeds (score == 1.0, of 4), difference;
-     exact two-sided paired sign-flip (tools/stepa_analysis.exact_p), unit = task (40); Holm over {T1, T2} at 0.05;
+  4. T1 = CF - B2 and T2 = B2 - B1 on S1 (primary scale, revision of 2026-12-14: the official OOLONG score with partial
+     credit, oolong_synth_score as stored in the rows): per task D = sum over the 4 seeds of the score, difference;
+     exact two-sided paired sign-flip over all 2^n sign vectors of the nonzero D (exact_p_cont: rational arithmetic on
+     the stored values, counted by meet-in-the-middle; equal to tools/stepa_analysis.exact_p on integer D), unit = task
+     (40); Holm over {T1, T2} at 0.05;
   5. DECISION GO iff (c1) T1 rejected under Holm, (c2) T1's mean difference > 0, (c3) CodeQA accuracy CF - B2 >= -5
      points; else STOP;
-  6. descriptive (no test): official partial-credit means; per question type; gate records (prompts, coverage before /
+  6. descriptive (no test): fully correct share (secondary measure; d1 = 38.125) per arm, and T1 / T2 on it with
+     tools/stepa_analysis.exact_p (no Holm, no decision); per question type (official and fully correct); gate records (prompts, coverage before /
      after, answer changed); stage diagnosis with the existing tools, definitions unchanged (S1: stage_diagnosis +
      stage_followup1 per run: levels W0-W3, line coverage, H flags, no sub-call; CodeQA: cqd1_analysis.diag_run);
      cost per arm; CodeQA CF - B2 and B2 - B1 with a paired task bootstrap CI (B = 10,000, seed 20261214);
   7. sensitivity (no data): minimum number of tasks up for p1 <= 0.025 and <= 0.05 at 40 tasks (tools/def_sensitivity's
      method: k tasks in one direction -> p = 2 / 2^k; k up and m down with equal magnitudes by enumeration, m = 0..5).
+     The table assumes equal magnitudes; with a continuous score p also depends on each task's magnitude.
 Guard: while RUN is False the script exits 3 before reading any file, except --reproduce-only, --cost-only and
 --sensitivity-only, which read only B1 data (already analysed) or nothing. The run file differs from the registered file
 only in the line `RUN = False` -> `RUN = True`.
@@ -28,7 +33,8 @@ Usage (from experiments/rlm-repro/; the full run once, after the approval and al
       --b2-oolong <dir> --cf-oolong <dir> --b2-codeqa <dir> --cf-codeqa <dir> --out outputs/cg_analysis.json
   ... --reproduce-only | --cost-only | --sensitivity-only (no --out needed; prints)
 """
-import argparse, collections, glob, hashlib, importlib.machinery, importlib.util, itertools, json, os, random, statistics, sys
+import argparse, bisect, collections, glob, hashlib, importlib.machinery, importlib.util, itertools, json, math, os, random, statistics, sys
+from fractions import Fraction
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 RUN = False
@@ -42,7 +48,7 @@ PINS = {
 SEEDS = (1, 2, 3, 4)
 ALPHA = 0.05
 CQ_MARGIN = -5.0  # points; c3
-B1_S1 = {"fc_points": 38.125, "fc_runs": 61, "official_mean": 40.330}
+B1_S1 = {"official_mean": 40.330, "fc_points": 38.125, "fc_runs": 61}  # primary: official mean; secondary: fully correct
 B1_CQ = {"acc_points": 35.53, "correct": 27, "runs": 76}
 B1_S1_FILES = ["outputs/kb/kb/results.jsonl", "outputs/kb2/kb2/results.jsonl"]
 N_S1, N_CQ = 40, 19
@@ -147,8 +153,45 @@ def cq_acc(scores):
 
 
 # ------------------------------------------------------------------ tests and rule
-def paired(a, b, tasks, exact_p):
-    """b - a per task in fully correct seeds; exact two-sided sign-flip."""
+def official(r):
+    """The run's official OOLONG score (partial credit) as an exact rational of the stored value; missing = 0."""
+    return Fraction(r.get("score") or 0.0) if r is not None else Fraction(0)
+
+
+def exact_p_cont(D):
+    """Exact two-sided paired sign-flip p for any real D: share of the 2^n sign vectors of the nonzero |D| with
+    |sum| >= |sum(D)|. Rational arithmetic (scaled to integers), counted by meet-in-the-middle (n <= 40)."""
+    F = [abs(Fraction(x)) for x in D if x]
+    T = abs(sum((Fraction(x) for x in D), Fraction(0)))
+    if not F or T == 0:
+        return 1.0
+    den = 1
+    for f in F + [T]:
+        den = math.lcm(den, f.denominator)
+    v = [int(f * den) for f in F]
+    t = int(T * den)
+
+    def sums(xs):
+        out = [0]
+        for x in xs:
+            out = [y + x for y in out] + [y - x for y in out]
+        return out
+    SA, SB = sums(v[:len(v) // 2]), sorted(sums(v[len(v) // 2:]))
+    nb = len(SB)
+    cnt = sum(nb - bisect.bisect_left(SB, t - x) + bisect.bisect_right(SB, -t - x) for x in SA)
+    return min(1.0, cnt / 2 ** len(v))
+
+
+def paired(a, b, tasks, exact_p=None):
+    """Primary: b - a per task in the sum over seeds of the official score; exact two-sided sign-flip (exact_p_cont)."""
+    D = [sum((official(b.get((t, s))) for s in SEEDS), Fraction(0)) - sum((official(a.get((t, s))) for s in SEEDS), Fraction(0))
+         for t in tasks]
+    return {"effect_points": float(100 * sum(D, Fraction(0)) / (len(SEEDS) * len(tasks))), "p": exact_p_cont(D),
+            "up": sum(x > 0 for x in D), "down": sum(x < 0 for x in D), "tied": sum(x == 0 for x in D), "D": [float(x) for x in D]}
+
+
+def paired_fc(a, b, tasks, exact_p):
+    """Secondary (descriptive): b - a per task in fully correct seeds; tools/stepa_analysis.exact_p."""
     D = [sum(fc(b.get((t, s))) for s in SEEDS) - sum(fc(a.get((t, s))) for s in SEEDS) for t in tasks]
     return {"effect_points": 100 * sum(D) / (len(SEEDS) * len(tasks)), "p": exact_p(D), "up": sum(x > 0 for x in D),
             "down": sum(x < 0 for x in D), "tied": sum(x == 0 for x in D), "D": D}
@@ -210,6 +253,7 @@ def sensitivity(exact_p, n=N_S1, mmax=5, levels=(0.025, 0.05)):
             row[f"p_at_k_{lv}"] = round(brute_p([1] * k + [-1] * m), 6)
         down.append(row)
     return {"tasks": n, "holm": "T1 rejected iff p1 <= 0.025, or p1 <= 0.05 and p2 <= 0.025",
+            "note": "equal magnitudes assumed; with the continuous official score p also depends on each task's magnitude",
             "same_direction_min_k": {str(lv): next(r["k"] for r in same if r["formula"] <= lv) for lv in levels},
             "with_tasks_down": down}
 
@@ -407,14 +451,16 @@ def analyse(a):
     if any(miss.values()):
         out["result"] = "INCOMPLETE"
         return out
-    t1 = paired(b2, cf, tasks, sa.exact_p)
-    t2 = paired(b1, b2, tasks, sa.exact_p)
+    t1 = paired(b2, cf, tasks)
+    t2 = paired(b1, b2, tasks)
+    f1, f2 = paired_fc(b2, cf, tasks, sa.exact_p), paired_fc(b1, b2, tasks, sa.exact_p)
     s_b1, s_b2, s_cf = (cq_scores(x, cq_tasks, gold, sc, sfx) for x, sfx in ((b1c, ""), (b2c, "_B2"), (cfc, "_CF")))
     cq = {"acc": {"B1": round(cq_acc(s_b1), 2), "B2": round(cq_acc(s_b2), 2), "CF": round(cq_acc(s_cf), 2)},
           "CF_minus_B2": boot_diff(s_b2, s_cf, cq_tasks), "B2_minus_B1": boot_diff(s_b1, s_b2, cq_tasks)}
     cq_diff = cq_acc(s_cf) - cq_acc(s_b2)
-    out["primary"] = {arm: round(fc_points(r, tasks), 3) for arm, r in (("B1", b1), ("B2", b2), ("CF", cf))}
-    out["official_mean"] = {arm: round(official_mean(r, tasks), 3) for arm, r in (("B1", b1), ("B2", b2), ("CF", cf))}
+    out["primary_official_mean"] = {arm: round(official_mean(r, tasks), 3) for arm, r in (("B1", b1), ("B2", b2), ("CF", cf))}
+    out["secondary_fully_correct"] = {arm: round(fc_points(r, tasks), 3) for arm, r in (("B1", b1), ("B2", b2), ("CF", cf))}
+    out["secondary_fc_T1_T2_no_decision"] = {"T1": {k: v for k, v in f1.items() if k != "D"}, "T2": {k: v for k, v in f2.items() if k != "D"}}
     out["T1_CF_minus_B2"] = {k: v for k, v in t1.items() if k != "D"}
     out["T2_B2_minus_B1"] = {k: v for k, v in t2.items() if k != "D"}
     out["codeqa"] = cq
@@ -427,10 +473,11 @@ def analyse(a):
     d_b2, qtype = diag_s1(b2, tdir(a.b2_oolong), a.shards)
     d_cf, _ = diag_s1(cf, tdir(a.cf_oolong), a.shards)
     code = {t: f"S{i + 1:02d}" for i, t in enumerate(tasks)}
-    out["by_question_type"] = {k: {arm: round(fc_points(r, [t for t in tasks if qtype[t] == k]), 2) for arm, r in
-                                   (("B1", b1), ("B2", b2), ("CF", cf))} | {"tasks": sum(qtype[t] == k for t in tasks)}
-                               for k in sorted(set(qtype.values()))}
-    out["per_task_D"] = {"T1": {code[t]: d for t, d in zip(tasks, t1["D"])}, "T2": {code[t]: d for t, d in zip(tasks, t2["D"])}}
+    out["by_question_type"] = {k: {f"{arm}_{m}": round(fn(r, [t for t in tasks if qtype[t] == k]), 2) for arm, r in
+                                   (("B1", b1), ("B2", b2), ("CF", cf)) for m, fn in (("official", official_mean), ("fc", fc_points))}
+                               | {"tasks": sum(qtype[t] == k for t in tasks)} for k in sorted(set(qtype.values()))}
+    out["per_task_D"] = {"T1": {code[t]: round(d, 6) for t, d in zip(tasks, t1["D"])},
+                         "T2": {code[t]: round(d, 6) for t, d in zip(tasks, t2["D"])}}
     out["diagnosis"] = {"B2_S1": d_b2, "CF_S1": d_cf,
                         "B2_CodeQA": diag_cq(b2c, tdir(a.b2_codeqa), a.data, "_B2", cq_tasks),
                         "CF_CodeQA": diag_cq(cfc, tdir(a.cf_codeqa), a.data, "_CF", cq_tasks)}
