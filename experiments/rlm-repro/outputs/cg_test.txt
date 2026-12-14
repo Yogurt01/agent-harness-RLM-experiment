@@ -1,0 +1,28 @@
+PASS P1 1a meets the six line numbers of the 1d diff; removed lines found once
+PASS P2 B2 = 1d + answer-dict and size edits only; no FINAL left; library builds the prompt (format, context line)
+  diff 1d -> B2: 18 changed lines (7 removed)
+PASS P3 size: ~100k chars over the limit at S1's ratio, 85k fits both; the other numbers fit
+PASS G1 low coverage, CF: not accepted, final cleared, ready reset, note queued
+PASS G2 coverage >= 0.90: accepted, no note
+PASS G3 at most 2 prompts, then accepted_cap; before / after / changed recorded
+PASS G4 last turn accepted without a prompt; B2 passive keeps the answer
+PASS G5 note: fixed text, numbers and ranges only, no context text, <= 5 ranges
+PASS G6 gate coverage equals tools/cqd1_analysis.coverage on synthetic texts
+PASS G7 coverage_gate patches and restores; note appended once as a user message; None context = no patch
+PASS R1 GO only when all hold; each condition fails alone; Holm (0.04 with T2 0.02 rejected); -5.0 passes c3
+PASS R2 sensitivity: 40 tasks need 6 (p <= 0.05) / 7 (p <= 0.025) in one direction; equals DEF's method at 25
+PASS R3 reproduction: S1 38.125 (61/160), official 40.330; CodeQA 35.53 (27/76)
+PASS R4 guard: RUN = False exits 3
+  cg-b2-oolong: sha256 0a403aebfc7ce851f7512592e88b984daa68388def491eab9f1989690cecf224, 185328 bytes
+  cg-cf-oolong: sha256 4b3e0d7e1d396bf0dabe0ec83e2613dc89cc13848a849579512ba85838660564, 185328 bytes
+  cg-b2-codeqa: sha256 fbb3fe4e2799ddba1042dfa2fe0984a098650c03b5260d9e9b4281e07a880f6f, 193136 bytes
+  cg-cf-codeqa: sha256 c1c4c0025e4cf246bd407e20f5c7832d4cf982d7331a09579a1948e10b9f00e6, 193136 bytes
+PASS K1 four kernels: identical rebuild, compile, < 1 MiB, pairs differ only in session lines, no dataset text
+  differing lines b2/cf oolong 6, codeqa 6; text matches 0
+  K2 parts: response matches True, system prompt True, metadata sentence removed True, guard on True
+PASS K2 dry run cg-cf-oolong: prompted twice then accepted; covering task accepted; note, system prompt, metadata
+  rows 2, statuses ['ok', 'ok'], prompts [2, 0], root calls 6, max notes seen in one call 2
+PASS K3 dry run cg-b2-oolong: passive records, no prompt, rows ok
+PASS K4 dry run cg-cf-codeqa: prompted twice, accepted, no gold
+  gate seconds per check [0.03, 0.02, 0.02]
+18/18 PASS
