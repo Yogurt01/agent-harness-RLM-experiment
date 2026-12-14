@@ -378,6 +378,8 @@ Majority labels in the harness, offline (registered 2026-12-09; pre-registration
 | `cqd1_build.py` | builds the two CodeQA d1 kernels (k1 seeds 1-2, k2 seeds 3-4; ha-a runner + edits C1-C4 + deadline guard) | – |
 | `cqd1_score.py` | CodeQA answer reading (LongBench-v2 `extract_answer`, lenient secondary) and scores, fixed before any run | – |
 | `test_cqd1.py` | 4 checks of the CodeQA task list, kernels, answer reading and a mock dry run of kernel k1 | – |
+| `cqd1_analysis.py` | CodeQA d1 scoring (primary, compensated, lenient; bootstrap interval over tasks) and diagnosis (coverage, segment proxy, levels W0-W3, sub-call errors by cause, largest sub-call input, H flags); written before any reply or trace was read (`docs/codeqa-d1.md` "Diagnosis details") | – |
+| `test_cqd1_analysis.py` | 11 checks of `cqd1_analysis.py` on synthetic traces | – |
 | `oolong_pairs_check.py` | OOLONG-Pairs check: the 20 answer sets recomputed from the local trec_coarse 32K windows, compared with a downloaded answer file (counts only; `docs/benchmark-feasibility.md`) | – |
 | `codeqa_tokens.py` | Qwen3 token counts of the 50 LongBench-v2 code-repository tasks (counts only; `docs/benchmark-feasibility.md`) | – |
 | `opd1_build.py` | builds the kernel of "OOLONG-Pairs: d1 baseline at 32K" (`docs/oolong-pairs-d1.md`): the ha-a runner of version 32 with edits P1–P3 (20 queries on trec_coarse 32K window 0, d1 × seeds 1–4, cap 21,600 s); queries file and shard pinned by sha256; built runner never committed | – |
