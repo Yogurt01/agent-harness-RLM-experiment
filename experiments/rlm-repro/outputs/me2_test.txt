@@ -1,0 +1,21 @@
+PASS C1 chunking on 14 synthetic contexts: complete, no loss, <= limit, line ends, maximal
+PASS C2 chunking on 2 real S1 and 1 CodeQA context at 4,000 tokens: same properties
+  parts [4, 4, 20], max part tokens 4000
+PASS F1 fixed prompt and sentence: fields only, no benchmark-specific word, one-pass fill, same skeleton, sha256
+  prompt sha256 937d78d7b239, sentence sha256 cbf2837b1c1d
+  parts 9, extraction requests 9, root requests 2, map_extract keys ['budget_s', 'calls', 'chunk_error', 'chunk_secs', 'chunk_tokens_max', 'completion_tokens', 'concurrency', 'context_chars', 'covered_chars', 'errors', 'evidence_injected', 'finish_length', 'max_tokens', 'none', 'ok', 'parts', 'prompt_tokens', 'prompt_too_long', 'reply_chars', 'secs', 'sentence_added', 'tokenize_calls']
+PASS E1 ME run: extraction before the first turn, `evidence` in the REPL, sentence once, row record, raw file
+PASS E2 extraction errors: context-length error counted, length counted, budget 0 skips every part
+PASS B1 ME off (arm L, depth 1): same row and request bodies as the runner without ME; no extraction
+  me2-oolong-s1: sha256 eef3cb4352d72a973099208a4022892c1bd17e54ab1a14e2c98e3c1c95379a3b, 177721 bytes, cap 14400 s
+  me2-codeqa-s1: sha256 37dcbd597b438a098a6fc082eec51c177ae3434deafa4ebc188d8ef0a1ee374e, 185528 bytes, cap 9000 s
+PASS K1 two kernels: identical rebuild, compile, < 1 MiB, check_module, no dataset text, push flags
+  dataset text matches 0
+PASS K2 dry run me2-oolong-s1: rows ok, arm ME, 4 parts each, evidence files, guard on, scored
+PASS K3 dry run me2-codeqa-s1: row ok, parts = offline count, no gold
+  CodeQA task parts 20, extraction secs 1.86
+PASS A1 analysis: B1 seed 1 reproduced (39.590, 37.5 = 15/40; 31.58 = 6/19), rule boundaries, RUN = False exits 3
+PASS P1 parameter pair (4,000; 4,096): constants, v1 -> v2 diff, parts <= 4,000 on all contexts, prompt + 4,096 <= 32,768
+  S1 contexts 40 (parts [4]), CodeQA contexts 19, largest prompt without the question 4116 tokens
+PASS A2 validity per benchmark (<= 0.10), configuration 4,000 / 4,096, continuation merge
+12/12 PASS
