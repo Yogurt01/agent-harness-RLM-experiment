@@ -79,6 +79,8 @@ Model: Qwen3-4B-Instruct-2507 unless stated; S1 = the 40 option-H trec_coarse ta
 | 55 | 2026-12-13 → 2026-12-14 | CodeQA d1 baseline | baseline reproduction | d1 baseline on LongBench-v2 code tasks | descriptive baseline | 19 tasks × 4 seeds | accuracy 35.53% (76 of 76 runs) | descriptive | – | 1.50 | R/codeqa-d1.md, `4d323b6` |
 | 56 | 2026-12-14 → 2026-12-15 | coverage gate (B2, CF) | general harness | a task-agnostic coverage gate raises the paper's prompt | pre-registered test | S1 × 4 seeds; CodeQA 19 × 4 | T1 CF − B2 +3.0825, p = 0.2147 (Holm 0.2147); T2 B2 − B1 −14.966, Holm 0.0188 | STOP | T1 not rejected; gate records CF S1: mean coverage 0.0280 before a prompt, 0.0375 after | 18.70 | R/coverage-gate.md, `e2b4c30` |
 | 57 | 2026-12-16 → 2026-12-16 | map-extract pilot (ME) | general harness | a harness scan of the whole context before the root raises S1 | pilot | S1 × seed 1; CodeQA 19 × seed 1 | S1 official ME − B1 +2.914 (< +5); CodeQA +5.26 | STOP | +2.91 < +5; 65 of 80 S1 extraction replies hit the 1,024-token limit (Limits) | 1.93 | R/map-extract-pilot.md, `0f2963d` |
+| 58 | 2026-12-16 → 2026-12-16 | ME v2 parameter selection (deviation) | general harness | which (part size; extraction `max_tokens`) pair keeps the extraction replies uncut | post hoc offline analysis | output lengths of the v1 extraction replies (S1 80, CodeQA 168), four pairs | S1 point cut share 0.234 / 0.037 / 0.038 / 0.040; S1 upper ≥ 0.434 for every pair; CodeQA point 0 | descriptive (pair (4,000; 4,096) chosen by the amended rule) | the first rule (upper ≤ 5%) was infeasible: 33 of 80 S1 v1 replies have an unknown rate, so the S1 upper is ≥ 41%; the rule was changed to the point estimate (deviation) | 0 | docs/map-extract-pilot-v2.md, `5905e78` |
+| 59 | 2026-12-16 → – | map-extract pilot v2 (ME v2) | general harness | ME with parts ≤ 4,000 tokens and extraction `max_tokens` 4,096 raises S1 | pilot | S1 × seed 1; CodeQA 19 × seed 1 | – (registered; no result yet) | registered (not counted in §3 until it has a result) | – | – (estimate: point 2.85; caps 6.5) | docs/map-extract-pilot-v2.md, `5905e78` |
 
 Notes:
 - #13: the first session (version 11) executed 78 of 160 runs (INCOMPLETE); the registered re-run (version 12) completed it. Its 6.99 GPU-h also covers the 33 H-131K fill-in runs of #12.
@@ -107,7 +109,7 @@ Notes:
 ## 3. Summary
 
 **Counts [Syn]** (from §1 and §2):
-- Ideas: 57 run (§1) + 14 proposed but not run (§2) = **71** ideas recorded.
+- Ideas: 58 run (§1, #1–#58) + 14 proposed but not run (§2) = **72** ideas recorded; #59 (map-extract pilot v2) is registered and counted when it has a result.
 
 **By decision:**
 
@@ -121,10 +123,10 @@ Notes:
 | NOT DETECTED | 9 (#4, #9, #10, #12, #13, #18, #20, #25, #31) |
 | No confirmatory analysis (determinism sample failed) | 1 (#23) |
 | Diagnosis decision (METHOD_4B_DEFINITIONS) | 1 (#49) |
-| Descriptive | 20 |
-| **Total** | **57** |
+| Descriptive | 21 |
+| **Total** | **58** |
 
-**By type:** pre-registered test 32 (including #4 and #49); pilot 6 (#8, #11, #21, #22, #41, #57); descriptive baseline 7 (#1, #2, #3, #5, #36, #54, #55); post hoc offline analysis 12.
+**By type:** pre-registered test 32 (including #4 and #49); pilot 6 (#8, #11, #21, #22, #41, #57); descriptive baseline 7 (#1, #2, #3, #5, #36, #54, #55); post hoc offline analysis 13 (including #58).
 
 **By phase:**
 
@@ -134,7 +136,7 @@ Notes:
 | Sub-call labels and formats | 13 | 2 (#28, #33) | 9 | 0 | 0 / 0 | 2 descriptive |
 | LLM–harness split (HA and variants) | 7 | 3 (#43, #51, #52) | 4 | 0 | 0 / 0 | 0 |
 | Diagnosis | 15 | 0 | 0 | 0 | 2 / 0 (#16, #17; #17's secondary was NOT DETECTED) | 13 (descriptive 12, diagnosis decision 1) |
-| General harness | 2 | 0 | 2 (#56, #57) | 0 | 0 / 0 | 0 |
+| General harness | 3 | 0 | 2 (#56, #57) | 0 | 0 / 0 | 1 descriptive (#58) |
 
 (#17 is counted once under DETECTED in the decision table.)
 
@@ -155,7 +157,7 @@ Notes:
   - #40: crash on a corrupted trajectory; the one allowed re-run (LOG.md, "Run 2").
   - #48: attempt 1 crashed before any output (LOG.md, `label_error_descr.py`).
   - #51: `parse_codes` fixed; codes step re-run once (Amendment 1, decision-log 2026-12-10).
-- **Deviations without a re-run (8):**
+- **Deviations without a re-run (9):**
   - #33: empty `sf_scores.jsonl` created before the run.
   - #34: Amendment 1, compact kernel.
   - #53: correct / wrong taken from the registered score (LOG.md).
@@ -164,6 +166,7 @@ Notes:
   - #55: file coverage not measurable as files (LOG.md).
   - #56: two pushes without `--accelerator … --timeout` (LOG.md).
   - Process: the one-time commit rewrite of `8ac7d82` (decision-log 2026-12-10).
+  - #58: the ME v2 parameter-selection rule changed from the upper to the point estimate, because the first rule was infeasible (docs/map-extract-pilot-v2.md, "Parameter selection (deviation)"; decision-log 2026-12-16).
 
 ## 4. Groups of STOP reasons (proposed by the agent [Syn])
 
@@ -180,4 +183,4 @@ The grouping is a proposal; the reasons inside each group are copied from §1. A
 | Pilot gate not passed (feasibility or compliance) | #21 (think tags, looping run), #41 (helper never called) |
 
 ## 5. Rule for new rows
-From 2026-12-16 every new GO / STOP / INVALID / INCOMPLETE decision adds one row to §1 (and updates §3) in the same commit as the result (HANDOFF §11). The map-extract pilot v2 row is added when it has a result.
+From 2026-12-16 every new GO / STOP / INVALID / INCOMPLETE decision adds one row to §1 (and updates §3) in the same commit as the result (HANDOFF §11). The map-extract pilot v2 row (#59, registered) is completed and counted in §3 when it has a result.
