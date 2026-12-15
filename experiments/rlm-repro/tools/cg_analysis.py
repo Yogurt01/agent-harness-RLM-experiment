@@ -37,7 +37,7 @@ import argparse, bisect, collections, glob, hashlib, importlib.machinery, import
 from fractions import Fraction
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-RUN = False
+RUN = True
 PINS = {
     "stepa_analysis.py": "8f9993b9696bb75b2d519326a267e0d8620a22d5171b5424f0269e57d5f0a487",
     "cqd1_analysis.py": "aba05de1301b32a548139815f93b4e5d64910aa804dc22667595042ff3258daa",

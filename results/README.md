@@ -68,6 +68,7 @@ Summaries of the forty-one Kaggle runs of this project: four feasibility runs (v
 | [stage-diagnosis-d1.md](stage-diagnosis-d1.md) | stage diagnosis of 458 diagnosable d1 runs (S1 16K, K131, G): primary stage, flags in correct and wrong runs, oracle repair, error injection (descriptive; no Kaggle run) |
 | [oolong-pairs-d1.md](oolong-pairs-d1.md) | OOLONG-Pairs d1 baseline at 32K (descriptive; INCOMPLETE, 20 of 80 runs) with its stage diagnosis |
 | [codeqa-d1.md](codeqa-d1.md) | CodeQA d1 baseline (LongBench-v2 code tasks <= 262,144 tokens; descriptive; 76 of 76 runs) with its stage diagnosis and a comparison with S1, K131 and OOLONG-Pairs |
+| [coverage-gate.md](coverage-gate.md) | Coverage gate (pre-registered): B2 = the paper's prompt 1d adapted, CF = B2 + a task-agnostic coverage gate (0.90, <= 2 prompts), on S1 16K (40 tasks × 4 seeds) and CodeQA (19 × 4); **STOP** (T1 CF − B2 not rejected); descriptive gate records, stage diagnosis and cost |
 | [tables/runs_summary.csv](tables/runs_summary.csv) | the summary table below, as CSV |
 | [tables/configurations_v1_v4.csv](tables/configurations_v1_v4.csv) | aggregates per run × depth × truncation limit × seed (fully correct, mean score, turns, sub-calls, failure-mode counts, tokens) |
 | [tables/replay_r1_turns.csv](tables/replay_r1_turns.csv) | R1 counts per replayed turn and repetition |
