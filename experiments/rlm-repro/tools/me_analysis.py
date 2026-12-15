@@ -27,7 +27,7 @@ Usage (from experiments/rlm-repro/):
 import argparse, collections, glob, hashlib, importlib.machinery, importlib.util, json, os, re, statistics, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-RUN = False
+RUN = True
 PINS = {
     "cg_analysis.py": "bc88397d7a5713df50d1f4897c325a24eb2665f4b9818d120251ea0dff4800b6",  # run version of 2026-12-15
 }

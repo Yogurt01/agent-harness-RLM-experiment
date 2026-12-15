@@ -69,6 +69,7 @@ Summaries of the forty-one Kaggle runs of this project: four feasibility runs (v
 | [oolong-pairs-d1.md](oolong-pairs-d1.md) | OOLONG-Pairs d1 baseline at 32K (descriptive; INCOMPLETE, 20 of 80 runs) with its stage diagnosis |
 | [codeqa-d1.md](codeqa-d1.md) | CodeQA d1 baseline (LongBench-v2 code tasks <= 262,144 tokens; descriptive; 76 of 76 runs) with its stage diagnosis and a comparison with S1, K131 and OOLONG-Pairs |
 | [coverage-gate.md](coverage-gate.md) | Coverage gate (pre-registered): B2 = the paper's prompt 1d adapted, CF = B2 + a task-agnostic coverage gate (0.90, <= 2 prompts), on S1 16K (40 tasks × 4 seeds) and CodeQA (19 × 4); **STOP** (T1 CF − B2 not rejected); descriptive gate records, stage diagnosis and cost |
+| [map-extract-pilot.md](map-extract-pilot.md) | Map-extract PILOT (descriptive, one seed): the harness scans the context part by part before the root starts and hands the replies to the root as `evidence`; S1 16K (40 tasks) and CodeQA (19) against stored B1 seed 1; **STOP** (S1 official +2.91 < +5; CodeQA +5.26); `evidence` use, stage diagnosis, extraction and run cost |
 | [tables/runs_summary.csv](tables/runs_summary.csv) | the summary table below, as CSV |
 | [tables/configurations_v1_v4.csv](tables/configurations_v1_v4.csv) | aggregates per run × depth × truncation limit × seed (fully correct, mean score, turns, sub-calls, failure-mode counts, tokens) |
 | [tables/replay_r1_turns.csv](tables/replay_r1_turns.csv) | R1 counts per replayed turn and repetition |

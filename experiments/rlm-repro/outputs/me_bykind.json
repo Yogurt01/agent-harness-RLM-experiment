@@ -1,0 +1,63 @@
+{
+ "argmax": {
+  "tasks": 1,
+  "B1_official": 0.0,
+  "ME_official": 0.0,
+  "B1_fc": 0.0,
+  "ME_fc": 0.0,
+  "up": 0,
+  "down": 0,
+  "tied": 1
+ },
+ "argmin": {
+  "tasks": 2,
+  "B1_official": 100.0,
+  "ME_official": 100.0,
+  "B1_fc": 100.0,
+  "ME_fc": 100.0,
+  "up": 0,
+  "down": 0,
+  "tied": 2
+ },
+ "compare_two": {
+  "tasks": 21,
+  "B1_official": 42.86,
+  "ME_official": 52.38,
+  "B1_fc": 42.86,
+  "ME_fc": 52.38,
+  "up": 4,
+  "down": 2,
+  "tied": 15
+ },
+ "count_one": {
+  "tasks": 12,
+  "B1_official": 6.97,
+  "ME_official": 8.35,
+  "B1_fc": 0.0,
+  "ME_fc": 8.33,
+  "up": 6,
+  "down": 5,
+  "tied": 1
+ },
+ "label_independent": {
+  "tasks": 4,
+  "B1_official": 100.0,
+  "ME_official": 75.0,
+  "B1_fc": 100.0,
+  "ME_fc": 75.0,
+  "up": 0,
+  "down": 1,
+  "tied": 3
+ },
+ "_all_abs_ge_0.01": {
+  "up": 5,
+  "down": 4,
+  "small_nonzero": 9,
+  "zero": 22
+ },
+ "_fc_up_down_tied": {
+  "up": 5,
+  "down": 3,
+  "tied": 32
+ }
+}
