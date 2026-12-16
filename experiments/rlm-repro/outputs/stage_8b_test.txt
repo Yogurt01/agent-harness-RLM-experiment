@@ -1,0 +1,6 @@
+PASS P1 pins: stage_followup1 -> stage_validation -> stage_diagnosis load
+PASS G1 RUN = False exits 3
+PASS S1 selection: depth 1, arm lib / None, no skipped_budget, first copy kept
+PASS S2 scores: official mean, fully correct, sums, status
+PASS H1 H flag counts (all / wrong; missing = False)
+5/5 PASS

@@ -168,3 +168,44 @@ Ordered by the project lead on 2026-12-11 for the d1 runs of [oolong-pairs-d1.md
 - **Continuous score:** flags compared between runs with F1 ≥ 0.5 and F1 < 0.5; mean and median F1 per workflow level W0–W3 (Follow-up 1 definitions).
 - **Check:** the pair builder must reproduce the gold file on the gold labels of window 0 (20 of 20), else FAIL.
 - **Scoring** (registration, unchanged): see [oolong-pairs-d1.md](oolong-pairs-d1.md) "Scoring"; runs without a row count F1 = 0 in the intention-to-treat mean and are reported separately.
+
+## 8B root (descriptive) (design; written 2026-12-16 before the run)
+Ordered by the project lead on 2026-12-16. **Question:** does a larger root (Qwen3-8B) read the context more and delegate more to sub-calls than the 4B root? Offline, descriptive, no test and no p-value. One run of `tools/stage_8b.py`; one rerun only if it crashes before any output (recorded as a deviation).
+
+**Inventory [obs]** (results rows with depth 1 and arm "lib", counted 2026-12-16; "Qwen3-8B" row of Section 1):
+
+| | 8B | 4B S1 16K (primary) | 4B Step A 16K (secondary) |
+|---|---|---|---|
+| Source (Kaggle version) | `outputs/m8b2_s{1,2,3}/m8b2` (22–24; second model (c'), [results/second-model-cprime.md](../results/second-model-cprime.md)) | `outputs/kb/kb`, `outputs/kb2/kb2` (27, 28) | `outputs/stepA` (7) |
+| Runs; tasks × seeds | 160; 40 × 1–4 | 160; 40 × 1–4 | 160; 40 × 1–4 |
+| Tasks | the 40 h40 tasks (OOLONG-synth trec_coarse, 16,384 tokens, 2 context windows) | same 40 | same 40 |
+| Status | ok 152, `TimeoutExceededError` 8 | ok 160 | ok 160 |
+| Trajectories with > 1 record | 160 / 160 | 160 / 160 | 160 / 160 |
+| Root model = sub-call model | `Qwen/Qwen3-8B` `b968826d…`, non-thinking | `Qwen/Qwen3-4B-Instruct-2507` `cdbee75f…` | same as S1 |
+| Prompt | library depth-1 prompt (`RLM_SYSTEM_PROMPT` + `ORCHESTRATOR_ADDENDUM`, `third_party/rlm` `d04208a`) | same | same |
+| vLLM `max_model_len` | 32,768 | 32,768 | 32,768 |
+| Iterations; root / sub-call `max_tokens`; REPL cut | 12; 2,048 / 1,024; 20,000 characters | same | same |
+| Sampling | temperature 0.7 / top_p 0.8 / top_k 20 | same | same |
+| Task limit | 900 s **enforced** at depth 1 ((c'): after 900 s each new sub-call gets a fixed error text, no new iteration; `task_limit_enforced_s` 900) | not enforced (no deadline guard; `tools/deadline_guard.py` dates from 2026-12-13) | not enforced |
+| Client / sub-call socket timeout | 900 s / 900 s (R9) | 600 s / 300 s | not recorded |
+
+**Design (fixed before the run):**
+- **Tool:** the existing tools unchanged, called through `tools/stage_8b.py`. It pins `tools/stage_followup1.py` (`4c79c70a…`), which pins `tools/stage_validation.py`, which pins `tools/stage_diagnosis.py`. It calls only their functions: `make_task`, `load_run`, `diagnose`, `summarize`, and Follow-up 1's `per_run` and `summarize`. No detector, rule or definition changes.
+- **Row selection:** as `stage_diagnosis.run`.
+- **Tasks:** only tasks with runs in all three sets (all 40 expected; otherwise FAIL). Runs of task kinds without a computable answer are "not diagnosable", as before.
+- **Correct / wrong:** the registered score of each run (Follow-up 1, item 1). The 8B rows with `TimeoutExceededError` count with their recorded score.
+- **Reported per set:**
+  - runs without a completed sub-call (`S_none`) and runs that never wrote one (Follow-up 1 causes);
+  - mean coverage;
+  - W0–W3 shares, and accuracy per level with the chance columns;
+  - H flags (`H_answer_ne_code`, `H_plan_as_answer`, `H_repeat_phase`, `H_default_answer`, `H_out_of_turns`, `H_truncated`) over all and over wrong runs;
+  - completed context sub-calls per run (`n_calls`) and, from the rows, attempted / completed sub-calls;
+  - sub-call label accuracy where evaluable (`subcall_label_accuracy`, `subcall_chunk_exact`);
+  - primary stages of wrong runs;
+  - over all rows of a set: the OOLONG official score (mean registered score × 100) and the fully correct share.
+- **Checks (else no output):**
+  - the 4B summaries equal the stored outputs (`outputs/stage_diagnosis.json` for S1 16K and Step A; `outputs/stage_followup1.json` for S1 16K);
+  - output scan for label names and questions.
+- **Limits, to be repeated with the result:** every configuration difference in the table above. In particular, the 8B sub-calls are also answered by the 8B, so sub-call label accuracy is the 8B's, not a property of the root. The 8B runs had an enforced 900 s limit and longer timeouts, and ran in other sessions on other dates. This is a description of two stored samples, not a test of model size.
+
+Tool: `tools/stage_8b.py` (`RUN = False`); tests `tools/test_stage_8b.py`, 5 of 5 PASS on synthetic rows (`experiments/rlm-repro/outputs/stage_8b_test.txt`). Output `experiments/rlm-repro/outputs/stage_8b.json` (aggregates only).
