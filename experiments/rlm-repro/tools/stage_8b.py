@@ -24,7 +24,7 @@ import argparse, collections, glob, hashlib, importlib.machinery, importlib.util
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, "..")
-RUN = False
+RUN = True
 FU_SHA = "4c79c70a5770f9422351f6644254e4aecd40fd895e6bec71fba7425f060ea8ef"  # tools/stage_followup1.py
 SET_8B = ["outputs/m8b2_s1/m8b2/results.jsonl", "outputs/m8b2_s2/m8b2/results.jsonl", "outputs/m8b2_s3/m8b2/results.jsonl"]
 SETS_4B = ("S1_16K", "stepA_16K")

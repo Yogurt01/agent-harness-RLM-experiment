@@ -81,6 +81,7 @@ Model: Qwen3-4B-Instruct-2507 unless stated; S1 = the 40 option-H trec_coarse ta
 | 57 | 2026-12-16 → 2026-12-16 | map-extract pilot (ME) | general harness | a harness scan of the whole context before the root raises S1 | pilot | S1 × seed 1; CodeQA 19 × seed 1 | S1 official ME − B1 +2.914 (< +5); CodeQA +5.26 | STOP | +2.91 < +5; 65 of 80 S1 extraction replies hit the 1,024-token limit (Limits) | 1.93 | R/map-extract-pilot.md, `0f2963d` |
 | 58 | 2026-12-16 → 2026-12-16 | ME v2 parameter selection (deviation) | general harness | which (part size; extraction `max_tokens`) pair keeps the extraction replies uncut | post hoc offline analysis | output lengths of the v1 extraction replies (S1 80, CodeQA 168), four pairs | S1 point cut share 0.234 / 0.037 / 0.038 / 0.040; S1 upper ≥ 0.434 for every pair; CodeQA point 0 | descriptive (pair (4,000; 4,096) chosen by the amended rule) | the first rule (upper ≤ 5%) was infeasible: 33 of 80 S1 v1 replies have an unknown rate, so the S1 upper is ≥ 41%; the rule was changed to the point estimate (deviation) | 0 | docs/map-extract-pilot-v2.md, `5905e78` |
 | 59 | 2026-12-16 → 2026-12-16 | map-extract pilot v2 (ME v2) | general harness | ME with parts ≤ 4,000 tokens and extraction `max_tokens` 4,096 raises S1 | pilot | S1 × seed 1; CodeQA 19 × seed 1 | validity: S1 cut share 0.3625 (58 of 160) > 0.10; CodeQA 0.0165; not scored | INVALID (map-extract direction ended by the rule; no v3) | S1 extraction replies still cut at 4,096 tokens in 58 of 160 parts (selection point estimate 0.037, upper 0.434) | 3.20 | R/map-extract-pilot-v2.md, added in the same commit as this row |
+| 60 | 2026-12-16 → 2026-12-16 | 8B root stage diagnosis | diagnosis | a larger root (Qwen3-8B) reads and delegates more than the 4B root | post hoc offline analysis | stored d1 runs on the 40 h40 tasks @16K: 8B (versions 22–24) vs 4B S1 (27/28) and Step A (7), 144 diagnosable runs each | 8B vs 4B S1: runs without a sub-call 70.1% vs 40.3%; mean coverage 0.2241 vs 0.4541; W3 20.8% vs 43.1%; official score 18.984 vs 40.330 | descriptive | – (no decision; configuration differs: sub-model, enforced 900 s limit, timeouts) | 0 | R/stage-diagnosis-8b.md, added in the same commit as this row |
 
 Notes:
 - #13: the first session (version 11) executed 78 of 160 runs (INCOMPLETE); the registered re-run (version 12) completed it. Its 6.99 GPU-h also covers the 33 H-131K fill-in runs of #12.
@@ -109,7 +110,7 @@ Notes:
 ## 3. Summary
 
 **Counts [Syn]** (from §1 and §2):
-- Ideas: 59 run (§1) + 14 proposed but not run (§2) = **73** ideas recorded.
+- Ideas: 60 run (§1) + 14 proposed but not run (§2) = **74** ideas recorded.
 
 **By decision:**
 
@@ -123,10 +124,10 @@ Notes:
 | NOT DETECTED | 9 (#4, #9, #10, #12, #13, #18, #20, #25, #31) |
 | No confirmatory analysis (determinism sample failed) | 1 (#23) |
 | Diagnosis decision (METHOD_4B_DEFINITIONS) | 1 (#49) |
-| Descriptive | 21 |
-| **Total** | **59** |
+| Descriptive | 22 |
+| **Total** | **60** |
 
-**By type:** pre-registered test 32 (including #4 and #49); pilot 7 (#8, #11, #21, #22, #41, #57, #59); descriptive baseline 7 (#1, #2, #3, #5, #36, #54, #55); post hoc offline analysis 13 (including #58).
+**By type:** pre-registered test 32 (including #4 and #49); pilot 7 (#8, #11, #21, #22, #41, #57, #59); descriptive baseline 7 (#1, #2, #3, #5, #36, #54, #55); post hoc offline analysis 14 (including #58, #60).
 
 **By phase:**
 
@@ -135,7 +136,7 @@ Notes:
 | Baseline reproduction | 20 | 1 (#22) | 1 (#21) | 1 (#54) | 1 / 9 | 7 (descriptive 6, no confirmatory analysis 1) |
 | Sub-call labels and formats | 13 | 2 (#28, #33) | 9 | 0 | 0 / 0 | 2 descriptive |
 | LLM–harness split (HA and variants) | 7 | 3 (#43, #51, #52) | 4 | 0 | 0 / 0 | 0 |
-| Diagnosis | 15 | 0 | 0 | 0 | 2 / 0 (#16, #17; #17's secondary was NOT DETECTED) | 13 (descriptive 12, diagnosis decision 1) |
+| Diagnosis | 16 | 0 | 0 | 0 | 2 / 0 (#16, #17; #17's secondary was NOT DETECTED) | 14 (descriptive 13, diagnosis decision 1) |
 | General harness | 4 | 0 | 2 (#56, #57) | 0 | 0 / 0 | 1 descriptive (#58), 1 INVALID (#59) |
 
 (#17 is counted once under DETECTED in the decision table.)

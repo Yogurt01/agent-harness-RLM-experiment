@@ -209,3 +209,5 @@ Ordered by the project lead on 2026-12-16. **Question:** does a larger root (Qwe
 - **Limits, to be repeated with the result:** every configuration difference in the table above. In particular, the 8B sub-calls are also answered by the 8B, so sub-call label accuracy is the 8B's, not a property of the root. The 8B runs had an enforced 900 s limit and longer timeouts, and ran in other sessions on other dates. This is a description of two stored samples, not a test of model size.
 
 Tool: `tools/stage_8b.py` (`RUN = False`); tests `tools/test_stage_8b.py`, 5 of 5 PASS on synthetic rows (`experiments/rlm-repro/outputs/stage_8b_test.txt`). Output `experiments/rlm-repro/outputs/stage_8b.json` (aggregates only).
+
+**Run (2026-12-16):** once, after the design commit `8768b4b`; run version sha256 `373ffef5…` (only `RUN = True` changed); exit 0; checks passed; results in [results/stage-diagnosis-8b.md](../results/stage-diagnosis-8b.md).
