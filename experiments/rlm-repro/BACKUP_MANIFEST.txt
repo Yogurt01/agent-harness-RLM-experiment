@@ -1,11 +1,11 @@
-# BACKUP_MANIFEST.txt — sha256 of every non-regenerable or authored file in experiments/rlm-repro/ (regenerated 2026-12-16T13:40:16+07:00; previous version: BACKUP_MANIFEST-2026-10-22.txt)
+# BACKUP_MANIFEST.txt — sha256 of every non-regenerable or authored file in experiments/rlm-repro/ (regenerated 2026-12-16T13:56:16+07:00; previous version: BACKUP_MANIFEST-2026-10-22.txt)
 # Format: sha256sum (two spaces, path relative to experiments/rlm-repro/). Verify: cd experiments/rlm-repro && sha256sum -c BACKUP_MANIFEST.txt
 # Covered: LOG.md, HANDOFF.md, compare.py, local-env-lock.txt, BACKUP_MANIFEST-2026-10-22.txt, kernel/, kernel_labelcheck/, kernel_replay/, tools/, outputs/ (all Kaggle results, trajectories, logs, freezes, derived files).
 # Excluded (regenerable): .venv/, __pycache__/ folders, BACKUP_MANIFEST.txt itself; upstream clones live in ../../third_party/ (d04208a / 973f8d4).
 # Regenerate (from experiments/rlm-repro/): find . -type f -not -path './.venv/*' -not -path '*/__pycache__/*' -not -name BACKUP_MANIFEST.txt | sed 's|^\./||' | LC_ALL=C sort | xargs -d '\n' sha256sum  (then put these header lines back on top)
 7b1e0ae67ea07486b7289a2894b431b2bd0ed9aabd2a24448ed87b82e6f18a53  BACKUP_MANIFEST-2026-10-22.txt
-f176997eb48bb634871eb9fe809d7f73c7c252d7eef8cf8cb034adaa40ed1f26  HANDOFF.md
-6c447a4bb32880cf3ae7490392501daf4fcaf4b7f956dc960ca78e4733f851c3  LOG.md
+ce9739fef3dbeda9d9547188e9bba5884246b2c887f0c75dbd248187df29beff  HANDOFF.md
+0a7b587a4e08de2f7f46d0be44692dbc702bedce6d10fd93dce6cffc5854aca4  LOG.md
 f2ddec6e174c89641591dfeea2d8fc293c00ee0e7f148b82deb4a7834b9c5769  compare.py
 18e651eb770ebcff53ec84c768bfb67dc3f93eca7a6ed317408f03a6e3b151af  kernel/kernel-metadata.json
 1a06e1248dcc126f5977fe82ac7682a25908fb23aba595d76e241d2578b8e77f  kernel/rlm-lock.txt
@@ -411,6 +411,7 @@ a98927fa53d91cc30ecd4d1d231a5a71ce079d210008f253595470a34c9458dc  outputs/attr/r
 62e6337a860a0f001ba7637f5bb4f27ecaa0f652455452cffa6c36839465e5b1  outputs/attr_analysis.txt
 ea787a741c720bb5a4dc7971549ce5b27649a9fc2a063e19bab53968137b1024  outputs/attr_d1h2.txt
 a98927fa53d91cc30ecd4d1d231a5a71ce079d210008f253595470a34c9458dc  outputs/attr_kernel.log
+309e2a9b5a10d7dd9f1fe733e677cff3866c998a7edb98ca2cd86c755d01417e  outputs/b1r_test.txt
 522a0c0f3da97f0c14665f2391fe897969e3a40dc68a3c9fc2526b21544eba12  outputs/cb/cb/data_versions.json
 0594ef8b3fe90282a5ab21aa75324a5ad71ce696297ce34be3c45c8413605531  outputs/cb/cb/results.jsonl
 381e58a4cb705e2369ee79845cbbbb38f592b9919e63c72311ca0fe1c5ca0401  outputs/cb/cb/trajectories/oolong_14000012_d0_L20000_s1_L0/rlm_2026-11-24_21-29-56_24f6a4b3.jsonl
@@ -5593,6 +5594,8 @@ f46f7a5841f9bb9f1eecc708b73050c94dbdbabb8f87cc2053bed543154dcb0c  tools/attr_run
 896e9fb4eaa23295fa5a2153510f299f618ca02e55bda50958d2fe5b971cf0e9  tools/b131k_mock_check.py
 9bcfd8fd5ee337c70a8968a8371802047382462e24d9e4b662ed04a739ca32de  tools/b131k_pick.json
 1fbd36ef3e53196110501562c632fb6cc2685d02542c9165f2173d371aaf540b  tools/b131k_pick.py
+da9710557213ca4f656bee5c640630abb330d17b140315cd80ceaf72c234d4e8  tools/b1r_analysis.py
+724e657f71fec8c97ace4b5b5f22ccb5fe9f47314af24151f25a4838f6b9b0b5  tools/b1r_build.py
 e4a0c77935ccbee87b8b3cbf87f267a081bf771c9fdf83b05ba78abb5b4fb6b1  tools/build_push_dir.py
 be92b4f4c47307e54217ea4395239f838ab9a58ca2d93816385d0f86d832ebfb  tools/build_replay_kernel.py
 3b4918ded5fbb48a1eb82e8a63eb5896e475791ea362e0808fee218a8619b7e5  tools/build_replay_spec.py
@@ -5796,6 +5799,7 @@ ba9bf9c48e2b1c5a8260bb7b3aeaeca295c410455f7aa54d45197fb7a132257a  tools/test_ads
 1d08c2fd758dd62c6b6bd7cdac4017c7066ffaaf08c10aed6b128c2c1f358312  tools/test_ads_sim.py
 e721bf45aaf93c62652e97a5f77e1390fbf915ce808fce143292407e699e7c1c  tools/test_attr_runner.py
 5370e430d463176d954123b45dfa191ec804e294b6dc9800a70c0992d9c7ad3b  tools/test_b131k_runner.py
+a3f148f0dbe4741ebd20d58abb0773f6242bba63dad946de1b65329729ecc3d8  tools/test_b1r.py
 a3370f1556b57f1467dfb0b2601e907e1ef772e477e4282de03d9de02b1fb628  tools/test_build_push_dir.py
 b2010f8099e27dfbcdfd063e70b4e6b0d77910affe2fac03075bda2aeebe308a  tools/test_cb.py
 7fa959ada21fc86ebc55c43d2c64eff90eac5525f2c8bd57db4975d3d997b8a5  tools/test_cg.py

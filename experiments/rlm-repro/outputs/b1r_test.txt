@@ -1,0 +1,11 @@
+  D1 changed lines 20: R1 6, R2 2, R3 2, R4 12
+PASS D1 diff B2 -> B1': only the prompt choice, the metadata sentence and the session block
+  D2 requests B2 12, B1R-off 12, root calls 4 / 4
+PASS D2 difference turned off: B1R sends the same request bodies as B2 (root and sub-calls)
+PASS D3 B1': library system prompt with the addendum, metadata sentence kept, all other messages = B2; rows ok
+  b1r-s12: sha256 20dd9d2b5a2209dec7de6e9119551a32abbdccf31e98d29489eac4b3ca84d56b, 185546 bytes, cap 9000 s
+  b1r-s34: sha256 6d1df86155b27090c64d8aff2b5de4765777b92ee788f16358608b6c19f6d49d, 185546 bytes, cap 9000 s
+  dataset text matches 0; b1r-s12 vs b1r-s34 changed lines 8
+PASS K1 two kernels: identical rebuild, compile, < 1 MiB, check_module, differ only in session lines, push flags
+PASS A1 analysis: reproduction, RUN = False exits 3, label boundaries, test direction, missing runs, merge
+5/5 PASS
