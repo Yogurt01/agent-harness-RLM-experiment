@@ -1,7 +1,7 @@
 # What depth adds once the depth-0 baseline is controlled: 16K findings with Qwen3-4B on OOLONG-synth
 
 > **Notes for the mentor (process, not findings).**
-> - **Status (updated 2026-11-16):** first DRAFT for the mentor; not for circulation; format and length not fixed. Both are asked of the mentor in Report 05 [C55]. Added on 2026-11-16: post hoc 95% intervals for the main effects, the read-budget experiment at 128K (131,072 tokens; exploratory only) and a descriptive table across settings [C69–C93]. Added on 2026-11-19: the second-model results (Qwen3-8B, redesign (c')) in Sections 5, 6, 7 and 9 [C94–C105]. Added on 2026-11-30: the clean depth-0 baseline L0 (end of Section 4, Limits, Open questions) [C106–C112] and a descriptive summary of the root-level labelling formats (Section 10) [C113–C120]. Added on 2026-12-09: splitting responsibility between the LLM and the harness (Section 11: formats and helpers for the root, the harness-labelled context, the planner + harness executor at 16K and its replication at 131K) [C121–C134].
+> - **Status (updated 2026-11-16):** first DRAFT for the mentor; not for circulation; format and length not fixed. Both are asked of the mentor in Report 05 [C55]. Added on 2026-11-16: post hoc 95% intervals for the main effects, the read-budget experiment at 128K (131,072 tokens; exploratory only) and a descriptive table across settings [C69–C93]. Added on 2026-11-19: the second-model results (Qwen3-8B, redesign (c')) in Sections 5, 6, 7 and 9 [C94–C105]. Added on 2026-11-30: the clean depth-0 baseline L0 (end of Section 4, Limits, Open questions) [C106–C112] and a descriptive summary of the root-level labelling formats (Section 10) [C113–C120]. Added on 2026-12-09: splitting responsibility between the LLM and the harness (Section 11: formats and helpers for the root, the harness-labelled context, the planner + harness executor at 16K and its replication at 131K) [C121–C134]. Added on 2026-12-16: general-harness diagnosis and attempts (Section 12: stage diagnosis and its validation, coverage gate, B2 − B1 with the B1 re-run pending, map-extract v1 and v2, the stored 8B runs, the experiment ledger) [C135–C147].
 > - **Why this draft:** after the review of Report 04 (received 2026-11-07, recorded 2026-11-09), the next step is the 16K findings with an explicit scope; a second model comes only after this draft, and both directions at 128K (131,072 tokens) come later [C55]. Since then, the read-budget direction at 128K has results, exploratory only because its registered determinism sample failed (Section 6 and the appendix) [C85–C91]; the second model (Qwen3-8B, redesign (c')) is complete; neither of its confirmatory tests was detected (Section 6) [C96, C97]. *Updated 2026-11-19: this sentence previously said that the second model was running and had no results yet.*
 > - **What is where:** claim IDs in square brackets refer to the ledger in [findings-16k-outline.md](findings-16k-outline.md) (value, exact p, n, role, source); its unrounded values are written by `experiments/rlm-repro/tools/findings_values.py` to `experiments/rlm-repro/outputs/findings_values.txt`. Labels: [Syn], [Hyp], [OQ], [Unv]. Aggregates only.
 
@@ -268,6 +268,85 @@ A lower bound of +0.0 (T2; H-131K on 35 tasks) touches zero because the task-lev
 - **Labelling not in the session:** the labelling cost is not part of the sessions [C131].
 - **Sample:** one model (Qwen3-4B), trec_coarse, 2 windows per length; the 131K replication was motivated by the 16K result [C133].
 - **Novelty:** it is not claimed; the prior-work check covers the sources searched only [C51].
+
+## 12. General-harness diagnosis and attempts
+
+**Added 2026-12-16.** After the OOLONG-specific harness of Section 11, the project diagnosed where the d1 runs fail, step by step, and tried task-agnostic harness changes [C135–C147]. All numbers are copied from the results files named in the claims; nothing here is a new analysis.
+
+**Stage diagnosis of the d1 4B runs (descriptive).** Each wrong run gets one primary stage, by the rule H → A → P → D → unknown:
+- H: the harness or answer handling;
+- A: aggregation of the run's own sub-call outputs;
+- P: the sub-call labels;
+- D: what the run read.
+- **OOLONG:**
+  - Scope: 458 of 478 primary d1 runs over S1 16K, K131 and three G datasets. 284 of them are wrong by the registered score [C135].
+  - Primary stages of the wrong runs: D 165 (58.1%), P 93 (32.7%), unknown 17, A 5 and H 4 [C135].
+  - Gold labels on the lines each wrong run read: 139 of 284 read too little; 145 (51.1%) would have been right from what they read [C136].
+  - 205 runs had no completed sub-call, and 203 of them never wrote a sub-call function [C137].
+  - count_one questions were fully correct in 0 of 96 runs at every workflow level [C137].
+- **OOLONG-Pairs (32K):** INCOMPLETE. 20 of 80 runs (queries 01–05) exist, because one run sent 119,486 requests until the session cap. Mean F1 is 17.78 over the 20 runs and 4.45 over the 80 planned runs (intention to treat) [C140].
+- **CodeQA (LongBench v2, 19 tasks):**
+  - Accuracy 35.53%, 95% interval 18.42–52.63%; the interval holds the 25% chance level [C141].
+  - 69.7% of the runs passed no repository text to a sub-call (W0); the median character coverage was 0.0048 [C141].
+- **How the diagnosis was checked:**
+  - *Oracle repair (offline):* each stage's own repair rescued all 5 H runs and all 5 A runs; no run was rescued by another stage's repair. Only 4 of 96 P runs were rescued, and 286 of 290 wrong runs need a rerun to test the repair [C138].
+  - *Error injection into 168 correct runs:* each of the five injected error forms was detected in every mutant (recall 1.0); precision lower bounds were 0.7149–0.987 [C139].
+- **Limit:** the detectors are automatic; the human agreement check was dropped on the project lead's order [C139].
+- **Limit:** recall is measured on the injected forms only (templates), not on errors as they occur [C139].
+- **Limit:** the oracle repair tests P in only 4 of 290 wrong runs [C138].
+- **Limit:** 20 of 478 OOLONG runs are outside the scope rule and are not diagnosed [C135].
+- **Limit:** the stage counts describe these runs; no cause is claimed beyond what the detectors measure [C135].
+- **Limit:** OOLONG-Pairs covers 5 of 20 queries and is INCOMPLETE [C140].
+- **Limit:** CodeQA has 19 tasks, so its interval is wide [C141].
+- **Limit:** CodeQA's coverage and levels are defined on characters, OOLONG's on lines; the two are not like for like [C141].
+
+**Coverage gate (pre-registered): STOP.** CF (arm B2 plus a gate) does not accept an answer while less than 90% of the context has been seen, and prompts the root at most twice per run.
+- **Result:** CF − B2 = +3.08 points on the S1 official score (13 / 10 / 17 tasks; p = 0.2147, Holm 0.2147): STOP. On CodeQA, CF − B2 was +1.32 points [C142].
+- **The prompts did not change the reading:**
+  - 147 of 160 CF runs were prompted [C142].
+  - Mean gate coverage was 0.0280 before a prompt and 0.0375 after [C142].
+  - On S1, coverage reached 0.90 after only one prompt [C142].
+- **Prompt effect B2 − B1:**
+  - S1: −14.97 points (14 / 22 / 4 tasks; p = 0.009416, Holm 0.0188) [C143].
+  - CodeQA: −13.16 points (−22.37 to −5.26) [C143].
+  - B1 came from other sessions and, on S1, another runner without the deadline guard, so this is not a clean prompt effect [C143].
+  - A re-run of B1 in B2's runner (B1') is registered and running; its single test B2 − B1' is **pending** [C143].
+- **Limit:** the 40 S1 tasks come from 2 context windows; p-values over tasks overstate the evidence about new contexts [C142].
+- **Limit:** the threshold 0.90 and the 2 prompts were set in advance, not tuned [C142].
+- **Limit:** the gate's coverage counts only verbatim runs of at least 200 characters [C142].
+- **Limit:** B2 − B1 mixes prompt, session and guard until the B1' result exists [C143].
+
+**Map-extract (pilots): v1 STOP, v2 INVALID.** Before the root starts, the harness splits the context into parts and asks the sub-model to list the details each part holds for the question. The root receives these findings in a REPL variable.
+- **v1:** ME − B1 = +2.91 official points on S1 seed 1. This is below the registered +5, so the result is STOP [C144].
+  - 65 of 80 S1 extraction replies were cut at 1,024 tokens. That limit was copied from the d1 sub-call setting, and the project lead counted it as an implementation error [C144].
+- **v2:** parts of at most 4,000 tokens and an extraction limit of 4,096 tokens [C145].
+  - 58 of 160 S1 replies were still cut (0.3625 > 0.10), so the result is INVALID, with no score [C145].
+  - By the registered stop rule the direction ended; there is no v3 [C145].
+- **Limit:** v1 and v2 used one seed each; they are pilots, not tests [C144, C145].
+- **Limit:** ME − B1 also mixes the harness step with session and guard differences [C144].
+- **Limit:** the extraction replies were never checked against the gold [C144, C145].
+- **Limit:** the v2 parameters were chosen after seeing v1, by a rule changed once (deviation) [C145].
+
+**The stored Qwen3-8B runs beside the 4B (descriptive).** On the same 40 tasks, 144 diagnosable runs each, the 8B root:
+- ran no completed sub-call in 70.1% of runs (4B 40.3%);
+- covered 0.2241 of the in-scope lines on average (4B 0.4541);
+- reached W3 in 30 runs (4B 62);
+- gave the default answer in 36 runs (4B 9);
+- scored 18.984 official points (4B 40.330).
+
+Its sub-call label accuracy per line was higher: 0.8186 against 0.7375 [C146].
+- **Limit:** each root's sub-calls were answered by the same model, so any root difference is confounded with the sub-model [C146].
+- **Limit:** the 8B runs had an enforced 900 s task limit and 900 s client timeouts; the 4B had other timeouts [C146].
+- **Limit:** the two models ran in different sessions and versions [C146].
+- **Limit:** there is one stored sample per model; this is descriptive only, not a test of model size [C146].
+
+**Experiment ledger (2026-12-16).**
+- **Size:** 75 ideas are recorded: 61 rows, 60 of them run and one (#61, the B1 re-run) pending, plus 14 ideas not run [C147].
+- **Decisions:** GO 6, STOP 16, INVALID 1, INCOMPLETE 1, descriptive 22; about 154.58 GPU-h before #61 [C147].
+- **General-harness phase:** 5 rows (STOP 2, descriptive 1, INVALID 1, pending 1) [C147].
+- **STOP reasons (grouping proposed by the agent [Syn]):** the root did not follow the guidance or the harness signal (#39, #40, #41, #56); not enough power, a positive estimate not rejected (#39, #42, #44, #56, #57); one implementation or configuration error (#57) [C147].
+- **Limit:** the grouping is a proposal; a row can sit in several groups [C147].
+- **Limit:** the ledger is a project record, not a results file [C147].
 
 ## Appendix: 128K (131,072 tokens) results
 

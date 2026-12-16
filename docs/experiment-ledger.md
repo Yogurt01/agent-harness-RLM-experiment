@@ -182,10 +182,10 @@ The grouping is a proposal; the reasons inside each group are copied from §1. A
 | Answer-level fixes below the registered threshold (net fixed runs < 14 or not above random) | #27, #29, #30, #34, #35, #33 (R3 part) |
 | Not enough power: positive estimate below the MDE, not rejected | #39 (+7.29, MDE about 18.3), #42 (+10.42, MDE about 18.3), #44 (+12.80, MDE 18.0), #56 (T1 +3.08), #57 (+2.91 on one seed) |
 | Implementation or configuration error | #57 (65 of 80 S1 extraction replies cut at the 1,024-token limit copied from the d1 sub-call setting) |
-
-#59 is INVALID, not STOP, and is not grouped: its S1 cut share was 0.3625 (> 0.10) with `max_tokens` 4,096 ([results/map-extract-pilot-v2.md](../results/map-extract-pilot-v2.md)).
 | Saving sub-calls lost correct answers | #38 (Δ −3.14 with 0.093 of the asks) |
 | Pilot gate not passed (feasibility or compliance) | #21 (think tags, looping run), #41 (helper never called) |
+
+#59 is INVALID, not STOP, and is not grouped: its S1 cut share was 0.3625 (> 0.10) with `max_tokens` 4,096 ([results/map-extract-pilot-v2.md](../results/map-extract-pilot-v2.md)).
 
 ## 5. Rule for new rows
 From 2026-12-16 every new GO / STOP / INVALID / INCOMPLETE decision adds one row to §1 (and updates §3) in the same commit as the result (HANDOFF §11). The map-extract direction ended by its registered stop rule on 2026-12-16 (#57 STOP, #59 INVALID; no v3).
