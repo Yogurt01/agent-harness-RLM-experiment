@@ -394,6 +394,7 @@ Majority labels in the harness, offline (registered 2026-12-09; pre-registration
 | `me2_dbg.py` | "Map-extract pilot v2" parameter selection: lines and part index of the v1 S1 parts by reply class; counts only | – |
 | `me2_rep.py` | "Map-extract pilot v2" parameter selection: share of repeated lines in the v1 S1 extraction replies by reply class; counts only | – |
 | `test_me2.py` | 12 checks of the map-extract pilot v2: the 10 checks of `test_me.py` on the v2 kernels, P1 (parameter pair, v1 -> v2 diff, model length) and A2 (validity, configuration, continuation) | – |
+| `me2_invalid_descr.py` | "Map-extract pilot v2" descriptive counts after the result INVALID (written after the validity check, not registered): validity, extraction v1 vs v2, S1 cut by part, `evidence` use, whole-run cost with B1; never reads the grade field; run once 2026-12-16 -> `outputs/me2_invalid_descr.json` | – |
 | `oolong_pairs_check.py` | OOLONG-Pairs check: the 20 answer sets recomputed from the local trec_coarse 32K windows, compared with a downloaded answer file (counts only; `docs/benchmark-feasibility.md`) | – |
 | `codeqa_tokens.py` | Qwen3 token counts of the 50 LongBench-v2 code-repository tasks (counts only; `docs/benchmark-feasibility.md`) | – |
 | `opd1_build.py` | builds the kernel of "OOLONG-Pairs: d1 baseline at 32K" (`docs/oolong-pairs-d1.md`): the ha-a runner of version 32 with edits P1–P3 (20 queries on trec_coarse 32K window 0, d1 × seeds 1–4, cap 21,600 s); queries file and shard pinned by sha256; built runner never committed | – |
