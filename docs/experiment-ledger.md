@@ -82,6 +82,7 @@ Model: Qwen3-4B-Instruct-2507 unless stated; S1 = the 40 option-H trec_coarse ta
 | 58 | 2026-12-16 → 2026-12-16 | ME v2 parameter selection (deviation) | general harness | which (part size; extraction `max_tokens`) pair keeps the extraction replies uncut | post hoc offline analysis | output lengths of the v1 extraction replies (S1 80, CodeQA 168), four pairs | S1 point cut share 0.234 / 0.037 / 0.038 / 0.040; S1 upper ≥ 0.434 for every pair; CodeQA point 0 | descriptive (pair (4,000; 4,096) chosen by the amended rule) | the first rule (upper ≤ 5%) was infeasible: 33 of 80 S1 v1 replies have an unknown rate, so the S1 upper is ≥ 41%; the rule was changed to the point estimate (deviation) | 0 | docs/map-extract-pilot-v2.md, `5905e78` |
 | 59 | 2026-12-16 → 2026-12-16 | map-extract pilot v2 (ME v2) | general harness | ME with parts ≤ 4,000 tokens and extraction `max_tokens` 4,096 raises S1 | pilot | S1 × seed 1; CodeQA 19 × seed 1 | validity: S1 cut share 0.3625 (58 of 160) > 0.10; CodeQA 0.0165; not scored | INVALID (map-extract direction ended by the rule; no v3) | S1 extraction replies still cut at 4,096 tokens in 58 of 160 parts (selection point estimate 0.037, upper 0.434) | 3.20 | R/map-extract-pilot-v2.md, added in the same commit as this row |
 | 60 | 2026-12-16 → 2026-12-16 | 8B root stage diagnosis | diagnosis | a larger root (Qwen3-8B) reads and delegates more than the 4B root | post hoc offline analysis | stored d1 runs on the 40 h40 tasks @16K: 8B (versions 22–24) vs 4B S1 (27/28) and Step A (7), 144 diagnosable runs each | 8B vs 4B S1: runs without a sub-call 70.1% vs 40.3%; mean coverage 0.2241 vs 0.4541; W3 20.8% vs 43.1%; official score 18.984 vs 40.330 | descriptive | – (no decision; configuration differs: sub-model, enforced 900 s limit, timeouts) | 0 | R/stage-diagnosis-8b.md, added in the same commit as this row |
+| 61 | 2026-12-16 → pending | B1 re-run on S1 (B1') | general harness | B2's prompt scores lower than B1's prompt in the same runner (B2 − B1' < 0) | pre-registered test | S1 40 tasks × 4 seeds = 160 new B1' runs (kernels `b1r-s12`, `b1r-s34`); B2 stored (`cg-b2-oolong`) | pending | pending (registered; CONFIRMED / NOT CONFIRMED / INCOMPLETE) | – | pending (estimate point 3.98) | [docs/b1-rerun.md](b1-rerun.md); registration `3559288` |
 
 Notes:
 - #13: the first session (version 11) executed 78 of 160 runs (INCOMPLETE); the registered re-run (version 12) completed it. Its 6.99 GPU-h also covers the 33 H-131K fill-in runs of #12.
@@ -110,7 +111,7 @@ Notes:
 ## 3. Summary
 
 **Counts [Syn]** (from §1 and §2):
-- Ideas: 60 run (§1) + 14 proposed but not run (§2) = **74** ideas recorded.
+- Ideas: 61 in §1 (60 run; #61 registered, run pending) + 14 proposed but not run (§2) = **75** ideas recorded.
 
 **By decision:**
 
@@ -125,9 +126,10 @@ Notes:
 | No confirmatory analysis (determinism sample failed) | 1 (#23) |
 | Diagnosis decision (METHOD_4B_DEFINITIONS) | 1 (#49) |
 | Descriptive | 22 |
-| **Total** | **60** |
+| Pending (registered, no result yet) | 1 (#61) |
+| **Total** | **61** |
 
-**By type:** pre-registered test 32 (including #4 and #49); pilot 7 (#8, #11, #21, #22, #41, #57, #59); descriptive baseline 7 (#1, #2, #3, #5, #36, #54, #55); post hoc offline analysis 14 (including #58, #60).
+**By type:** pre-registered test 33 (including #4, #49 and #61, pending); pilot 7 (#8, #11, #21, #22, #41, #57, #59); descriptive baseline 7 (#1, #2, #3, #5, #36, #54, #55); post hoc offline analysis 14 (including #58, #60).
 
 **By phase:**
 
@@ -137,7 +139,7 @@ Notes:
 | Sub-call labels and formats | 13 | 2 (#28, #33) | 9 | 0 | 0 / 0 | 2 descriptive |
 | LLM–harness split (HA and variants) | 7 | 3 (#43, #51, #52) | 4 | 0 | 0 / 0 | 0 |
 | Diagnosis | 16 | 0 | 0 | 0 | 2 / 0 (#16, #17; #17's secondary was NOT DETECTED) | 14 (descriptive 13, diagnosis decision 1) |
-| General harness | 4 | 0 | 2 (#56, #57) | 0 | 0 / 0 | 1 descriptive (#58), 1 INVALID (#59) |
+| General harness | 5 | 0 | 2 (#56, #57) | 0 | 0 / 0 | 1 descriptive (#58), 1 INVALID (#59), 1 pending (#61) |
 
 (#17 is counted once under DETECTED in the decision table.)
 
