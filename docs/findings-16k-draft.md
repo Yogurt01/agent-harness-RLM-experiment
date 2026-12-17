@@ -1,7 +1,7 @@
 # What depth adds once the depth-0 baseline is controlled: 16K findings with Qwen3-4B on OOLONG-synth
 
 > **Notes for the mentor (process, not findings).**
-> - **Status (updated 2026-11-16):** first DRAFT for the mentor; not for circulation; format and length not fixed. Both are asked of the mentor in Report 05 [C55]. Added on 2026-11-16: post hoc 95% intervals for the main effects, the read-budget experiment at 128K (131,072 tokens; exploratory only) and a descriptive table across settings [C69–C93]. Added on 2026-11-19: the second-model results (Qwen3-8B, redesign (c')) in Sections 5, 6, 7 and 9 [C94–C105]. Added on 2026-11-30: the clean depth-0 baseline L0 (end of Section 4, Limits, Open questions) [C106–C112] and a descriptive summary of the root-level labelling formats (Section 10) [C113–C120]. Added on 2026-12-09: splitting responsibility between the LLM and the harness (Section 11: formats and helpers for the root, the harness-labelled context, the planner + harness executor at 16K and its replication at 131K) [C121–C134]. Added on 2026-12-16: general-harness diagnosis and attempts (Section 12: stage diagnosis and its validation, coverage gate, B2 − B1 with the B1 re-run pending, map-extract v1 and v2, the stored 8B runs, the experiment ledger) [C135–C147].
+> - **Status (updated 2026-11-16):** first DRAFT for the mentor; not for circulation; format and length not fixed. Both are asked of the mentor in Report 05 [C55]. Added on 2026-11-16: post hoc 95% intervals for the main effects, the read-budget experiment at 128K (131,072 tokens; exploratory only) and a descriptive table across settings [C69–C93]. Added on 2026-11-19: the second-model results (Qwen3-8B, redesign (c')) in Sections 5, 6, 7 and 9 [C94–C105]. Added on 2026-11-30: the clean depth-0 baseline L0 (end of Section 4, Limits, Open questions) [C106–C112] and a descriptive summary of the root-level labelling formats (Section 10) [C113–C120]. Added on 2026-12-09: splitting responsibility between the LLM and the harness (Section 11: formats and helpers for the root, the harness-labelled context, the planner + harness executor at 16K and its replication at 131K) [C121–C134]. Added on 2026-12-16: general-harness diagnosis and attempts (Section 12: stage diagnosis and its validation, coverage gate, B2 − B1 with the B1 re-run pending, map-extract v1 and v2, the stored 8B runs, the experiment ledger) [C135–C147]. Updated on 2026-12-17: the B1 re-run result (B2 − B1' CONFIRMED) in Section 12 [C143].
 > - **Why this draft:** after the review of Report 04 (received 2026-11-07, recorded 2026-11-09), the next step is the 16K findings with an explicit scope; a second model comes only after this draft, and both directions at 128K (131,072 tokens) come later [C55]. Since then, the read-budget direction at 128K has results, exploratory only because its registered determinism sample failed (Section 6 and the appendix) [C85–C91]; the second model (Qwen3-8B, redesign (c')) is complete; neither of its confirmatory tests was detected (Section 6) [C96, C97]. *Updated 2026-11-19: this sentence previously said that the second model was running and had no results yet.*
 > - **What is where:** claim IDs in square brackets refer to the ledger in [findings-16k-outline.md](findings-16k-outline.md) (value, exact p, n, role, source); its unrounded values are written by `experiments/rlm-repro/tools/findings_values.py` to `experiments/rlm-repro/outputs/findings_values.txt`. Labels: [Syn], [Hyp], [OQ], [Unv]. Aggregates only.
 
@@ -306,15 +306,22 @@ A lower bound of +0.0 (T2; H-131K on 35 tasks) touches zero because the task-lev
   - 147 of 160 CF runs were prompted [C142].
   - Mean gate coverage was 0.0280 before a prompt and 0.0375 after [C142].
   - On S1, coverage reached 0.90 after only one prompt [C142].
-- **Prompt effect B2 − B1:**
+- **Prompt effect B2 − B1 (B1 from the older runner):**
   - S1: −14.97 points (14 / 22 / 4 tasks; p = 0.009416, Holm 0.0188) [C143].
   - CodeQA: −13.16 points (−22.37 to −5.26) [C143].
   - B1 came from other sessions and, on S1, another runner without the deadline guard, so this is not a clean prompt effect [C143].
-  - A re-run of B1 in B2's runner (B1') is registered and running; its single test B2 − B1' is **pending** [C143].
+- **B1 re-run in B2's runner (B1'; pre-registered): CONFIRMED** (source [results/b1r-rerun.md](../results/b1r-rerun.md)).
+  - B1' scored 40.329 official points over 160 new runs; B2 25.364 [C143].
+  - B2 − B1' = −14.97 points (13 / 21 / 6 tasks; p = 0.008456, single test); by the registered rule (p < 0.05 and a difference < 0) the label is CONFIRMED [C143].
+  - Fully correct: B1' 38.125%, B2 23.750% (descriptive) [C143].
+  - Runs without a completed sub-call, of 144 diagnosable runs: B1' 58, B2 108 (descriptive) [C143].
+  - Drift B1' − B1 (older runner): −0.0007 points, 4 / 3 / 33 tasks (descriptive) [C143].
 - **Limit:** the 40 S1 tasks come from 2 context windows; p-values over tasks overstate the evidence about new contexts [C142].
 - **Limit:** the threshold 0.90 and the 2 prompts were set in advance, not tuned [C142].
 - **Limit:** the gate's coverage counts only verbatim runs of at least 200 characters [C142].
-- **Limit:** B2 − B1 mixes prompt, session and guard until the B1' result exists [C143].
+- **Limit:** B2 − B1 (older runner) mixes prompt, session and guard; B2 − B1' removes the runner and guard difference but not the session difference: B2 and B1' ran in two batches on the same runner [C143].
+- **Limit:** the B1' test covers one benchmark (S1) and 40 tasks from 2 context windows; there is no CodeQA arm [C143].
+- **Limit:** the prompt difference is a bundle (system prompt, orchestrator addendum, metadata sentence); the test cannot separate them [C143].
 
 **Map-extract (pilots): v1 STOP, v2 INVALID.** Before the root starts, the harness splits the context into parts and asks the sub-model to list the details each part holds for the question. The root receives these findings in a REPL variable.
 - **v1:** ME − B1 = +2.91 official points on S1 seed 1. This is below the registered +5, so the result is STOP [C144].
