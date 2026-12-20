@@ -3332,3 +3332,26 @@ Entries above this section are kept verbatim; their paths refer to the old layou
   - `tools/so_build.py`: `EXPECTED` is filled with the seven sha256 values of K1. The runner text is unchanged.
   - Wording of the docstrings in `tools/so_build.py` and `tools/so_analysis.py`, and of the status line in the design.
 - **Tests [obs]:** `tools/test_so.py` re-run after the changes: **12 of 12 PASS**. The output is byte-identical to the committed `outputs/so_test.txt` (same seven kernel sha256 values).
+
+## Structured sub-call replies: pilot pushed (2026-12-21)
+- **Approval [doc]:** registration `bb0039d`, approval `3c62cfe` (pilot only), pushed with prepush68 RESULT PASS; ls-remote = `3c62cfefc46639318b7b31f43e07c864521b9aab`.
+- **Conditions [obs]** (03:36–03:38 +07):
+  - tests `tools/test_so.py` 12 / 12 PASS, run after the last code change (output identical to `outputs/so_test.txt`);
+  - `tools/so_build.py --kernel <name>` (checked against `EXPECTED`) exit 0 into `../kaggle-push/rlm-so-pilot-s1` (`run_rlm.py` `f6a430d5…`, 198,983 bytes) and `../kaggle-push/rlm-so-pilot-cq` (`26551ef2…`, 206,839 bytes), both = K1;
+  - `kernels list --mine` and `kernels status` of the 50 most recent kernels: 49 COMPLETE, 1 ERROR (an older kernel), none RUNNING (03:38:11);
+  - `kaggle quota`: GPU 0.00 h used, **30.00 h remaining** (≥ 3.13 + 1; refresh 2026-12-26).
+- **Push [obs]:** once each, `~/.local/bin/kaggle kernels push -p kaggle-push/rlm-so-pilot-s1 --accelerator NvidiaTeslaT4 --timeout 14400` at 03:38:23 +07 and `… -p kaggle-push/rlm-so-pilot-cq --accelerator NvidiaTeslaT4 --timeout 9000` at 03:38:35 +07: both "Kernel version 1 successfully pushed". No kernel of the main part was built to a push folder or pushed.
+- **Status [obs]:** checked once each at 06:09:03 +07 (`kernels status`): `rlm-so-pilot-s1` COMPLETE, `rlm-so-pilot-cq` COMPLETE.
+
+## Structured sub-call replies: pilot validity (2026-12-21)
+- **Download [obs]:** `kernels output` into `../analysis-raw/so/so-pilot-s1/` (50 files) and `../analysis-raw/so/so-pilot-cq/` (29 files); `kernels pull -m` into `../analysis-raw/so-pilot-*-pulled/`. The pulled sources have sha256 `f6a430d5…` and `26551ef2…`, equal to K1 and to the push folders.
+- **Runs and preflight [obs]:** `results.jsonl` holds 40 runs (S1) and 19 runs (CodeQA), as registered. `so_preflight.json` has `ok: true` in both kernels. All steps of `timings.json` have `ok: true`; kernel time 1.371 h (S1) and 0.325 h (CodeQA), against the estimates 1.25 / 2.43 h and 0.38 / 0.70 h (point / high). `kaggle quota` after the pilot: GPU 1.70 h used, 28.30 h remaining (refresh 2026-12-26).
+- **Validity [obs]:** `tools/so_analysis.py --pilot`, run once at 06:12 +07 with `RUN = True` set only for that run and reset to `RUN = False` afterwards (file sha256 unchanged, `1ed41968…`), because the main part is not approved. Output `outputs/so_pilot_validity.json` holds counts only; no score was computed or read.
+
+  | Kernel | Runs | Missing | Sub-calls | Cut share | Format-failure share | Bad status | Retried | Wall mean (s) | Comparator wall mean (s) | Wall ratio | Preflight |
+  |---|---|---|---|---|---|---|---|---|---|---|---|
+  | so-pilot-s1 | 40 | 0 | 3,024 | 0.0 | 0.0 | 0 | 0 | 117.3 | 80.4 (B1' seed 1) | 1.458 | ok |
+  | so-pilot-cq | 19 | 0 | 32 | 0.0 | 0.0 | 0 | 0 | 47.3 | 59.7 (B1 lib seed 1) | 0.792 | ok |
+
+  Thresholds (registration): cut share ≤ 0.01, format-failure share ≤ 0.02, bad status ≤ 5%, wall ratio ≤ 2, preflight ok. **Label: VALID.**
+- **Notes [Syn]:** the CodeQA pilot made 32 sub-calls over 19 runs, so its format and cut checks rest on few calls; this matches Limit (a) (delegation is not addressed). A VALID pilot approves nothing: the main part still needs the project lead's order.

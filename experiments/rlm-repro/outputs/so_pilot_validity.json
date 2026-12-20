@@ -1,0 +1,42 @@
+{
+ "mode": "pilot",
+ "s1": {
+  "runs": 40,
+  "missing": 0,
+  "calls": 3024,
+  "completions": 3024,
+  "cut_or_overlong": 0,
+  "usage_at_max_tokens": 0,
+  "invalid_final": 0,
+  "request_errors": 0,
+  "retried": 0,
+  "cut_share": 0.0,
+  "format_fail_share": 0.0,
+  "bad_status": 0,
+  "wall_mean": 117.3,
+  "b1_wall_mean": 80.4,
+  "wall_ratio": 1.458,
+  "ok": true,
+  "preflight": true
+ },
+ "cq": {
+  "runs": 19,
+  "missing": 0,
+  "calls": 32,
+  "completions": 32,
+  "cut_or_overlong": 0,
+  "usage_at_max_tokens": 0,
+  "invalid_final": 0,
+  "request_errors": 0,
+  "retried": 0,
+  "cut_share": 0.0,
+  "format_fail_share": 0.0,
+  "bad_status": 0,
+  "wall_mean": 47.3,
+  "b1_wall_mean": 59.7,
+  "wall_ratio": 0.792,
+  "ok": true,
+  "preflight": true
+ },
+ "label": "VALID"
+}
