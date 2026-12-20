@@ -1,0 +1,36 @@
+{
+ "rule": "every B1' run with S1 line coverage >= 0.9 at its first answer (38 runs, A6) has F4 >= 0.85",
+ "params": {
+  "unit_min": 20,
+  "run": 20,
+  "seen_share": 0.3,
+  "fallback": 0.5
+ },
+ "sets": {
+  "B1R_S1": {
+   "runs": 151,
+   "f4_mean": 0.4545,
+   "gate_mean": 0.0954,
+   "mean_abs_f4_minus_gate": 0.3592,
+   "fallback_runs": 0,
+   "f4_ge_0.90": 40,
+   "gate_ge_0.90": 7,
+   "line_ge_0.90": 38,
+   "of_them_f4_ge_pass": 38,
+   "of_them_f4_min": 0.9788,
+   "of_them_gate_ge_0.90": 7,
+   "rest_f4_ge_pass": 2,
+   "pass": true
+  },
+  "B1_CQ": {
+   "runs": 72,
+   "f4_mean": 0.1367,
+   "gate_mean": 0.1048,
+   "mean_abs_f4_minus_gate": 0.0326,
+   "fallback_runs": 0,
+   "f4_ge_0.90": 4,
+   "gate_ge_0.90": 4
+  }
+ },
+ "pass": true
+}

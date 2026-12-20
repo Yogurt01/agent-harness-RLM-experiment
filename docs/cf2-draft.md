@@ -2,6 +2,8 @@
 
 **Status: DRAFT.** Written on the project lead's order of 2026-12-21 from [cf-fix-options.md](cf-fix-options.md) (option F1 + F4 on the B1 base). **Not approved; no tool, no kernel, no run.** Approval needs a separate commit and order; the open questions [OQ] below must be settled first. The fix was chosen **after** seeing the CF data ([results/cf-failure-analysis.md](../results/cf-failure-analysis.md), exploratory); see "Risk of choosing after the data". Labels: [Src], [Syn], [Hyp], [OQ], [Unv]; [obs] = counted by a tool named here.
 
+**Decision (2026-12-21, later the same day):** not approved and **not run: superseded by direction (a)** ([structured-output.md](structured-output.md)). CF2 still relies on the root following the prompt (5 of 291). F4 and F1's `unread_parts` may be reused (decision-log 2026-12-21).
+
 **Reliability statements (from CLAUDE.md):**
 - Depth-1 results of v2 and v3 are **unreliable** (batching bug; v2 also a 300 s timeout); none of them is used here.
 - v1 has only 5 tasks. v4 is depth 0 only; its 2,000- and 5,000-character limits were "untested" because they almost never cut output.

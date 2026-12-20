@@ -1,0 +1,45 @@
+{
+ "versions": {
+  "xgrammar": "0.1.18",
+  "transformers": "4.51.3",
+  "torch": "2.16.0+cpu"
+ },
+ "regex_sha256": "a1de90d8f39fa176c459bc31f36378cc9f529b47d459a84e46ec2134493c2d7a",
+ "texts_sha256": "9af3d8ed8dce7018bb22b6b520431e2366b01d3d2f22d79006df0ab006df0a17",
+ "stop_token_ids": [
+  151645
+ ],
+ "vocab_size": 151936,
+ "compile_s": 2.271,
+ "compile_cached_s": 0.0,
+ "bound_tokens_incl_stop": 975,
+ "sub_max_tokens": 1024,
+ "counts": {
+  "walks": 200,
+  "valid": 200,
+  "regex_mismatch": 0,
+  "json_error": 0,
+  "parse_none": 0,
+  "over_bound": 0,
+  "at_or_over_max_tokens": 0,
+  "runaway": 0,
+  "allowed_beyond_tokenizer": 0,
+  "non_ascii_allowed": 0
+ },
+ "tokens_per_walk": {
+  "random": {
+   "n": 100,
+   "min": 17,
+   "max": 236,
+   "mean": 87.1
+  },
+  "long": {
+   "n": 100,
+   "min": 200,
+   "max": 872,
+   "mean": 582.8
+  }
+ },
+ "bitmask_fill_ms_per_token": 5.561,
+ "ok": true
+}

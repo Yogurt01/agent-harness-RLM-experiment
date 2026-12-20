@@ -1,0 +1,29 @@
+  D1 changed lines: B1' -> so-s1-a 242, B1' -> so-sniah 275, CQ base -> so-cq-a 242, cg-b2-codeqa -> CQ base 8
+PASS D1 diff: only edits S1-S7 (+ N1-N2 for S-NIAH); CodeQA base = cg-b2-codeqa + R1-R3
+  D2 requests B1R 12, SO-off 12
+PASS D2 SO_ON = False: arm SO sends the same request bodies as arm B1R (root and sub-calls)
+  D3 sub-call bodies 8 (+ 2 preflight probes), root bodies 4; preflight ok True
+PASS D3 SO on: guided_regex and suffix on sub-calls only; system = B1'; metadata + sentence; rows and preflight ok
+  P1 structured counts: calls 7, requests 11, completions 10, cut_or_overlong 3, valid_first 2, retried 4, valid 4, invalid_final 2, request_errors 1, prompt_not_text 0, relevant_true 4, relevant_false 0
+PASS P1 parse rules: valid, one retry, invalid -> fixed error string, request error passed, cut counted, records
+PASS P2 preflight: a server that ignores the format -> no run starts, so_preflight.json ok = False
+PASS P3 runner so_parse / so_render = host copies on fixed cases
+  G1 terms scanned 35, S1 label names 6; hits 0
+PASS G1 generality: no benchmark, label, question-kind or task-specific string in the SO texts, regex or schema
+  G2 regex max width 974 characters (= so_max_chars 974); bound with stop token 975 < 1024
+PASS G2 length bound and boundary strings; schema limits = constants
+  so-pilot-s1: sha256 f6a430d5f0d05f423766c113856bc9f9bf9b34de0c78c25882e3fb9df81148c6, 198983 bytes
+  so-pilot-cq: sha256 26551ef25fb820ea78fc0e7e6ebbddda5db97592fe563ded8f7e65f7ade08a35, 206839 bytes
+  so-s1-a: sha256 f1e288030517850fcf7314c103a399cbb8b84b4b1d10ee9227b3860d46b7848c, 198985 bytes
+  so-s1-b: sha256 0c4ce15542e7d589de061ccee54252f819e902ed8bca14a0ecf83c49f80486e8, 198985 bytes
+  so-cq-a: sha256 bd2844c9c4748d3495b22d6f85a649004929f1b117317a6ab147e6b47eb4d53a, 206856 bytes
+  so-cq-b: sha256 c17ae41b61980de38850ed2b3bd85ae44cf7bb34527f69a98d9c3e39f964bde7, 206856 bytes
+  so-sniah: sha256 d6523d26a603b193a54eb07fa9ce265844e127abb7c5c14a24cae786229a8b85, 214967 bytes
+  dataset text matches 0
+PASS K1 seven kernels: rebuild, compile, < 1 MiB, check_module, same-base kernels differ only in session lines, no dataset text
+PASS N1 S-NIAH loader: 50 tasks with all sha256 checks; a changed value is refused
+  A1 labels ['GO', 'STOP', 'STOP', 'STOP', 'STOP', 'INVALID', 'INCOMPLETE']; F4 synthetic: all 1.0, half 0.501, part of each line 1.0, short pieces 0.0, fallback True
+PASS A1 analysis: RUN = False exits 3, label boundaries, S-NIAH score, validity thresholds, F4 on synthetic contexts
+  A2 pilot VALID; main STOP, complete True, B1' reproduced True, valid True, effect 0.0, CodeQA diff 0.0, S-NIAH diff 0.0
+PASS A2 analysis end to end on synthetic SO kernels: pilot VALID, B1' reproduced, label STOP
+12/12 PASS

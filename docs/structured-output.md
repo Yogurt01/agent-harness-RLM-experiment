@@ -1,0 +1,173 @@
+# Structured sub-call replies (arm SO) — REGISTRATION DRAFT (2026-12-21)
+
+**Status: REGISTRATION DRAFT, not approved.** This commit approves nothing: `EXPECTED` in `tools/so_build.py` is empty, `RUN = False` in `tools/so_analysis.py`, no kernel has been built to disk or pushed, and no run of arm SO exists. The pilot and then the main part each need their own approval commit, which fills in the kernel sha256 values and sets `RUN = True`. The design and its numbers are in [structured-output-design.md](structured-output-design.md). Labels: [Src], [obs], [Syn], [Hyp], [OQ], [Unv].
+
+**Reliability statements (from CLAUDE.md):**
+- Depth-1 results of v2 and v3 are **unreliable** (batching bug; v2 also a 300 s timeout). Never present them as evidence for or against recursion.
+- v1 has only 5 tasks. v4 is depth 0 only; its 2,000- and 5,000-character limits were "untested" because they almost never cut output.
+- The Table 1 cell GPT-5, OOLONG, depth 1 (56.5 in v1/v2, 56.0 in v3) is unexplained.
+- Gap 1 is a hypothesis. Novelty is not claimed (`docs/reading-list.md`).
+
+## Question
+Does a fixed, bounded reply format for every root sub-call (arm SO = B1' + the format) raise the S1 official score over B1' in the same runner, without harm on CodeQA and on a held-out benchmark? [Hyp]
+
+## Arms
+- **B1'** (`B1R`): the library prompt in the B1 re-run runner, deadline guard 900 s, 12 turns, B1' sampling, sub-call `max_tokens` 1,024 ([b1-rerun.md](b1-rerun.md)).
+- **SO**: B1' plus the edits S1–S7 of `tools/so_build.py`, and nothing else (test D1):
+  - format note on every sub-call prompt;
+  - `guided_regex` on sub-call requests only;
+  - parse with one retry; fixed rendering to the root;
+  - `sub_llm_records`;
+  - one sentence in the root's metadata message;
+  - per-kernel preflight.
+  
+  Schema and rules: design §3.
+- **S1:** the stored B1' S1 runs (`b1r-s12`, `b1r-s34`; 160 runs) are the comparator. The SO S1 kernels use the same runner text (base `b1r-s12`, sha256 `20dd9d2b…`).
+- **CodeQA and held-out:** new B1R runs in the same kernels as SO.
+
+## Data (frozen in this commit)
+
+| Part | Tasks | Seeds | Arms | Runs |
+|---|---|---|---|---|
+| Pilot S1 | the 40 S1 tasks | 1 | SO | 40 |
+| Pilot CodeQA | the 19 CodeQA tasks (`tools/cqd1_tasks.json`) | 1 | SO | 19 |
+| Main S1 | 40 | 1–4 | SO (B1' stored) | 160 |
+| Main CodeQA | 19 | 1–4 | B1R + SO (both new) | 152 |
+| Held-out S-NIAH | 50 RULER `niah_single_1` tasks at about 16K tokens (`tools/sniah_tasks.json`; design §8) | 1 | B1R + SO (both new) | 100 |
+
+**Completeness.** Analysis only when every run of a part has a row with a status other than `skipped_budget`; otherwise INCOMPLETE.
+
+**Pilot runs and the main part.** The pilot runs are not reused in the main part. The main S1 kernels re-run seed 1.
+
+## Pilot (validity only; no efficacy conclusion)
+
+**Measured:**
+- preflight result;
+- share of completions cut or over-long (`cut_or_overlong` / completions);
+- share of calls with a final format failure (`invalid_final` / calls);
+- runs with a status other than ok or timeout;
+- mean wall time against the stored B1' seed-1 runs (S1) and B1 seed-1 runs (CodeQA);
+- GPU-h.
+
+The pilot reports no score and no difference.
+
+**INVALID (any one; thresholds fixed in advance):**
+1. preflight fails in a pilot kernel;
+2. cut or over-long share > 0.01 on either benchmark;
+3. final format failures > 0.02 of calls on either benchmark;
+4. runs with a status other than ok or timeout > 5% of runs on either benchmark;
+5. SO mean wall time > 2 × the comparator's mean wall time on either benchmark.
+
+**Outcomes:**
+- **INCOMPLETE:** a run is missing.
+- **VALID:** otherwise. VALID only allows the main part to be put up for approval. It is not evidence of an effect.
+- **If INVALID:** no main part. Any revision is a new registration.
+
+## Main part: primary test and decision
+
+- **Measure:** OOLONG official score with partial credit, as in the coverage gate and the B1 re-run.
+- **Test:** SO − B1' on S1, per task the sum over 4 seeds, exact two-sided paired sign-flip (`cg_analysis.paired` / `exact_p_cont`), 40 tasks, α = 0.05. This is the only test; no other test decides.
+- **GO** iff all of:
+  - (c1) p < 0.05;
+  - (c2) SO − B1' > 0;
+  - (c3) CodeQA: accuracy SO − B1R ≥ −5 points (no-harm condition, on the point estimate; the paired task bootstrap 95% CI, `cg_analysis.boot_diff`, is reported descriptively);
+  - (c4) held-out S-NIAH: SO − B1R ≥ −4 points (at most 2 of 50 tasks net lower; point estimate).
+- **STOP** otherwise. Both outcomes are possible.
+- [OQ for the project lead before approval] c4 as "not lower than B1R" (≥ 0) instead of ≥ −4. With one seed and 50 binary tasks, one net task is 2 points.
+- **Descriptive only (no decision):**
+  - fully correct points;
+  - records per call and item histogram;
+  - share of `relevant` false;
+  - retries;
+  - runs with no sub-call;
+  - F4 coverage at the first answer (design §5; version 2, descriptive);
+  - wall time and grammar overhead.
+
+### MDE (40 tasks) [obs / Hyp]
+- **Exact sign-flip:** with k tasks in one direction and the rest tied, p = 2 / 2^k. p < 0.05 needs ≥ 6 tasks up and none down; with 2 tasks down, about 10 up (equal magnitudes; [coverage-gate.md](coverage-gate.md), "Sensitivity of T1").
+- **Normal approximation, 80% power, α 0.05 two-sided** (the SDs of [cf2-draft.md](cf2-draft.md), "MDE"):
+  - per-task SD of CF − B2 (0.1432): **about 6.3 points**;
+  - SD of B2 − B1' (0.3434; a prompt change): **about 15.2 points**.
+- [Hyp] SO changes every sub-call reply and the root's metadata message, so SO − B1' is expected nearer the second.
+
+## INCOMPLETE and INVALID (main part)
+- **INCOMPLETE:** a kernel reaches its cap or leaves a run missing. No test, no score. The missing runs go to a continuation kernel with the same `run_rlm.py` sha256, with its own approval.
+- **INVALID** (no test, no score), checked before any score:
+  1. preflight fails in a kernel;
+  2. pilot conditions 2–4 fail on S1, CodeQA or S-NIAH;
+  3. the reproduction of the stored B1' values from the stored rows fails (official 40.329, fully correct 38.125, 40 tasks; [b1r-rerun.md](../results/b1r-rerun.md)).
+- **Wall-time ratio:** descriptive in the main part.
+
+## Analysis
+- **Tool:** `tools/so_analysis.py`, `RUN = False` until approval; it then exits 3 "NOT APPROVED".
+- **Modes:**
+  - `--pilot`: pilot validity;
+  - default: main part, with labels GO / STOP / INVALID / INCOMPLETE;
+  - `--f4-check`: stored runs only; run once in this commit (`outputs/so_f4_check.json`).
+- **Run once** per part after the last kernel's output is downloaded. Raw output stays in `../analysis-raw/`. Only aggregates and task codes are committed.
+- **Tests:** `tools/test_so.py`, output in `outputs/so_test.txt`.
+
+## Kernels and caps
+
+Every kernel: Qwen3-4B-Instruct-2507, vLLM 0.8.5.post1 (V0, T4), xgrammar 0.1.18, one T4. A kernel that reaches its cap leaves its part INCOMPLETE.
+
+| Kernel | Base | Bench | Arms | Seeds | Runs | Cap (s) |
+|---|---|---|---|---|---|---|
+| `so-pilot-s1` | b1r-s12 | S1 | SO | 1 | 40 | 14,400 |
+| `so-pilot-cq` | cg-b2-codeqa + R1–R3 | CodeQA | SO | 1 | 19 | 9,000 |
+| `so-s1-a` | b1r-s12 | S1 | SO | 1, 2 | 80 | 21,600 |
+| `so-s1-b` | b1r-s12 | S1 | SO | 3, 4 | 80 | 21,600 |
+| `so-cq-a` | cg-b2-codeqa + R1–R3 | CodeQA | B1R + SO | 1, 2 | 76 | 14,400 |
+| `so-cq-b` | cg-b2-codeqa + R1–R3 | CodeQA | B1R + SO | 3, 4 | 76 | 14,400 |
+| `so-sniah` | b1r-s12 + N1–N2 | S-NIAH | B1R + SO | 1 | 100 | 21,600 |
+
+Built text sha256 and sizes as of this commit: `outputs/so_test.txt` (K1). They are filled into `EXPECTED` only by an approval commit.
+
+## GPU-h estimate [obs / Hyp]
+
+**Basis:**
+- start-up 230 s per kernel;
+- point = each stored comparator run's wall time, plus the grammar overhead for SO (the run's sub-calls × 87.1 tokens × 5.56 ms; design §6);
+- high = each run at min(2 × point, 930 s);
+- upper = each run at 930 s (limited in practice by the cap);
+- S-NIAH uses the mean B1' S1 run [Hyp: S1-like wall times].
+
+| Kernel | Point | High | Upper | Cap (h) |
+|---|---|---|---|---|
+| `so-pilot-s1` | 1.25 | 2.43 | 10.40 | 4.0 |
+| `so-pilot-cq` | 0.38 | 0.70 | 4.97 | 2.5 |
+| **Pilot** | **1.63** | **3.13** | 15.37 | 6.5 |
+| `so-s1-a` | 2.90 | 5.40 | 20.73 | 6.0 |
+| `so-s1-b` | 2.82 | 4.84 | 20.73 | 6.0 |
+| `so-cq-a` | 1.25 | 2.44 | 19.70 | 4.0 |
+| `so-cq-b` | 1.61 | 3.16 | 19.70 | 4.0 |
+| `so-sniah` | 2.97 | 5.87 | 25.90 | 6.0 |
+| **Main** | **11.55** | **21.72** | 106.75 | 26.0 |
+| **Total** | **13.18** | **24.85** | | 32.5 |
+
+**Quota (read 2026-12-21):** GPU 0.00 h used of 30.00 h, refresh 2026-12-26.
+
+**Kernel split [Syn]:**
+- **Pilot:** one quota week (caps 6.5 h).
+- **Main:** only after a VALID pilot and its approval. The main part is pushed in one week only if the remaining quota is ≥ 26 h (the sum of its caps). Otherwise it is split:
+  - week 1: `so-s1-a`, `so-s1-b`, `so-sniah` (caps 18 h; high 16.11 h);
+  - week 2: `so-cq-a`, `so-cq-b` (caps 8 h; high 5.60 h).
+  
+  The decision waits for all five kernels.
+
+## Risk of choosing after the data
+- **Selection on the same data:** the design (direction (a), placement (i), the schema) was chosen after seeing S1 and CodeQA data: the CF failure analysis, map-extract, the stage diagnosis and B1'. A gain on S1 could partly reflect this selection.
+- **F4:** F4 version 2 was fixed after seeing the B1' check (design §5). It is descriptive only.
+- **Reductions:**
+  - the held-out benchmark (S-NIAH) was chosen, generated and frozen before any run of SO, and none of its results has been seen; c4 requires no loss there;
+  - the format and all rules are fixed in this commit;
+  - B1' on S1 is the stored comparator, unchanged;
+  - CodeQA and S-NIAH get new comparator runs in the same kernels;
+  - GO and STOP are both possible.
+- **What GO would not show:** S-NIAH at 16K is a single-needle retrieval task. Passing c4 shows no harm on one more benchmark, not generality.
+
+## Limits
+- One test on 40 tasks. The MDE is about 6–15 points (above).
+- The pilot is one seed and decides validity only.
+- [Unv] The grammar overhead on the Kaggle CPU; the pilot measures it.
+- [Hyp] The root may ignore the records; the bound may drop details (design §9).
