@@ -83,6 +83,7 @@ Model: Qwen3-4B-Instruct-2507 unless stated; S1 = the 40 option-H trec_coarse ta
 | 59 | 2026-12-16 → 2026-12-16 | map-extract pilot v2 (ME v2) | general harness | ME with parts ≤ 4,000 tokens and extraction `max_tokens` 4,096 raises S1 | pilot | S1 × seed 1; CodeQA 19 × seed 1 | validity: S1 cut share 0.3625 (58 of 160) > 0.10; CodeQA 0.0165; not scored | INVALID (map-extract direction ended by the rule; no v3) | S1 extraction replies still cut at 4,096 tokens in 58 of 160 parts (selection point estimate 0.037, upper 0.434) | 3.20 | R/map-extract-pilot-v2.md, added in the same commit as this row |
 | 60 | 2026-12-16 → 2026-12-16 | 8B root stage diagnosis | diagnosis | a larger root (Qwen3-8B) reads and delegates more than the 4B root | post hoc offline analysis | stored d1 runs on the 40 h40 tasks @16K: 8B (versions 22–24) vs 4B S1 (27/28) and Step A (7), 144 diagnosable runs each | 8B vs 4B S1: runs without a sub-call 70.1% vs 40.3%; mean coverage 0.2241 vs 0.4541; W3 20.8% vs 43.1%; official score 18.984 vs 40.330 | descriptive | – (no decision; configuration differs: sub-model, enforced 900 s limit, timeouts) | 0 | R/stage-diagnosis-8b.md, added in the same commit as this row |
 | 61 | 2026-12-16 → 2026-12-17 | B1 re-run on S1 (B1') | general harness | B2's prompt scores lower than B1's prompt in the same runner (B2 − B1' < 0) | pre-registered test | S1 40 tasks × 4 seeds = 160 new B1' runs (kernels `b1r-s12`, `b1r-s34`); B2 stored (`cg-b2-oolong`) | B2 − B1' −14.965157 points (13 / 21 / 6), exact p = 0.008456; B1' 40.329, B2 25.364 | CONFIRMED | p < 0.05 and the difference < 0 (registered rule); drift B1' − B1 −0.0007 points (4 / 3 / 33 tasks), descriptive | 3.84 (1.95 + 1.89) | R/b1r-rerun.md; registration `3559288` |
+| 62 | 2026-12-21 → 2026-12-21 | CF failure analysis | general harness | why the coverage gate (CF) did not raise the score | post hoc offline analysis | stored CF and B2 (S1 160 + 160, CodeQA 76 + 76), B1' S1 (160), B1 CodeQA (76); `tools/cf_failure.py` | exploratory: turns after a prompt that delegated unread context S1 5 of 291, CodeQA 11 of 52; accepted at the cap with an unchanged answer S1 96 of 147 prompted runs; CF = B2 up to the first answer in 153 of 154 S1 pairs, CF − B2 = net of 19 better and 15 worse S1 runs; on B1' the rule would fire in 141 of 151 answered runs | descriptive (exploratory; no GO / STOP) | [Syn] causes ranked by runs affected in the results file; fix options and a DRAFT registration (`docs/cf-fix-options.md`, `docs/cf2-draft.md`) | 0 | R/cf-failure-analysis.md |
 
 Notes:
 - #13: the first session (version 11) executed 78 of 160 runs (INCOMPLETE); the registered re-run (version 12) completed it. Its 6.99 GPU-h also covers the 33 H-131K fill-in runs of #12.
@@ -111,7 +112,7 @@ Notes:
 ## 3. Summary
 
 **Counts [Syn]** (from §1 and §2):
-- Ideas: 61 in §1 (all run) + 14 proposed but not run (§2) = **75** ideas recorded.
+- Ideas: 62 in §1 (all run) + 14 proposed but not run (§2) = **76** ideas recorded.
 
 **By decision:**
 
@@ -125,11 +126,11 @@ Notes:
 | NOT DETECTED | 9 (#4, #9, #10, #12, #13, #18, #20, #25, #31) |
 | No confirmatory analysis (determinism sample failed) | 1 (#23) |
 | Diagnosis decision (METHOD_4B_DEFINITIONS) | 1 (#49) |
-| Descriptive | 22 |
+| Descriptive | 23 |
 | CONFIRMED (single registered test) | 1 (#61) |
-| **Total** | **61** |
+| **Total** | **62** |
 
-**By type:** pre-registered test 33 (including #4, #49 and #61); pilot 7 (#8, #11, #21, #22, #41, #57, #59); descriptive baseline 7 (#1, #2, #3, #5, #36, #54, #55); post hoc offline analysis 14 (including #58, #60).
+**By type:** pre-registered test 33 (including #4, #49 and #61); pilot 7 (#8, #11, #21, #22, #41, #57, #59); descriptive baseline 7 (#1, #2, #3, #5, #36, #54, #55); post hoc offline analysis 15 (including #58, #60, #62).
 
 **By phase:**
 
@@ -139,7 +140,7 @@ Notes:
 | Sub-call labels and formats | 13 | 2 (#28, #33) | 9 | 0 | 0 / 0 | 2 descriptive |
 | LLM–harness split (HA and variants) | 7 | 3 (#43, #51, #52) | 4 | 0 | 0 / 0 | 0 |
 | Diagnosis | 16 | 0 | 0 | 0 | 2 / 0 (#16, #17; #17's secondary was NOT DETECTED) | 14 (descriptive 13, diagnosis decision 1) |
-| General harness | 5 | 0 | 2 (#56, #57) | 0 | 0 / 0 | 1 descriptive (#58), 1 INVALID (#59), 1 CONFIRMED (#61) |
+| General harness | 6 | 0 | 2 (#56, #57) | 0 | 0 / 0 | 2 descriptive (#58, #62), 1 INVALID (#59), 1 CONFIRMED (#61) |
 
 (#17 is counted once under DETECTED in the decision table.)
 
