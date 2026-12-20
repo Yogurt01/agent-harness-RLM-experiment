@@ -3323,3 +3323,12 @@ Entries above this section are kept verbatim; their paths refer to the old layou
 - **Held-out [obs]:** RULER `niah_single_1` (noise haystack), generated with RULER at `db43f92f…` and fixed parameters; 50 tasks at 16,172–16,177 tokens. Raw files are in `../analysis-raw/sniah/`. No run of either arm on these tasks yet.
 - **Quota [obs]** (`kaggle quota`, 2026-12-21): GPU 0.00 h used of 30.00 h, refresh 2026-12-26.
 - **Next [doc]:** a pilot approval commit (fills `EXPECTED` and sets `RUN = True`), only on the project lead's order.
+
+## Structured sub-call replies: registration finalised (2026-12-21)
+- **Order [doc]:** project lead's decision of 2026-12-21: the SO registration is approved with the held-out condition c4 at ≥ −4 points (a no-harm condition), **pilot only**; the main part is not approved.
+- **Check [obs]:** before any change, `git ls-remote origin refs/heads/main` = `8b6279f64c62b24956b1644ec53e430a355372f4` = HEAD (pushed by the project lead).
+- **Changes [doc]:**
+  - `docs/structured-output.md`: the DRAFT label is removed; c4 is fixed at ≥ −4 points; three Limits are added (delegation not addressed, about 40% of B1' runs without a sub-call; S-NIAH `niah_single_1` with 1 seed; F4 lowered after seeing the numbers, so descriptive only); the table of registered kernel sha256 values is added.
+  - `tools/so_build.py`: `EXPECTED` is filled with the seven sha256 values of K1. The runner text is unchanged.
+  - Wording of the docstrings in `tools/so_build.py` and `tools/so_analysis.py`, and of the status line in the design.
+- **Tests [obs]:** `tools/test_so.py` re-run after the changes: **12 of 12 PASS**. The output is byte-identical to the committed `outputs/so_test.txt` (same seven kernel sha256 values).

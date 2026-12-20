@@ -1,4 +1,4 @@
-"""Analysis of "Structured sub-call replies" (arm SO; registration DRAFT docs/structured-output.md). Writes aggregates
+"""Analysis of "Structured sub-call replies" (arm SO; registration docs/structured-output.md). Writes aggregates
 and task codes only (no context, question, label name, answer, prompt, reply, record or code text).
 
 Modes:
@@ -8,7 +8,7 @@ Modes:
                results/cf-failure-analysis.md, 38 runs) has F4 coverage >= 0.85 at that check".
   --pilot      validity of the pilot kernels (cut share, format failures, preflight, status, wall time); no score.
   (default)    the main experiment: validity, the primary test SO - B1' on S1, CodeQA and S-NIAH conditions, label.
-The pilot and main modes need RUN = True (set by the approval commit); with RUN = False they exit 3 ("NOT APPROVED").
+The pilot and main modes need RUN = True (set only for the single analysis run of an approved part); with RUN = False they exit 3 ("NOT APPROVED").
 Usage (from experiments/rlm-repro/):
   env -u VIRTUAL_ENV .venv/bin/python -I -B tools/so_analysis.py --f4-check --shards '<glob>' --data <data.json> \\
       --raw ../../../analysis-raw --out outputs/so_f4_check.json
@@ -292,7 +292,7 @@ def main(argv=None):
         if a.f4_check:
             out = f4_check(a)
         elif not RUN:
-            print("NOT APPROVED: RUN = False (the registration is a DRAFT)", file=sys.stderr)
+            print("NOT APPROVED: RUN = False (set only for an approved part's single analysis run)", file=sys.stderr)
             return 3
         else:
             out = analyse(a, a.pilot)

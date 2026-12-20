@@ -1,6 +1,6 @@
-# Structured sub-call replies (arm SO) — REGISTRATION DRAFT (2026-12-21)
+# Structured sub-call replies (arm SO) — REGISTRATION (2026-12-21)
 
-**Status: REGISTRATION DRAFT, not approved.** This commit approves nothing: `EXPECTED` in `tools/so_build.py` is empty, `RUN = False` in `tools/so_analysis.py`, no kernel has been built to disk or pushed, and no run of arm SO exists. The pilot and then the main part each need their own approval commit, which fills in the kernel sha256 values and sets `RUN = True`. The design and its numbers are in [structured-output-design.md](structured-output-design.md). Labels: [Src], [obs], [Syn], [Hyp], [OQ], [Unv].
+**Status: REGISTRATION** (draft committed in `8b6279f`; finalised 2026-12-21 on the project lead's decision, which keeps the held-out condition c4 at ≥ −4 points). The registered kernel sha256 values are in `EXPECTED` of `tools/so_build.py`; a build with another value is refused. **Approval is separate and covers the PILOT only** (decision-log 2026-12-21): the main part needs its own approval after a VALID pilot. `RUN = False` in `tools/so_analysis.py` until a part's analysis is run. The design and its numbers are in [structured-output-design.md](structured-output-design.md). Labels: [Src], [obs], [Syn], [Hyp], [OQ], [Unv].
 
 **Reliability statements (from CLAUDE.md):**
 - Depth-1 results of v2 and v3 are **unreliable** (batching bug; v2 also a 300 s timeout). Never present them as evidence for or against recursion.
@@ -71,9 +71,9 @@ The pilot reports no score and no difference.
   - (c1) p < 0.05;
   - (c2) SO − B1' > 0;
   - (c3) CodeQA: accuracy SO − B1R ≥ −5 points (no-harm condition, on the point estimate; the paired task bootstrap 95% CI, `cg_analysis.boot_diff`, is reported descriptively);
-  - (c4) held-out S-NIAH: SO − B1R ≥ −4 points (at most 2 of 50 tasks net lower; point estimate).
+  - (c4) held-out S-NIAH: SO − B1R ≥ −4 points (at most 2 of 50 tasks net lower; point estimate). This is a no-harm condition, not a condition that SO is better (project lead's decision of 2026-12-21).
 - **STOP** otherwise. Both outcomes are possible.
-- [OQ for the project lead before approval] c4 as "not lower than B1R" (≥ 0) instead of ≥ −4. With one seed and 50 binary tasks, one net task is 2 points.
+- c4 stays at ≥ −4 points (project lead, 2026-12-21; the alternative ≥ 0 was not chosen). With one seed and 50 binary tasks, one net task is 2 points.
 - **Descriptive only (no decision):**
   - fully correct points;
   - records per call and item histogram;
@@ -121,7 +121,17 @@ Every kernel: Qwen3-4B-Instruct-2507, vLLM 0.8.5.post1 (V0, T4), xgrammar 0.1.18
 | `so-cq-b` | cg-b2-codeqa + R1–R3 | CodeQA | B1R + SO | 3, 4 | 76 | 14,400 |
 | `so-sniah` | b1r-s12 + N1–N2 | S-NIAH | B1R + SO | 1 | 100 | 21,600 |
 
-Built text sha256 and sizes as of this commit: `outputs/so_test.txt` (K1). They are filled into `EXPECTED` only by an approval commit.
+Registered `run_rlm.py` sha256 (`outputs/so_test.txt`, K1; `EXPECTED` in `tools/so_build.py`):
+
+| Kernel | sha256 | Bytes |
+|---|---|---|
+| `so-pilot-s1` | `f6a430d5f0d05f423766c113856bc9f9bf9b34de0c78c25882e3fb9df81148c6` | 198,983 |
+| `so-pilot-cq` | `26551ef25fb820ea78fc0e7e6ebbddda5db97592fe563ded8f7e65f7ade08a35` | 206,839 |
+| `so-s1-a` | `f1e288030517850fcf7314c103a399cbb8b84b4b1d10ee9227b3860d46b7848c` | 198,985 |
+| `so-s1-b` | `0c4ce15542e7d589de061ccee54252f819e902ed8bca14a0ecf83c49f80486e8` | 198,985 |
+| `so-cq-a` | `bd2844c9c4748d3495b22d6f85a649004929f1b117317a6ab147e6b47eb4d53a` | 206,856 |
+| `so-cq-b` | `c17ae41b61980de38850ed2b3bd85ae44cf7bb34527f69a98d9c3e39f964bde7` | 206,856 |
+| `so-sniah` | `d6523d26a603b193a54eb07fa9ce265844e127abb7c5c14a24cae786229a8b85` | 214,967 |
 
 ## GPU-h estimate [obs / Hyp]
 
@@ -167,6 +177,9 @@ Built text sha256 and sizes as of this commit: `outputs/so_test.txt` (K1). They 
 - **What GO would not show:** S-NIAH at 16K is a single-needle retrieval task. Passing c4 shows no harm on one more benchmark, not generality.
 
 ## Limits
+- **(a) Delegation is not addressed.** SO changes only what a sub-call returns. It does nothing when the root makes no sub-call: about 40% of B1' runs have no completed sub-call (58 of 144 diagnosable runs, 40.3%; 58 of 160, 36.2%; [b1r-rerun.md](../results/b1r-rerun.md)). In those runs, SO differs from B1' only by the metadata sentence.
+- **(b) The held-out benchmark is narrow.** S-NIAH uses RULER `niah_single_1`, the easiest NIAH variant (one needle, noise haystack), with 1 seed and 50 tasks at about 16K tokens. Passing c4 shows no harm on this task only.
+- **(c) F4 is descriptive only.** Its seen share was lowered from 0.5 to 0.3 after the numbers of the pre-set check had been seen (v1 failed: 30 of 38 runs ≥ 0.85; design §5). F4 enters no rule.
 - One test on 40 tasks. The MDE is about 6–15 points (above).
 - The pilot is one seed and decides validity only.
 - [Unv] The grammar overhead on the Kaggle CPU; the pilot measures it.

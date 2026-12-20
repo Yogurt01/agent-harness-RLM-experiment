@@ -1,4 +1,4 @@
-"""Build the kernels of "Structured sub-call replies" (arm SO; docs/structured-output-design.md, registration DRAFT
+"""Build the kernels of "Structured sub-call replies" (arm SO; docs/structured-output-design.md, registration
 docs/structured-output.md). Arm SO = B1' (the library prompt in the B1 re-run runner, tools/b1r_build.py) + one change:
 every sub-call of the root (llm_query / llm_query_batched) gets a fixed reply format: a fixed format instruction is
 appended to the prompt, the reply is constrained by vLLM's guided decoding (guided_regex, xgrammar backend) to one
@@ -405,7 +405,15 @@ KERNELS = {
     "so-cq-b": ("CQ", "cq", ["B1R", "SO"], (3, 4), 14400),
     "so-sniah": ("OO", "sniah", ["B1R", "SO"], (1,), 21600),
 }
-EXPECTED: dict[str, str] = {}  # filled by the approval commit (registration DRAFT: none approved)
+EXPECTED = {  # registered values (docs/structured-output.md; outputs/so_test.txt K1); a build with another sha256 is refused
+    "so-pilot-s1": "f6a430d5f0d05f423766c113856bc9f9bf9b34de0c78c25882e3fb9df81148c6",
+    "so-pilot-cq": "26551ef25fb820ea78fc0e7e6ebbddda5db97592fe563ded8f7e65f7ade08a35",
+    "so-s1-a": "f1e288030517850fcf7314c103a399cbb8b84b4b1d10ee9227b3860d46b7848c",
+    "so-s1-b": "0c4ce15542e7d589de061ccee54252f819e902ed8bca14a0ecf83c49f80486e8",
+    "so-cq-a": "bd2844c9c4748d3495b22d6f85a649004929f1b117317a6ab147e6b47eb4d53a",
+    "so-cq-b": "c17ae41b61980de38850ed2b3bd85ae44cf7bb34527f69a98d9c3e39f964bde7",
+    "so-sniah": "d6523d26a603b193a54eb07fa9ce265844e127abb7c5c14a24cae786229a8b85",
+}
 
 
 def base_text(base):

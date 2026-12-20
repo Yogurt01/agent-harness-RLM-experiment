@@ -1,6 +1,6 @@
 # Structured sub-call replies (direction (a)) — DESIGN (2026-12-21)
 
-**Status:** design for the project lead's order of 2026-12-21 (direction (a), chosen by the mentor: the harness makes the sub-model return a short fixed format instead of free text). It is the basis of the **registration DRAFT** [structured-output.md](structured-output.md). Nothing has been run on a GPU. No held-out result has been looked at. Labels: [Src] source, [obs] measured on stored data or offline, [Syn] synthesis, [Hyp] hypothesis, [OQ] open question, [Unv] unverified.
+**Status:** design for the project lead's order of 2026-12-21 (direction (a), chosen by the mentor: the harness makes the sub-model return a short fixed format instead of free text). It is the basis of the **registration** [structured-output.md](structured-output.md) (draft `8b6279f`, finalised 2026-12-21). Nothing has been run on a GPU. No held-out result has been looked at. Labels: [Src] source, [obs] measured on stored data or offline, [Syn] synthesis, [Hyp] hypothesis, [OQ] open question, [Unv] unverified.
 
 **Reliability statements (from CLAUDE.md):**
 - Depth-1 results of v2 and v3 are **unreliable** (batching bug; v2 also a 300 s timeout). Never present them as evidence for or against recursion.
