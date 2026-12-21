@@ -3486,3 +3486,32 @@ Entries above this section are kept verbatim; their paths refer to the old layou
 - **Deviation in the test [obs]:** the first run (04:58 +07) gave 3 of 4 PASS: C1 failed only on the extra comparison of module values, because `_SUBCALLS_LOCK` (a `threading.Lock`) prints with its memory address and so differs between any two loaded modules. The comparison was corrected to compare such identity-bearing objects by type only; the runner was not changed. Second run (04:58:38): 4 of 4 PASS. The diff part of C1 (the check the order asks for) passed in both runs.
 - **GPU-h [Hyp]:** point 0.13, high 0.20, upper 1.10 (230 s start-up plus the wall times of B1R and SO on task position 18 in `so-cq-b`: 80.0 / 33.8 s and 64.1 / 68.7 s); a hang as in `so-cq-a` can take the kernel to its cap (4 h).
 - **Registration [doc]:** `docs/structured-output.md`, new section "Deviations" (2026-12-22): context, reason (`outputs/so_resume_check.json`), the change, registered sha256 values, the evidence, the one later analysis change it implies (`so/so-cq-a2` added to `RAW["so-cq"]` of `tools/so_analysis.py`, applied only with the analysis order), and that no score of any main-part arm has been computed or viewed; one sentence in the status line points to it.
+
+## Structured sub-call replies: `so-cq-a2` pushed; timeline of the hung run (2026-12-22)
+- **Approval [doc]:** amendment `c51a52e` (Deviations in `docs/structured-output.md`, tests), approval `502223d` (decision-log "SO continuation via explicit run list approved (deviation)"), prepush77 RESULT PASS (2 commits), ls-remote = `502223da0aaa9859a88e6627d4b725ef348d99e9`.
+- **Conditions [obs]** (05:01 +07): tests `tools/test_so_cont.py` 4 of 4 PASS (`outputs/so_cont_test.txt`); `tools/so_cont_build.py --out ../kaggle-push/rlm-so-cq-a2` exit 0, checked against `EXPECTED`: `run_rlm.py` sha256 `27c4f6c2…` and folder sha256 `9b06087a…` (both recomputed with `sha256sum` on the push folder), 207,333 bytes, `kernel_sources` and `dataset_sources` empty; the seven SO kernels COMPLETE and no later kernel (none RUNNING, 05:01:36); `kaggle quota` 13.43 h used, **16.57 h remaining** (≥ 4.5 h).
+- **Push [obs]:** once, `~/.local/bin/kaggle kernels push -p kaggle-push/rlm-so-cq-a2 --accelerator NvidiaTeslaT4 --timeout 14400` at 05:01:57 +07: "Kernel version 1 successfully pushed". Nothing was uploaded to Kaggle besides the kernel.
+- **Status [obs]:** checked once at 05:04:16 +07: `rlm-so-cq-a2` RUNNING. `kaggle quota` at 05:04:16: GPU 13.47 h used, 16.53 h remaining (refresh 2026-12-26). No analysis was run.
+- **Timeline of the hung run [obs]** (`so-cq-a`, CodeQA task position 17, seed 2, arm SO; sources: `worker.log`, the driver log, the run's trajectory file, the vLLM log, the result row, all in `../analysis-raw/so/so-cq-a/`; guard semantics [Src: `run_rlm.py` `bd2844c9…`, class `TaskGuard`]; times +00, as logged; "≈" marks a time computed from the row's guard fields):
+
+  | Time | Source | Event |
+  |---|---|---|
+  | 10:25:46 | worker.log | run start (guard t0; deadline = t0 + 900 s) |
+  | 10:25:49.5 | trajectory | iteration 1 ends: 3.4 s; root prompt 3 messages, 8,578 chars; 1 code block, 0 sub-calls |
+  | 10:26:00.8 | trajectory | iteration 2 ends: 11.3 s; root prompt 6 messages, 10,238 chars; 1 sub-call (3.3 s) |
+  | 10:26:52–10:27:11 | vLLM stats | 4 sub-call requests of iteration 3: 2 running + 2 pending, then 4 running (KV cache 46.1% → 87.1%) |
+  | 10:27:29.1 | trajectory | iteration 3 ends: 88.3 s; root prompt 9 messages, 11,813 chars; 2 code blocks, the first 78.1 s with 4 batched sub-calls (prompts of about 101,000 chars each) |
+  | 10:27:31 | vLLM stats | 1 request running (generation 34.2 tokens/s) |
+  | 10:27:49 | vLLM stats | 0 running, 0 pending |
+  | 10:27:49–12:28:24 | vLLM stats | no request running or pending (≈ 2 h 0 min) |
+  | ≈ 10:40:46 | row (t0 + 900 s) | guard deadline; `guard_pokes` = 1 for the whole run |
+  | ≈ 10:41:06 | `GUARD_HARD_GRACE_S` = 20 s | hard stop due by design |
+  | ≈ 10:51:50 | row, `guard_stop_lag_s` 663.646 | hard stop claimed (`guard_stop` = "hard"), 643.6 s after it was due |
+  | 12:28:24–12:28:34 | vLLM stats | 1 request running (prompt throughput 370.7 tokens/s over the 10 s interval), then 0 |
+  | ≈ 13:16:15 | row, `guard_default_answer_s` 8,665.4 | default answer returns (8,665.4 s after the hard stop) |
+  | 13:16:15 | worker.log; trajectory | row written: status `timeout`, `error` "deadline guard: hard", `ended_by` default_answer, 5 iterations, 5 code blocks, 5 sub-calls (1 + 4, all completed), wall 10,229.1 s (= 900 + 663.6 + 8,665.4); trajectory records of iterations 4 and 5 stamped 13:16:15.236 and 13:16:15.237; worker restarted (`os.execv`) |
+  | 13:16:24–13:16:27 | worker.log | restarted worker: data check, SO preflight ok, 72 runs skipped as done, the 4 runs of task position 18 written `skipped_budget` (deadline of the phase) |
+  | 13:16:28 | driver log | stage `worker:so` ok in 13,981.1 s |
+
+  Further facts: the driver log holds no entry between 10:25:46 and 13:16:15. No sub-call was sent in iterations 4 and 5 (`guard_subcalls_sent` 5 = the 1 + 4 above). The last two lines of the trajectory file (31,872 and 815,301 chars) are not valid JSON, so the prompt length and the code-block times of iterations 4 and 5 cannot be read from it. No stderr in any block of the run; context 395,334 chars (93,503 tokens).
+- **Note for the analysis [obs]:** the row of the hard stop has no `structured` field (the hard-stop path writes the row it was given before edit S5 adds the field), so the 5 SO sub-calls of that run are not in the SO totals of `so-cq-a` (57 completed sub-calls − 5 = 52 structured calls, as counted on 2026-12-22). Not interpreted further.
