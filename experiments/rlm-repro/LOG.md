@@ -3374,3 +3374,10 @@ Entries above this section are kept verbatim; their paths refer to the old layou
 
   Per the order, the refusal was not retried. **Not pushed: `so-sniah`, `so-cq-a`, `so-cq-b`**; their push folders stay built. Each needs a new order from the project lead.
 - **Status [obs]:** checked once each at 12:05:42 +07: `rlm-so-s1-a` RUNNING, `rlm-so-s1-b` RUNNING. `kaggle quota` at 12:05:42: GPU 1.72 h used, 28.28 h remaining (refresh 2026-12-26). No analysis was run and no score was read.
+
+## Structured sub-call replies: main status check (2026-12-21, 12:15)
+- **Order [doc]:** project lead's order of 2026-12-21 to continue the remaining main kernels (approved in `c6bb42e`).
+- **Status [obs]:** checked once each at 12:15:10 +07 (`kernels status`): `rlm-so-s1-a` RUNNING, `rlm-so-s1-b` RUNNING. Nothing was downloaded.
+- **Slots [obs]:** 2 − 2 RUNNING = 0 free slots. **No kernel was pushed**; `so-sniah`, `so-cq-a` and `so-cq-b` stay not pushed (push folders built, sha256 = `EXPECTED`), waiting for a free slot and a new order.
+- **Quota [obs]** (`kaggle quota`, 12:15:10): GPU 2.04 h used, 27.96 h remaining (refresh 2026-12-26). The quota rule (≥ 26.0 + 0.5 = 26.5 h) was still met; it was not the reason.
+- No analysis was run and no score was read.
