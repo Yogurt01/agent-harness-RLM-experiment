@@ -3436,3 +3436,30 @@ Entries above this section are kept verbatim; their paths refer to the old layou
 - **Push [obs]:** once: `so-cq-b` (`--timeout 14400`) at 17:53:03 +07, "Kernel version 1 successfully pushed". Status at 17:53:09: QUEUED. All five main kernels are now pushed.
 - **Quota [obs]** after the push (17:53:09): GPU 9.59 h used, 20.41 h remaining (refresh 2026-12-26).
 - No analysis was run.
+
+## Structured sub-call replies: main part INCOMPLETE (2026-12-22)
+- **Order [doc]:** project lead's order of 2026-12-22 to analyse the SO main part (registration `bb0039d`, approval `c6bb42e`), after checking both CodeQA kernels. No Kaggle kernel was pushed.
+- **Status [obs]:** checked once each at 03:49:01 +07: `rlm-so-cq-a` COMPLETE, `rlm-so-cq-b` COMPLETE. `kaggle quota` at 03:49:01: GPU 13.43 h used, 16.57 h remaining (refresh 2026-12-26).
+- **Download [obs]:** `kernels output` into `../analysis-raw/so/so-cq-a/` and `../analysis-raw/so/so-cq-b/` (the folders registered in `tools/so_analysis.py` `RAW`); `kernels pull -m` into `../analysis-raw/so-cq-*-pulled/`. Pulled sources: sha256 `bd2844c9…` and `c17ae41b…`, equal to `EXPECTED`.
+- **Checks [obs]** (counts only; no score was computed or read; task positions refer to the order of `tools/cqd1_tasks.json`, 0–18):
+
+  | Check | `so-cq-a` B1R | `so-cq-a` SO | `so-cq-b` B1R | `so-cq-b` SO |
+  |---|---|---|---|---|
+  | Result rows (registered: 19 tasks × 2 seeds per arm) | 38 | 38 | 38 | 38 |
+  | Of these, executed (status not `skipped_budget`) | **36** | **36** | 38 | 38 |
+  | Status of executed runs | 36 ok | 35 ok, 1 timeout | 38 ok | 38 ok |
+  | Duplicates / unparsable lines / ids missing or unexpected (per kernel) | 0 / 0 / 0 | | 0 / 0 / 0 | |
+  | Rows with an `error` field set | 0 | 1 (the timeout run) | 0 | 0 |
+  | Guard stops / guard cap exceeded | 0 / 0 | 1 (hard) / 0 | 0 / 0 | 0 / 0 |
+  | Event-loop tracebacks | 0 | 0 | 0 | 0 |
+  | `ended_by` | 33 answer_ready, 3 default_answer | 31 answer_ready, 5 default_answer | 37 answer_ready, 1 default_answer | 34 answer_ready, 4 default_answer |
+  | Runs with sub-calls completed; sub-calls completed | 27; 65 | 27; 57 | 33; 99 | 28; 73 |
+  | Structured sub-calls; cut or overlong; invalid after retry; retried; request errors | – | 52; 0; 0; 0; 0 | – | 73; 0; 0; 0; 0 |
+  | Failed sub-calls (library) | 6 | 0 | 7 | 0 |
+  | Max run wall time | 166.2 s | **10,229.1 s** | 297.0 s | 395.1 s |
+
+  Preflight ok in both kernels. "Traceback" in the kernel and worker logs: 0. The vLLM logs hold 6 and 7 tracebacks, all `ValueError` for prompts over the maximum context length; the B1 comparator kernels `codeqa-d1/k1` and `k2` hold the same counts (6 and 7 tracebacks; 138 and 161 ERROR lines), so these are not specific to SO.
+- **Cause [obs]:** in `so-cq-a`, the SO run of task position 17, seed 2 (row 71 of 76) ended `timeout` after 10,229.1 s: guard timeout 900 s, hard guard stop with a stop lag of 663.6 s, worker restarted, default answer at 8,665.4 s. The kernel's remaining time budget then fell below what a run needs, and the last four runs (task position 18, seeds 1 and 2, arms B1R and SO, rows 72–75) were written as `skipped_budget`. Kernel time 3.944 h against the cap of 4 h (14,400 s). `so-cq-b`: 76 of 76 runs executed, kernel time 1.449 h.
+- **Label [doc]:** registration (`docs/structured-output.md`, "Completeness" and "INCOMPLETE and INVALID (main part)"): analysis only when every run of a part has a row with a status other than `skipped_budget`; a kernel that leaves a run missing makes the part INCOMPLETE. **Main part: INCOMPLETE.** Per the order, the pooled check, the INVALID rules and the analysis tool were **not** run; no test and no score. No continuation kernel was built or pushed. The registration provides that the missing runs go to a continuation kernel with the same `run_rlm.py` sha256, with its own approval.
+- **GPU-h [obs]** (kernel time from `timings.json`): `so-s1-a` 2.433, `so-s1-b` 2.981, `so-sniah` 0.900, `so-cq-a` 3.944, `so-cq-b` 1.449; main total **11.707 h** (estimate point / high 11.55 / 21.72); pilot 1.696 h; SO total 13.403 h, consistent with the quota (13.43 h used).
+- **Ledger and HANDOFF [doc]:** the SO row and the HANDOFF line now read INCOMPLETE. No decision-log row: no decision was made.
