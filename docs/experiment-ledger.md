@@ -109,7 +109,7 @@ Notes:
 | Phase 2 candidate 4: per-chunk classification with deterministic aggregation | phase2-improvement-plan | not run under this name | [Unv]; file "partly superseded". Whether HL / HA (#42–#46) implement it is not stated in any source [Unv] | phase2-improvement-plan, status line |
 | S-NIAH (RULER `niah_single_2`) baseline | [benchmark-feasibility.md](benchmark-feasibility.md) §3 | not run | [Unv] (OOLONG-Pairs and CodeQA were registered; no decision on S-NIAH recorded) | – |
 | CF2: actionable coverage gate with a unit-aware measure | [cf2-draft.md](cf2-draft.md) (`a8380fd`) | not run: superseded by (a) | the draft still relies on the root following a prompt (5 of 291 delegations after a CF prompt on S1); the mentor chose direction (a) | decision-log 2026-12-21 |
-| Structured sub-call replies (arm SO, direction (a)) | [structured-output.md](structured-output.md), design [structured-output-design.md](structured-output-design.md) | registered (pilot approved 2026-12-21; main part not approved; not yet run) | pilot (validity only) then S1 SO − B1' (one test), CodeQA and S-NIAH (`niah_single_1`, 16K, 50 tasks) no-harm conditions; GPU-h point 13.18, high 24.85 | decision-log 2026-12-21 |
+| Structured sub-call replies (arm SO, direction (a)) | [structured-output.md](structured-output.md), design [structured-output-design.md](structured-output-design.md) | registered (pilot VALID 2026-12-21, `98b9401`; main part approved 2026-12-21; main not yet run) | pilot (validity only) then S1 SO − B1' (one test), CodeQA and S-NIAH (`niah_single_1`, 16K, 50 tasks) no-harm conditions; GPU-h point 13.18, high 24.85 | decision-log 2026-12-21 |
 
 ## 3. Summary
 
