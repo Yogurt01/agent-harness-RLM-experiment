@@ -3381,3 +3381,33 @@ Entries above this section are kept verbatim; their paths refer to the old layou
 - **Slots [obs]:** 2 − 2 RUNNING = 0 free slots. **No kernel was pushed**; `so-sniah`, `so-cq-a` and `so-cq-b` stay not pushed (push folders built, sha256 = `EXPECTED`), waiting for a free slot and a new order.
 - **Quota [obs]** (`kaggle quota`, 12:15:10): GPU 2.04 h used, 27.96 h remaining (refresh 2026-12-26). The quota rule (≥ 26.0 + 0.5 = 26.5 h) was still met; it was not the reason.
 - No analysis was run and no score was read.
+
+## Structured sub-call replies: S1 main kernels complete; S-NIAH and CodeQA a pushed (2026-12-21, 16:11)
+- **Order [doc]:** project lead's order of 2026-12-21 to continue the remaining main kernels (approved in `c6bb42e`).
+- **Status [obs]:** checked once each at 16:11:22 +07: `rlm-so-s1-a` COMPLETE, `rlm-so-s1-b` COMPLETE. `kaggle quota` at 16:11:22: GPU 7.12 h used, 22.88 h remaining.
+- **Download [obs]:** `kernels output` into `../analysis-raw/so/so-s1-a/` and `../analysis-raw/so/so-s1-b/` (90 files each; the folders registered in `tools/so_analysis.py` `RAW`); `kernels pull -m` into `../analysis-raw/so-s1-*-pulled/`. Pulled sources: sha256 `f1e28803…` and `0c4ce155…`, equal to `EXPECTED`.
+- **Checks [obs]** (counts only; no score was computed or read):
+
+  | Check | `so-s1-a` | `so-s1-b` |
+  |---|---|---|
+  | Runs (registered 80; arm SO, depth 1) | 80 (seeds 1, 2: 40 + 40), 80 unique, 0 duplicates | 80 (seeds 3, 4: 40 + 40), 80 unique, 0 duplicates |
+  | Unparsable `results.jsonl` lines | 0 | 0 |
+  | Status | 80 ok | 80 ok |
+  | Rows with an `error` field set | 0 | 0 |
+  | Guard stops / guard cap exceeded | 0 / 0 | 0 / 0 |
+  | Event-loop tracebacks; "Traceback" in the kernel, worker and vLLM logs | 0; 0 | 0; 0 |
+  | `ended_by` | 78 answer_ready, 2 default_answer | 74 answer_ready, 6 default_answer |
+  | Runs with sub-calls | 37 | 37 |
+  | Sub-calls; completions | 4,646; 4,646 | 7,772; 7,752 |
+  | Cut or overlong; invalid after retry; retried | 0; 0; 0 | 0; 0; 0 |
+  | Request errors (all `prompt_not_text`, passed through from the library) | 0 | 20, in 1 run (`subcalls_failed` 20) |
+  | Preflight (`so_preflight.json`) | ok | ok |
+  | `timings.json`: all steps ok; kernel time | yes; 2.433 h | yes; 2.981 h |
+  | Max run wall time | 841.4 s | 814.5 s |
+  | End | all runs done, below the cap (6 h) | all runs done, below the cap (6 h) |
+
+  Both kernels are **complete** (no missing run, cap not reached). Kernel time 2.433 + 2.981 = 5.414 h, consistent with the quota change (1.72 → 7.12 h). Estimates (point / high): 2.90 / 5.40 h and 2.82 / 4.84 h.
+- **Slots [obs]:** 2 − 0 RUNNING = 2. Quota rule: main kernels not yet complete `so-sniah` 6 h + `so-cq-a` 4 h + `so-cq-b` 4 h = 14.0 h + 0.5 h = 14.5 h; remaining 22.88 h (16:17:18, 16:17:32); met. `tools/so_build.py --kernel <name>` exit 0 for `so-sniah` (`d6523d26…`), `so-cq-a` (`bd2844c9…`) and `so-cq-b` (`c17ae41b…`), equal to `EXPECTED` and to the push folders. No kernel was running at 16:17:18.
+- **Push [obs]:** once each: `so-sniah` (`--timeout 21600`) at 16:17:28 +07 and `so-cq-a` (`--timeout 14400`) at 16:17:40 +07, both "Kernel version 1 successfully pushed". Status at 16:17:47: both QUEUED. **`so-cq-b` not pushed**: no free slot (2 sessions in use); waiting for a slot and a new order.
+- **Quota [obs]** after the pushes (16:17:47): GPU 7.12 h used, 22.88 h remaining (refresh 2026-12-26).
+- No analysis was run.
