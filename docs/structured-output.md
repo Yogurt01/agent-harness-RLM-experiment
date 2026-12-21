@@ -1,6 +1,6 @@
 # Structured sub-call replies (arm SO) — REGISTRATION (2026-12-21)
 
-**Status: REGISTRATION** (draft committed in `8b6279f`; finalised 2026-12-21 on the project lead's decision, which keeps the held-out condition c4 at ≥ −4 points). The registered kernel sha256 values are in `EXPECTED` of `tools/so_build.py`; a build with another value is refused. **Approval is separate and covers the PILOT only** (decision-log 2026-12-21): the main part needs its own approval after a VALID pilot. `RUN = False` in `tools/so_analysis.py` until a part's analysis is run. The design and its numbers are in [structured-output-design.md](structured-output-design.md). Labels: [Src], [obs], [Syn], [Hyp], [OQ], [Unv].
+**Status: REGISTRATION** (draft committed in `8b6279f`; finalised 2026-12-21 on the project lead's decision, which keeps the held-out condition c4 at ≥ −4 points). The registered kernel sha256 values are in `EXPECTED` of `tools/so_build.py`; a build with another value is refused. **Approval is separate and covers the PILOT only** (decision-log 2026-12-21): the main part needs its own approval after a VALID pilot. `RUN = False` in `tools/so_analysis.py` until a part's analysis is run. The design and its numbers are in [structured-output-design.md](structured-output-design.md). The main part was approved on 2026-12-21 after a VALID pilot; one approved deviation (2026-12-22, continuation kernel `so-cq-a2`) is recorded under [Deviations](#deviations). Labels: [Src], [obs], [Syn], [Hyp], [OQ], [Unv].
 
 **Reliability statements (from CLAUDE.md):**
 - Depth-1 results of v2 and v3 are **unreliable** (batching bug; v2 also a 300 s timeout). Never present them as evidence for or against recursion.
@@ -184,3 +184,24 @@ Registered `run_rlm.py` sha256 (`outputs/so_test.txt`, K1; `EXPECTED` in `tools/
 - The pilot is one seed and decides validity only.
 - [Unv] The grammar overhead on the Kaggle CPU; the pilot measures it.
 - [Hyp] The root may ignore the records; the bound may drop details (design §9).
+
+## Deviations
+
+### 2026-12-22: continuation kernel `so-cq-a2` with an explicit run list (approved)
+- **Context [obs]:** the main part is INCOMPLETE (`experiments/rlm-repro/LOG.md`, 2026-12-22). In `so-cq-a`, one SO run (CodeQA task position 17 of `tools/cqd1_tasks.json`, seed 2) ended `timeout` after 10,229.1 s; the four runs of task position 18 (seeds 1 and 2, arms B1R and SO) were then written as `skipped_budget`. The other 72 runs of `so-cq-a` and the other four main kernels are complete.
+- **Reason [obs]:** §INCOMPLETE calls for a continuation kernel with the same `run_rlm.py` sha256. That runner finds earlier runs only through `--resume-glob`, whose default `/kaggle/input/*/results.jsonl` reaches one directory level (the driver passes no other value), while the SO kernels write `so/results.jsonl`, two levels below an attached output. With the output of `so-cq-a` attached, the same-sha kernel would find nothing and re-run all 76 runs (`tools/so_resume_check.py`, `experiments/rlm-repro/outputs/so_resume_check.json`, sha256 `3b34482a…`). The session's run list and cap are fixed inside `run_rlm.py`.
+- **Change [doc]:** `so-cq-a2` is the `so-cq-a` runner (`bd2844c9…`) with exactly three lines of its session block (edit S7) replaced (`tools/so_cont_build.py`):
+  - `SO_SESSION = "so-cq-a"` → `"so-cq-a2"`;
+  - the session check `if session != "so-cq-a":` → `"so-cq-a2"`;
+  - the phase's `"only"` list (the 76 runs) → the explicit list of the four `skipped_budget` run ids.
+
+  The runner already executes only the ids of that list (`--only-run-ids`). Configs (`20000:1,20000:2`), depth, arms, task set, `no_score`, reserve, the cap (14,400 s) and every other line are unchanged: prompts, SO schema and regex, guided decoding, sampling, seeds, iterations, guards, timeouts and `max_tokens`. No resume source is attached (`kernel_sources` and `dataset_sources` empty), so the resume glob is not used.
+- **Registered values [obs]:** `so-cq-a2` `run_rlm.py` sha256 `27c4f6c221bc92077283296631b22ca9d8b739e639b853f3c7fbd4ccb90fceba` (206,950 bytes; `EXPECTED` in `tools/so_cont_build.py`); push folder sha256 `9b06087a827b7f2664b006ee778c8ab1f1ba141ad0ccb8d74bbb23498ee52350` (over the `sha256sum` lines of `kernel-metadata.json` and `run_rlm.py` in name order); cap 14,400 s. GPU-h [Hyp]: point 0.13, high 0.20, upper 1.10 (230 s start-up plus the wall times of the same arms on task position 18 in `so-cq-b`, method of §GPU-h estimate); a run that hangs as in `so-cq-a` can take the kernel to its cap (4 h).
+- **Evidence [obs]:** `tools/test_so_cont.py`, output `experiments/rlm-repro/outputs/so_cont_test.txt` (sha256 `29cf3433…`), **4 of 4 PASS** on a mock server:
+  - C1: the diff `so-cq-a` → `so-cq-a2` is 6 lines (3 removed, 3 added), exactly the three lines above; every other module value of the runner is equal;
+  - C2: on the four run ids, the registered `so-cq-a` runner and `so-cq-a2` (called as its driver calls it) send **byte-identical** request bodies: 22 each (8 root, 14 sub-call, 8 of them with `guided_regex`, including the 2 preflight probes), root sequence identical in order, all bodies identical as a multiset (batched sub-calls run concurrently);
+  - C3: `so-cq-a2` executes exactly four runs, whose run id, task, seed, depth and arm equal the four `skipped_budget` rows of `so-cq-a`;
+  - C4: the 72 executed rows of `so-cq-a` and the four new rows give the 76 runs of the registered `so-cq-a` phase, no duplicate, none missing.
+- **Analysis [doc]:** the main analysis reads the four rows of `so-cq-a2` with those of `so-cq-a` and `so-cq-b`: the only change for that is adding the folder `so/so-cq-a2` to `RAW["so-cq"]` of `tools/so_analysis.py` (rows are read once per run id, `skipped_budget` rows dropped; its preflight file is checked like the others). No test, threshold, definition or rule changes.
+- **Scores [obs]:** no score of any arm of the main part has been computed or viewed before this deviation: the main-mode analysis has not run (`RUN = False`), and every check of the downloaded rows read counts and timings only (LOG entries of 2026-12-21 and 2026-12-22).
+- **Approval [doc]:** project lead's decision of 2026-12-22 (decision-log).

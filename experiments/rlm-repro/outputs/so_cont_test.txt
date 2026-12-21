@@ -1,0 +1,10 @@
+  so-cq-a sha256 bd2844c9c4748d34, so-cq-a2 sha256 27c4f6c221bc9207, 206950 bytes
+  C1 changed lines: 6 (3 removed, 3 added); module values differing: ['M8B_SESSION', 'PHASES', 'SO_SESSION']
+PASS C1 diff: only the three session lines; all other runner values equal
+  C2 request bodies: registered 22, so-cq-a2 22 (root 8, sub-call 14, with guided_regex 8); byte-identical root sequence True, multiset True; rows 4 / 4, arms {'B1R': 2, 'SO': 2}
+PASS C2 request bodies byte-identical to the registered runner on the same run ids (root and sub-calls, B1R and SO)
+  C3 runs executed 4, rows 4, skipped_budget rows of so-cq-a 4, run list passed 4; match True
+PASS C3 so-cq-a2 runs exactly the four skipped_budget runs of so-cq-a (run id, task, seed, depth, arm)
+  C4 merged rows 76 (72 + 4), unique 76, registered phase 76, missing 0
+PASS C4 merge: 72 executed rows of so-cq-a + 4 new rows = the 76 runs of the registered phase, no duplicate
+RESULT: 4 of 4 PASS
