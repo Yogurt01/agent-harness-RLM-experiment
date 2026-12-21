@@ -3355,3 +3355,22 @@ Entries above this section are kept verbatim; their paths refer to the old layou
 
   Thresholds (registration): cut share ≤ 0.01, format-failure share ≤ 0.02, bad status ≤ 5%, wall ratio ≤ 2, preflight ok. **Label: VALID.**
 - **Notes [Syn]:** the CodeQA pilot made 32 sub-calls over 19 runs, so its format and cut checks rest on few calls; this matches Limit (a) (delegation is not addressed). A VALID pilot approves nothing: the main part still needs the project lead's order.
+
+## Structured sub-call replies: main part pushed in part (2026-12-21)
+- **Order [doc]:** project lead's decision of 2026-12-21: the pilot is VALID and the main part of the registration `bb0039d` is approved unchanged. Before the order, `git ls-remote origin refs/heads/main` = `98b9401ea4b9cbe31f108a97e0d0bac1715f2a9a` (pushed by the project lead). Approval commit `c6bb42e` (decision-log row "SO main approved after VALID pilot", ledger SO row), prepush70 RESULT PASS, ls-remote = `c6bb42ed25d2e747b4deb18097b6e63dcd927540`.
+- **Conditions [obs]:**
+  - `tools/test_so.py`: the first run at 12:01 +07 was killed by the system for memory (exit 137, after 11 PASS, before A2; swap full). The single re-run at 12:03 +07: **12 of 12 PASS**, output byte-identical to `outputs/so_test.txt`.
+  - `tools/so_build.py --kernel <name>` exit 0 for all five main kernels, each equal to its registered sha256 in `EXPECTED` (`so-s1-a` `f1e28803…`, `so-s1-b` `0c4ce155…`, `so-sniah` `d6523d26…`, `so-cq-a` `bd2844c9…`, `so-cq-b` `c17ae41b…`); push folders `../kaggle-push/rlm-<name>/`, 199,366–215,350 bytes each (< 1 MiB).
+  - Quota rule: remaining GPU ≥ sum of the caps of the main kernels not yet complete (all five: 26.0 h) + 0.5 h = 26.5 h. `kaggle quota` read before each push: 28.30 h (12:04:55), 28.30 h (12:05:13), 28.29 h (12:05:27); met each time. No kernel was running at 12:04:55.
+- **Push [obs]:** once each, in the registered order:
+
+  | Kernel | sha256 | Cap (s) | High GPU-h | Push (+07) | Result |
+  |---|---|---|---|---|---|
+  | `so-s1-a` | `f1e28803…` | 21,600 | 5.40 | 12:05:08 | "Kernel version 1 successfully pushed" |
+  | `so-s1-b` | `0c4ce155…` | 21,600 | 4.84 | 12:05:21 | "Kernel version 1 successfully pushed" |
+  | `so-sniah` | `d6523d26…` | 21,600 | 5.87 | 12:05:34 | **refused**: "Maximum batch GPU session count of 2 reached" |
+  | `so-cq-a` | `bd2844c9…` | 14,400 | 2.44 | – | not pushed (after the refusal) |
+  | `so-cq-b` | `c17ae41b…` | 14,400 | 3.16 | – | not pushed (after the refusal) |
+
+  Per the order, the refusal was not retried. **Not pushed: `so-sniah`, `so-cq-a`, `so-cq-b`**; their push folders stay built. Each needs a new order from the project lead.
+- **Status [obs]:** checked once each at 12:05:42 +07: `rlm-so-s1-a` RUNNING, `rlm-so-s1-b` RUNNING. `kaggle quota` at 12:05:42: GPU 1.72 h used, 28.28 h remaining (refresh 2026-12-26). No analysis was run and no score was read.
