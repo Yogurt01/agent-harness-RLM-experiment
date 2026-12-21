@@ -1,0 +1,92 @@
+{
+ "runner_sha256": "bd2844c9c4748d3495b22d6f85a649004929f1b117317a6ab147e6b47eb4d53a",
+ "phase_runs": 76,
+ "cap_s": 14400,
+ "arms": [
+  "B1R",
+  "SO"
+ ],
+ "earlier_rows": 76,
+ "earlier_executed": 72,
+ "earlier_missing": 4,
+ "earlier_missing_where": [
+  [
+   18,
+   1,
+   "B1R"
+  ],
+  [
+   18,
+   1,
+   "SO"
+  ],
+  [
+   18,
+   2,
+   "B1R"
+  ],
+  [
+   18,
+   2,
+   "SO"
+  ]
+ ],
+ "default_resume_glob": "/kaggle/input/*/results.jsonl",
+ "layouts": {
+  "kernel output, classic mount: input/<slug>/so/results.jsonl": {
+   "glob_matches": 0,
+   "rows_copied": 0,
+   "runs_to_execute": 76,
+   "runs_to_execute_where": "76 runs, first [(0, 1, 'B1R')]",
+   "only_missing_runs": false,
+   "merged_rows": 76,
+   "merged_unique": 76,
+   "merged_covers_phase": true,
+   "pass": false
+  },
+  "kernel output, nested mount: input/notebooks/<owner>/<slug>/so/results.jsonl": {
+   "glob_matches": 0,
+   "rows_copied": 0,
+   "runs_to_execute": 76,
+   "runs_to_execute_where": "76 runs, first [(0, 1, 'B1R')]",
+   "only_missing_runs": false,
+   "merged_rows": 76,
+   "merged_unique": 76,
+   "merged_covers_phase": true,
+   "pass": false
+  },
+  "flat: input/<slug>/results.jsonl": {
+   "glob_matches": 1,
+   "rows_copied": 72,
+   "runs_to_execute": 4,
+   "runs_to_execute_where": [
+    [
+     18,
+     1,
+     "B1R"
+    ],
+    [
+     18,
+     1,
+     "SO"
+    ],
+    [
+     18,
+     2,
+     "B1R"
+    ],
+    [
+     18,
+     2,
+     "SO"
+    ]
+   ],
+   "only_missing_runs": true,
+   "merged_rows": 76,
+   "merged_unique": 76,
+   "merged_covers_phase": true,
+   "pass": true
+  }
+ },
+ "pass_with_registered_layout": false
+}
