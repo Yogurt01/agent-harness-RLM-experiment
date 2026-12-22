@@ -29,6 +29,12 @@ import argparse, bisect, collections, itertools, glob, hashlib, importlib.machin
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 K, READ_SHARE, BLOCK, LINE_MIN_UNITS, LINE_MAX_SHARE = 24, 0.5, 200, 20, 0.05
+# Revision v2.1 (2026-12-23, the one revision allowed after the registered v2.0 FAILED R2; deviation in
+# docs/coverage-metric-v2.md): a unit is read when at least READ_MIN_CHARS of its non-space characters (all of them if it
+# has fewer) are marked. v2.0 (READ_SHARE of the unit) is kept for the record (--version 2.0).
+READ_MIN_CHARS = 20
+VERSION = "2.1"
+SYN_SEED_B = 20261224
 TOL, R2_MIN, R2_LINE, R2_RUNS = 0.02, 0.85, 0.90, 38
 SYN_SEED = 20261223
 TRUNC = 20000
@@ -102,11 +108,13 @@ class Ctx:
                 prev = p
         return m
 
-    def coverage(self, texts):
+    def coverage(self, texts, version=None):
         n = len(self.C)
         m = (int.from_bytes(bytes(self.mark(texts)), "big") & self.nsmask).to_bytes(n, "big") if n else b""
         cs = [0, *itertools.accumulate(m)]
-        read = sum(1 for (a, b), k in zip(self.spans, self.ns) if k and cs[b] - cs[a] >= READ_SHARE * k)
+        v = version or VERSION
+        need = (lambda k: READ_SHARE * k) if v == "2.0" else (lambda k: min(READ_MIN_CHARS, k))
+        read = sum(1 for (a, b), k in zip(self.spans, self.ns) if k and cs[b] - cs[a] >= need(k))
         units = sum(1 for k in self.ns if k)
         return {"coverage": read / units if units else 0.0, "units": units, "read": read, "mode": self.mode}
 
@@ -126,9 +134,9 @@ def texts_at(turns, t):
     return prompts, outputs
 
 
-def measure(cx, turns, t, ca):
+def measure(cx, turns, t, ca, version=None):
     p, o = texts_at(turns, t)
-    r = cx.coverage(p + o)
+    r = cx.coverage(p + o, version)
     r["scanned"] = any(ca.whole_scan(b["code"]) for u in turns[:t] for b in u["blocks"])
     return r
 
@@ -212,10 +220,50 @@ def synthetic(seed=SYN_SEED):
     return cases
 
 
-def r1(ca):
+def synthetic_b(seed=SYN_SEED_B):
+    """The NEW synthetic set for the revision v2.1 (other seed, other sizes and ranges, and partial-line cases)."""
+    rng = random.Random(seed)
+    cases = {}
+    L = syn_lines(rng, 250, "record")
+    ctx = "\n".join(L)
+    cases["short_line_prints"] = (ctx, [turn([blk(L[i]) for i in range(10, 45)]), turn([blk(L[i]) for i in range(200, 215)]), turn([])],
+                                  3, 50 / 250, False)
+    cases["large_block_print"] = (ctx, [turn([blk("\n".join(L[5:180]))]), turn([])], 2, 175 / 250, False)
+    calls = [f"Question about this item: {L[i]}. Reply with one word." for i in range(40, 110)]
+    cases["subcall_per_line"] = (ctx, [turn([blk("", calls)]), turn([])], 1, 70 / 250, False)
+    b = [f"Items {i}:\n" + "\n".join(L[i:i + 25]) for i in range(0, 250, 25)][:6]
+    cases["batched_subcalls"] = (ctx, [turn([blk("", b)]), turn([])], 1, 150 / 250, False)
+    cases["code_only_scan"] = (ctx, [turn([blk("", code="hits = [l for l in context.split('\\n') if 'value 7' in l]\nx = len(hits)")]),
+                                     turn([blk("done")]), turn([])], 3, 0.0, True)
+    # partial lines: the part after the first "|" of each line (more than 20 non-space characters) for lines 0..99
+    part = ["|".join(x.split("|")[1:]) for x in L]
+    cases["partial_line_subcalls"] = (ctx, [turn([blk("", [f"Label: {part[i]}" for i in range(0, 100)])]), turn([])], 1, 100 / 250, False)
+    # fragments shorter than READ_MIN_CHARS non-space characters are not reading: the last 3 characters of each line
+    cases["tiny_fragments_not_read"] = (ctx, [turn([blk("\n".join(x[-3:] for x in L))]), turn([])], 2, 0.0, False)
+    R = L[:60] + L[:30] + L[90:250]  # lines 60..89 repeat lines 0..29
+    cases["repeated_lines_one_text"] = ("\n".join(R), [turn([blk("\n".join(R[0:100]))]), turn([])], 2, 100 / 250, False)
+    cases["same_block_twice"] = (ctx, [turn([blk("\n".join(L[100:130]))]), turn([blk("\n".join(L[100:130]))]), turn([])], 3, 30 / 250, False)
+    cases["repr_list_print"] = (ctx, [turn([blk(repr(L[150:190]))]), turn([])], 2, 40 / 250, False)
+    L2 = syn_lines(rng, 800, "record")
+    shown_lines = sum(1 for i in range(800) if len("\n" + "\n".join(L2[:i + 1])) <= TRUNC)
+    cases["output_cut_20000"] = ("\n".join(L2), [turn([blk("\n".join(L2[100:]))]), turn([])], 2,
+                                 sum(1 for i in range(100, 800) if len("\n" + "\n".join(L2[100:i + 1])) <= TRUNC) / 800, False)
+    C2 = syn_lines(rng, 300, "code")
+    cases["code_lines_block"] = ("\n".join(C2), [turn([blk("\n".join(C2[150:300]))]), turn([])], 2, 150 / 300, False)
+    one = " ".join(rng.choice(WORDS) for _ in range(3000))
+    T1 = T(one)
+    a0, a1 = 10 * BLOCK, 40 * BLOCK
+    cases["block_mode_no_lines"] = (one, [turn([blk(T1[a0:a1])]), turn([])], 2, 30 / ((len(T1) + BLOCK - 1) // BLOCK), False)
+    F = ["all quiet along the northern road this evening as before"] * 400
+    F[17] = "a single distinct sentence carrying the code 9031 here"
+    cases["identical_filler_lines"] = ("\n".join(F), [turn([blk("\n".join(F[0:120]))]), turn([])], 2, 120 / 400, False)
+    return cases
+
+
+def r1(ca, cases=None, version=None):
     out, ok = {}, True
-    for name, (ctx, turns, t, known, scan) in synthetic().items():
-        m = measure(Ctx(ctx), turns, t, ca)
+    for name, (ctx, turns, t, known, scan) in (cases or synthetic()).items():
+        m = measure(Ctx(ctx), turns, t, ca, version)
         err = abs(m["coverage"] - known)
         good = err <= TOL and m["scanned"] == scan
         ok &= good
@@ -245,7 +293,8 @@ def summ(xs):
 
 def analyse(a, ca, cf, sra, sa, b1, sc):
     import pyarrow.parquet as pq
-    out = {"r1": r1(ca)}
+    out = {"version": VERSION, "r1_new_set": r1(ca, synthetic_b()), "r1_first_set": r1(ca, synthetic())}
+    out["r1"] = out["r1_new_set"]
     # contexts
     s1_ids = set()
     sets = {k: cf.rows_of(a.raw, k) for k in ("B1R_S1", "B2_S1", "CF_S1", "B1_CQ", "B2_CQ", "CF_CQ")}
@@ -373,7 +422,7 @@ def main(argv=None):
     cf = mod("cf_failure.py")
     ca = cf.load("cqd1_analysis.py")
     if a.synthetic_only:
-        out = {"r1": r1(ca)}
+        out = {"r1": r1(ca, synthetic_b())}
     else:
         sa, b1 = mod("so_analysis.py"), mod("b1r_analysis.py")
         out = analyse(a, ca, cf, cf.load("subcall_repeat_analysis.py"), sa, b1, cf.load("cqd1_score.py"))

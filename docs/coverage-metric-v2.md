@@ -68,3 +68,23 @@ The definition uses no label name, question type or benchmark field. Line or blo
 - **Limit:** text changed by the root before printing (reformatted, summarised, re-quoted beyond the light un-escape) is not counted.
 - **Limit:** "scanned" detects whole-context searches in code only; partial scans of slices are not detected.
 - **Limit:** only completed sub-calls are counted; failed requests are not.
+
+## Result of the registered version 2.0: FAIL (2026-12-23) [obs]
+Output: `experiments/rlm-repro/outputs/coverage_v2_attempt1.json`, run once with the tool as committed in `10d69fe`.
+- **R1 PASS:** 13 of 13 synthetic cases within 0.02 (largest error 0.0017, the output cut); scanned flags as built.
+- **R2 FAIL:** of the 38 B1' runs, **18** had v2.0 ≥ 0.85 at the first answer; the minimum was 0.5102.
+- **Diagnosis** (counts only; the measure's own marks, same 38 runs):
+  - Most lines were read in part. Lines by marked share of their non-space characters: 0 → 452; < 0.25 → 5; 0.25–0.5 → 3,381; 0.5–0.75 → 6,611; ≥ 0.75 → 4,447.
+  - Lines with any marked stretch, per run: mean 0.9697, minimum 0.9362.
+  - The roots sent part of each line into the prompt (the S1 line measure matches only a line's question text), and the 50% threshold did not count those lines.
+
+## Deviation: revision 2.1 (the one revision allowed; 2026-12-23)
+- **Change:** a unit is **read** when at least **20** of its non-space characters (all of them if it has fewer) are marked by any text. Everything else is unchanged: units, normalisation, texts, alignment and scanned.
+- **Reason:** the R2 diagnosis above. The content of most lines entered the prompts in part, which the definition's own wording ("its content entered a prompt") counts as reading.
+- **Check of the revision** (fixed here, before it is run):
+  - **R1 on a new synthetic set:** `synthetic_b()` in the tool, seed 20261224, 14 cases with other sizes and ranges. It adds two partial-line cases: the part of each line after its first field (> 20 non-space characters) sent to sub-calls, read; and 3-character fragments of every line, not read. Tolerance 0.02.
+  - **R2** as before, on the same 38 runs.
+
+  The first synthetic set is reported beside the new one.
+- **Limit:** the revision was chosen after the R2 result of version 2.0 was seen on the same 38 runs, so R2 no longer checks version 2.1 independently; the new synthetic set does.
+- **Limit:** with 20 characters, a long line counts as read when part of it entered a prompt; the share of characters marked is reported beside the unit coverage.
