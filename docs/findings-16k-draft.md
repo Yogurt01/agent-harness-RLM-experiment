@@ -1,7 +1,7 @@
 # What depth adds once the depth-0 baseline is controlled: 16K findings with Qwen3-4B on OOLONG-synth
 
 > **Notes for the mentor (process, not findings).**
-> - **Status (updated 2026-11-16):** first DRAFT for the mentor; not for circulation; format and length not fixed. Both are asked of the mentor in Report 05 [C55]. Added on 2026-11-16: post hoc 95% intervals for the main effects, the read-budget experiment at 128K (131,072 tokens; exploratory only) and a descriptive table across settings [C69–C93]. Added on 2026-11-19: the second-model results (Qwen3-8B, redesign (c')) in Sections 5, 6, 7 and 9 [C94–C105]. Added on 2026-11-30: the clean depth-0 baseline L0 (end of Section 4, Limits, Open questions) [C106–C112] and a descriptive summary of the root-level labelling formats (Section 10) [C113–C120]. Added on 2026-12-09: splitting responsibility between the LLM and the harness (Section 11: formats and helpers for the root, the harness-labelled context, the planner + harness executor at 16K and its replication at 131K) [C121–C134]. Added on 2026-12-16: general-harness diagnosis and attempts (Section 12: stage diagnosis and its validation, coverage gate, B2 − B1 with the B1 re-run pending, map-extract v1 and v2, the stored 8B runs, the experiment ledger) [C135–C147]. Updated on 2026-12-17: the B1 re-run result (B2 − B1' CONFIRMED) in Section 12 [C143].
+> - **Status (updated 2026-11-16):** first DRAFT for the mentor; not for circulation; format and length not fixed. Both are asked of the mentor in Report 05 [C55]. Added on 2026-11-16: post hoc 95% intervals for the main effects, the read-budget experiment at 128K (131,072 tokens; exploratory only) and a descriptive table across settings [C69–C93]. Added on 2026-11-19: the second-model results (Qwen3-8B, redesign (c')) in Sections 5, 6, 7 and 9 [C94–C105]. Added on 2026-11-30: the clean depth-0 baseline L0 (end of Section 4, Limits, Open questions) [C106–C112] and a descriptive summary of the root-level labelling formats (Section 10) [C113–C120]. Added on 2026-12-09: splitting responsibility between the LLM and the harness (Section 11: formats and helpers for the root, the harness-labelled context, the planner + harness executor at 16K and its replication at 131K) [C121–C134]. Added on 2026-12-16: general-harness diagnosis and attempts (Section 12: stage diagnosis and its validation, coverage gate, B2 − B1 with the B1 re-run pending, map-extract v1 and v2, the stored 8B runs, the experiment ledger) [C135–C147]. Updated on 2026-12-17: the B1 re-run result (B2 − B1' CONFIRMED) in Section 12 [C143]. Added on 2026-12-23: why the coverage gate failed, the B1 re-run's run details, the structured sub-call replies (SO) STOP with why SO roots delegated less, and the deadline guard's late hard stop (Section 13) [C148–C153].
 > - **Why this draft:** after the review of Report 04 (received 2026-11-07, recorded 2026-11-09), the next step is the 16K findings with an explicit scope; a second model comes only after this draft, and both directions at 128K (131,072 tokens) come later [C55]. Since then, the read-budget direction at 128K has results, exploratory only because its registered determinism sample failed (Section 6 and the appendix) [C85–C91]; the second model (Qwen3-8B, redesign (c')) is complete; neither of its confirmatory tests was detected (Section 6) [C96, C97]. *Updated 2026-11-19: this sentence previously said that the second model was running and had no results yet.*
 > - **What is where:** claim IDs in square brackets refer to the ledger in [findings-16k-outline.md](findings-16k-outline.md) (value, exact p, n, role, source); its unrounded values are written by `experiments/rlm-repro/tools/findings_values.py` to `experiments/rlm-repro/outputs/findings_values.txt`. Labels: [Syn], [Hyp], [OQ], [Unv]. Aggregates only.
 
@@ -348,12 +348,62 @@ Its sub-call label accuracy per line was higher: 0.8186 against 0.7375 [C146].
 - **Limit:** there is one stored sample per model; this is descriptive only, not a test of model size [C146].
 
 **Experiment ledger (2026-12-16).**
-- **Size:** 75 ideas are recorded: 61 rows, 60 of them run and one (#61, the B1 re-run) pending, plus 14 ideas not run [C147].
+- **Size:** 75 ideas are recorded: 61 rows, 60 of them run and one (#61, the B1 re-run) pending, plus 14 ideas not run [C147]. *Updated 2026-12-23: #61 has run (CONFIRMED [C143, C149]); the ledger at 2026-12-23 is in Section 13 [C153].*
 - **Decisions:** GO 6, STOP 16, INVALID 1, INCOMPLETE 1, descriptive 22; about 154.58 GPU-h before #61 [C147].
 - **General-harness phase:** 5 rows (STOP 2, descriptive 1, INVALID 1, pending 1) [C147].
 - **STOP reasons (grouping proposed by the agent [Syn]):** the root did not follow the guidance or the harness signal (#39, #40, #41, #56); not enough power, a positive estimate not rejected (#39, #42, #44, #56, #57); one implementation or configuration error (#57) [C147].
 - **Limit:** the grouping is a proposal; a row can sit in several groups [C147].
 - **Limit:** the ledger is a project record, not a results file [C147].
+
+## 13. Why the gate failed, the B1 re-run, and structured sub-call replies
+
+**Added 2026-12-23.** This section copies its numbers from the results files named in the claims [C148–C153]; it adds no new analysis.
+
+**Why the coverage gate failed (exploratory, after its STOP) [C148].**
+- **The prompts did not make the root delegate unread context.** After a prompt, no turn delegated unread context in 142 of 147 prompted S1 runs and 23 of 33 CodeQA runs. On S1, 172 of 291 turns after a prompt read the context in code without a sub-call [C148].
+- **The cap accepted re-confirmed answers:** 96 of 147 prompted S1 runs and 11 of 33 CodeQA runs were accepted with an unchanged answer [C148].
+- **More reading did not give better answers:** changed S1 answers were 22 better and 15 worse [C148].
+- **On B1', the gate's rule would fire in 141 of 151 answered runs.** B1' sends 11,331 of its 13,988 sub-calls as context pieces without a 200-character run [C148].
+- **Limit:** exploratory and post hoc. The codes and thresholds were set after the CF result was known; no p-value [C148].
+- **Limit:** each prompt's effect is coded in the next turn only [C148].
+- **Limit:** one model, two benchmarks; S1 has 2 context windows [C148].
+
+**B1 re-run, run details [C149].** The test is in Section 12 (CONFIRMED) [C143]. The rows below describe the run itself.
+- **Runs:** 160 of 160 ok, ended by an answer in 151 and by the default answer in 9, no guard stop; 3.84 GPU-h [C149].
+- **Delegation:** 58 of 144 diagnosable runs made no completed sub-call, and all 58 never wrote one. W0 / W1 / W2 / W3 = 45 / 24 / 13 / 62 runs [C149].
+- **Limit:** the stage diagnosis is descriptive; its detectors are automatic [C149].
+
+**Structured sub-call replies (SO; pre-registered): STOP [C150].** SO is B1' plus a fixed, bounded JSON reply for every root sub-call (guided decoding, one retry, fixed rendering, one metadata sentence).
+- **Primary (S1):** SO 40.168 against B1' 40.329 official points. SO − B1' = −0.161 points (12 / 18 / 10 tasks; exact p = 0.9794). c1 and c2 are not met [C150].
+- **No-harm conditions:**
+  - CodeQA SO − B1R = −5.263 points (CI −15.79 to 5.26). This is below the registered −5, so c3 is not met [C150].
+  - S-NIAH (16K, 50 tasks) SO − B1R = −6.0 points. This is below the registered −4, so c4 is not met [C150].
+- **Not INVALID:** 0 cut replies and 0 final format failures in 12,418 S1, 131 CodeQA and 56 S-NIAH calls [C150].
+- **Delegation:** SO roots made a completed sub-call in fewer runs than the baseline (descriptive): S1 74 vs 87 of 160, CodeQA 57 vs 60 of 76, S-NIAH 21 vs 29 of 50 [C150].
+- **Why SO delegated less (exploratory, after the STOP):**
+  - The only turn-1 prompt difference is a 335-character insertion into the metadata message [C151].
+  - The two arms' responses part at turn 1 or 2 in every pair [C151].
+  - In all 78 pairs where only the baseline delegated, SO never wrote a sub-call, so no structured reply had been seen [C151].
+  - Under the same prompt, delegation was reproduced in all 236 reference pairs. Under SO it flipped in both directions: 78 pairs away from a sub-call, 54 towards one [C151].
+  - The root's code used the records list in 4 of 286 SO runs [C151].
+- **Limit:** one test on 40 tasks from 2 context windows; the MDE is about 6–15 points [C150].
+- **Limit:** S-NIAH is one easy retrieval task (one needle, one seed, 50 tasks) [C150].
+- **Limit:** SO does nothing in runs without a sub-call, and these are many [C150].
+- **Limit:** the design was chosen after seeing S1 and CodeQA data; S-NIAH was frozen before any SO run [C150].
+- **Limit:** the delegation analysis is exploratory and post hoc; its p-values are exploratory and the pooling was chosen after the counts [C151].
+- **Limit:** there was no neutral-sentence control, so the content of the sentence and a perturbation by any added text cannot be separated [C151].
+
+**The deadline guard's late hard stop [C152].** In one CodeQA SO run, the vLLM server had no request for about 2 h after three turns.
+- The hard stop was claimed 663.6 s after the 900 s deadline, although it was due 20 s after it [C152].
+- The default answer came 8,665.4 s later. The wall time was 10,229.1 s [C152].
+- The kernel's budget then left 4 runs unrun. They were run in an approved continuation kernel whose request bodies were tested byte-identical to the registered runner [C152].
+- **Limit:** one run. The cause of the idle period and of the late stop is not established [OQ] [C152].
+
+**Experiment ledger (2026-12-23) [C153].**
+- **Size:** 79 ideas are recorded: 64 rows, all run, plus 15 ideas not run [C153].
+- **Decisions:** GO 6, STOP 17, INVALID 1, INCOMPLETE 1, CONFIRMED 1, descriptive 24; about 171.98 GPU-h [C153].
+- **General-harness phase:** 8 rows (STOP 3, descriptive 3, INVALID 1, CONFIRMED 1) [C153].
+- **Limit:** the ledger is a project record, not a results file [C153].
 
 ## Appendix: 128K (131,072 tokens) results
 
