@@ -1,0 +1,90 @@
+{
+ "complete": true,
+ "b1r_reproduced": true,
+ "validity": {
+  "s1": {
+   "runs": 160,
+   "missing": 0,
+   "calls": 12418,
+   "completions": 12398,
+   "cut_or_overlong": 0,
+   "usage_at_max_tokens": 0,
+   "invalid_final": 0,
+   "request_errors": 20,
+   "retried": 0,
+   "cut_share": 0.0,
+   "format_fail_share": 0.0,
+   "bad_status": 0,
+   "wall_mean": 118.7,
+   "b1_wall_mean": 83.3,
+   "wall_ratio": 1.424,
+   "ok": true
+  },
+  "cq": {
+   "runs": 76,
+   "missing": 0,
+   "calls": 131,
+   "completions": 131,
+   "cut_or_overlong": 0,
+   "usage_at_max_tokens": 0,
+   "invalid_final": 0,
+   "request_errors": 0,
+   "retried": 0,
+   "cut_share": 0.0,
+   "format_fail_share": 0.0,
+   "bad_status": 0,
+   "wall_mean": 185.7,
+   "b1_wall_mean": 65.2,
+   "wall_ratio": 2.85,
+   "ok": false
+  },
+  "sniah": {
+   "runs": 50,
+   "missing": 0,
+   "calls": 56,
+   "completions": 56,
+   "cut_or_overlong": 0,
+   "usage_at_max_tokens": 0,
+   "invalid_final": 0,
+   "request_errors": 0,
+   "retried": 0,
+   "cut_share": 0.0,
+   "format_fail_share": 0.0,
+   "bad_status": 0,
+   "wall_mean": 27.5,
+   "b1_wall_mean": 32.9,
+   "wall_ratio": 0.836,
+   "ok": true
+  },
+  "preflight": true
+ },
+ "valid": true,
+ "primary": {
+  "effect_points": -0.16120784022802098,
+  "p": 0.9794475734233856,
+  "up": 12,
+  "down": 18,
+  "tied": 10,
+  "so_official": 40.168,
+  "b1r_official": 40.329
+ },
+ "cq": {
+  "so_acc": 30.263,
+  "b1r_acc": 35.526,
+  "diff": -5.263,
+  "ci95": [
+   -15.79,
+   5.26
+  ],
+  "tasks_up": 5,
+  "tasks_down": 8
+ },
+ "sniah": {
+  "so_acc": 30.0,
+  "b1r_acc": 36.0,
+  "diff": -6.0,
+  "tasks_up": 9,
+  "tasks_down": 12
+ },
+ "label": "STOP"
+}

@@ -35,7 +35,7 @@ F4_PASS_COV, F4_LINE_GE = 0.85, 0.90
 RAW = {  # raw output folders (outside the repository), relative to --raw
     "b1r": ["b1r-s12", "b1r-s34"], "b1_cq": ["codeqa-d1/k1", "codeqa-d1/k2"],
     "so-pilot-s1": ["so/so-pilot-s1"], "so-pilot-cq": ["so/so-pilot-cq"],
-    "so-s1": ["so/so-s1-a", "so/so-s1-b"], "so-cq": ["so/so-cq-a", "so/so-cq-b"], "so-sniah": ["so/so-sniah"],
+    "so-s1": ["so/so-s1-a", "so/so-s1-b"], "so-cq": ["so/so-cq-a", "so/so-cq-a2", "so/so-cq-b"], "so-sniah": ["so/so-sniah"],
 }
 
 

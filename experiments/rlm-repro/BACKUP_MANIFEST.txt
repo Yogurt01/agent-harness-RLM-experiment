@@ -1,11 +1,11 @@
-# BACKUP_MANIFEST.txt — sha256 of every non-regenerable or authored file in experiments/rlm-repro/ (regenerated 2026-12-22T05:04:42+07:00; previous version: BACKUP_MANIFEST-2026-10-22.txt)
+# BACKUP_MANIFEST.txt — sha256 of every non-regenerable or authored file in experiments/rlm-repro/ (regenerated 2026-12-23T01:43:45+07:00; previous version: BACKUP_MANIFEST-2026-10-22.txt)
 # Format: sha256sum (two spaces, path relative to experiments/rlm-repro/). Verify: cd experiments/rlm-repro && sha256sum -c BACKUP_MANIFEST.txt
 # Covered: LOG.md, HANDOFF.md, compare.py, local-env-lock.txt, BACKUP_MANIFEST-2026-10-22.txt, kernel/, kernel_labelcheck/, kernel_replay/, tools/, outputs/ (all Kaggle results, trajectories, logs, freezes, derived files).
 # Excluded (regenerable): .venv/, __pycache__/ folders, BACKUP_MANIFEST.txt itself; upstream clones live in ../../third_party/ (d04208a / 973f8d4).
 # Regenerate (from experiments/rlm-repro/): find . -type f -not -path './.venv/*' -not -path '*/__pycache__/*' -not -name BACKUP_MANIFEST.txt | sed 's|^\./||' | LC_ALL=C sort | xargs -d '\n' sha256sum  (then put these header lines back on top)
 7b1e0ae67ea07486b7289a2894b431b2bd0ed9aabd2a24448ed87b82e6f18a53  BACKUP_MANIFEST-2026-10-22.txt
-e83e7a829a6980b0808aded03fe8b696185749ea2b8baedd07b8f7989d4df17e  HANDOFF.md
-45ee2983f51da7708505ca98afc360659f423199467021b44ebfc17be99950f0  LOG.md
+b20f9b16efea11380e399a1c7793433369f25178278a6a51f008d97a8f68a4dd  HANDOFF.md
+d3a4e0c759c742de57b6c6b9b175bcf0d3523504aa0ffba21198bb978b57072d  LOG.md
 f2ddec6e174c89641591dfeea2d8fc293c00ee0e7f148b82deb4a7834b9c5769  compare.py
 18e651eb770ebcff53ec84c768bfb67dc3f93eca7a6ed317408f03a6e3b151af  kernel/kernel-metadata.json
 1a06e1248dcc126f5977fe82ac7682a25908fb23aba595d76e241d2578b8e77f  kernel/rlm-lock.txt
@@ -4075,8 +4075,10 @@ b0251108f55f08ad9cf4fe5f1214f513173e4a9440c25dc4adb12dcf9f8a214e  outputs/sf_ana
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  outputs/sf_exploratory.stderr
 310c5e8343283370d6896c3d9e3e9a84138934fbb80a0b7c92149e594c755951  outputs/sf_exploratory.txt
 29cf34334e0745dcfdf4c07fd7e38ad98cb2b0482543abba05a040c6fbdd7a55  outputs/so_cont_test.txt
+7b34a1de2543e87323ce78121ed9a6ee15c83622f5cd5ae7409d0bb36faebc95  outputs/so_descr.json
 8d1e8375b488960df439559219a23afa420bb5944056bd096baf16e445652710  outputs/so_f4_check.json
 9b1570f06a65babbb1c13c4794288e24061728e97023168ae8a7f327737fb725  outputs/so_grammar_check.json
+8478868a1a5a9ef480c20614f4ba4b7a9606d2313bcd3475b3a0398ca09e9944  outputs/so_main_analysis.json
 75d879b41a61d2433addfff1bb0c9d78933f74c1c637cdfa541a016c07132eff  outputs/so_pilot_validity.json
 3b34482a81a42c20ddbf076ef38a8e72bd1768e77b34c416597713866fc8c97d  outputs/so_resume_check.json
 eb5d168aa359bae87f3dcf2a3089f62dd5f39583d135c593a3069b9546f2b3c3  outputs/so_test.txt
@@ -5798,9 +5800,10 @@ bff970fafdd9814a28361948b89f261a0404d56f9682731fbb4b652dc4bdf710  tools/si_cost.
 00a6e28606fb9420a06d9480ea1e62bfc9005dccd92d0e5cf3c371b166e87281  tools/si_prepare.py
 4f440c0ca956e7dfcc4f113f81ebdf9f23a9c4d0acbee72bf9cce506d5cef435  tools/si_units.json
 e8e2a535a6476939992b4aea7cf22faa6a867803d51b43c6a7663b36d3450743  tools/sniah_tasks.json
-1ed419683b755337e875c43757936b817e8c2a5d7780f058202df9841d05989c  tools/so_analysis.py
+a3335a80ccc6999ae15f40c900511790dc817766b96fe8821efffe12abc607c0  tools/so_analysis.py
 a836b8c8aaf45db489e061c37008f903b1477ea934b64276320789a7fdbe16d4  tools/so_build.py
 ecd643f8d3ce9c858f50f7e47efe6a51f1551c86529fede90b6ceb22ca874b21  tools/so_cont_build.py
+f8ba9dcb34d52fbfb8578d9a78ba77e6a1d478e4fa681876de4b2c2abfd8124d  tools/so_descr.py
 eb444d9a5aa6241d25f5fe8396733f00a4129901884f95370f12c3ef142143bf  tools/so_grammar_check.py
 7b49e63bb7398e813feaf339a3974e62d2ac7bdcde8befe8b697c3efc0ca716c  tools/so_resume_check.py
 373ffef588c7d90b90be28b70c0fc03da8159315195feb698321c1dd31105620  tools/stage_8b.py
