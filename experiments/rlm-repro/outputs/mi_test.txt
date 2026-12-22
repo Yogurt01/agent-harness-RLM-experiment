@@ -1,0 +1,30 @@
+  D1 changed lines: B1' -> mi-s1-a 121, B1' -> mi-sniah 154, CQ base -> mi-cq-a 121, cg-b2-codeqa -> CQ base 8
+PASS D1 diff: only edits M1-M5 (+ N1-N2 for S-NIAH); CodeQA base = cg-b2-codeqa + R1-R3
+  D2 requests B1R 14, MI-off 14, NEU-off 14
+PASS D2 MI_ON = False: arms MI and NEU send the same request bodies as arm B1R (root and sub-calls)
+  D3/U1 MI: root bodies 5, sub bodies 9, meter root/sub [(2, 6), (3, 3)]; NEU: root bodies 5, sub bodies 9, meter root/sub [(2, 6), (3, 3)]
+PASS D3 MI and NEU on: only the turn-1 user message changes (ends with the arm's text); sub-calls = B1'; rows ok
+PASS U1 usage meter: root / sub-call counts and token sums equal the mock's bodies and usage
+  G1 terms scanned 35, S1 label names 6; hits 0
+PASS G1 generality: no benchmark, label, question-kind or task-specific string in MI_TEXT or NEU_TEXT
+  G2 reading / delegation words in MI_TEXT: 0
+PASS G2 MI_TEXT names no reading or delegation strategy
+  L1 added chars / tokens: {'MI': (365, 84), 'NEU': (357, 77)}
+PASS L1 bounded: each added text <= MI_MAX_CHARS characters and <= 100 tokens
+  L2 NEU / MI length 0.9780; instruction words in NEU 0
+PASS L2 NEU_TEXT: length within 5% of MI_TEXT, no instruction word, no question
+  mi-pilot-s1: sha256 efe5086584605d14b00a2738c922d28184425043b9d7528d9e0bd1da0f0b9eae, 191548 bytes, runs 42
+  mi-pilot-cq: sha256 0b580820f3e1d367d7c1836f09f49914d307c5209d2eb7364359500be880d9c2, 199417 bytes, runs 20
+  mi-s1-a: sha256 4b175b2cff9c48c100ea4a3485c0b7c5632aae2179ae8b103710b003df65be6a, 191552 bytes, runs 84
+  mi-s1-b: sha256 e37a9452417b929a7cf9bf5699c9aa2071918ec39e8520c1e1578aad234b8f24, 191552 bytes, runs 84
+  mi-cq-a: sha256 d0e38bfb413bddd9031007f617b8ee1dced42ecabe60f8a06d2a17f4105d28ad, 199421 bytes, runs 40
+  mi-cq-b: sha256 5ebd2d4fd0b8ca50ce6cd2725e30d4484e8e7764f31ee7335258ed2e084b4145, 199421 bytes, runs 40
+  mi-sniah: sha256 edb44dad05366cc948fae330d964e0d124514527b3bad521798c1d491e67fb17, 207542 bytes, runs 52
+  mi-neu-a: sha256 c481800175bc76e2b6e04dba948a466975b5a688b92cfb04132517598fd622c3, 191544 bytes, runs 80
+  mi-neu-b: sha256 ce4165673b6606b55d297158f561999198bed0524d8c41e738051c0daf7856dd, 191544 bytes, runs 80
+  dataset text matches 0
+PASS K1 nine kernels: rebuild, compile, < 1 MiB, check_module, same-base kernels differ only in session lines, no dataset text
+PASS N1 S-NIAH loader in the MI kernel: 50 tasks with all sha256 checks
+  B1 calibration runs 244, median ratio in 1.0, out 1.0
+PASS B1 offline budget counter: median ratio to the library's exact totals within 2% (runs without sub-calls)
+11 / 11 PASS

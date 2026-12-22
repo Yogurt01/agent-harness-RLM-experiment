@@ -1,11 +1,11 @@
-# BACKUP_MANIFEST.txt — sha256 of every non-regenerable or authored file in experiments/rlm-repro/ (regenerated 2026-12-23T02:19:38+07:00; previous version: BACKUP_MANIFEST-2026-10-22.txt)
+# BACKUP_MANIFEST.txt — sha256 of every non-regenerable or authored file in experiments/rlm-repro/ (regenerated 2026-12-23T02:36:00+07:00; previous version: BACKUP_MANIFEST-2026-10-22.txt)
 # Format: sha256sum (two spaces, path relative to experiments/rlm-repro/). Verify: cd experiments/rlm-repro && sha256sum -c BACKUP_MANIFEST.txt
 # Covered: LOG.md, HANDOFF.md, compare.py, local-env-lock.txt, BACKUP_MANIFEST-2026-10-22.txt, kernel/, kernel_labelcheck/, kernel_replay/, tools/, outputs/ (all Kaggle results, trajectories, logs, freezes, derived files).
 # Excluded (regenerable): .venv/, __pycache__/ folders, BACKUP_MANIFEST.txt itself; upstream clones live in ../../third_party/ (d04208a / 973f8d4).
 # Regenerate (from experiments/rlm-repro/): find . -type f -not -path './.venv/*' -not -path '*/__pycache__/*' -not -name BACKUP_MANIFEST.txt | sed 's|^\./||' | LC_ALL=C sort | xargs -d '\n' sha256sum  (then put these header lines back on top)
 7b1e0ae67ea07486b7289a2894b431b2bd0ed9aabd2a24448ed87b82e6f18a53  BACKUP_MANIFEST-2026-10-22.txt
-2cd8da75654d0d2eb582b93b5d442603c0b4b7a8b899420e3e622421275177bb  HANDOFF.md
-92f66c829ad55cab1b0c2071cc674d8f70071f568dd0b39ef5d24357eb98d474  LOG.md
+214268a972085e267c796a6d210ccfc14222ef1b6b5aa1d431b9c92f2bb4fa4c  HANDOFF.md
+d55ba83fb9575a0599439b0f71d34f52ac477a4b2605c3a96f6012635637446e  LOG.md
 f2ddec6e174c89641591dfeea2d8fc293c00ee0e7f148b82deb4a7834b9c5769  compare.py
 18e651eb770ebcff53ec84c768bfb67dc3f93eca7a6ed317408f03a6e3b151af  kernel/kernel-metadata.json
 1a06e1248dcc126f5977fe82ac7682a25908fb23aba595d76e241d2578b8e77f  kernel/rlm-lock.txt
@@ -3088,6 +3088,8 @@ e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  outputs/me_ana
 5fcbf87bff5f45280322d77226e4461cc4bc755f9ba3211416d1e84f7724078f  outputs/me_analysis.when
 3cf6f789fa09895dc7b3ef03257ae93ffa875dfc6014051c6ef52c8de7f5aafb  outputs/me_bykind.json
 dc7d82d4ef2cb8d18f3878a914da9c8df75d2e3e8d4975f654bdc2654ea3cb5d  outputs/me_test.txt
+b34ae84bfbeececa20e7f5eee425846feadba9304928f342c228c9040509ddd4  outputs/mi_budget.json
+29e1b68851827e4e95a0db7bfc7fc0f0d7e249b18d060b0905bdbe01126c019a  outputs/mi_test.txt
 9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa  outputs/mv_analysis.exit
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  outputs/mv_analysis.stderr
 6a2c68a4c9a2db10bdedbd8aeac508cda3fb94c1af6126c5e1e9c3d82b7ce06c  outputs/mv_analysis.stdout
@@ -5732,6 +5734,8 @@ ef05d74adc8c23edcdf059ad075cbde79e70c1e162aa25c8a827c2170dcf82e5  tools/me2_dbg.
 d8b4edd36c06c265bd7e9c1dcecee2270da41c2578b807fb17e1fda64e6bf05a  tools/me_analysis.py
 00214053fdcf14328c463382d2a180f74eef11f140cb5236e7a23bdb1e184e68  tools/me_build.py
 b09d1f864fa92d59cdf43a9117ab5b944cdac7f1fb2ba71efc6d2abc34fff7d4  tools/me_bykind.py
+47a75cccfb6832ec11697fd9a61aeeb18250e523afc80c212787e7c0c2358410  tools/mi_budget.py
+331d87463131968fe5eef13323add9542d022822c4fbc9b24d54b8bd5aafe4ca  tools/mi_build.py
 57586397f11a8ddac6361feb37794274b664c3843a39db1308b3bb20102df86c  tools/mock_list_prompts.py
 e78ca63bedc2b6a36d66a41ea742928929ff37a0ada8cec1062c898ed4a6749e  tools/mock_openai.py
 b7824c1127cc1efe898be7eddce207167411f41994ac9dc9d3cd63e1db9408ec  tools/mv_analysis.py
@@ -5858,6 +5862,7 @@ aca115ca73f6a4c2e7bedb71079ef50a125ce570b2caf5f7ec91a26cd00571dc  tools/test_m8b
 b5764e409e85315eb13702e6b3ad20dbae959c9cb9de2a71f7d3f74e48291570  tools/test_margin_gold_analysis.py
 4601885f88ca3feb2bf8768443a98cb9613a8e1113b5aa5a1ed2891eeb156b17  tools/test_me.py
 c8944343e8d77c728a266871a655f6013e809974ed894f5d4d4bae9d18f226a1  tools/test_me2.py
+9ef4590276a7bd8777c5b5ef2b0a623d6cfb6dc7ed88af27d21dd7c0bf295e85  tools/test_mi.py
 a121f8132da26c470ed76949d2758297a165af0c9a60f857a9f67350df7c4007  tools/test_mv.py
 bf9a938a35139b7a50a2c5e116a6bbffce317a73e9254adab834166b720b87cc  tools/test_noisy_oracle.py
 5e20a7a4aa98cf4894e38cb00d1548cdc734357dde8e93475047b22bdf96a343  tools/test_opd1_analysis.py

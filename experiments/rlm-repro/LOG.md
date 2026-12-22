@@ -3542,3 +3542,25 @@ Entries above this section are kept verbatim; their paths refer to the old layou
 - **Deviation, revision 2.1 [doc]** (the one revision allowed): a unit is read when ≥ 20 of its non-space characters (all if fewer) are marked; checked on a NEW synthetic set (seed 20261224, 14 cases including two partial-line cases) and R2. Registered before its run: `docs/coverage-metric-v2.md` (sha256 `f6021a57dadc30306e7050e2f1a172284275a2f10d0300388dbcb3754665ae10`), `tools/coverage_v2.py` (sha256 `026106a06634014d333279d580842ff65824e92c9a944491c10e9ac131a3cf42`). R2 is no longer an independent check of 2.1 (chosen after seeing 2.0's R2 on the same runs).
 - **Reporting addition before the 2.1 run [doc]:** the tool also reports the share of non-space characters marked (`char_share`, as the deviation text says; reporting only, the measure unchanged); tool sha256 now `3569b872064c3af3f53425a40efb40ab327e903351dd55ce411341c15466cf63`.
 - **Coverage v2.1 run [obs]** (2026-12-23): `tools/coverage_v2.py` as committed in `00f59b7` (sha256 `3569b872…`), run once on the full data (exit 0); output `outputs/coverage_v2.json` (sha256 `4da33c9b752414299d01d3e6d3df46fc77e06ae7828e2a75592ff0f3c93e16a2`). R1 on the NEW synthetic set (seed 20261224, 14 cases): 14 of 14 within 0.02 (largest error 0.0012); first set 13 of 13 (0.0017); R2: 38 of 38 ≥ 0.85 (minimum 0.9107); **PASS**. Before the full run the new synthetic set was run once with `--synthetic-only` (scratch output; same result). Comparison and correct / wrong runs (descriptive): `results/coverage-v2.md`. CodeQA B1 (`codeqa-d1`) and the B1R runs of the SO kernels give identical values: 76 of 76 paired runs have identical responses (same prompt and seed). Measure for later work: version 2.1.
+
+## 2026-12-23 — Missing-information plan (MI): design and DRAFT registration (offline; not approved)
+- **Design [doc]:** `docs/mi-design.md`. Three options: P, a plan at turn 1; T, a harness table each turn; Q, a check at the first answer. **P chosen**: the cheapest (about 5–6% of B1''s S1 budget, no extra call), and the only option without a coverage signal or a gate. T is excluded by the no-read-prompt rule; Q repeats CF's gate.
+- **Texts:** MI_TEXT 363 characters; NEU_TEXT 355 characters (0.978 of MI), no instruction.
+- **Compute budget [obs]:**
+  - Definition: prompt + completion tokens of every model call of a run, counted offline with the Qwen3 tokenizer (`tools/mi_budget.py`, sha256 `47a75cccfb6832ec11697fd9a61aeeb18250e523afc80c212787e7c0c2358410`; output `outputs/mi_budget.json`, sha256 `b34ae84bfbeececa20e7f5eee425846feadba9304928f342c228c9040509ddd4`).
+  - Calibration: in 244 runs without sub-calls, median ratio to the library's exact totals 1.0 (input and output).
+  - The first output of the tool (before the design figures were added) was moved to `../analysis-raw/mi_budget.attempt1.json`, not deleted. Its per-set figures are identical.
+  - B1' S1: mean 31,436.2, median 14,641, p90 74,216 tokens. B1R CodeQA: mean 28,405.8. B1R S-NIAH: mean 18,810.3. SO S1: 1.43 × B1'.
+  - The stored B1' official score is reproduced: 40.329.
+- **Budget method:** (ii). The primary point is a ceiling b* = 74,216 tokens (B1' S1 p90): a run over b* scores 0, in both arms. Condition c5: mean budget MI ≤ 1.10 × the comparator's on each benchmark. The curve is descriptive. (i) was not chosen: a cap at the mean would stop 36.9% of B1' S1 runs, mostly the delegating ones.
+- **MDE:** about 16.1 points (SD 0.3644 of SO − B1' with the ceiling).
+- **DRAFT registration [doc]:** `docs/mi.md`.
+  - Pilot: S1 and CodeQA, seed 1, validity only, with a compliance gate (NOT DELIVERED).
+  - Main: MI − B1' on S1, 40 × 4, exact sign-flip; c3 CodeQA ≥ −5; c4 S-NIAH ≥ −4; c5 budget.
+  - NEU: S1 40 × 4, descriptive.
+  - Determinism sample of B1R re-runs in every MI kernel.
+  - Continuation via an explicit `--only-run-ids` list.
+  - Nine kernels, with caps that hold two CodeQA hangs of 10,229 s.
+  - GPU-h point / high: pilot 1.80 / 6.44; MI main 7.67 / 21.04; NEU 5.41 / 10.82.
+- **Runner [obs]:** `tools/mi_build.py` (sha256 `331d87463131968fe5eef13323add9542d022822c4fbc9b24d54b8bd5aafe4ca`; `EXPECTED` empty, `--out` refused until approval). Tests: `tools/test_mi.py` (sha256 `9ef4590276a7bd8777c5b5ef2b0a623d6cfb6dc7ed88af27d21dd7c0bf295e85`), **11 / 11 PASS**, output `outputs/mi_test.txt`. On the first test run U1 failed: the meter's total was set after the row was copied. Fixed by keeping the total live, then 11 / 11.
+- No Kaggle call, no kernel built for Kaggle, no push of any kernel. Quota not read (offline order); last known 16.42 h left, reset 2026-12-26.

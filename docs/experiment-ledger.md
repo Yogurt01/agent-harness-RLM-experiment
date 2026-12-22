@@ -1,6 +1,6 @@
 # Experiment ledger (2026-12-16)
 
-**Status:** an index of every experiment or idea that was run, in time order, compiled on the project lead's order of 2026-12-16 (rows #63 and #64 added 2026-12-23) from committed sources only: [decision-log.md](decision-log.md), [gap1-go-stop-rules.md](gap1-go-stop-rules.md) (committed version), the other registration and planning files in `docs/`, `results/*.md` (including [method-summary-table.md](../results/method-summary-table.md) and the run table of [results/README.md](../results/README.md)) and `experiments/rlm-repro/LOG.md`. No number is recomputed and no new analysis is made. A reason that the source does not state is marked [Unv]. Aggregates only.
+**Status:** an index of every experiment or idea that was run, in time order, compiled on the project lead's order of 2026-12-16 (rows #63 and #64 added 2026-12-23; #65 and the MI entry of §2 added 2026-12-23) from committed sources only: [decision-log.md](decision-log.md), [gap1-go-stop-rules.md](gap1-go-stop-rules.md) (committed version), the other registration and planning files in `docs/`, `results/*.md` (including [method-summary-table.md](../results/method-summary-table.md) and the run table of [results/README.md](../results/README.md)) and `experiments/rlm-repro/LOG.md`. No number is recomputed and no new analysis is made. A reason that the source does not state is marked [Unv]. Aggregates only.
 
 **Reliability statements (from CLAUDE.md):**
 - Depth-1 results of v2 and v3 are **unreliable** (batching bug; v2 also a 300 s timeout). Never present them as evidence for or against recursion.
@@ -86,6 +86,7 @@ Model: Qwen3-4B-Instruct-2507 unless stated; S1 = the 40 option-H trec_coarse ta
 | 62 | 2026-12-21 → 2026-12-21 | CF failure analysis | general harness | why the coverage gate (CF) did not raise the score | post hoc offline analysis | stored CF and B2 (S1 160 + 160, CodeQA 76 + 76), B1' S1 (160), B1 CodeQA (76); `tools/cf_failure.py` | exploratory: turns after a prompt that delegated unread context S1 5 of 291, CodeQA 11 of 52; accepted at the cap with an unchanged answer S1 96 of 147 prompted runs; CF = B2 up to the first answer in 153 of 154 S1 pairs, CF − B2 = net of 19 better and 15 worse S1 runs; on B1' the rule would fire in 141 of 151 answered runs | descriptive (exploratory; no GO / STOP) | [Syn] causes ranked by runs affected in the results file; fix options and a DRAFT registration (`docs/cf-fix-options.md`, `docs/cf2-draft.md`) | 0 | R/cf-failure-analysis.md |
 | 63 | 2026-12-21 → 2026-12-23 | structured sub-call replies (arm SO) | general harness | a fixed bounded JSON reply for every root sub-call (B1' + `guided_regex`, one retry) raises the S1 official score over B1' without harm on CodeQA and S-NIAH | pre-registered test (pilot for validity, then main) | pilot S1 40 + CodeQA 19 (seed 1, SO); main S1 160 SO (B1' stored), CodeQA 19 × 4 B1R + SO, S-NIAH (`niah_single_1`, 16K) 50 × 1 B1R + SO; continuation kernel `so-cq-a2` for 4 runs (deviation) | S1 SO 40.168, B1' 40.329, SO − B1' −0.161208 points (12 / 18 / 10), exact p = 0.979448; CodeQA SO − B1R −5.263 (CI −15.79 to 5.26); S-NIAH −6.0 | STOP | none of c1–c4 met (p ≥ 0.05; effect < 0; CodeQA < −5; S-NIAH < −4); not INVALID (0 cut, 0 final format failures); SO roots had fewer runs with a completed sub-call (S1 74 vs 87 of 160) | 13.56 (pilot 1.70 + main 11.86) | R/structured-output.md; registration `bb0039d` |
 | 64 | 2026-12-23 → 2026-12-23 | SO delegation analysis | general harness | why SO roots delegated less than B1' / B1R | post hoc offline analysis | stored SO, B1' and B1R rows and trajectories (S1 160 pairs, CodeQA 76, S-NIAH 50); `tools/so_delegation.py` | exploratory: the only turn-1 prompt difference is the 335-character metadata insertion; responses differ from turn 1 or 2 in every pair; in 78 pairs where only the baseline delegated, SO never wrote a sub-call; same-prompt references B1 vs B1' and B1 vs B1R 0 discordant pairs of 236 | descriptive (exploratory; no GO / STOP) | [Syn] explanations ranked in the results file; the metadata sentence or its perturbation, not the replies, is the most supported | 0 | R/so-delegation.md |
+| 65 | 2026-12-23 → 2026-12-23 | coverage measure v2 (validation) | diagnosis | a general reading measure (context units whose content entered a root or sub-call prompt; code scans separate) meets a pass rule fixed before its run | registered validation (pass rule committed before the run; one revision allowed) | 13 + 14 synthetic traces; 38 B1' runs with line coverage ≥ 0.90; stored CF, B2, B1', B1R, SO runs (S1, CodeQA, S-NIAH); `tools/coverage_v2.py` | v2.0: R1 13/13, R2 18/38 → FAIL; v2.1 (≥ 20 characters marked; deviation): new set 14/14 (max error 0.0012), R2 38/38 (min 0.9107) → PASS | PASS (v2.1, after one registered revision) | v2.0's 50% threshold missed lines sent in part; R2 is not an independent check of v2.1 (chosen after seeing it) | 0 | R/coverage-v2.md |
 
 Notes:
 - #13: the first session (version 11) executed 78 of 160 runs (INCOMPLETE); the registered re-run (version 12) completed it. Its 6.99 GPU-h also covers the 33 H-131K fill-in runs of #12.
@@ -111,12 +112,13 @@ Notes:
 | Phase 2 candidate 4: per-chunk classification with deterministic aggregation | phase2-improvement-plan | not run under this name | [Unv]; file "partly superseded". Whether HL / HA (#42–#46) implement it is not stated in any source [Unv] | phase2-improvement-plan, status line |
 | S-NIAH (RULER `niah_single_2`) baseline | [benchmark-feasibility.md](benchmark-feasibility.md) §3 | not run | [Unv] (OOLONG-Pairs and CodeQA were registered; no decision on S-NIAH recorded) | – |
 | CF2: actionable coverage gate with a unit-aware measure | [cf2-draft.md](cf2-draft.md) (`a8380fd`) | not run: superseded by (a) | the draft still relies on the root following a prompt (5 of 291 delegations after a CF prompt on S1); the mentor chose direction (a) | decision-log 2026-12-21 |
+| Missing-information plan (arm MI; NEU control) | [mi-design.md](mi-design.md), DRAFT registration [mi.md](mi.md) | not run: DRAFT, not approved (2026-12-23) | the final direction of 2026-12-23 (decision-log); no kernel built for Kaggle; tests `tools/test_mi.py` 11/11 PASS | decision-log 2026-12-23 |
 | Structured sub-call replies (arm SO, direction (a)) | [structured-output.md](structured-output.md), design [structured-output-design.md](structured-output-design.md) | run: moved to §1 as #63 (STOP, 2026-12-23); listed here because it was proposed in §2 on 2026-12-21; not counted in §2 | pilot (validity only) then S1 SO − B1' (one test), CodeQA and S-NIAH (`niah_single_1`, 16K, 50 tasks) no-harm conditions; GPU-h point 13.18, high 24.85; actual 13.56 (pilot 1.70, main 11.86 incl. `so-cq-a2` 0.15) | decision-log 2026-12-21 |
 
 ## 3. Summary
 
 **Counts [Syn]** (from §1 and §2):
-- Ideas: 64 in §1 (all run) + 15 proposed but not run (§2; including CF2, superseded; the SO entry of §2 is now #63 and not counted there) = **79** ideas recorded. *Updated 2026-12-23: previously 62 + 16 = 78.*
+- Ideas: 65 in §1 (all run) + 16 proposed but not run (§2; including CF2, superseded, and MI, DRAFT; the SO entry of §2 is now #63 and not counted there) = **81** ideas recorded. *Updated 2026-12-23 (#65, MI): previously 64 + 15 = 79; before that 62 + 16 = 78.*
 
 **By decision:**
 
@@ -132,9 +134,10 @@ Notes:
 | Diagnosis decision (METHOD_4B_DEFINITIONS) | 1 (#49) |
 | Descriptive | 24 (including #64) |
 | CONFIRMED (single registered test) | 1 (#61) |
-| **Total** | **64** |
+| Measure validation PASS (after one registered revision) | 1 (#65) |
+| **Total** | **65** |
 
-**By type:** pre-registered test 34 (including #4, #49, #61 and #63); pilot 7 (#8, #11, #21, #22, #41, #57, #59); descriptive baseline 7 (#1, #2, #3, #5, #36, #54, #55); post hoc offline analysis 16 (including #58, #60, #62, #64).
+**By type:** pre-registered test 34 (including #4, #49, #61 and #63); pilot 7 (#8, #11, #21, #22, #41, #57, #59); descriptive baseline 7 (#1, #2, #3, #5, #36, #54, #55); post hoc offline analysis 16 (including #58, #60, #62, #64); registered measure validation 1 (#65).
 
 **By phase:**
 
@@ -143,7 +146,7 @@ Notes:
 | Baseline reproduction | 20 | 1 (#22) | 1 (#21) | 1 (#54) | 1 / 9 | 7 (descriptive 6, no confirmatory analysis 1) |
 | Sub-call labels and formats | 13 | 2 (#28, #33) | 9 | 0 | 0 / 0 | 2 descriptive |
 | LLM–harness split (HA and variants) | 7 | 3 (#43, #51, #52) | 4 | 0 | 0 / 0 | 0 |
-| Diagnosis | 16 | 0 | 0 | 0 | 2 / 0 (#16, #17; #17's secondary was NOT DETECTED) | 14 (descriptive 13, diagnosis decision 1) |
+| Diagnosis | 17 | 0 | 0 | 0 | 2 / 0 (#16, #17; #17's secondary was NOT DETECTED) | 15 (descriptive 13, diagnosis decision 1, measure validation 1 (#65)) |
 | General harness | 8 | 0 | 3 (#56, #57, #63) | 0 | 0 / 0 | 3 descriptive (#58, #62, #64), 1 INVALID (#59), 1 CONFIRMED (#61) |
 
 (#17 is counted once under DETECTED in the decision table.)
