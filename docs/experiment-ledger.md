@@ -197,4 +197,4 @@ The grouping is a proposal; the reasons inside each group are copied from §1. A
 #59 is INVALID, not STOP, and is not grouped: its S1 cut share was 0.3625 (> 0.10) with `max_tokens` 4,096 ([results/map-extract-pilot-v2.md](../results/map-extract-pilot-v2.md)).
 
 ## 5. Rule for new rows
-From 2026-12-16 every new GO / STOP / INVALID / INCOMPLETE decision adds one row to §1 (and updates §3) in the same commit as the result (HANDOFF §11). The map-extract direction ended by its registered stop rule on 2026-12-16 (#57 STOP, #59 INVALID; no v3).
+From 2026-12-16 every new GO / STOP / INVALID / INCOMPLETE decision adds one row to §1 (and updates §3) in the same commit as the result (HANDOFF §11). The map-extract direction ended by its registered stop rule on 2026-12-16 (#57 STOP, #59 INVALID; no v3). Direction (a), structured sub-call replies (#63 STOP, #64 descriptive), was **closed** on the project lead's decision of 2026-12-23 after the mentor's new comments: SO is not re-run or revised (decision-log 2026-12-23).
