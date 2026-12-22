@@ -116,7 +116,9 @@ class Ctx:
         need = (lambda k: READ_SHARE * k) if v == "2.0" else (lambda k: min(READ_MIN_CHARS, k))
         read = sum(1 for (a, b), k in zip(self.spans, self.ns) if k and cs[b] - cs[a] >= need(k))
         units = sum(1 for k in self.ns if k)
-        return {"coverage": read / units if units else 0.0, "units": units, "read": read, "mode": self.mode}
+        tot = sum(self.ns)
+        return {"coverage": read / units if units else 0.0, "units": units, "read": read, "mode": self.mode,
+                "char_share": (cs[-1] / tot) if tot else 0.0}  # reporting only (not the measure)
 
 
 def shown(b):
@@ -384,7 +386,7 @@ def analyse(a, ca, cf, sra, sa, b1, sc):
             continue
         e = [v["end"]["coverage"] for v in vs]
         g = [v["gate_end"] for v in vs]
-        c = {"runs": len(sets[name]), "readable": len(vs), "mode": dict(collections.Counter(v["end"]["mode"] for v in vs)),
+        c = {"runs": len(sets[name]), "readable": len(vs), "char_share_end": summ([v["end"]["char_share"] for v in vs]), "mode": dict(collections.Counter(v["end"]["mode"] for v in vs)),
              "v2_end": summ(e), "gate_end": summ(g), "mean_abs_v2_minus_gate": round(statistics.mean(abs(x - y) for x, y in zip(e, g)), 4),
              "v2_ge_0.90": sum(x >= 0.90 for x in e), "gate_ge_0.90": sum(x >= 0.90 for x in g),
              "scanned_runs": sum(v["end"]["scanned"] for v in vs),

@@ -1,11 +1,11 @@
-# BACKUP_MANIFEST.txt — sha256 of every non-regenerable or authored file in experiments/rlm-repro/ (regenerated 2026-12-23T02:14:12+07:00; previous version: BACKUP_MANIFEST-2026-10-22.txt)
+# BACKUP_MANIFEST.txt — sha256 of every non-regenerable or authored file in experiments/rlm-repro/ (regenerated 2026-12-23T02:14:43+07:00; previous version: BACKUP_MANIFEST-2026-10-22.txt)
 # Format: sha256sum (two spaces, path relative to experiments/rlm-repro/). Verify: cd experiments/rlm-repro && sha256sum -c BACKUP_MANIFEST.txt
 # Covered: LOG.md, HANDOFF.md, compare.py, local-env-lock.txt, BACKUP_MANIFEST-2026-10-22.txt, kernel/, kernel_labelcheck/, kernel_replay/, tools/, outputs/ (all Kaggle results, trajectories, logs, freezes, derived files).
 # Excluded (regenerable): .venv/, __pycache__/ folders, BACKUP_MANIFEST.txt itself; upstream clones live in ../../third_party/ (d04208a / 973f8d4).
 # Regenerate (from experiments/rlm-repro/): find . -type f -not -path './.venv/*' -not -path '*/__pycache__/*' -not -name BACKUP_MANIFEST.txt | sed 's|^\./||' | LC_ALL=C sort | xargs -d '\n' sha256sum  (then put these header lines back on top)
 7b1e0ae67ea07486b7289a2894b431b2bd0ed9aabd2a24448ed87b82e6f18a53  BACKUP_MANIFEST-2026-10-22.txt
 7bd1935022530479e40dea6e441eb0bcf0e348a0271ad3279440aa13fb92af88  HANDOFF.md
-c1c2636681fb5825fd9c261e0e2f08ff8002e8a1a8478849cb6ab4456be337f0  LOG.md
+e647f73c3e006d696db61d20da1ec05276a24e245bc53540663e93b2508e3c21  LOG.md
 f2ddec6e174c89641591dfeea2d8fc293c00ee0e7f148b82deb4a7834b9c5769  compare.py
 18e651eb770ebcff53ec84c768bfb67dc3f93eca7a6ed317408f03a6e3b151af  kernel/kernel-metadata.json
 1a06e1248dcc126f5977fe82ac7682a25908fb23aba595d76e241d2578b8e77f  kernel/rlm-lock.txt
@@ -5630,7 +5630,7 @@ bc88397d7a5713df50d1f4897c325a24eb2665f4b9818d120251ea0dff4800b6  tools/cg_analy
 33d3adc3947f3dc6ffe554e01db4942671dca39980894f36e0cb4e3342e6a4cc  tools/codeqa_tokens.py
 3d9e56962d43c1618121de0b170eccfc2c1b22e602ca356096e7c05d4b3f9eaa  tools/cost_accounting.py
 9782f597dddf13bf9384f00380d99d536fc899a4a211796aeaa52bab8c1b63e6  tools/coverage_analysis.py
-026106a06634014d333279d580842ff65824e92c9a944491c10e9ac131a3cf42  tools/coverage_v2.py
+3569b872064c3af3f53425a40efb40ab327e903351dd55ce411341c15466cf63  tools/coverage_v2.py
 4c9432524a970ae0ced8b2e3a3a111070d672a78a72d2a96e38ad8ebca41a67b  tools/cprime_build.py
 28626e86f96795e1047fc23e0200fd182c35be5a62a8cadd95b6645438ab95f1  tools/cprime_cost.py
 226863504b5de464543d55806ffb866cecdcb023284a8615e6ac5b0f27fa0352  tools/cprime_limit_analysis.py
