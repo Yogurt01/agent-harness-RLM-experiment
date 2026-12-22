@@ -1,7 +1,7 @@
 # What depth adds once the depth-0 baseline is controlled: 16K findings with Qwen3-4B on OOLONG-synth
 
 > **Notes for the mentor (process, not findings).**
-> - **Status (updated 2026-11-16):** first DRAFT for the mentor; not for circulation; format and length not fixed. Both are asked of the mentor in Report 05 [C55]. Added on 2026-11-16: post hoc 95% intervals for the main effects, the read-budget experiment at 128K (131,072 tokens; exploratory only) and a descriptive table across settings [C69–C93]. Added on 2026-11-19: the second-model results (Qwen3-8B, redesign (c')) in Sections 5, 6, 7 and 9 [C94–C105]. Added on 2026-11-30: the clean depth-0 baseline L0 (end of Section 4, Limits, Open questions) [C106–C112] and a descriptive summary of the root-level labelling formats (Section 10) [C113–C120]. Added on 2026-12-09: splitting responsibility between the LLM and the harness (Section 11: formats and helpers for the root, the harness-labelled context, the planner + harness executor at 16K and its replication at 131K) [C121–C134]. Added on 2026-12-16: general-harness diagnosis and attempts (Section 12: stage diagnosis and its validation, coverage gate, B2 − B1 with the B1 re-run pending, map-extract v1 and v2, the stored 8B runs, the experiment ledger) [C135–C147]. Updated on 2026-12-17: the B1 re-run result (B2 − B1' CONFIRMED) in Section 12 [C143]. Added on 2026-12-23: why the coverage gate failed, the B1 re-run's run details, the structured sub-call replies (SO) STOP with why SO roots delegated less, and the deadline guard's late hard stop (Section 13) [C148–C153].
+> - **Status (updated 2026-11-16):** first DRAFT for the mentor; not for circulation; format and length not fixed. Both are asked of the mentor in Report 05 [C55]. Added on 2026-11-16: post hoc 95% intervals for the main effects, the read-budget experiment at 128K (131,072 tokens; exploratory only) and a descriptive table across settings [C69–C93]. Added on 2026-11-19: the second-model results (Qwen3-8B, redesign (c')) in Sections 5, 6, 7 and 9 [C94–C105]. Added on 2026-11-30: the clean depth-0 baseline L0 (end of Section 4, Limits, Open questions) [C106–C112] and a descriptive summary of the root-level labelling formats (Section 10) [C113–C120]. Added on 2026-12-09: splitting responsibility between the LLM and the harness (Section 11: formats and helpers for the root, the harness-labelled context, the planner + harness executor at 16K and its replication at 131K) [C121–C134]. Added on 2026-12-16: general-harness diagnosis and attempts (Section 12: stage diagnosis and its validation, coverage gate, B2 − B1 with the B1 re-run pending, map-extract v1 and v2, the stored 8B runs, the experiment ledger) [C135–C147]. Updated on 2026-12-17: the B1 re-run result (B2 − B1' CONFIRMED) in Section 12 [C143]. Added on 2026-12-23: why the coverage gate failed, the B1 re-run's run details, the structured sub-call replies (SO) STOP with why SO roots delegated less, and the deadline guard's late hard stop (Section 13) [C148–C153]. Also added on 2026-12-23: the general reading measure coverage v2, its registered validation (v2.0 FAIL, v2.1 PASS) and its comparison with the earlier measures (Section 14) [C154].
 > - **Why this draft:** after the review of Report 04 (received 2026-11-07, recorded 2026-11-09), the next step is the 16K findings with an explicit scope; a second model comes only after this draft, and both directions at 128K (131,072 tokens) come later [C55]. Since then, the read-budget direction at 128K has results, exploratory only because its registered determinism sample failed (Section 6 and the appendix) [C85–C91]; the second model (Qwen3-8B, redesign (c')) is complete; neither of its confirmatory tests was detected (Section 6) [C96, C97]. *Updated 2026-11-19: this sentence previously said that the second model was running and had no results yet.*
 > - **What is where:** claim IDs in square brackets refer to the ledger in [findings-16k-outline.md](findings-16k-outline.md) (value, exact p, n, role, source); its unrounded values are written by `experiments/rlm-repro/tools/findings_values.py` to `experiments/rlm-repro/outputs/findings_values.txt`. Labels: [Syn], [Hyp], [OQ], [Unv]. Aggregates only.
 
@@ -404,6 +404,35 @@ Its sub-call label accuracy per line was higher: 0.8186 against 0.7375 [C146].
 - **Decisions:** GO 6, STOP 17, INVALID 1, INCOMPLETE 1, CONFIRMED 1, descriptive 24; about 171.98 GPU-h [C153].
 - **General-harness phase:** 8 rows (STOP 3, descriptive 3, INVALID 1, CONFIRMED 1) [C153].
 - **Limit:** the ledger is a project record, not a results file [C153].
+
+## 14. A general reading measure: coverage v2
+
+**Added 2026-12-23.** This section copies its numbers from the results file named in the claim [C154]; it adds no new analysis.
+
+**Definition [C154].**
+- **Units:** the context is split into lines, or into 200-character blocks when it has no usable lines.
+- **Read:** a unit is read when its content entered a prompt, either the root's prompt through the output it was shown (cut at 20,000 characters) or a completed sub-call prompt. Repeated lines count once per position.
+- **Scanned:** code that went over the context without putting it into a prompt is recorded separately and is not reading.
+
+**Validation [C154].** The pass rule was committed before the run.
+- **Version 2.0** counted a unit as read when at least half of its characters were marked.
+  - It passed the synthetic check: 13 of 13 cases within 0.02.
+  - It failed the check on 38 B1' runs that had seen at least 90% of the lines: only 18 reached 0.85, minimum 0.5102.
+  - Roots sent most lines only in part.
+- **Version 2.1**, the one allowed revision, counts a unit as read when at least 20 of its characters are marked.
+  - It passed both checks: a new synthetic set 14 of 14 (largest error 0.0012), and 38 of 38 runs (minimum 0.9107).
+
+**Comparison with the earlier measures (descriptive) [C154].**
+- **S1:** v2.1 agrees with the S1 line measure (mean absolute difference 0.006–0.028) and is well above the 200-character gate measure (B1' 0.2941 against 0.0939).
+- **CodeQA:** v2.1 is close to the gate measure (0.014–0.026).
+- **S-NIAH:** the gate measure is near 1 in every run (repeated filler matches everywhere), while v2.1 averages 0.20.
+- **Correct against wrong runs:** coverage is not higher in correct runs. Mean v2.1, correct against wrong: S1 0.2047 vs 0.3492; CodeQA 0.1435 vs 0.0927; S-NIAH 0.1542 vs 0.2321 [C154].
+
+**Limits.**
+- **Limit:** v2.1 was chosen after v2.0 failed on the same 38 runs, so that check is not independent for v2.1; the new synthetic set is [C154].
+- **Limit:** coverage measures access, not use: a unit can be read and ignored [C154].
+- **Limit:** reformatted content and partial scans are not detected, and short units (under 24 characters) match only inside longer texts [C154].
+- **Limit:** one model; the comparisons and the correct/wrong split are descriptive and post hoc [C154].
 
 ## Appendix: 128K (131,072 tokens) results
 
