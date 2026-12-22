@@ -88,3 +88,11 @@ Output: `experiments/rlm-repro/outputs/coverage_v2_attempt1.json`, run once with
   The first synthetic set is reported beside the new one.
 - **Limit:** the revision was chosen after the R2 result of version 2.0 was seen on the same 38 runs, so R2 no longer checks version 2.1 independently; the new synthetic set does.
 - **Limit:** with 20 characters, a long line counts as read when part of it entered a prompt; the share of characters marked is reported beside the unit coverage.
+
+## Result of revision 2.1: PASS (2026-12-23) [obs]
+- R1 on the new synthetic set: 14 of 14 within 0.02 (largest error 0.0012). The first set gives 13 of 13.
+- R2: 38 of 38 ≥ 0.85 (minimum 0.9107).
+- Output: `experiments/rlm-repro/outputs/coverage_v2.json`.
+- Details and the descriptive comparison: [coverage-v2.md](../results/coverage-v2.md).
+
+Later work uses version 2.1.

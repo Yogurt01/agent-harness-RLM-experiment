@@ -1,11 +1,11 @@
-# BACKUP_MANIFEST.txt — sha256 of every non-regenerable or authored file in experiments/rlm-repro/ (regenerated 2026-12-23T02:14:43+07:00; previous version: BACKUP_MANIFEST-2026-10-22.txt)
+# BACKUP_MANIFEST.txt — sha256 of every non-regenerable or authored file in experiments/rlm-repro/ (regenerated 2026-12-23T02:19:38+07:00; previous version: BACKUP_MANIFEST-2026-10-22.txt)
 # Format: sha256sum (two spaces, path relative to experiments/rlm-repro/). Verify: cd experiments/rlm-repro && sha256sum -c BACKUP_MANIFEST.txt
 # Covered: LOG.md, HANDOFF.md, compare.py, local-env-lock.txt, BACKUP_MANIFEST-2026-10-22.txt, kernel/, kernel_labelcheck/, kernel_replay/, tools/, outputs/ (all Kaggle results, trajectories, logs, freezes, derived files).
 # Excluded (regenerable): .venv/, __pycache__/ folders, BACKUP_MANIFEST.txt itself; upstream clones live in ../../third_party/ (d04208a / 973f8d4).
 # Regenerate (from experiments/rlm-repro/): find . -type f -not -path './.venv/*' -not -path '*/__pycache__/*' -not -name BACKUP_MANIFEST.txt | sed 's|^\./||' | LC_ALL=C sort | xargs -d '\n' sha256sum  (then put these header lines back on top)
 7b1e0ae67ea07486b7289a2894b431b2bd0ed9aabd2a24448ed87b82e6f18a53  BACKUP_MANIFEST-2026-10-22.txt
-7bd1935022530479e40dea6e441eb0bcf0e348a0271ad3279440aa13fb92af88  HANDOFF.md
-e647f73c3e006d696db61d20da1ec05276a24e245bc53540663e93b2508e3c21  LOG.md
+2cd8da75654d0d2eb582b93b5d442603c0b4b7a8b899420e3e622421275177bb  HANDOFF.md
+92f66c829ad55cab1b0c2071cc674d8f70071f568dd0b39ef5d24357eb98d474  LOG.md
 f2ddec6e174c89641591dfeea2d8fc293c00ee0e7f148b82deb4a7834b9c5769  compare.py
 18e651eb770ebcff53ec84c768bfb67dc3f93eca7a6ed317408f03a6e3b151af  kernel/kernel-metadata.json
 1a06e1248dcc126f5977fe82ac7682a25908fb23aba595d76e241d2578b8e77f  kernel/rlm-lock.txt
@@ -958,6 +958,7 @@ e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  outputs/cost_a
 997772c80de91ac330cfd61a9e301061b90512935ab7ccd61ad112b5898b755f  outputs/cost_accounting.txt
 96401a263f167e72b136c6fe89a82c6323195f554e0d705592816bed11fdcf5c  outputs/cost_accounting.when
 8cfa970af421b9dbee99712ee59bffbe1dff00ce677c0d38bf2e17b531e91517  outputs/coverage_analysis.txt
+4da33c9b752414299d01d3e6d3df46fc77e06ae7828e2a75592ff0f3c93e16a2  outputs/coverage_v2.json
 9d0aec2bb8d5656875ab319075927fba60fffb7da5784a4aca0aec37785d2614  outputs/coverage_v2_attempt1.json
 1966fb3e785ebfa661e294098611c176e867f2315546a72c6c3995d7fbb38266  outputs/cppilot/cppilot/data_versions.json
 1bb91d8096aab7f677f1b61052d19c06da7c6cd19891bed1042e387bbe215a47  outputs/cppilot/cppilot/results.jsonl

@@ -1,0 +1,780 @@
+{
+ "version": "2.1",
+ "r1_new_set": {
+  "cases": {
+   "short_line_prints": {
+    "known": 0.2,
+    "v2": 0.2,
+    "abs_err": 0.0,
+    "mode": "line",
+    "scanned": false,
+    "scanned_expected": false,
+    "pass": true
+   },
+   "large_block_print": {
+    "known": 0.7,
+    "v2": 0.7,
+    "abs_err": 0.0,
+    "mode": "line",
+    "scanned": false,
+    "scanned_expected": false,
+    "pass": true
+   },
+   "subcall_per_line": {
+    "known": 0.28,
+    "v2": 0.28,
+    "abs_err": 0.0,
+    "mode": "line",
+    "scanned": false,
+    "scanned_expected": false,
+    "pass": true
+   },
+   "batched_subcalls": {
+    "known": 0.6,
+    "v2": 0.6,
+    "abs_err": 0.0,
+    "mode": "line",
+    "scanned": false,
+    "scanned_expected": false,
+    "pass": true
+   },
+   "code_only_scan": {
+    "known": 0.0,
+    "v2": 0.0,
+    "abs_err": 0.0,
+    "mode": "line",
+    "scanned": true,
+    "scanned_expected": true,
+    "pass": true
+   },
+   "partial_line_subcalls": {
+    "known": 0.4,
+    "v2": 0.4,
+    "abs_err": 0.0,
+    "mode": "line",
+    "scanned": false,
+    "scanned_expected": false,
+    "pass": true
+   },
+   "tiny_fragments_not_read": {
+    "known": 0.0,
+    "v2": 0.0,
+    "abs_err": 0.0,
+    "mode": "line",
+    "scanned": false,
+    "scanned_expected": false,
+    "pass": true
+   },
+   "repeated_lines_one_text": {
+    "known": 0.4,
+    "v2": 0.4,
+    "abs_err": 0.0,
+    "mode": "line",
+    "scanned": false,
+    "scanned_expected": false,
+    "pass": true
+   },
+   "same_block_twice": {
+    "known": 0.12,
+    "v2": 0.12,
+    "abs_err": 0.0,
+    "mode": "line",
+    "scanned": false,
+    "scanned_expected": false,
+    "pass": true
+   },
+   "repr_list_print": {
+    "known": 0.16,
+    "v2": 0.16,
+    "abs_err": 0.0,
+    "mode": "line",
+    "scanned": false,
+    "scanned_expected": false,
+    "pass": true
+   },
+   "output_cut_20000": {
+    "known": 0.3013,
+    "v2": 0.3025,
+    "abs_err": 0.0012,
+    "mode": "line",
+    "scanned": false,
+    "scanned_expected": false,
+    "pass": true
+   },
+   "code_lines_block": {
+    "known": 0.5,
+    "v2": 0.5,
+    "abs_err": 0.0,
+    "mode": "line",
+    "scanned": false,
+    "scanned_expected": false,
+    "pass": true
+   },
+   "block_mode_no_lines": {
+    "known": 0.2913,
+    "v2": 0.2913,
+    "abs_err": 0.0,
+    "mode": "block",
+    "scanned": false,
+    "scanned_expected": false,
+    "pass": true
+   },
+   "identical_filler_lines": {
+    "known": 0.3,
+    "v2": 0.3,
+    "abs_err": 0.0,
+    "mode": "line",
+    "scanned": false,
+    "scanned_expected": false,
+    "pass": true
+   }
+  },
+  "n": 14,
+  "pass": true
+ },
+ "r1_first_set": {
+  "cases": {
+   "short_line_prints": {
+    "known": 0.3,
+    "v2": 0.3,
+    "abs_err": 0.0,
+    "mode": "line",
+    "scanned": false,
+    "scanned_expected": false,
+    "pass": true
+   },
+   "large_block_print": {
+    "known": 0.6,
+    "v2": 0.6,
+    "abs_err": 0.0,
+    "mode": "line",
+    "scanned": false,
+    "scanned_expected": false,
+    "pass": true
+   },
+   "subcall_per_line": {
+    "known": 0.25,
+    "v2": 0.25,
+    "abs_err": 0.0,
+    "mode": "line",
+    "scanned": false,
+    "scanned_expected": false,
+    "pass": true
+   },
+   "batched_subcalls": {
+    "known": 0.9,
+    "v2": 0.9,
+    "abs_err": 0.0,
+    "mode": "line",
+    "scanned": false,
+    "scanned_expected": false,
+    "pass": true
+   },
+   "code_only_scan": {
+    "known": 0.0,
+    "v2": 0.0,
+    "abs_err": 0.0,
+    "mode": "line",
+    "scanned": true,
+    "scanned_expected": true,
+    "pass": true
+   },
+   "same_block_twice": {
+    "known": 0.2,
+    "v2": 0.2,
+    "abs_err": 0.0,
+    "mode": "line",
+    "scanned": false,
+    "scanned_expected": false,
+    "pass": true
+   },
+   "repeated_lines_one_text": {
+    "known": 0.7,
+    "v2": 0.7,
+    "abs_err": 0.0,
+    "mode": "line",
+    "scanned": false,
+    "scanned_expected": false,
+    "pass": true
+   },
+   "repeated_lines_anchored": {
+    "known": 0.25,
+    "v2": 0.25,
+    "abs_err": 0.0,
+    "mode": "line",
+    "scanned": false,
+    "scanned_expected": false,
+    "pass": true
+   },
+   "repr_list_print": {
+    "known": 0.15,
+    "v2": 0.15,
+    "abs_err": 0.0,
+    "mode": "line",
+    "scanned": false,
+    "scanned_expected": false,
+    "pass": true
+   },
+   "output_cut_20000": {
+    "known": 0.4033,
+    "v2": 0.405,
+    "abs_err": 0.0017,
+    "mode": "line",
+    "scanned": false,
+    "scanned_expected": false,
+    "pass": true
+   },
+   "code_lines_block": {
+    "known": 0.4,
+    "v2": 0.4,
+    "abs_err": 0.0,
+    "mode": "line",
+    "scanned": false,
+    "scanned_expected": false,
+    "pass": true
+   },
+   "block_mode_no_lines": {
+    "known": 0.1812,
+    "v2": 0.1812,
+    "abs_err": 0.0,
+    "mode": "block",
+    "scanned": false,
+    "scanned_expected": false,
+    "pass": true
+   },
+   "identical_filler_lines": {
+    "known": 0.17,
+    "v2": 0.17,
+    "abs_err": 0.0,
+    "mode": "line",
+    "scanned": false,
+    "scanned_expected": false,
+    "pass": true
+   }
+  },
+  "n": 13,
+  "pass": true
+ },
+ "r1": {
+  "cases": {
+   "short_line_prints": {
+    "known": 0.2,
+    "v2": 0.2,
+    "abs_err": 0.0,
+    "mode": "line",
+    "scanned": false,
+    "scanned_expected": false,
+    "pass": true
+   },
+   "large_block_print": {
+    "known": 0.7,
+    "v2": 0.7,
+    "abs_err": 0.0,
+    "mode": "line",
+    "scanned": false,
+    "scanned_expected": false,
+    "pass": true
+   },
+   "subcall_per_line": {
+    "known": 0.28,
+    "v2": 0.28,
+    "abs_err": 0.0,
+    "mode": "line",
+    "scanned": false,
+    "scanned_expected": false,
+    "pass": true
+   },
+   "batched_subcalls": {
+    "known": 0.6,
+    "v2": 0.6,
+    "abs_err": 0.0,
+    "mode": "line",
+    "scanned": false,
+    "scanned_expected": false,
+    "pass": true
+   },
+   "code_only_scan": {
+    "known": 0.0,
+    "v2": 0.0,
+    "abs_err": 0.0,
+    "mode": "line",
+    "scanned": true,
+    "scanned_expected": true,
+    "pass": true
+   },
+   "partial_line_subcalls": {
+    "known": 0.4,
+    "v2": 0.4,
+    "abs_err": 0.0,
+    "mode": "line",
+    "scanned": false,
+    "scanned_expected": false,
+    "pass": true
+   },
+   "tiny_fragments_not_read": {
+    "known": 0.0,
+    "v2": 0.0,
+    "abs_err": 0.0,
+    "mode": "line",
+    "scanned": false,
+    "scanned_expected": false,
+    "pass": true
+   },
+   "repeated_lines_one_text": {
+    "known": 0.4,
+    "v2": 0.4,
+    "abs_err": 0.0,
+    "mode": "line",
+    "scanned": false,
+    "scanned_expected": false,
+    "pass": true
+   },
+   "same_block_twice": {
+    "known": 0.12,
+    "v2": 0.12,
+    "abs_err": 0.0,
+    "mode": "line",
+    "scanned": false,
+    "scanned_expected": false,
+    "pass": true
+   },
+   "repr_list_print": {
+    "known": 0.16,
+    "v2": 0.16,
+    "abs_err": 0.0,
+    "mode": "line",
+    "scanned": false,
+    "scanned_expected": false,
+    "pass": true
+   },
+   "output_cut_20000": {
+    "known": 0.3013,
+    "v2": 0.3025,
+    "abs_err": 0.0012,
+    "mode": "line",
+    "scanned": false,
+    "scanned_expected": false,
+    "pass": true
+   },
+   "code_lines_block": {
+    "known": 0.5,
+    "v2": 0.5,
+    "abs_err": 0.0,
+    "mode": "line",
+    "scanned": false,
+    "scanned_expected": false,
+    "pass": true
+   },
+   "block_mode_no_lines": {
+    "known": 0.2913,
+    "v2": 0.2913,
+    "abs_err": 0.0,
+    "mode": "block",
+    "scanned": false,
+    "scanned_expected": false,
+    "pass": true
+   },
+   "identical_filler_lines": {
+    "known": 0.3,
+    "v2": 0.3,
+    "abs_err": 0.0,
+    "mode": "line",
+    "scanned": false,
+    "scanned_expected": false,
+    "pass": true
+   }
+  },
+  "n": 14,
+  "pass": true
+ },
+ "r2": {
+  "runs": 38,
+  "v2_min": 0.9107,
+  "v2_ge_0.85": 38,
+  "pass": true
+ },
+ "pass": true,
+ "comparison": {
+  "B1R_S1": {
+   "runs": 160,
+   "readable": 160,
+   "char_share_end": {
+    "n": 160,
+    "mean": 0.2159,
+    "median": 0.0525
+   },
+   "mode": {
+    "line": 160
+   },
+   "v2_end": {
+    "n": 160,
+    "mean": 0.2941,
+    "median": 0.0485
+   },
+   "gate_end": {
+    "n": 160,
+    "mean": 0.0939,
+    "median": 0.0638
+   },
+   "mean_abs_v2_minus_gate": 0.2155,
+   "v2_ge_0.90": 41,
+   "gate_ge_0.90": 7,
+   "scanned_runs": 81,
+   "scanned_runs_v2_lt_0.50": 61,
+   "line_end": {
+    "n": 160,
+    "mean": 0.2865,
+    "median": 0.0387
+   },
+   "mean_abs_v2_minus_line": 0.0281,
+   "line_ge_0.90": 39
+  },
+  "B2_S1": {
+   "runs": 160,
+   "readable": 160,
+   "char_share_end": {
+    "n": 160,
+    "mean": 0.105,
+    "median": 0.0267
+   },
+   "mode": {
+    "line": 160
+   },
+   "v2_end": {
+    "n": 160,
+    "mean": 0.1169,
+    "median": 0.0204
+   },
+   "gate_end": {
+    "n": 160,
+    "mean": 0.0616,
+    "median": 0.0
+   },
+   "mean_abs_v2_minus_gate": 0.0652,
+   "v2_ge_0.90": 15,
+   "gate_ge_0.90": 6,
+   "scanned_runs": 97,
+   "scanned_runs_v2_lt_0.50": 86,
+   "line_end": {
+    "n": 160,
+    "mean": 0.1159,
+    "median": 0.0155
+   },
+   "mean_abs_v2_minus_line": 0.0058,
+   "line_ge_0.90": 15
+  },
+  "CF_S1": {
+   "runs": 160,
+   "readable": 160,
+   "char_share_end": {
+    "n": 160,
+    "mean": 0.1422,
+    "median": 0.0394
+   },
+   "mode": {
+    "line": 160
+   },
+   "v2_end": {
+    "n": 160,
+    "mean": 0.1567,
+    "median": 0.0383
+   },
+   "gate_end": {
+    "n": 160,
+    "mean": 0.0794,
+    "median": 0.0246
+   },
+   "mean_abs_v2_minus_gate": 0.0889,
+   "v2_ge_0.90": 18,
+   "gate_ge_0.90": 7,
+   "scanned_runs": 104,
+   "scanned_runs_v2_lt_0.50": 89,
+   "line_end": {
+    "n": 160,
+    "mean": 0.1535,
+    "median": 0.0361
+   },
+   "mean_abs_v2_minus_line": 0.0089,
+   "line_ge_0.90": 18
+  },
+  "B1_CQ": {
+   "runs": 76,
+   "readable": 76,
+   "char_share_end": {
+    "n": 76,
+    "mean": 0.1107,
+    "median": 0.0056
+   },
+   "mode": {
+    "line": 76
+   },
+   "v2_end": {
+    "n": 76,
+    "mean": 0.1107,
+    "median": 0.0056
+   },
+   "gate_end": {
+    "n": 76,
+    "mean": 0.1227,
+    "median": 0.0048
+   },
+   "mean_abs_v2_minus_gate": 0.0138,
+   "v2_ge_0.90": 5,
+   "gate_ge_0.90": 5,
+   "scanned_runs": 14,
+   "scanned_runs_v2_lt_0.50": 13
+  },
+  "B2_CQ": {
+   "runs": 76,
+   "readable": 76,
+   "char_share_end": {
+    "n": 76,
+    "mean": 0.4419,
+    "median": 0.0666
+   },
+   "mode": {
+    "line": 76
+   },
+   "v2_end": {
+    "n": 76,
+    "mean": 0.4423,
+    "median": 0.0621
+   },
+   "gate_end": {
+    "n": 76,
+    "mean": 0.4664,
+    "median": 0.0891
+   },
+   "mean_abs_v2_minus_gate": 0.0245,
+   "v2_ge_0.90": 31,
+   "gate_ge_0.90": 34,
+   "scanned_runs": 9,
+   "scanned_runs_v2_lt_0.50": 8
+  },
+  "CF_CQ": {
+   "runs": 76,
+   "readable": 75,
+   "char_share_end": {
+    "n": 75,
+    "mean": 0.5659,
+    "median": 0.9226
+   },
+   "mode": {
+    "line": 75
+   },
+   "v2_end": {
+    "n": 75,
+    "mean": 0.5661,
+    "median": 0.9289
+   },
+   "gate_end": {
+    "n": 75,
+    "mean": 0.5919,
+    "median": 1.0
+   },
+   "mean_abs_v2_minus_gate": 0.0261,
+   "v2_ge_0.90": 39,
+   "gate_ge_0.90": 42,
+   "scanned_runs": 9,
+   "scanned_runs_v2_lt_0.50": 4
+  },
+  "SO_S1": {
+   "runs": 160,
+   "readable": 160,
+   "char_share_end": {
+    "n": 160,
+    "mean": 0.1765,
+    "median": 0.0536
+   },
+   "mode": {
+    "line": 160
+   },
+   "v2_end": {
+    "n": 160,
+    "mean": 0.2366,
+    "median": 0.0459
+   },
+   "gate_end": {
+    "n": 160,
+    "mean": 0.0757,
+    "median": 0.0638
+   },
+   "mean_abs_v2_minus_gate": 0.1766,
+   "v2_ge_0.90": 30,
+   "gate_ge_0.90": 3,
+   "scanned_runs": 92,
+   "scanned_runs_v2_lt_0.50": 79,
+   "line_end": {
+    "n": 160,
+    "mean": 0.2329,
+    "median": 0.0387
+   },
+   "mean_abs_v2_minus_line": 0.0192,
+   "line_ge_0.90": 29
+  },
+  "SO_CQ": {
+   "runs": 76,
+   "readable": 75,
+   "char_share_end": {
+    "n": 75,
+    "mean": 0.0476,
+    "median": 0.0022
+   },
+   "mode": {
+    "line": 75
+   },
+   "v2_end": {
+    "n": 75,
+    "mean": 0.0483,
+    "median": 0.0013
+   },
+   "gate_end": {
+    "n": 75,
+    "mean": 0.0625,
+    "median": 0.0022
+   },
+   "mean_abs_v2_minus_gate": 0.0165,
+   "v2_ge_0.90": 1,
+   "gate_ge_0.90": 1,
+   "scanned_runs": 17,
+   "scanned_runs_v2_lt_0.50": 17
+  },
+  "B1R_CQ": {
+   "runs": 76,
+   "readable": 76,
+   "char_share_end": {
+    "n": 76,
+    "mean": 0.1107,
+    "median": 0.0056
+   },
+   "mode": {
+    "line": 76
+   },
+   "v2_end": {
+    "n": 76,
+    "mean": 0.1107,
+    "median": 0.0056
+   },
+   "gate_end": {
+    "n": 76,
+    "mean": 0.1227,
+    "median": 0.0048
+   },
+   "mean_abs_v2_minus_gate": 0.0138,
+   "v2_ge_0.90": 5,
+   "gate_ge_0.90": 5,
+   "scanned_runs": 14,
+   "scanned_runs_v2_lt_0.50": 13
+  },
+  "SO_SN": {
+   "runs": 50,
+   "readable": 50,
+   "char_share_end": {
+    "n": 50,
+    "mean": 0.1518,
+    "median": 0.018
+   },
+   "mode": {
+    "line": 50
+   },
+   "v2_end": {
+    "n": 50,
+    "mean": 0.1519,
+    "median": 0.0178
+   },
+   "gate_end": {
+    "n": 50,
+    "mean": 0.9594,
+    "median": 0.999
+   },
+   "mean_abs_v2_minus_gate": 0.8074,
+   "v2_ge_0.90": 6,
+   "gate_ge_0.90": 48,
+   "scanned_runs": 25,
+   "scanned_runs_v2_lt_0.50": 24
+  },
+  "B1R_SN": {
+   "runs": 50,
+   "readable": 50,
+   "char_share_end": {
+    "n": 50,
+    "mean": 0.2039,
+    "median": 0.0186
+   },
+   "mode": {
+    "line": 50
+   },
+   "v2_end": {
+    "n": 50,
+    "mean": 0.2041,
+    "median": 0.0185
+   },
+   "gate_end": {
+    "n": 50,
+    "mean": 0.9994,
+    "median": 0.999
+   },
+   "mean_abs_v2_minus_gate": 0.7953,
+   "v2_ge_0.90": 8,
+   "gate_ge_0.90": 50,
+   "scanned_runs": 31,
+   "scanned_runs_v2_lt_0.50": 28
+  }
+ },
+ "correct_vs_wrong": {
+  "B1R_S1": {
+   "correct": {
+    "v2_end": {
+     "n": 61,
+     "mean": 0.2047,
+     "median": 0.0485
+    },
+    "scanned": 30
+   },
+   "wrong": {
+    "v2_end": {
+     "n": 99,
+     "mean": 0.3492,
+     "median": 0.051
+    },
+    "scanned": 51
+   }
+  },
+  "B1R_CQ": {
+   "correct": {
+    "v2_end": {
+     "n": 27,
+     "mean": 0.1435,
+     "median": 0.0014
+    },
+    "scanned": 5
+   },
+   "wrong": {
+    "v2_end": {
+     "n": 49,
+     "mean": 0.0927,
+     "median": 0.0063
+    },
+    "scanned": 9
+   }
+  },
+  "B1R_SN": {
+   "correct": {
+    "v2_end": {
+     "n": 18,
+     "mean": 0.1542,
+     "median": 0.026
+    },
+    "scanned": 15
+   },
+   "wrong": {
+    "v2_end": {
+     "n": 32,
+     "mean": 0.2321,
+     "median": 0.0163
+    },
+    "scanned": 16
+   }
+  }
+ }
+}
