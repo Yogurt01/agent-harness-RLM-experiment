@@ -3591,3 +3591,22 @@ Entries above this section are kept verbatim; their paths refer to the old layou
   - Comparator wall time (condition 3): the stored seed-1 runs, S1 B1' of `b1r-s12` (40), CodeQA B1R of `so-cq-a` + `so-cq-a2` (19).
   - Tests `tools/test_mi_analysis.py` (synthetic raw folders): **15 / 15 PASS** (`outputs/mi_analysis_test.txt`). The first two runs gave 13 / 15 and 14 / 15, both from errors in the test fixture (the live total was not recomputed after a reply was changed; a slice applied to the wrong list); the tool was not changed between those runs.
   - sha256: `tools/mi_analysis.py` `09fdcd1a7b5455aefae09b4bee4b0a40baea09505d5d28466d86fdcd720d38d8`; `tools/test_mi_analysis.py` `c49ae4983980d904fef099843f87ff1c72dc100e103548292f694692fb813af3`; pins `tools/mi_budget.py` `47a75ccc…`.
+
+## MI pilot: status, download and validity (2026-12-24)
+- **Status [obs]:** checked once each at 03:20:16 +07 (`kernels status`): `rlm-mi-pilot-s1` COMPLETE, `rlm-mi-pilot-cq` COMPLETE.
+- **Quota [obs]:** GPU 13.58 h used before the push, **14.75 h** after (15.25 h remaining; refresh 2026-12-26): **1.17 GPU-h** for both kernels (estimate: point 1.80, high 6.44). Kernel clock (`timings.json`, every stage ok): `mi-pilot-s1` 2,598.9 s (worker 2,359.5 s), `mi-pilot-cq` 1,557.6 s (worker 1,308.6 s).
+- **Download [obs]:** `kernels output` into `../analysis-raw/mi/mi-pilot-s1/` (51 files) and `../analysis-raw/mi/mi-pilot-cq/` (29 files); `kernels pull -m` into `../analysis-raw/mi/<kernel>-pulled/`. Pulled sources sha256 `efe50865…` and `0b580820…` = registered. `results.jsonl` 42 and 20 rows; 42 and 20 trajectory folders.
+- **Validity [obs]:** `tools/mi_analysis.py --pilot` (sha256 `09fdcd1a…`, as committed in `86de837`), run once at 03:23 +07, exit 0; output `outputs/mi_pilot_validity.json` (sha256 `67e154a8bd72432abc75b5bb48574a67979b83eea57ba6c3a0bd79311f7f8ca1`). No score was read or computed.
+
+  | Check | S1 | CodeQA | Threshold |
+  |---|---|---|---|
+  | registered runs / rows / missing | 42 / 42 / 0 | 20 / 20 / 0 | 0 missing |
+  | c1 MI rows without one insertion | 0 of 40 | 0 of 19 | 0 |
+  | c2 status other than ok / timeout | 0 (40 ok) | 0 (19 ok) | ≤ 5% |
+  | c3 mean wall MI / comparator | 54.2 / 80.4 s = 0.674 | 65.1 / 61.9 s = 1.051 | ≤ 2 |
+  | c4 median offline / live budget | 0.997 (40 runs) | 0.9979 (19 runs) | [0.97, 1.03] |
+  | c5 determinism, identical responses | 2 of 2 | 1 of 1 | ≥ 2 of 3 (3 of 3) |
+  | plan compliance | 40 of 40 (1.0) | 15 of 19 (0.7895) | ≥ 50% |
+  | preflight (data sha256 flags; pulled source) | true; true | true; true | – |
+
+- **Label [obs]:** **VALID**. Under the registration this only allows the main part to be put up for approval; it is not approved.
