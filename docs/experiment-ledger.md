@@ -112,13 +112,13 @@ Notes:
 | Phase 2 candidate 4: per-chunk classification with deterministic aggregation | phase2-improvement-plan | not run under this name | [Unv]; file "partly superseded". Whether HL / HA (#42–#46) implement it is not stated in any source [Unv] | phase2-improvement-plan, status line |
 | S-NIAH (RULER `niah_single_2`) baseline | [benchmark-feasibility.md](benchmark-feasibility.md) §3 | not run | [Unv] (OOLONG-Pairs and CodeQA were registered; no decision on S-NIAH recorded) | – |
 | CF2: actionable coverage gate with a unit-aware measure | [cf2-draft.md](cf2-draft.md) (`a8380fd`) | not run: superseded by (a) | the draft still relies on the root following a prompt (5 of 291 delegations after a CF prompt on S1); the mentor chose direction (a) | decision-log 2026-12-21 |
-| Missing-information plan (arm MI; NEU control) | [mi-design.md](mi-design.md), DRAFT registration [mi.md](mi.md) | not run: DRAFT, not approved (2026-12-23) | the final direction of 2026-12-23 (decision-log); no kernel built for Kaggle; tests `tools/test_mi.py` 11/11 PASS | decision-log 2026-12-23 |
+| Missing-information plan (arm MI; NEU control) | [mi-design.md](mi-design.md), registration [mi.md](mi.md) (`d88e94b`) | registered (pilot only) (2026-12-23) | the final direction of 2026-12-23 (decision-log); pilot approved, main part and NEU not approved; tests `tools/test_mi.py` 11/11 PASS | decision-log 2026-12-23 |
 | Structured sub-call replies (arm SO, direction (a)) | [structured-output.md](structured-output.md), design [structured-output-design.md](structured-output-design.md) | run: moved to §1 as #63 (STOP, 2026-12-23); listed here because it was proposed in §2 on 2026-12-21; not counted in §2 | pilot (validity only) then S1 SO − B1' (one test), CodeQA and S-NIAH (`niah_single_1`, 16K, 50 tasks) no-harm conditions; GPU-h point 13.18, high 24.85; actual 13.56 (pilot 1.70, main 11.86 incl. `so-cq-a2` 0.15) | decision-log 2026-12-21 |
 
 ## 3. Summary
 
 **Counts [Syn]** (from §1 and §2):
-- Ideas: 65 in §1 (all run) + 16 proposed but not run (§2; including CF2, superseded, and MI, DRAFT; the SO entry of §2 is now #63 and not counted there) = **81** ideas recorded. *Updated 2026-12-23 (#65, MI): previously 64 + 15 = 79; before that 62 + 16 = 78.*
+- Ideas: 65 in §1 (all run) + 16 proposed but not run (§2; including CF2, superseded, and MI, registered (pilot only); the SO entry of §2 is now #63 and not counted there) = **81** ideas recorded. *Updated 2026-12-23 (#65, MI): previously 64 + 15 = 79; before that 62 + 16 = 78.*
 
 **By decision:**
 
