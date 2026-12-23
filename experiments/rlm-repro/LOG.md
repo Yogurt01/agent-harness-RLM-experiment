@@ -3576,3 +3576,18 @@ Entries above this section are kept verbatim; their paths refer to the old layou
   - `tools/mi_build.py` (sha256 `ed58de2fd4009475ab16e0bdaff6f07cf27ffa6f84397faedbe90e7b4aba571b`): `EXPECTED` holds the two pilot kernels only; `--out` is refused for any kernel not in `EXPECTED`. The built runners are unchanged.
 - **Correction [doc]:** `docs/mi-design.md` §2 gave the SO insertion as 333 characters; the source (`results/so-delegation.md`) gives 335. §6 called the 236 same-prompt pairs "S1"; they are S1 160 + CodeQA 76, and the measure is discordance in delegation. Both corrected in place, with a note.
 - **Tests [obs]:** `tools/test_mi.py` (sha256 `9ef45902…`, unchanged) re-run after the change, 23:12–23:13 +07: **11 / 11 PASS**; output byte-identical to `outputs/mi_test.txt`.
+
+## MI pilot: conditions, push and validity tool (2026-12-24)
+- **Order [doc]:** project lead's order of 2026-12-24: continue the MI pilot approval from step 4; push each pilot kernel once if the four conditions hold; check status once; validity only, no score.
+- **Remote [obs]:** `git ls-remote origin refs/heads/main` = `c7bec67e9a265417988986cb443746d9b72bc841` = local HEAD (pushed by the project lead).
+- **Conditions [obs]** (2026-12-24 00:48–00:49 +07):
+  - tests `tools/test_mi.py` 11 / 11 PASS (run 2026-12-23 23:12 +07, after the last change to `tools/mi_build.py`; output byte-identical to `outputs/mi_test.txt`) — yes;
+  - `tools/mi_build.py --kernel <name> --out ../../../kaggle-push/rlm-<name>` exit 0, `run_rlm.py` sha256 `efe50865…` (191,548 bytes) and `0b580820…` (199,417 bytes) = `EXPECTED` of `d88e94b`; folders 191,937 and 199,806 bytes (< 1 MiB); `kernel-metadata.json` private, GPU, no dataset source — yes. A main kernel (`mi-s1-a`) with `--out` exits 5, no folder written;
+  - `~/.local/bin/kaggle kernels list --mine` and `kernels status` of the 8 most recent kernels: all COMPLETE, none RUNNING — yes;
+  - `kaggle quota`: GPU 13.58 h used, **16.42 h remaining** ≥ 6.44 + 1 = 7.44 (refresh 2026-12-26) — yes.
+- **Push [obs]:** once each, `~/.local/bin/kaggle kernels push -p kaggle-push/rlm-mi-pilot-s1 --accelerator NvidiaTeslaT4 --timeout 14400` at 00:49:51 +07 and `… -p kaggle-push/rlm-mi-pilot-cq --accelerator NvidiaTeslaT4 --timeout 25200` at 00:49:54 +07: both "Kernel version 1 successfully pushed". No main or NEU kernel was built to a push folder or pushed.
+- **Validity tool [doc]:** `tools/mi_analysis.py` (pilot mode only; main mode refused, exit 3), written and committed before any pilot output is downloaded or read. It implements the five INVALID conditions, the determinism sample, plan compliance (NOT DELIVERED) and a preflight report (data sha256 flags; pulled source sha256), as registered in `docs/mi.md`. It reads no score field.
+  - Two readings fixed in the tool: "lines beginning with" allows leading spaces; condition 4 leaves out runs without a readable trajectory or without a live total, and counts them.
+  - Comparator wall time (condition 3): the stored seed-1 runs, S1 B1' of `b1r-s12` (40), CodeQA B1R of `so-cq-a` + `so-cq-a2` (19).
+  - Tests `tools/test_mi_analysis.py` (synthetic raw folders): **15 / 15 PASS** (`outputs/mi_analysis_test.txt`). The first two runs gave 13 / 15 and 14 / 15, both from errors in the test fixture (the live total was not recomputed after a reply was changed; a slice applied to the wrong list); the tool was not changed between those runs.
+  - sha256: `tools/mi_analysis.py` `09fdcd1a7b5455aefae09b4bee4b0a40baea09505d5d28466d86fdcd720d38d8`; `tools/test_mi_analysis.py` `c49ae4983980d904fef099843f87ff1c72dc100e103548292f694692fb813af3`; pins `tools/mi_budget.py` `47a75ccc…`.

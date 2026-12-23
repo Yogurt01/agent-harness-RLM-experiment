@@ -1,0 +1,31 @@
+FAIL: --out exists
+NOT APPROVED: only the pilot mode is approved; the main mode is not written
+  registered runs: {'mi-pilot-s1': 42, 'mi-pilot-cq': 20}
+PASS R1 registered run lists: 42 (40 MI + 2 B1R) and 20 (19 MI + 1 B1R)
+{"label": "VALID", "preflight_ok": true}
+PASS V1 valid tree -> VALID, preflight ok, c4 median 1.0, compliance 1.0  (VALID)
+{"label": "INVALID", "preflight_ok": true}
+PASS I-c1 condition c1 alone -> INVALID  (('INVALID', ['c1']))
+{"label": "INVALID", "preflight_ok": true}
+PASS I-c2 condition c2 alone -> INVALID  (('INVALID', ['c2']))
+{"label": "INVALID", "preflight_ok": true}
+PASS I-c3 condition c3 alone -> INVALID  (('INVALID', ['c3']))
+{"label": "INVALID", "preflight_ok": true}
+PASS I-c4 condition c4 alone -> INVALID  (('INVALID', ['c4']))
+{"label": "VALID", "preflight_ok": true}
+PASS I-c2b 2 of 40 bad (5%) -> not INVALID  (0.05)
+{"label": "VALID", "preflight_ok": true}
+PASS I-c5a 2 of 3 identical -> not INVALID
+{"label": "INVALID", "preflight_ok": true}
+PASS I-c5b 1 of 3 identical -> INVALID
+{"label": "NOT DELIVERED", "preflight_ok": true}
+PASS N1 19 of 40 comply -> NOT DELIVERED
+{"label": "VALID", "preflight_ok": true}
+PASS N2 20 of 40 comply (50%) -> VALID
+{"label": "INCOMPLETE", "preflight_ok": true}
+PASS C1 a skipped_budget run -> INCOMPLETE
+PASS P1 compliance rule (list lines before the first code block)
+{"label": "VALID", "preflight_ok": false}
+PASS F1 changed pulled source -> preflight_ok false (label unchanged)
+PASS M1 existing --out refused (2); main mode refused (3)
+15 / 15 PASS
