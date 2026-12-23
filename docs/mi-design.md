@@ -1,7 +1,7 @@
-# Missing-information plan (MI): design (DRAFT, 2026-12-23)
+# Missing-information plan (MI): design (2026-12-23)
 
 **Status:** DESIGN, not approved; no kernel is built for Kaggle and none is pushed.
-- Registration draft: [mi.md](mi.md).
+- Registration: [mi.md](mi.md) (registered 2026-12-23; pilot approved).
 - Direction: the project lead's decision of 2026-12-23 after the mentor's comments ([decision-log.md](decision-log.md)). Direction (a) is closed. The final direction is to help the root identify the information it is missing. The root decides whether to read in code or delegate. Nothing prompts it to read more or forces sub-calls. The change is general. Arms are compared at the same compute budget.
 - Labels: [Src], [Syn], [Hyp], [OQ], [obs].
 
@@ -22,7 +22,7 @@ Reliability statements:
 - **CF failed** ([cf-failure-analysis.md](../results/cf-failure-analysis.md), conclusion). The gate's prompt to read did not make roots delegate (no delegation after any prompt in 142 of 147 prompted S1 runs). More reading did not give better answers (S1 changed answers 22 better, 15 worse).
 - **Wrong runs fail mostly at the answer step (D) or at the sub-call outputs (P)** ([stage-diagnosis-d1.md](../results/stage-diagnosis-d1.md) §1). For S1 16K the split is D 48.0%, P 42.0%. Few runs fail by not finding the information.
 - **Any added text flips runs in both directions** ([so-delegation.md](../results/so-delegation.md)):
-  - a 333-character sentence in the root's metadata message made 155 of 160 S1 pairs differ from turn 1, against 0 of 236 discordant pairs for same-prompt references;
+  - a 335-character sentence in the root's metadata message made 155 of 160 S1 pairs differ from turn 1, against 0 of 236 discordant pairs for same-prompt references;
   - in all 78 pairs where only the baseline delegated, SO never wrote a sub-call.
 
   An effect of MI can therefore be the effect of any text at that position. A neutral control of the same length is needed (§5).
@@ -96,7 +96,7 @@ Reliability statements:
 
 ## 6. Comparator and determinism
 - **Comparators:** the stored B1' S1 runs (seeds 1–4) and the stored B1R CodeQA and S-NIAH runs of the SO kernels. These are the same runner texts, model, sampling and seeds.
-- **Why stored runs are valid:** same-prompt reruns reproduced responses exactly (S1 0 of 236 discordant; CodeQA 76 of 76 identical).
+- **Why stored runs are valid:** same-prompt reruns showed 0 of 236 pairs discordant in delegation (S1 B1 vs B1' 160, CodeQA B1 vs B1R 76), and CodeQA responses were identical in 76 of 76 pairs. (Corrected 2026-12-23: the first text gave 333 characters and called all 236 pairs S1.)
 - **Determinism check:** every MI kernel re-runs a fixed sample of B1R runs (task positions fixed in `tools/mi_build.py`; 14 runs in the main part, 3 in the pilot). Their responses must equal the stored ones (rule in [mi.md](mi.md)). If they do not, the stored comparator is not valid, and the part is INVALID.
 
 ## 7. Limits

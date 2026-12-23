@@ -1,8 +1,9 @@
-# Missing-information plan (MI): registration — DRAFT (2026-12-23)
+# Missing-information plan (MI): registration (2026-12-23)
 
-**Status: DRAFT, NOT APPROVED.**
-- No kernel is built for Kaggle and none is pushed. `EXPECTED` in `tools/mi_build.py` is empty, so `--out` is refused.
-- No analysis tool exists yet. It will be written and committed with `RUN = False` before approval.
+**Status: REGISTERED (2026-12-23). Pilot approved; main part and NEU not approved** ([decision-log.md](decision-log.md), 2026-12-23).
+- Registered unchanged from the draft of `072d8aa`: test, thresholds, c1–c5, the ceiling b* = 74,216 tokens, the NOT DELIVERED condition and the INVALID rules.
+- Kernels with a registered sha256 (`EXPECTED` in `tools/mi_build.py`): `mi-pilot-s1` and `mi-pilot-cq` only (section "Kernels, caps and GPU-h"). Every other kernel still refuses `--out`.
+- Analysis tool: the pilot validity mode of `tools/mi_analysis.py` is written and committed before the pilot output is read; the main mode before the main part is put up for approval.
 - Design: [mi-design.md](mi-design.md). Direction: decision of 2026-12-23 ([decision-log.md](decision-log.md)).
 - Measure of reading: coverage v2.1 ([coverage-metric-v2.md](coverage-metric-v2.md); validated in [coverage-v2.md](../results/coverage-v2.md)); descriptive here.
 
@@ -108,7 +109,11 @@ The pilot reports no score and no difference.
 - **Wall-time ratio:** descriptive in the main part.
 
 ## Kernels, caps and GPU-h
-Every kernel: Qwen3-4B-Instruct-2507, vLLM 0.8.5.post1 (V0, T4), one T4. The runner texts are built by `tools/mi_build.py`; the sha256 values are registered at approval.
+Every kernel: Qwen3-4B-Instruct-2507, vLLM 0.8.5.post1 (V0, T4), one T4. The runner texts are built by `tools/mi_build.py`. Registered sha256 of `run_rlm.py` (pilot; from `experiments/rlm-repro/outputs/mi_test.txt`, check K1):
+- `mi-pilot-s1`: `efe5086584605d14b00a2738c922d28184425043b9d7528d9e0bd1da0f0b9eae` (191,548 bytes, 42 runs);
+- `mi-pilot-cq`: `0b580820f3e1d367d7c1836f09f49914d307c5209d2eb7364359500be880d9c2` (199,417 bytes, 20 runs).
+
+The other seven values in K1 are registered only if their part is approved.
 
 **Rates per run** [obs] from the SO kernels (`results/structured-output.md`, kernel table):
 - S1: 5.414 h / 160 = 0.0338 GPU-h (SO used 1.43 × B1''s budget, so this is conservative for MI);
@@ -156,8 +161,8 @@ Every kernel: Qwen3-4B-Instruct-2507, vLLM 0.8.5.post1 (V0, T4), one T4. The run
 
 Every push needs the project lead's approval for that push.
 
-## Analysis (to be written before approval)
-- **Tool:** `tools/mi_analysis.py`, `RUN = False` until approval.
+## Analysis
+- **Tool:** `tools/mi_analysis.py`: pilot validity mode before the pilot output is read; main mode, `RUN = False`, before the main part is put up for approval.
 - **Modes:** `--pilot`, and the default main mode with labels GO / STOP / INVALID / INCOMPLETE / NOT DELIVERED.
 - **Run:** once per part after the last kernel's output is downloaded.
 - **Storage:** raw output in `../analysis-raw/mi/<kernel>/`. Aggregates and task codes only are committed.
@@ -166,6 +171,12 @@ Every push needs the project lead's approval for that push.
 D1 diff only M1–M5 (+ N1–N2); D2 MI off → bodies identical to B1'; D3 only the turn-1 message changes; U1 usage meter exact; G1 no benchmark-specific string; G2 no reading or delegation word in MI_TEXT; L1 bounded added length; L2 NEU length ±5% and no instruction word; K1 nine kernels; N1 S-NIAH loader; B1 budget counter calibration. Result 2026-12-23: **11 / 11 PASS**.
 
 ## Limits
+- **Coverage v2.1 is not independently validated on real runs.** Its threshold (20 marked characters) was chosen after R2 of v2.0 was seen on the same 38 runs; only the new synthetic set is independent ([coverage-metric-v2.md](coverage-metric-v2.md)). Coverage is descriptive here.
+- **Only large effects can be detected.** The MDE is about 16.1 points (section MDE); a null result does not exclude smaller effects.
+- **The comparators are stored runs.** B1' on S1 and B1R on CodeQA and S-NIAH come from kernels already run (S1: `b1r-s12`, `b1r-s34`; CodeQA and S-NIAH: the SO kernels).
+  - Same-prompt reruns showed 0 of 236 pairs discordant in delegation: S1 B1 vs B1' 160, CodeQA B1 vs B1R 76 ([so-delegation.md](../results/so-delegation.md)).
+  - On CodeQA, responses were identical in 76 of 76 pairs ([coverage-v2.md](../results/coverage-v2.md)).
+  - One earlier determinism sample failed (`cb-main`, 2026-11-24: depth-1 runs 9 of 10 identical; in the differing run, some replies within one concurrent sub-call batch differed; LOG.md). The determinism sample of every MI kernel checks this again.
 - One model, small task sets; the MDE is about 16 points.
 - One fixed text: a null result does not exclude other wordings. A positive result could be the effect of any text there (NEU is descriptive and does not decide).
 - The ceiling b* and the 1.10 margin are choices fixed before any MI run; the curve is reported.

@@ -1,11 +1,11 @@
-# BACKUP_MANIFEST.txt — sha256 of every non-regenerable or authored file in experiments/rlm-repro/ (regenerated 2026-12-23T02:37:14+07:00; previous version: BACKUP_MANIFEST-2026-10-22.txt)
+# BACKUP_MANIFEST.txt — sha256 of every non-regenerable or authored file in experiments/rlm-repro/ (regenerated 2026-12-23T23:14:04+07:00; previous version: BACKUP_MANIFEST-2026-10-22.txt)
 # Format: sha256sum (two spaces, path relative to experiments/rlm-repro/). Verify: cd experiments/rlm-repro && sha256sum -c BACKUP_MANIFEST.txt
 # Covered: LOG.md, HANDOFF.md, compare.py, local-env-lock.txt, BACKUP_MANIFEST-2026-10-22.txt, kernel/, kernel_labelcheck/, kernel_replay/, tools/, outputs/ (all Kaggle results, trajectories, logs, freezes, derived files).
 # Excluded (regenerable): .venv/, __pycache__/ folders, BACKUP_MANIFEST.txt itself; upstream clones live in ../../third_party/ (d04208a / 973f8d4).
 # Regenerate (from experiments/rlm-repro/): find . -type f -not -path './.venv/*' -not -path '*/__pycache__/*' -not -name BACKUP_MANIFEST.txt | sed 's|^\./||' | LC_ALL=C sort | xargs -d '\n' sha256sum  (then put these header lines back on top)
 7b1e0ae67ea07486b7289a2894b431b2bd0ed9aabd2a24448ed87b82e6f18a53  BACKUP_MANIFEST-2026-10-22.txt
 214268a972085e267c796a6d210ccfc14222ef1b6b5aa1d431b9c92f2bb4fa4c  HANDOFF.md
-f9411c3b17eeeb1267b87e2bf69275c78bc8df1861ada9c79efa0c5450af7c95  LOG.md
+412ce2db1e5cca08f67919f63f04262cc2a3eca64f09384c6f480d4b64a77637  LOG.md
 f2ddec6e174c89641591dfeea2d8fc293c00ee0e7f148b82deb4a7834b9c5769  compare.py
 18e651eb770ebcff53ec84c768bfb67dc3f93eca7a6ed317408f03a6e3b151af  kernel/kernel-metadata.json
 1a06e1248dcc126f5977fe82ac7682a25908fb23aba595d76e241d2578b8e77f  kernel/rlm-lock.txt
@@ -5735,7 +5735,7 @@ d8b4edd36c06c265bd7e9c1dcecee2270da41c2578b807fb17e1fda64e6bf05a  tools/me_analy
 00214053fdcf14328c463382d2a180f74eef11f140cb5236e7a23bdb1e184e68  tools/me_build.py
 b09d1f864fa92d59cdf43a9117ab5b944cdac7f1fb2ba71efc6d2abc34fff7d4  tools/me_bykind.py
 47a75cccfb6832ec11697fd9a61aeeb18250e523afc80c212787e7c0c2358410  tools/mi_budget.py
-331d87463131968fe5eef13323add9542d022822c4fbc9b24d54b8bd5aafe4ca  tools/mi_build.py
+ed58de2fd4009475ab16e0bdaff6f07cf27ffa6f84397faedbe90e7b4aba571b  tools/mi_build.py
 57586397f11a8ddac6361feb37794274b664c3843a39db1308b3bb20102df86c  tools/mock_list_prompts.py
 e78ca63bedc2b6a36d66a41ea742928929ff37a0ada8cec1062c898ed4a6749e  tools/mock_openai.py
 b7824c1127cc1efe898be7eddce207167411f41994ac9dc9d3cd63e1db9408ec  tools/mv_analysis.py

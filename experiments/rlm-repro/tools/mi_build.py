@@ -194,7 +194,11 @@ KERNELS = {
     "mi-neu-a": ("OO", "s1", ["NEU"], (1, 2), (), 21600),
     "mi-neu-b": ("OO", "s1", ["NEU"], (3, 4), (), 21600),
 }
-EXPECTED = {}  # filled when the registration is approved (docs/mi.md); until then no build is registered
+# registered sha256 of run_rlm.py (docs/mi.md, 2026-12-23): pilot only; other kernels are added only if their part is approved
+EXPECTED = {
+    "mi-pilot-s1": "efe5086584605d14b00a2738c922d28184425043b9d7528d9e0bd1da0f0b9eae",
+    "mi-pilot-cq": "0b580820f3e1d367d7c1836f09f49914d307c5209d2eb7364359500be880d9c2",
+}
 PRE = {"s1": "oolong_", "cq": "codeqa_", "sniah": "sniah_"}
 IDS = {"s1": 'TASK_SETS["h40"]', "cq": "[t['id'] for t in CODEQA_TASKS]", "sniah": "[f\"{t['index']:02d}\" for t in SNIAH_SPEC]"}
 TASK_SET = {"s1": "h40", "cq": "codeqa", "sniah": "sniah"}
@@ -290,8 +294,10 @@ def main(argv=None):
         cap = KERNELS[a.kernel][5]
         print(f"kernel {a.kernel}: run_rlm.py sha256 {h}, {len(t.encode())} bytes, runs {len(want)}, cap {cap} s")
         if a.out:
-            if not EXPECTED:
-                raise Fail(5, "registration not approved (EXPECTED empty): no kernel folder is written")
+            if a.kernel not in EXPECTED:
+                raise Fail(5, f"kernel {a.kernel} not approved (no registered sha256): no kernel folder is written")
+            if a.expect_sha and a.expect_sha != EXPECTED[a.kernel]:
+                raise Fail(4, "--expect-sha differs from the registered sha256")
             meta = dict(BASE_META, id=f"bnnguynhu/rlm-{a.kernel}", title=f"RLM {a.kernel}")
             cb.write(a.out, {"run_rlm.py": t, "kernel-metadata.json": json.dumps(meta, indent=2) + "\n"})
         return 0
