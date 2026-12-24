@@ -1,5 +1,5 @@
 FAIL: --out exists
-NOT APPROVED: only the pilot mode is approved; the main mode is not written
+NOT APPROVED: MAIN_RUN = False (set only for the single analysis run of an approved part)
   registered runs: {'mi-pilot-s1': 42, 'mi-pilot-cq': 20}
 PASS R1 registered run lists: 42 (40 MI + 2 B1R) and 20 (19 MI + 1 B1R)
 {"label": "VALID", "preflight_ok": true}

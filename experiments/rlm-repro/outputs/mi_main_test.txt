@@ -1,0 +1,45 @@
+NOT APPROVED: MAIN_RUN = False (set only for the single analysis run of an approved part)
+  registered runs: {'mi-s1-a': 84, 'mi-s1-b': 84, 'mi-cq-a': 40, 'mi-cq-b': 40, 'mi-sniah': 52, 'mi-neu-a': 80, 'mi-neu-b': 80}
+PASS R1 registered lists: S1 84 + 84, CodeQA 40 + 40, S-NIAH 52, NEU 80 + 80; 14 determinism runs
+{"label": "GO", "preflight_ok": false}
+PASS G1 MI better on S1, no harm, same budget -> GO  (('GO', {'c1_p_lt_0.05': True, 'c2_effect_gt_0': True, 'c3_cq_diff_ge_minus5': True, 'c4_sniah_diff_ge_minus4': True, 'c5_budget_ratio_le_1.10': True}))
+PASS G2 stored comparator reproduced; determinism 14 of 14; budget ratios 1.0
+PASS G3 descriptive: curve, discordant pairs, compliance 1.0, delegation counts, coverage None without --shards
+{"label": "STOP", "preflight_ok": false}
+PASS T1 no effect -> STOP (c1, c2 false)  (STOP)
+{"label": "STOP", "preflight_ok": false}
+PASS T2 CodeQA harm (-6.58 points) -> STOP (c3 only)  (-6.579)
+{"label": "STOP", "preflight_ok": false}
+PASS T3 CodeQA -5.26 points -> STOP; -3.95 at the edge case below  (-5.263)
+{"label": "GO", "preflight_ok": false}
+PASS T4 CodeQA -3.95 points -> GO (c3 holds)  (-3.947)
+{"label": "STOP", "preflight_ok": false}
+PASS T5 S-NIAH harm (3 of 50 lost, -6 points) -> STOP (c4 only)  ({'mi_acc': 94.0, 'b1r_acc': 100.0, 'diff': -6.0, 'tasks_up': 0, 'tasks_down': 3})
+{"label": "GO", "preflight_ok": false}
+PASS T6 S-NIAH 2 of 50 lost (-4 points) -> GO  (-4.0)
+{"label": "STOP", "preflight_ok": false}
+PASS T7 MI budget > 1.10 x comparator -> STOP (c5 only)  ({'s1': 1.3333, 'cq': 1.3333, 'sn': 1.3333})
+{"label": "STOP", "preflight_ok": false}
+PASS T8 MI runs above b* (live count, no trajectory) score 0 under the ceiling -> STOP; uncapped effect > 0  ((-40.0, 50.0))
+{"label": "INVALID", "preflight_ok": false}
+PASS I1 determinism 12 of 14 -> INVALID
+{"label": "GO", "preflight_ok": false}
+PASS I2 determinism 13 of 14 -> not INVALID (GO)
+{"label": "INVALID", "preflight_ok": false}
+PASS I3 run id twice across a kernel's folders -> INVALID
+{"label": "INVALID", "preflight_ok": false}
+PASS I4 stored comparator not reproduced (real 40.329 / 38.125 / 31,436.2) -> INVALID
+{"label": "INVALID", "preflight_ok": false}
+PASS I5 one MI row without the insertion -> INVALID (c1, CodeQA)
+{"label": "INVALID", "preflight_ok": false}
+PASS I6 offline / live median outside [0.97, 1.03] on S-NIAH -> INVALID (c4)  ({'runs': 50, 'status_counts': {'ok': 50}, 'c1_rows_without_insert': 0, 'c2_bad_status_share': 0.0, 'c4_median_offline_over_live': 0.9, 'c4_runs': 50, 'failed': ['c4']})
+{"label": "INCOMPLETE", "preflight_ok": false}
+PASS C1 one registered run missing -> INCOMPLETE
+{"label": "COMPLETE (descriptive)", "preflight_ok": null}
+PASS N1 NEU part: COMPLETE (descriptive); NEU - B1' 0; MI - NEU +50; budget ratios 1.0  (COMPLETE (descriptive))
+{"label": "INCOMPLETE", "preflight_ok": null}
+PASS N2 NEU part with a missing run -> INCOMPLETE
+{"label": "GO", "preflight_ok": false}
+PASS V1 coverage v2.1 per set (synthetic contexts; turn 1 shows 15 of 30 lines -> 0.5 at the first answer and the end)  ({'runs': 160, 'unreadable': 0, 'end': {'n': 160, 'mean': 0.5, 'median': 0.5}, 'first_answer': {'n': 160, 'mean': 0.5, 'median': 0.5}})
+PASS M1 MAIN_RUN = False -> exit 3, no output
+23 / 23 PASS

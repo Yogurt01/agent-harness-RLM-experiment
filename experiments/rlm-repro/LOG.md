@@ -3610,3 +3610,19 @@ Entries above this section are kept verbatim; their paths refer to the old layou
   | preflight (data sha256 flags; pulled source) | true; true | true; true | – |
 
 - **Label [obs]:** **VALID**. Under the registration this only allows the main part to be put up for approval; it is not approved.
+
+## MI main analysis mode written (2026-12-24)
+- **Order [doc]:** project lead's order of 2026-12-24: the pilot is VALID; the main part and NEU are approved under `docs/mi.md` (`d88e94b`) unchanged. Before the order, `git ls-remote origin refs/heads/main` = `8bb5863df33aaf41281e81d1217de097f803fcec` = local HEAD (pushed by the project lead).
+- **Tool [doc]:** `tools/mi_analysis.py` (sha256 `27af03970107cfee11b114ded7de86ee806258ff0081440f2e7dd793753709fd`), main mode (default) and NEU mode (`--neu`) added; `MAIN_RUN = False`. Written and committed before any output of the main part exists. As registered:
+  - INCOMPLETE: a registered run id of an MI kernel without a row (continuation folders `mi/<kernel>-cont<N>/` merged by run id);
+  - INVALID: pilot conditions 1, 2, 4 on any benchmark; determinism ≥ 13 of 14; a run id twice; stored B1' not reproduced (40.329, 38.125, budget mean 31,436.2 ± 0.5%);
+  - budget: offline count, else the live count, else infinite; ceiling score at b* = 74,216;
+  - primary: MI − B1' on S1, ceiling score, `cg_analysis.paired` (exact sign-flip), 40 tasks;
+  - GO iff c1 p < 0.05, c2 effect > 0, c3 CodeQA ≥ −5, c4 S-NIAH ≥ −4, c5 mean budget ratio ≤ 1.10 on each benchmark; else STOP;
+  - descriptive: uncapped official and fully correct points, the curve at p50 / p75 / p90 / max / none, discordant pairs (ceiling score, delegation), plan compliance, runs without a sub-call and sub-call counts, wall time, coverage v2.1 at the first answer and at the end (with `--shards`); NEU mode: NEU − B1', MI − NEU, budget ratios, curve.
+  - Pins (sha256): `mi_budget.py`, `cg_analysis.py`, `cqd1_score.py`, `so_analysis.py`, `coverage_v2.py`, `cf_failure.py`.
+- **Tests [obs]:** `tools/test_mi_main.py` (sha256 `6932fe1c…`; synthetic raw folders): **23 / 23 PASS** (`outputs/mi_main_test.txt`, sha256 `800b95c2…`). Cases: GO; STOP by c1–c2, c3 (−6.58 and −5.26), c4 (−6), c5 (ratio 1.33), and by the ceiling (MI runs above b*: ceiling effect −40 with uncapped +50); GO at the edges (CodeQA −3.95, S-NIAH −4, determinism 13 of 14); INVALID by determinism 12 of 14, a duplicate run id, the stored comparator, condition 1 and condition 4; INCOMPLETE; NEU complete and incomplete; coverage on synthetic contexts; refusal with `MAIN_RUN = False`.
+  - The first run gave 20 / 23. All three failures were errors in the test fixture, and the tool was not changed:
+    - determinism responses of CodeQA and S-NIAH were set to a value that the stored rows did not hold;
+    - the live / offline factor 1.05 rounded back inside [0.97, 1.03] at about 35 tokens; it is now 1.10.
+  - `tools/test_mi_analysis.py` (pilot mode) re-run: 15 / 15 PASS; only the refusal message changed (`outputs/mi_analysis_test.txt` rewritten).
