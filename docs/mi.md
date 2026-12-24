@@ -1,9 +1,9 @@
 # Missing-information plan (MI): registration (2026-12-23)
 
-**Status: REGISTERED (2026-12-23). Pilot approved; main part and NEU not approved** ([decision-log.md](decision-log.md), 2026-12-23).
+**Status: REGISTERED (2026-12-23). Pilot VALID (2026-12-24); main part and NEU approved 2026-12-24, not yet run** ([decision-log.md](decision-log.md)).
 - Registered unchanged from the draft of `072d8aa`: test, thresholds, c1–c5, the ceiling b* = 74,216 tokens, the NOT DELIVERED condition and the INVALID rules.
-- Kernels with a registered sha256 (`EXPECTED` in `tools/mi_build.py`): `mi-pilot-s1` and `mi-pilot-cq` only (section "Kernels, caps and GPU-h"). Every other kernel still refuses `--out`.
-- Analysis tool: the pilot validity mode of `tools/mi_analysis.py` is written and committed before the pilot output is read; the main mode before the main part is put up for approval.
+- Kernels with a registered sha256 (`EXPECTED` in `tools/mi_build.py`): the two pilot kernels (2026-12-23), then the five main and the two NEU kernels (2026-12-24) (section "Kernels, caps and GPU-h").
+- Analysis tool: `tools/mi_analysis.py`; pilot mode committed before the pilot output was read (`86de837`); main and NEU modes, `MAIN_RUN = False`, committed before any main output exists (`0de47c2`).
 - Design: [mi-design.md](mi-design.md). Direction: decision of 2026-12-23 ([decision-log.md](decision-log.md)).
 - Measure of reading: coverage v2.1 ([coverage-metric-v2.md](coverage-metric-v2.md); validated in [coverage-v2.md](../results/coverage-v2.md)); descriptive here.
 
@@ -113,7 +113,19 @@ Every kernel: Qwen3-4B-Instruct-2507, vLLM 0.8.5.post1 (V0, T4), one T4. The run
 - `mi-pilot-s1`: `efe5086584605d14b00a2738c922d28184425043b9d7528d9e0bd1da0f0b9eae` (191,548 bytes, 42 runs);
 - `mi-pilot-cq`: `0b580820f3e1d367d7c1836f09f49914d307c5209d2eb7364359500be880d9c2` (199,417 bytes, 20 runs).
 
-The other seven values in K1 are registered only if their part is approved.
+Main part and NEU (approved 2026-12-24 after the VALID pilot; the values of K1). Push folder `../kaggle-push/rlm-<kernel>/` (outside the repository; `run_rlm.py` and `kernel-metadata.json`, private, GPU, no dataset source):
+
+| Kernel | `run_rlm.py` sha256 | Bytes | Folder bytes | Runs | Cap (s) | GPU-h point | GPU-h high |
+|---|---|---|---|---|---|---|---|
+| `mi-s1-a` | `4b175b2cff9c48c100ea4a3485c0b7c5632aae2179ae8b103710b003df65be6a` | 191,552 | 191,933 | 84 | 21,600 | 2.84 | 5.68 |
+| `mi-s1-b` | `e37a9452417b929a7cf9bf5699c9aa2071918ec39e8520c1e1578aad234b8f24` | 191,552 | 191,933 | 84 | 21,600 | 2.84 | 5.68 |
+| `mi-cq-a` | `d0e38bfb413bddd9031007f617b8ee1dced42ecabe60f8a06d2a17f4105d28ad` | 199,421 | 199,802 | 40 | 32,400 | 0.76 | 4.37 |
+| `mi-cq-b` | `5ebd2d4fd0b8ca50ce6cd2725e30d4484e8e7764f31ee7335258ed2e084b4145` | 199,421 | 199,802 | 40 | 32,400 | 0.76 | 4.37 |
+| `mi-sniah` | `edb44dad05366cc948fae330d964e0d124514527b3bad521798c1d491e67fb17` | 207,542 | 207,925 | 52 | 21,600 | 0.47 | 0.94 |
+| `mi-neu-a` | `c481800175bc76e2b6e04dba948a466975b5a688b92cfb04132517598fd622c3` | 191,544 | 191,927 | 80 | 21,600 | 2.70 | 5.41 |
+| `mi-neu-b` | `ce4165673b6606b55d297158f561999198bed0524d8c41e738051c0daf7856dd` | 191,544 | 191,927 | 80 | 21,600 | 2.70 | 5.41 |
+
+The S-NIAH runner holds the task values (built from the raw spec outside the repository), as `so-sniah` did; it exists only in the push folder.
 
 **Rates per run** [obs] from the SO kernels (`results/structured-output.md`, kernel table):
 - S1: 5.414 h / 160 = 0.0338 GPU-h (SO used 1.43 × B1''s budget, so this is conservative for MI);

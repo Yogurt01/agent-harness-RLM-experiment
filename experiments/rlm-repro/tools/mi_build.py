@@ -194,10 +194,18 @@ KERNELS = {
     "mi-neu-a": ("OO", "s1", ["NEU"], (1, 2), (), 21600),
     "mi-neu-b": ("OO", "s1", ["NEU"], (3, 4), (), 21600),
 }
-# registered sha256 of run_rlm.py (docs/mi.md, 2026-12-23): pilot only; other kernels are added only if their part is approved
+# registered sha256 of run_rlm.py (docs/mi.md): pilot (2026-12-23); main part and NEU (approved 2026-12-24 after the VALID
+# pilot; values = check K1 of outputs/mi_test.txt)
 EXPECTED = {
     "mi-pilot-s1": "efe5086584605d14b00a2738c922d28184425043b9d7528d9e0bd1da0f0b9eae",
     "mi-pilot-cq": "0b580820f3e1d367d7c1836f09f49914d307c5209d2eb7364359500be880d9c2",
+    "mi-s1-a": "4b175b2cff9c48c100ea4a3485c0b7c5632aae2179ae8b103710b003df65be6a",
+    "mi-s1-b": "e37a9452417b929a7cf9bf5699c9aa2071918ec39e8520c1e1578aad234b8f24",
+    "mi-cq-a": "d0e38bfb413bddd9031007f617b8ee1dced42ecabe60f8a06d2a17f4105d28ad",
+    "mi-cq-b": "5ebd2d4fd0b8ca50ce6cd2725e30d4484e8e7764f31ee7335258ed2e084b4145",
+    "mi-sniah": "edb44dad05366cc948fae330d964e0d124514527b3bad521798c1d491e67fb17",
+    "mi-neu-a": "c481800175bc76e2b6e04dba948a466975b5a688b92cfb04132517598fd622c3",
+    "mi-neu-b": "ce4165673b6606b55d297158f561999198bed0524d8c41e738051c0daf7856dd",
 }
 PRE = {"s1": "oolong_", "cq": "codeqa_", "sniah": "sniah_"}
 IDS = {"s1": 'TASK_SETS["h40"]', "cq": "[t['id'] for t in CODEQA_TASKS]", "sniah": "[f\"{t['index']:02d}\" for t in SNIAH_SPEC]"}
