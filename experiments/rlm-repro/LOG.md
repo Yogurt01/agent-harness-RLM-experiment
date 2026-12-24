@@ -3627,3 +3627,18 @@ Entries above this section are kept verbatim; their paths refer to the old layou
     - the live / offline factor 1.05 rounded back inside [0.97, 1.03] at about 35 tokens; it is now 1.10.
   - `tools/test_mi_analysis.py` (pilot mode) re-run: 15 / 15 PASS; only the refusal message changed (`outputs/mi_analysis_test.txt` rewritten).
 - **Kernels registered [doc]** (2026-12-24): `EXPECTED` in `tools/mi_build.py` opened for `mi-s1-a`, `mi-s1-b`, `mi-cq-a`, `mi-cq-b`, `mi-sniah`, `mi-neu-a`, `mi-neu-b`, with the values of check K1 (`outputs/mi_test.txt`). Each was built with `--out ../../../kaggle-push/rlm-<kernel>` (exit 0; `run_rlm.py` sha256 = `EXPECTED`; folders 191,927–207,925 bytes, < 1 MiB; private, GPU, no dataset source). The table of sha256, caps and GPU-h is in `docs/mi.md` ("Kernels, caps and GPU-h"). `tools/test_mi.py` re-run at 12:01–12:02 +07: **11 / 11 PASS**, output byte-identical to `outputs/mi_test.txt`. `tools/mi_build.py` sha256 6a2f4c85cf35356d….
+
+## MI main part: pushes (2026-12-24)
+- **Remote [obs]:** `git ls-remote origin refs/heads/main` = `2a6deb1d1c212458173a66e2c5012ef7fef82ec1` = local HEAD (pushed by the project lead).
+- **Rebuild [obs]** (12:20 +07): all seven kernels rebuilt with `tools/mi_build.py --kernel <name> --out <scratch>`: exit 0, `run_rlm.py` and `kernel-metadata.json` byte-identical to `../kaggle-push/rlm-<name>/`, sha256 = `EXPECTED` of `095da1c`.
+- **Rule [doc]:** push in the order mi-s1-a, mi-s1-b, mi-cq-a, mi-cq-b, mi-sniah, mi-neu-a, mi-neu-b, each once, while fewer than 2 kernels are RUNNING or QUEUED and the quota left is ≥ the caps of the RUNNING / QUEUED kernels + the next cap + 0.5 h.
+
+  | Step | Time (+07) | RUNNING / QUEUED | Quota left | Needed | Result |
+  |---|---|---|---|---|---|
+  | `mi-s1-a` | 12:20:57 (check; 10 most recent kernels all COMPLETE), push 12:21:24 | 0 | 15.25 h | 0 + 6.0 + 0.5 = 6.5 h | pushed, "Kernel version 1 successfully pushed" |
+  | `mi-s1-b` | 12:21:52 (check: `mi-s1-a` RUNNING), push 12:22:04 | 1 | 15.25 h | 6.0 + 6.0 + 0.5 = 12.5 h | pushed, "Kernel version 1 successfully pushed" |
+  | `mi-cq-a` | 12:22:43 | 2 | 15.22 h | 6.0 + 6.0 + 9.0 + 0.5 = 21.5 h | **not pushed: no free slot** (2 RUNNING); the quota would not suffice either before the reset of 2026-12-26 |
+  | `mi-cq-b`, `mi-sniah`, `mi-neu-a`, `mi-neu-b` | – | – | – | – | not pushed (they follow `mi-cq-a`) |
+
+  Push flags: `--accelerator NvidiaTeslaT4 --timeout 21600` (both S1 kernels).
+- **Status [obs]** (12:22:43 +07, `kernels status`, once after the pushes): `rlm-mi-s1-a` RUNNING, `rlm-mi-s1-b` RUNNING. (`mi-s1-a` was also read once at 12:21:52 as the slot count for the second push.) Quota then GPU 14.78 h used, 15.22 h left (refresh 2026-12-26). No output was downloaded, no score read.
