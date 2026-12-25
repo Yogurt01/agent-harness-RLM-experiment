@@ -3642,3 +3642,35 @@ Entries above this section are kept verbatim; their paths refer to the old layou
 
   Push flags: `--accelerator NvidiaTeslaT4 --timeout 21600` (both S1 kernels).
 - **Status [obs]** (12:22:43 +07, `kernels status`, once after the pushes): `rlm-mi-s1-a` RUNNING, `rlm-mi-s1-b` RUNNING. (`mi-s1-a` was also read once at 12:21:52 as the slot count for the second push.) Quota then GPU 14.78 h used, 15.22 h left (refresh 2026-12-26). No output was downloaded, no score read.
+
+## MI main part: S1 kernels complete; mi-cq-a pushed (2026-12-25)
+- **Remote [obs]:** `git ls-remote origin refs/heads/main` = `8edb219698184389db23a9c63946bdd3d06376c8` = local HEAD (pushed by the project lead; the first check at 23:06 +07 found `2a6deb1` and the work stopped until that push).
+- **Status [obs]** (23:06:38 +07, `kernels status`, once each): `rlm-mi-s1-a` COMPLETE, `rlm-mi-s1-b` COMPLETE.
+- **Output checks [obs]** (`kernels output` into `../analysis-raw/mi/<kernel>/`, `kernels pull -m` into `<kernel>-pulled/`, both exit 0; counts only, no score read or computed):
+
+  | Check | `mi-s1-a` | `mi-s1-b` |
+  |---|---|---|
+  | Pulled `run_rlm.py` sha256 = registered (`095da1c`) | `4b175b2c…` yes | `e37a9452…` yes |
+  | Rows / registered runs (MI + B1R) | 84 / 84 (80 + 4) | 84 / 84 (80 + 4) |
+  | Missing / extra / duplicate run ids / parse errors | 0 / 0 / 0 / 0 | 0 / 0 / 0 / 0 |
+  | Status | ok 84 | ok 84 |
+  | Rows with an `error` field | 0 | 0 |
+  | `guard_stop` set / `guard_cap_exceeded` | 0 / 0 | 0 / 0 |
+  | `ended_by` | answer_ready 79, default_answer 5 | answer_ready 80, default_answer 4 |
+  | Sub-call error exceptions / event-loop tracebacks kept | 0 / 0 | 0 / 0 |
+  | "Traceback" in the kernel log | 0 | 0 |
+  | MI rows with the insertion / plan written (turn-1 rule of `docs/mi.md`) | 80 / 80 (100%) | 80 / 80 (100%) |
+  | Preflight (`data_versions.json` sha flags all true; pulled source sha) | ok | ok |
+  | Stages (`timings.json`) | 7 / 7 ok; worker 4,390 s | 7 / 7 ok; worker 4,120 s |
+  | Kernel run time (last log event) | 4,636 s = 1.29 GPU-h | 4,362 s = 1.21 GPU-h |
+  | End | normal end (notebook written), below the 21,600 s cap | normal end, below the cap |
+
+  Both kernels are complete: no INCOMPLETE entry, no continuation kernel. The registered point estimate was 2.84 GPU-h each. The quota counter rose from 14.78 h (2026-12-24 12:22) to 17.25 h used, +2.47 h, consistent with the two run times.
+- **Pushes [obs]** (same rule as on 2026-12-24; order mi-cq-a, mi-cq-b, mi-sniah, mi-neu-a, mi-neu-b):
+
+  | Step | Time (+07) | RUNNING / QUEUED | Quota left | Needed | Result |
+  |---|---|---|---|---|---|
+  | `mi-cq-a` | quota 23:12:41; rebuild with `--expect-sha d0e38bfb…` exit 0, `run_rlm.py` and `kernel-metadata.json` byte-identical to `../kaggle-push/rlm-mi-cq-a/`; push 23:13:10 | 0 | 12.75 h | 0 + 9.0 + 0.5 = 9.5 h | pushed, "Kernel version 1 successfully pushed" (`--accelerator NvidiaTeslaT4 --timeout 32400`) |
+  | `mi-cq-b` | 23:13:13 | 1 | 12.75 h | 9.0 + 9.0 + 0.5 = 18.5 h | **not pushed: waiting for quota** (reset 2026-12-26 00:00 UTC = 07:00 +07); a slot was free |
+  | `mi-sniah`, `mi-neu-a`, `mi-neu-b` | – | – | – | – | not pushed (they follow `mi-cq-b`) |
+- **Status [obs]** (23:13:51 +07, once after the push): `rlm-mi-cq-a` QUEUED. Quota then GPU 17.25 h used, 12.75 h left (refresh 2026-12-26). No analysis was run; the analysis runs once, by a separate order, when all seven kernels are COMPLETE.
