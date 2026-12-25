@@ -1,0 +1,20 @@
+\section{Related work}\label{sec:related}
+% Names and roles only (docs/paper-outline.md, Section 7). No new papers; no novelty statement.
+\paragraph{RLMs.}
+RLMs~\citep{zhang2025rlm} are the method under study, run through the authors' library~\citep{rlmlib}.
+SRLM~\citep{alizadeh2026srlm} re-ran depth~0 against depth~1 with a fixed setup.
+ABS-RLM~\citep{tripathi2026absrlm} adds budget caps, asynchronous sub-calls and a sandbox to an RLM runtime.
+Optimal context stopping~\citep{zhou2026ocs} studies accuracy against context length for single calls.
+Recursive agent harnesses~\citep{lumer2026rah} and SLIDERS~\citep{sliders2026} are long-context systems compared with a base model.
+% [Unv]: RAH and SLIDERS were relayed from a vault report and not read in full (docs/method-prior-work.md).
+
+\paragraph{Benchmarks.}
+OOLONG~\citep{bertsch2025oolong} is the main benchmark. CodeQA comes from LongBench~v2~\citep{longbenchv2}. The held-out needle task comes from RULER~\citep{ruler}.
+
+\paragraph{Agents and reasoning.}
+The REPL loop builds on ReAct~\citep{yao2022react} and code actions~\citep{wang2024codeact}.
+Interface design follows SWE-agent~\citep{yang2024sweagent}; context paging follows MemGPT~\citep{packer2023memgpt}.
+Voting and search appear in self-consistency~\citep{wang2022selfconsistency}, Tree of Thoughts~\citep{yao2023tot}, Reflexion~\citep{shinn2023reflexion} and LATS~\citep{zhou2023lats}.
+
+% Citation search (2026-10-26): 180 papers, 0 pre-emptions, 1 PARTIAL (SRLM); docs/reading-list.md.
+A citation search of 180 papers found no pre-emption in the sources searched and one partial overlap (SRLM). This is not a claim of novelty.

@@ -1,0 +1,40 @@
+% [OQ] Template: the AITI 2027 call, page limit and template have not been checked
+% (docs/paper-outline.md, Section 9). This file uses the generic article class in two
+% columns until the venue template is known.
+% Status: DRAFT skeleton built from docs/paper-outline.md (2026-12-25). Every number is
+% copied from results/*.md; the source file is named in a comment next to it.
+% Aggregates only: no dataset text, gold answers, prompts or model responses.
+\documentclass[10pt,twocolumn]{article}
+\usepackage[margin=2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{graphicx}
+\usepackage[numbers]{natbib}
+\usepackage[hidelinks]{hyperref}
+
+\newcommand{\pending}{\textbf{[MI RESULT PENDING]}}
+\newcommand{\figplaceholder}[2]{%
+  \fbox{\parbox{0.92\linewidth}{\centering\small\textbf{Figure placeholder (not drawn).}\\ #1\\ \emph{Data:} #2}}}
+
+% Title: option 2 of docs/paper-outline.md, Section 2 (options 1 and 3 kept there).
+\title{Prompt, Not Depth: Pre-Registered Findings on Delegation\\ by a Small Root in Recursive Language Models}
+\author{[Authors withheld in the draft]}
+\date{Draft, 2026-12-25}
+
+\begin{document}
+\maketitle
+\input{sections/abstract}
+\input{sections/introduction}
+\input{sections/related}
+\input{sections/setup}
+\input{sections/diagnosis}
+\input{sections/interventions}
+\input{sections/threats}
+\input{sections/conclusion}
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+\end{document}

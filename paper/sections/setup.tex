@@ -1,0 +1,53 @@
+\section{Setup}\label{sec:setup}
+
+\paragraph{Model and server.}
+% results/v5-option-h.md, Setup table (Model; Server / library)
+The root and the sub-model are the same model, Qwen3-4B-Instruct-2507 at revision \texttt{cdbee75}.
+It runs in fp16 with tensor parallelism~2 on two Kaggle T4 GPUs, with a 32{,}768-token window.
+The server is vLLM~0.8.5.post1.
+
+\paragraph{Harness.}
+% results/v5-option-h.md, Setup (rlms @ d04208a unmodified, runtime patches in the runner)
+The harness is the RLM library at commit \texttt{d04208a}, unmodified~\citep{rlmlib}.
+Changes are runtime patches in our runner, never edits to the library.
+% docs/findings-16k-outline.md C52 (from results/v5-option-h.md, results/stepA-depth1.md)
+All runs use depth~1, a 12-turn cap, a 20{,}000-character cut of REPL output, 2{,}048 root and 1{,}024 sub-call completion tokens, and 900~s per task.
+% results/coverage-gate.md, T2 note; results/b1r-rerun.md
+The newer runner adds a deadline guard at 900~s.
+The library prompt in this runner is arm B1$'$.
+
+\paragraph{Benchmarks.}
+% results/v5-option-h.md; results/coverage-gate.md (official score)
+\emph{S1}: 40 OOLONG-synth tasks at 16{,}384 tokens from 2 context windows, 4 seeds each (160 runs per arm).
+The measure is the official OOLONG score with partial credit.
+% results/codeqa-d1.md (19 tasks, extract_answer, mean over 4 seeds); docs/benchmark-feasibility.md §2 (chance 25%)
+\emph{CodeQA}: 19 code-repository tasks from LongBench~v2, multiple choice (chance 25\%), 4 seeds.
+% results/structured-output.md, Limits (b)
+\emph{S-NIAH}: 50 RULER \texttt{niah\_single\_1} tasks at about 16K tokens, 1 seed. It is a held-out no-harm check.
+
+\paragraph{Compute.}
+% GPU-h: results/coverage-gate.md (18.70); results/b1r-rerun.md (3.84); results/structured-output.md (13.556)
+GPU time per experiment: coverage gate 18.70~GPU-h, B1 re-run 3.84~GPU-h, structured replies 13.556~GPU-h.
+% docs/experiment-ledger.md (ledger at 2026-12-23, C153): about 171.98 GPU-h over 64 rows
+The whole project used about 172~GPU-h up to 2026-12-23.
+Arms are compared at the same turn, time and token caps.
+Only the missing-information registration also fixes a token-budget ceiling (Section~\ref{sec:mi}).
+
+\paragraph{Tests.}
+% results/coverage-gate.md and results/b1r-rerun.md (exact two-sided paired sign-flip, 40 tasks, per-task sum over 4 seeds)
+Each confirmatory test is an exact two-sided paired sign-flip test with the task as the unit.
+Seeds are summed or averaged within a task.
+Holm's correction applies within a registered family only.
+% results/power-mde-16k.md, row 40 x 4
+The model-based minimum detectable effect (MDE) at 40 tasks $\times$ 4 seeds is 13.0 points.
+A result that is not detected means no effect at least that large was detected.
+
+\paragraph{Registration.}
+% results/coverage-gate.md, Runs; results/b1r-rerun.md, Runs; results/structured-output.md, Completeness and validity
+Each experiment was registered in a commit before its runs.
+The registration fixes the arms, the test, the decision rule, and INVALID and INCOMPLETE rules.
+The analysis script is committed with its run switch off, then run once.
+Before any score is read, the runner's hash, row counts, duplicates, status and preflight checks are verified.
+Later registrations add a determinism sample: stored baseline runs are re-run to check that the session reproduces them.
+Deviations are recorded with their own approval.
+Results labelled \emph{exploratory} were planned after the result was known; they carry no decision.

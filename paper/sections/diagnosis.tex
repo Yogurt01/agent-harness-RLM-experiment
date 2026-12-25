@@ -1,0 +1,53 @@
+\section{Diagnosis}\label{sec:diagnosis}
+% Source of every number in this section: results/stage-diagnosis-d1.md (descriptive; scheme
+% committed before the run, d069881; Follow-up 1 200e7e5). No test, no decision.
+
+\paragraph{Stages.}
+Each wrong run gets one primary stage, checked in the order H, A, P, D.
+\emph{D} (reading): the run did not read the lines it needed.
+\emph{P} (sub-call labels): sub-call outputs were wrong on lines in scope.
+\emph{A} (aggregation): the run's own sub-call outputs were combined wrongly.
+\emph{H} (answer handling): the right value was in the REPL but the final answer differed.
+Runs that fit none are \emph{unknown}.
+The detectors are automatic rules on code and trajectories.
+
+\paragraph{Runs.}
+% "Runs." paragraph: 478 primary d1 runs, 458 diagnosed, 20 outside the scope rule
+The diagnosis covers 478 primary depth-1 runs of the 4B model on five OOLONG sets; 458 are diagnosable.
+% F1, Pooled row
+By the registered score, 174 are correct and 284 wrong.
+
+\paragraph{Where wrong runs fail.}
+% F1, Pooled row: H 4 (1.4%), A 5 (1.8%), P 93 (32.7%), D 165 (58.1%), unknown 17 (6.0%)
+Of the 284 wrong runs, 165 (58.1\%) fail at D and 93 (32.7\%) at P.
+Only 4 (1.4\%) fail at H and 5 (1.8\%) at A; 17 (6.0\%) are unknown.
+% F2, Pooled "all" row and the bullet below it
+A counterfactual puts gold labels on the lines each wrong run read.
+In 139 of 284 wrong runs the read lines cannot give the right answer (108 read nothing in scope; in 31 the read lines give a wrong answer).
+In 145 of 284 (51.1\%) the read lines would give the right answer, so the error came after reading.
+% F4, Pooled row
+205 runs completed no sub-call; 203 of them never wrote a sub-call in code.
+76 of these 205 runs are correct (37.1\%).
+
+\figplaceholder{Primary stage of wrong runs (H, A, P, D, unknown) per set, 4B beside the stored 8B runs.}{results/stage-diagnosis-d1.md F1; results/stage-diagnosis-8b.md}
+
+\paragraph{Validation 1: oracle repair.}
+% Section 8, Pooled row and the "Match" bullet (290 wrong runs by the tool's answer form)
+Each stage has an offline repair that fixes only that stage.
+Of the 106 runs with primary stage H, A or P, the stage's own repair rescues 14: H 5 of 5, A 5 of 5, P 4 of 96.
+No run is rescued by another stage's repair.
+P is mostly not testable offline: 286 of 290 wrong runs would need a new run.
+This validation uses the tool's own answer form, which differs from the registered score in 8 of 458 runs.
+% "Correct by the tool against the registered score"
+
+\paragraph{Validation 2: error injection.}
+% Section 9 table (168 runs, seed 20261211)
+Five error forms were injected into 168 correct runs, giving 673 mutants.
+Each matching detector flagged every applied mutant (recall 1.0 for all five forms).
+Lower bounds on precision range from 0.7149 to 0.987.
+Recall is measured on the injected templates only.
+
+\paragraph{Limits.}
+% Limits section
+The detectors were checked on synthetic traces and injected errors only; a human agreement check was dropped.
+The diagnosis is descriptive and claims no cause beyond what the detectors measure.

@@ -1,0 +1,137 @@
+\section{Interventions}\label{sec:interventions}
+% Registered tests: results/coverage-gate.md, results/b1r-rerun.md, results/structured-output.md.
+% Exploratory: results/so-delegation.md. Measure validation: results/coverage-v2.md.
+
+\begin{table*}[t]
+\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\caption{Registered tests of general harness changes (Qwen3-4B, depth~1). Differences in points; exact two-sided paired sign-flip test, task as the unit; Holm-adjusted $p$ of T1 equals its raw $p$. Up / down / tied counts tasks.}
+\label{tab:registered}
+\begin{tabular}{llrrlll}
+\toprule
+Experiment & Contrast (benchmark) & Scores & Difference & Up / down / tied & $p$ & Decision \\
+\midrule
+% results/coverage-gate.md, "Primary measure" and "Decision"
+CF (Sec.~\ref{sec:cf}) & T1: CF $-$ B2 (S1) & 28.447 / 25.364 & +3.083 & 13 / 10 / 17 & 0.2147 (Holm) & STOP (c1 fails) \\
+% results/coverage-gate.md, "Primary measure"
+ & T2: B2 $-$ B1 (S1) & 25.364 / 40.330 & $-$14.966 & 14 / 22 / 4 & 0.0094 (Holm 0.0188) & rejected \\
+% results/coverage-gate.md, "CodeQA" (paired task bootstrap 95% CI, no test)
+ & CF $-$ B2 (CodeQA) & 23.68 / 22.37 & +1.32 & -- & CI $-$2.63 to +5.26 & c3 holds \\
+% results/b1r-rerun.md, "The single test"
+B1 re-run & B2 $-$ B1$'$ (S1) & 25.364 / 40.329 & $-$14.965 & 13 / 21 / 6 & 0.0085 & CONFIRMED \\
+% results/structured-output.md, "Primary test" and "Secondary conditions"
+SO (Sec.~\ref{sec:so}) & SO $-$ B1$'$ (S1) & 40.168 / 40.329 & $-$0.161 & 12 / 18 / 10 & 0.9794 & \multirow{3}{*}{STOP (c1--c4 fail)} \\
+ & SO $-$ B1R (CodeQA) & 30.263 / 35.526 & $-$5.263 & 5 / 8 / 6 & CI $-$15.79 to +5.26 & \\
+ & SO $-$ B1R (S-NIAH) & 30.0 / 36.0 & $-$6.0 & -- & -- & \\
+% docs/mi.md (registered d88e94b): primary MI - B1' on S1, ceiling score; c1--c5
+MI (Sec.~\ref{sec:mi}) & MI $-$ B1$'$ (S1, ceiling) & \multicolumn{5}{c}{\pending} \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Coverage gate (CF)}\label{sec:cf}
+% results/coverage-gate.md; arm definitions docs/coverage-gate.md (Arms table)
+Arm B2 uses the paper's Qwen3-8B prompt with answer submission adapted to the library.
+Arm CF is B2 plus a coverage gate.
+The gate does not accept an answer while coverage is below 0.90, and prompts the root at most twice.
+% "Runs" table: 147 runs prompted, 291 prompts (S1 CF)
+On S1 the gate prompted 147 of 160 runs, 291 prompts in all.
+% "Primary measure"; "Decision"
+CF scored 28.447 against 25.364 for B2, a difference of +3.08 points (13 / 10 / 17 tasks, $p = 0.2147$).
+The point estimate is positive, but the test does not reject, so the decision is STOP.
+% "CodeQA"
+On CodeQA, CF $-$ B2 was +1.32 points (95\% CI $-$2.63 to +5.26), so the no-harm condition held.
+
+\subsection{The B2 prompt and the B1 re-run}\label{sec:b1r}
+% results/coverage-gate.md, T2 and its note
+The gate's second test compared B2 with stored B1 runs: $-$14.97 points ($p = 0.0094$, Holm 0.0188).
+Stored B1 ran in other sessions and, on S1, without the deadline guard.
+% results/b1r-rerun.md, "The single test"
+A registered re-run of B1 in B2's runner (B1$'$, 160 new runs) removes the runner and guard difference.
+B2 $-$ B1$'$ was $-$14.965 points (13 / 21 / 6 tasks, $p = 0.0085$): CONFIRMED.
+% results/b1r-rerun.md, "Drift B1' - B1"
+B1$'$ reproduced B1 closely: 40.329 against 40.330 ($-$0.00075 points; 4 / 3 / 33 tasks).
+% results/b1r-rerun.md, "Runs and cost"
+Descriptively, B2 roots delegated far less: 365 completed sub-calls against 13{,}988 for B1$'$.
+% results/coverage-gate.md, "CodeQA"
+On CodeQA, B2 $-$ B1 was $-$13.16 points (95\% CI $-$22.37 to $-$5.26).
+The prompt difference is a bundle of changes, so the test does not name the part that matters.
+
+\subsection{Structured sub-call replies (SO)}\label{sec:so}
+% results/structured-output.md, "Arms"
+Arm SO is B1$'$ with a fixed, bounded JSON reply for every sub-call, enforced by vLLM guided decoding, with one retry, a fixed rendering and one metadata sentence.
+% "Completeness and validity", INVALID conditions 2 and 3
+The format held: 0 of 12{,}398 S1 completions were cut or too long, and 0 of 12{,}418 calls failed the final format.
+% "Primary test"
+On S1, SO scored 40.168 against 40.329 for B1$'$ ($-$0.161 points; 12 / 18 / 10 tasks; $p = 0.9794$).
+% "Secondary conditions"
+On CodeQA SO was 5.263 points lower; on S-NIAH 6.0 points lower.
+None of the four GO conditions held, so the decision is STOP.
+
+\subsection{Why SO roots delegated less (exploratory)}\label{sec:so-delegation}
+% results/so-delegation.md (written after the STOP label was known; post hoc; label unchanged)
+This analysis is exploratory and post hoc. It does not change the STOP label.
+% D3
+In every pair, the only turn-1 prompt difference is one 335-character insertion into the metadata message.
+% D1 pairs table
+Responses already differ at turn~1 in 155 of 160 S1 pairs and 50 of 50 S-NIAH pairs (Table~\ref{tab:delegation}).
+Under the same prompt, delegation was reproduced: 0 discordant pairs of 160 (S1) and 76 (CodeQA).
+% D2
+In all 78 pairs where only the baseline delegated, SO never wrote a sub-call. It answered from its own reading of the context in fewer turns.
+% D1 bullet "Post hoc pooling"
+More pairs flipped away from a sub-call (78) than towards one (54). The pooled sign test gives $p = 0.0449$, but the pooling was chosen after the counts were seen.
+% D3 keyword table and the closing note
+The SO root barely used the records: the format's own variable appears in the code of 4 of 286 SO runs.
+% "Explanations still possible, ranked", rank 1 and Limits
+The data cannot separate an effect of the sentence's content from a perturbation that any added text could cause. There was no neutral-text control.
+
+\begin{table}[t]
+\centering\small
+\caption{Delegation in paired runs, SO against its baseline (B1$'$ on S1, B1R on CodeQA and S-NIAH). Exploratory and post hoc (results/so-delegation.md, D1).}
+\label{tab:delegation}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lrrr}
+\toprule
+ & S1 & CodeQA & S-NIAH \\
+\midrule
+% D1, pairs table
+Pairs & 160 & 76 & 50 \\
+Turn-1 response identical & 5 & 33 & 0 \\
+Turn-1 code identical & 71 & 57 & 33 \\
+Completed sub-call: both & 44 & 45 & 9 \\
+\quad baseline only & 43 & 15 & 20 \\
+\quad SO only & 30 & 12 & 12 \\
+\quad neither & 43 & 4 & 9 \\
+Exact sign $p$ (exploratory) & 0.1597 & 0.7011 & 0.2153 \\
+Same-prompt reference, discordant & 0 / 160 & 0 / 76 & -- \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\figplaceholder{Turn of the first completed sub-call per arm (1, 2, 3, 4+, never), SO against baseline.}{results/so-delegation.md, D1 (first completed turn)}
+
+\subsection{A reading measure: coverage v2}\label{sec:coverage}
+% results/coverage-v2.md, Section 1
+Coverage v2 splits the context into lines, or into 200-character blocks.
+A unit is read when its content entered a prompt: shown REPL output (cut at 20{,}000 characters) or a completed sub-call prompt.
+Code that scans the context without showing it is recorded separately and not counted as read.
+% Section 2 table
+Version 2.0 (a unit is read when at least 50\% of its non-space characters are marked) failed its registered rule: 18 of 38 reference runs reached 0.85 (minimum 0.5102).
+The one allowed revision, v2.1, counts a unit as read when at least 20 of its non-space characters are marked.
+It passed: 14 of 14 new synthetic cases within 0.02 (maximum error 0.0012) and 38 of 38 reference runs (minimum 0.9107).
+The v2.1 threshold was chosen after v2.0 failed on the same 38 runs; only the new synthetic set tests it independently.
+% Section 3: S-NIAH B1R gate 0.9994 vs v2 0.2041
+On S-NIAH, the earlier gate measure was near 1 (mean 0.9994) while v2 was 0.2041, because the context repeats one filler sentence.
+% Section 4 (descriptive)
+Coverage did not separate correct from wrong runs. On S1, mean v2 was 0.2047 in fully correct B1$'$ runs and 0.3492 in the others (descriptive).
+
+\subsection{Missing-information prompt (MI)}\label{sec:mi}
+% docs/mi.md (registered d88e94b; pilot VALID 2026-12-24; main part running)
+Arm MI is B1$'$ plus a fixed text at the end of the turn-1 user message.
+Arm NEU adds a neutral text of the same length within 5\% at the same place; it is descriptive only.
+The primary test is MI $-$ B1$'$ on S1, on a ceiling score: a run scores 0 if its token budget exceeds 74{,}216 tokens.
+GO needs $p < 0.05$, a positive effect, no harm on CodeQA ($\geq -5$ points) and S-NIAH ($\geq -4$ points), and a mean budget ratio of at most 1.10 on each benchmark.
+% docs/mi.md, MDE section
+The MDE is about 16.1 points.
+Result: \pending.
+
+\figplaceholder{MI score against the token-budget curve (p50, p75, p90, max, none).}{tools/mi\_analysis.py main mode, not yet run: \pending}

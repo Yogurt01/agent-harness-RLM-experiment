@@ -1,0 +1,46 @@
+\section{Threats to validity}\label{sec:threats}
+% docs/paper-outline.md, Section 8; each item names its results file.
+
+\paragraph{One model.}
+% results/second-model-cprime.md (Qwen3-8B scope check, 16K)
+Every main result uses Qwen3-4B-Instruct-2507, which is also the sub-model.
+The only second model, Qwen3-8B, is from the same family and was run at 16K only.
+
+\paragraph{Few tasks.}
+% results/v5-option-h.md (40 tasks, 2 windows); results/codeqa-d1.md (19 tasks); results/structured-output.md (S-NIAH 50 tasks, 1 seed)
+S1 has 40 tasks from 2 context windows, so tasks are not independent.
+CodeQA has 19 tasks; S-NIAH has 50 tasks with one seed.
+
+\paragraph{Large MDE.}
+% results/power-mde-16k.md (13.0 at 40 x 4); docs/mi.md (about 16.1)
+The MDE is about 13.0 points at 40 tasks $\times$ 4 seeds, and about 16.1 points for MI.
+A result that is not detected does not show that there is no effect.
+
+\paragraph{Recorded deviations.}
+% results/coverage-gate.md, Runs (S1 kernels pushed without --timeout); results/structured-output.md (continuation kernel so-cq-a2); results/coverage-v2.md, Limits (revision bias); docs/mi.md, limit (a)
+Two S1 coverage-gate kernels ran without the registered time-out flag; both ended well below it.
+One SO CodeQA kernel needed an approved continuation kernel.
+Coverage v2.1 was revised after v2.0 failed; MI's coverage threshold was chosen after that failure.
+% docs/experiment-ledger.md (C153): 14 re-runs after an error or deviation
+Across the project, 14 runs were repeated because of an error or a deviation.
+
+\paragraph{Guard hang.}
+% results/structured-output.md, "Deviation and incidents"; docs/findings-16k-outline.md C152
+In one SO CodeQA run the server received no request for about 2~h.
+The guard's hard stop came 663.6~s after the 900~s deadline, and the run ended as a timeout after 10{,}229.1~s.
+The kernel's budget then left 4 runs to the continuation kernel.
+
+\paragraph{Sensitivity to added prompt text.}
+% results/so-delegation.md, D1 and D3
+One 335-character sentence changed turn-1 responses in 155 of 160 S1 pairs and moved delegation both ways.
+Any prompt-text intervention may act through this perturbation.
+MI therefore has a neutral-text control.
+
+\paragraph{Comparators and multiplicity.}
+% results/structured-output.md, Arms (stored S1 B1'); docs/findings-16k-outline.md C68, C134
+Some baselines are stored runs from other kernels.
+Holm's correction is applied within families only.
+
+\paragraph{Compute matching.}
+Earlier arms share turn, time and token caps but not a matched token budget.
+Only MI fixes a budget ceiling and a budget-ratio condition.

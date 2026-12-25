@@ -1,0 +1,19 @@
+\section{Introduction}\label{sec:intro}
+% Skeleton only. Claims of docs/findings-16k-outline.md: C39--C44, C48, C10, C12, C135, C143, C150.
+An RLM stores a long input as a REPL variable. The root model writes code to inspect and split it and to call a sub-model on slices~\citep{zhang2025rlm}.
+Depth~0 allows no sub-calls; depth~1 allows sub-LLM calls~\citep{zhang2025rlm}.
+This paper studies a small root, Qwen3-4B-Instruct-2507, inside the general RLM library~\citep{rlmlib}.
+It asks two questions.
+Why does the root not split work well?
+Do general harness changes help at the same compute budget?
+
+% Earlier project results to summarise here (values in docs/findings-16k-outline.md):
+% C10 L - P = +16.875 points, p 0.000328 (results/v5-option-h.md);
+% C12 d1 - L = -3.75 points, not detected (results/stepA-depth1.md).
+Contributions, stated as findings only:
+(i) a pre-registered stage diagnosis of depth-1 runs (Section~\ref{sec:diagnosis});
+(ii) registered tests of general harness changes, with their validity checks (Section~\ref{sec:interventions});
+(iii) an exploratory account of why one change moved delegation (Section~\ref{sec:so-delegation});
+(iv) a validated reading measure (Section~\ref{sec:coverage}).
+The missing-information experiment is \pending.
+No novelty is claimed.

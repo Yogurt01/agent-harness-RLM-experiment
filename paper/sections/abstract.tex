@@ -1,0 +1,15 @@
+% Abstract: draft of docs/paper-outline.md, Section 3. The concluding sentences wait for MI.
+\begin{abstract}
+Recursive Language Models (RLMs) let a root model inspect a long context in a REPL and pass slices to sub-calls.
+This paper asks why a small root, Qwen3-4B-Instruct, delegates poorly in a general RLM harness, and whether general harness changes help at a matched compute budget.
+% 478 primary runs, 458 diagnosed; D 58.1%, P 32.7% of 284 wrong runs: results/stage-diagnosis-d1.md, F1
+A stage diagnosis of 458 depth-1 runs placed most failures in reading (58.1\% of wrong runs) or in sub-call labels (32.7\%).
+% CF STOP: results/coverage-gate.md; SO STOP: results/structured-output.md
+Two registered general interventions, a coverage gate and structured sub-call replies, ended with STOP under their registered rules.
+% B2 - B1' = -14.965, p 0.0085: results/b1r-rerun.md
+A paper-style prompt scored 14.97 points below the library prompt, and a registered re-run confirmed this.
+% so-delegation.md: 155 of 160 S1 pairs differ at turn 1 (exploratory)
+In exploratory analysis, one added sentence changed the root's first response in 155 of 160 paired runs.
+A missing-information prompt, tested against a neutral-text control under a token-budget ceiling: \pending.
+Conclusion: \pending.
+\end{abstract}
