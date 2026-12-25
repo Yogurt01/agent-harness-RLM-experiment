@@ -3674,3 +3674,6 @@ Entries above this section are kept verbatim; their paths refer to the old layou
   | `mi-cq-b` | 23:13:13 | 1 | 12.75 h | 9.0 + 9.0 + 0.5 = 18.5 h | **not pushed: waiting for quota** (reset 2026-12-26 00:00 UTC = 07:00 +07); a slot was free |
   | `mi-sniah`, `mi-neu-a`, `mi-neu-b` | – | – | – | – | not pushed (they follow `mi-cq-b`) |
 - **Status [obs]** (23:13:51 +07, once after the push): `rlm-mi-cq-a` QUEUED. Quota then GPU 17.25 h used, 12.75 h left (refresh 2026-12-26). No analysis was run; the analysis runs once, by a separate order, when all seven kernels are COMPLETE.
+
+## Paper outline (2026-12-25)
+- **Paper outline [doc]:** `docs/paper-outline.md` written on the project lead's order (findings-style paper; the mentor suggested AITI 2027): research question, 3 title options, draft abstract (193 words), section table with claim IDs of `docs/findings-16k-outline.md`, claims by certainty, 8 planned figures and tables (not drawn), related work (names and roles only), threats to validity, open questions (AITI 2027 call, page limit and template not checked [OQ]). Offline; no new number; no Kaggle call; MI main outputs not downloaded or read; the MI outcome is marked [MI RESULT PENDING].
