@@ -3680,3 +3680,40 @@ Entries above this section are kept verbatim; their paths refer to the old layou
 
 ## Paper LaTeX skeleton (2026-12-25)
 - **Paper skeleton [doc]:** `paper/` added on the project lead's order: `main.tex` (generic two-column article; venue template unknown [OQ]), `sections/*.tex` (abstract, introduction, related, setup, diagnosis, interventions, threats, conclusion), `refs.bib` (18 entries, only works listed in `docs/`; missing bibliographic fields marked [Unv]), `.gitignore` for build files. Numbers copied from `results/` with the source file in a LaTeX comment beside each; tables: registered tests (CF, B2 − B1', SO; MI empty) and SO delegation (exploratory); figures are placeholders. MI, the abstract's conclusion and the Conclusion are **[MI RESULT PENDING]**. Test compile outside the repository (pdflatex + bibtex + 2 × pdflatex): 5 pages, 0 errors, 0 overfull boxes, 3 bibtex warnings (empty year in three [Unv] entries). PDF not committed. Offline; no Kaggle call; MI main outputs not downloaded or read.
+
+## MI main part: mi-cq-a complete; mi-cq-b and mi-sniah pushed (2026-12-26)
+- **Remote [obs]:** `git ls-remote origin refs/heads/main` = `3aa48f0ffcedb589661a4135eebe42e8e4690286` = local HEAD.
+- **Status [obs]** (16:25:54 +07, `kernels status`, once): `rlm-mi-cq-a` COMPLETE.
+- **Output checks [obs]** (`kernels output` into `../analysis-raw/mi/mi-cq-a/`, the layout read by `tools/mi_analysis.py`, and `kernels pull -m` into `../analysis-raw/mi/mi-cq-a-pulled/`; both exit 0; counts only, no score read or computed):
+
+  | Check | `mi-cq-a` |
+  |---|---|
+  | Pulled `run_rlm.py` sha256 = registered (`095da1c`) | `d0e38bfb…` yes |
+  | Rows / registered runs (MI + B1R) | 40 / 40 (38 + 2) |
+  | Missing / extra / duplicate run ids / parse errors / `skipped_budget` | 0 / 0 / 0 / 0 / 0 |
+  | Status | ok 40 |
+  | Rows with an `error` field | 0 |
+  | `guard_stop` set / `guard_cap_exceeded` | 0 / 0 |
+  | `ended_by` | answer_ready 38, default_answer 2 |
+  | Sub-call error exceptions / event-loop tracebacks kept | 0 / 0 |
+  | "Traceback" in the kernel log | 0 |
+  | MI rows with the insertion / plan written (turn-1 rule of `docs/mi.md`) | 38 / 38; 30 / 38 (78.9%) |
+  | Preflight (`data_versions.json` sha flag true; pulled source sha) | ok |
+  | Stages (`timings.json`) | 7 / 7 ok; worker 2,648 s |
+  | Kernel run time (last log event) | 2,876 s = 0.80 GPU-h (registered point 0.76, high 4.37) |
+  | End | normal end, below the 32,400 s cap |
+
+  Complete: no INCOMPLETE entry, no continuation kernel.
+- **Quota [obs]** (16:28:17 +07, after the weekly reset): GPU 0.00 h used, 30.00 h left, refresh 2027-01-02. `mi-cq-a` ran on 2026-12-25 and is counted in the previous week.
+- **Rebuild [obs]** (16:28 +07): `mi-cq-b`, `mi-sniah`, `mi-neu-a`, `mi-neu-b` rebuilt with `--expect-sha` (registered values): exit 0, `run_rlm.py` and `kernel-metadata.json` byte-identical to `../kaggle-push/rlm-<name>/`.
+- **Pushes [obs]** (rule as on 2026-12-24; order mi-cq-b, mi-sniah, mi-neu-a, mi-neu-b):
+
+  | Step | Time (+07) | RUNNING / QUEUED | Quota left | Needed | Result |
+  |---|---|---|---|---|---|
+  | `mi-cq-b` | push 16:29:01 | 0 | 30.00 h | 0 + 9.0 + 0.5 = 9.5 h | pushed, "Kernel version 1 successfully pushed" (`--timeout 32400`) |
+  | `mi-sniah` | slot check 16:29:30 (`mi-cq-b` QUEUED), push 16:29:34 | 1 | 30.00 h | 9.0 + 6.0 + 0.5 = 15.5 h | pushed, "Kernel version 1 successfully pushed" (`--timeout 21600`) |
+  | `mi-neu-a` | 16:29:38 | 2 | 30.00 h | – | **not pushed: no free slot** (2 QUEUED) |
+  | `mi-neu-b` | – | – | – | – | not pushed (follows `mi-neu-a`) |
+
+  Push flags: `--accelerator NvidiaTeslaT4`.
+- **Status [obs]** (16:30:15 +07, once after the pushes): `rlm-mi-cq-b` QUEUED, `rlm-mi-sniah` QUEUED. Quota then GPU 0.00 h used, 30.00 h left. No analysis was run; the analysis runs once, by a separate order, when all seven kernels are COMPLETE.
