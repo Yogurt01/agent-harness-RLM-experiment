@@ -3717,3 +3717,38 @@ Entries above this section are kept verbatim; their paths refer to the old layou
 
   Push flags: `--accelerator NvidiaTeslaT4`.
 - **Status [obs]** (16:30:15 +07, once after the pushes): `rlm-mi-cq-b` QUEUED, `rlm-mi-sniah` QUEUED. Quota then GPU 0.00 h used, 30.00 h left. No analysis was run; the analysis runs once, by a separate order, when all seven kernels are COMPLETE.
+
+## MI main part: mi-cq-b and mi-sniah complete; mi-neu-a and mi-neu-b pushed (2026-12-28)
+- **Remote [obs]:** `git ls-remote origin refs/heads/main` = `5235dc674594fea6eef73d189a56cde0e6bb2be3` = local HEAD.
+- **Status [obs]** (00:15:30 +07, `kernels status`, once): `rlm-mi-cq-b` COMPLETE, `rlm-mi-sniah` COMPLETE.
+- **Output checks [obs]** (`kernels output` into `../analysis-raw/mi/<name>/`, the layout read by `tools/mi_analysis.py`, and `kernels pull -m` into `../analysis-raw/mi/<name>-pulled/`; all exit 0; counts only, no score read or computed):
+
+  | Check | `mi-cq-b` | `mi-sniah` |
+  |---|---|---|
+  | Pulled `run_rlm.py` sha256 = registered (`095da1c`) | `5ebd2d4f…` yes | `edb44dad…` yes |
+  | Rows / registered runs (MI + B1R) | 40 / 40 (38 + 2) | 52 / 52 (50 + 2) |
+  | Missing / extra / duplicate run ids / parse errors / `skipped_budget` | 0 / 0 / 0 / 0 / 0 | 0 / 0 / 0 / 0 / 0 |
+  | Status | ok 40 | ok 52 |
+  | Rows with an `error` field | 0 | 0 |
+  | `guard_stop` set / `guard_cap_exceeded` | 0 / 0 | 0 / 0 |
+  | `ended_by` | answer_ready 35, default_answer 5 | answer_ready 52 |
+  | Rows with sub-call error exceptions / failed sub-calls / event-loop tracebacks kept | 3 (all MI) / 10 / 0 | 0 / 0 / 0 |
+  | "Traceback" in the kernel log | 0 | 0 |
+  | MI rows with the insertion / plan written (turn-1 rule of `docs/mi.md`) | 38 / 38; 26 / 38 (68.4%) | 50 / 50; 1 / 50 (2.0%) |
+  | Preflight (`data_versions.json` sha flag true; pulled source sha) | ok | ok |
+  | Stages (`timings.json`) | 7 / 7 ok; worker 3,314 s | 7 / 7 ok; worker 1,316 s |
+  | Kernel run time (last log event) | 3,552 s = 0.99 GPU-h (registered point 0.76, high 4.37) | 1,550 s = 0.43 GPU-h (registered point 0.47, high 0.94) |
+  | End | normal end, below the 32,400 s cap | normal end, below the 21,600 s cap |
+
+  Both complete: no INCOMPLETE entry, no continuation kernel. Sub-call exceptions in `mi-cq-b` (class and place only): BadRequestError at `client.completion` 6, `handler.single` 6, `client.acompletion` 4; AttributeError at `handler.batched` 1. All three runs have status ok; `docs/mi.md` has no validity rule on sub-call errors in the main part. Plan compliance is descriptive only in the main part (`docs/mi.md`, "Descriptive only"); the NOT DELIVERED rule applied to the pilot. [OQ] The low S-NIAH compliance is recorded, not interpreted.
+- **Quota [obs]** (00:20:50 +07): GPU 1.42 h used, 28.58 h left, refresh 2027-01-02.
+- **Rebuild [obs]** (00:21 +07): `mi-neu-a`, `mi-neu-b` rebuilt with `--expect-sha` (registered values): exit 0, sha256 `c4818001…` and `ce416567…`, `run_rlm.py` and `kernel-metadata.json` byte-identical to `../kaggle-push/rlm-<name>/`.
+- **Pushes [obs]** (rule as on 2026-12-24; order mi-neu-a, mi-neu-b):
+
+  | Step | Time (+07) | RUNNING / QUEUED | Quota left | Needed | Result |
+  |---|---|---|---|---|---|
+  | `mi-neu-a` | push 00:21:29 | 0 | 28.58 h | 0 + 6.0 + 0.5 = 6.5 h | pushed, "Kernel version 1 successfully pushed" (`--timeout 21600`) |
+  | `mi-neu-b` | push 00:21:39 | 1 (`mi-neu-a`) | 28.58 h | 6.0 + 6.0 + 0.5 = 12.5 h | pushed, "Kernel version 1 successfully pushed" (`--timeout 21600`) |
+
+  Push flags: `--accelerator NvidiaTeslaT4`.
+- **Status [obs]** (00:22:17 +07, once after the pushes): `rlm-mi-neu-a` QUEUED, `rlm-mi-neu-b` QUEUED. Quota then GPU 1.42 h used, 28.58 h left. Five of seven kernels are COMPLETE. No analysis was run; the analysis runs once, by a separate order, when all seven kernels are COMPLETE.
