@@ -2,14 +2,19 @@
 % docs/benchmark-feasibility.md or paper_review/. Fields that the repository does not record
 % are left out and marked [Unv] in the note field; nothing is filled in from memory.
 % Years of arXiv-only entries are read from the arXiv identifier (YYMM).
+% 2026-12-28: entries rlm2025, oolong, sliders, rah, absrlm, ruler, qwen3, rlmlib, longbenchv2 and vllm
+% replaced with the metadata checked by the project lead (order of 2026-12-28): rlm2025, oolong, sliders,
+% rah, absrlm from the first page of the original paper; ruler from its arXiv page; qwen3 as the model
+% card's citation guidance. Fields the order did not give stay as recorded before or are marked [Unv].
+% OOLONG-Pairs has no citation of its own: cite rlm2025 (App. D.1) in the text.
 
-@misc{zhang2025rlm,
+@misc{rlm2025,
   author = {Zhang and Kraska and Khattab},
   title  = {Recursive Language Models},
   year   = {2025},
   eprint = {2512.24601},
   archivePrefix = {arXiv},
-  note   = {Preprint; v3 2026-05-11 reviewed (paper\_review/RLM.md). [Unv] first names not recorded}
+  note   = {Checked from the first page (order of 2026-12-28). [Unv] first names not recorded. Also the source of OOLONG-Pairs (App. D.1)}
 }
 
 @misc{alizadeh2026srlm,
@@ -21,36 +26,46 @@
   note   = {Preprint, v1 read (paper\_review/SRLM.md). [Unv] first names not recorded}
 }
 
-@misc{bertsch2025oolong,
+@inproceedings{oolong,
   author = {Bertsch and others},
   title  = {Oolong},
-  year   = {2025},
+  booktitle = {Conference on Language Modeling (COLM 2026)},
+  year   = {2026},
   eprint = {2511.02817},
   archivePrefix = {arXiv},
-  note   = {Benchmark. [Unv] full title and author list not recorded; scoring section read once (docs/method-prior-work.md)}
+  note   = {Venue checked from the first page (order of 2026-12-28). [Unv] full title and author list not recorded}
 }
 
-@misc{longbenchv2,
+% [Unv] secondary: venue, pages and arXiv id from the project lead's order of 2026-12-28, not from the first page.
+@inproceedings{longbenchv2,
   key    = {LongBench},
   title  = {{LongBench} v2},
-  howpublished = {Dataset \texttt{zai-org/LongBench-v2} (= \texttt{THUDM/LongBench-v2}), Apache-2.0},
-  note   = {[Unv] paper, authors and year not recorded in the repository (docs/benchmark-feasibility.md \S 2)}
+  booktitle = {Proceedings of ACL 2025},
+  pages  = {3639--3664},
+  year   = {2025},
+  eprint = {2412.15204},
+  archivePrefix = {arXiv},
+  note   = {Dataset \texttt{zai-org/LongBench-v2}, Apache-2.0. [Unv] full title and authors not recorded}
 }
 
-@misc{ruler,
-  key    = {RULER},
+@inproceedings{ruler,
+  author = {Hsieh and Sun and Kriman and Acharya and Rekesh and Jia and Zhang, Yang and Ginsburg},
   title  = {{RULER}},
-  howpublished = {\texttt{github.com/NVIDIA/RULER}, commit db43f92, Apache-2.0},
-  note   = {[Unv] paper, authors and year not recorded in the repository (docs/benchmark-feasibility.md \S 3)}
+  booktitle = {Conference on Language Modeling (COLM 2024)},
+  year   = {2024},
+  eprint = {2404.06654},
+  archivePrefix = {arXiv},
+  note   = {Checked on the arXiv page (order of 2026-12-28). Code \texttt{github.com/NVIDIA/RULER}, commit db43f92, Apache-2.0. [Unv] full title and first names not recorded}
 }
 
-@inproceedings{tripathi2026absrlm,
+@inproceedings{absrlm,
   author = {Tripathi},
   title  = {Async Budgeted Sandbox Runtime for Recursive Language Models: Improving Reliability, Cost Stability, and Safety},
   booktitle = {AIAI 2026, IFIP AICT 793},
+  pages  = {33--46},
   year   = {2026},
   doi    = {10.1007/978-3-032-30801-6_3},
-  note   = {paper\_review/ABS-RLM.md. [Unv] first name and pages not recorded}
+  note   = {Checked from the first page (order of 2026-12-28); paper\_review/ABS-RLM.md. [Unv] first name not recorded}
 }
 
 @inproceedings{zhou2026ocs,
@@ -61,29 +76,50 @@
   note   = {OpenReview UtS1BwTilq; paper\_review/Optimal\_Context\_Stopping.md. [Unv] first names not recorded}
 }
 
-@misc{lumer2026rah,
+@misc{rah,
   author = {Lumer and others},
   title  = {Recursive Agent Harnesses},
   year   = {2026},
   eprint = {2606.13643},
   archivePrefix = {arXiv},
-  note   = {Not ingested (docs/reading-list.md). [Unv] version and author list not recorded}
+  note   = {Checked from the first page (order of 2026-12-28). [Unv] author list not recorded}
 }
 
-@misc{sliders2026,
+@inproceedings{sliders,
   key    = {SLIDERS},
   title  = {{SLIDERS}},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS 2026)},
   year   = {2026},
   eprint = {2604.22294},
   archivePrefix = {arXiv},
-  note   = {v3; relayed from the vault report (docs/method-prior-work.md). [Unv] full title and authors not recorded; not read by the agent}
+  note   = {Venue checked from the first page (order of 2026-12-28). [Unv] full title and authors not recorded}
 }
 
 @misc{rlmlib,
   key    = {rlm},
   title  = {\texttt{alexzhang13/rlm}},
-  howpublished = {Software repository, pinned at commit d04208a},
-  note   = {The RLM library used unmodified, with runtime patches in the runner}
+  howpublished = {\url{https://github.com/alexzhang13/rlm}, pinned at commit d04208a},
+  note   = {The RLM library used unmodified, with runtime patches in the runner. [Unv] year and maintainer}
+}
+
+@misc{qwen3,
+  author = {{Qwen Team}},
+  title  = {Qwen3 Technical Report},
+  year   = {2025},
+  eprint = {2505.09388},
+  archivePrefix = {arXiv},
+  note   = {Citation as given by the model card of \texttt{Qwen/Qwen3-4B-Instruct-2507} (order of 2026-12-28)}
+}
+
+% [Unv] secondary: venue, pages and DOI from the project lead's order of 2026-12-28, not from the first page.
+@inproceedings{vllm,
+  key    = {vLLM},
+  title  = {{vLLM}},
+  booktitle = {Proceedings of SOSP 2023},
+  pages  = {611--626},
+  year   = {2023},
+  doi    = {10.1145/3600006.3613165},
+  note   = {Server version used: 0.8.5.post1. [Unv] full title and authors not recorded}
 }
 
 @misc{yao2022react,

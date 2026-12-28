@@ -2,9 +2,12 @@
 
 \paragraph{Model and server.}
 % results/v5-option-h.md, Setup table (Model; Server / library)
-The root and the sub-model are the same model, Qwen3-4B-Instruct-2507 at revision \texttt{cdbee75}.
+% Model id and revision: MODELS_4B in the pulled runners of b1r-s12, b1r-s34, so-*, mi-* (../analysis-raw/*-pulled/,
+% sha256 = registered) and the download stage of each kernel's timings.json: all equal (checked 2026-12-28).
+% Two T4 GPUs and tensor_parallel_size=2: env.json and the vLLM log of each kernel.
+The root and the sub-model are the same model, \texttt{Qwen/Qwen3-4B-Instruct-2507}~\citep{qwen3} at Hugging Face revision \texttt{cdbee75f17c01a7cc42f958dc650907174af0554}.
 It runs in fp16 with tensor parallelism~2 on two Kaggle T4 GPUs, with a 32{,}768-token window.
-The server is vLLM~0.8.5.post1.
+The server is vLLM~0.8.5.post1~\citep{vllm}.
 
 \paragraph{Harness.}
 % results/v5-option-h.md, Setup (rlms @ d04208a unmodified, runtime patches in the runner)
