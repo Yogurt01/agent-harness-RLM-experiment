@@ -193,3 +193,6 @@ D1 diff only M1–M5 (+ N1–N2); D2 MI off → bodies identical to B1'; D3 only
 - One fixed text: a null result does not exclude other wordings. A positive result could be the effect of any text there (NEU is descriptive and does not decide).
 - The ceiling b* and the 1.10 margin are choices fixed before any MI run; the curve is reported.
 - The stored comparators assume deterministic serving; the determinism sample checks this.
+
+## Deviations
+- **2026-12-28, documentation error:** the section 'Kernels, caps and GPU-h' says 'one T4'; all kernels ran on 2 × T4 with tensor_parallel_size = 2 (env.json, vLLM logs). No test, threshold or estimate used in a decision depends on this.
