@@ -3805,3 +3805,12 @@ Entries above this section are kept verbatim; their paths refer to the old layou
 - **References [doc]:** `paper/refs.bib`: titles and authors of `oolong`, `sliders`, `rah` (first page in the vault) and the full title of `ruler` filled in from the project lead's order; `longbenchv2` and `vllm` titles and authors filled in and kept as `% [Unv] secondary`. Still [Unv]: first names in `rlm2025`, `ruler`, `absrlm`; year and maintainer of `rlmlib`.
 - **Erratum [doc]:** `docs/mi.md` new section "Deviations", 2026-12-28: the section "Kernels, caps and GPU-h" says "one T4"; all kernels ran on 2 × T4 with `tensor_parallel_size` = 2 (`env.json`, vLLM logs); no test, threshold or estimate used in a decision depends on this. No other registration text changed. This closes the [OQ] of "Paper: references and model id (2026-12-28)".
 - **Compile [obs]** (outside the repository): 5 pages, 0 errors, 0 overfull, 20 underfull; bibtex 1 warning (empty year in `rlmlib`). No PDF staged.
+
+## Why the general-harness changes stopped: exploratory analysis (2026-12-28)
+- **Remote [obs]:** `git ls-remote origin refs/heads/main` = `c6728343ad3ba53d2f50defc849ee25ada558bbc` = local HEAD. Decision-log row added: mentor (24 Dec) findings-paper decision; MI STOP (28 Dec) → method phase closed.
+- **Analysis [obs]:** exploratory, post hoc, stored data only, no test, no label changed. `tools/why_stop.py` (sha256 `fd8db631…`) run twice on 2026-12-28 (exit 0; peak 4.52 GB). The second run added the within-task coverage comparison; every other key equal. Output `outputs/why_stop.json` (sha256 `896e9db3…`), raw in `../analysis-raw/why-stop/`. Results: [results/why-stop.md](../../results/why-stop.md).
+  - Sensitivity: observed contrasts within ±3.9 points; MDEs 6.3–18.8; tasks needed 170 (CF) to 415,754 (SO).
+  - Prompt noise: delegation flipped in 73–83 of 160 S1 pairs (SO, MI, NEU, B2); task excess variance 0.045–0.070 (SO, MI, B2), ≈ 0 (NEU).
+  - Room on S1: oracle-by-seed delegation 44.353 (+4.02); gold sub-call replies +12.5 fully correct (#16); coverage ≥ 0.90 within task −5.5.
+  - Harness-scan estimate: S1 0.91–1.25 × B1', CodeQA 4.2–4.8 ×, S-NIAH 1.2–2.1 ×.
+  - LoRA data: 29 / 160, 25 / 76, 8 / 50 delegating and correct B1' runs.
