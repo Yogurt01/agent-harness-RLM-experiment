@@ -1,0 +1,122 @@
+{
+ "mode": "neu",
+ "b_star": 74216,
+ "stored_comparator": {
+  "tasks": 40,
+  "runs": 160,
+  "official": 40.329,
+  "fc": 38.125,
+  "budget_mean": 31436.2,
+  "reproduced": true
+ },
+ "missing_runs": 0,
+ "duplicates": 0,
+ "preflight": {
+  "mi-neu-a": {
+   "data_versions_files": 1,
+   "sha_flags": 2,
+   "sha_all_true": true,
+   "pulled_source_files": 1,
+   "pulled_source_sha_ok": true
+  },
+  "mi-neu-b": {
+   "data_versions_files": 1,
+   "sha_flags": 2,
+   "sha_all_true": true,
+   "pulled_source_files": 1,
+   "pulled_source_sha_ok": true
+  }
+ },
+ "validity": {
+  "runs": 160,
+  "status_counts": {
+   "BadRequestError": 1,
+   "ok": 159
+  },
+  "c1_rows_without_insert": 0,
+  "c2_bad_status_share": 0.0063,
+  "c4_median_offline_over_live": 0.9975,
+  "c4_runs": 160
+ },
+ "complete": true,
+ "label": "COMPLETE (descriptive)",
+ "descriptive": {
+  "neu_minus_b1_ceiling": {
+   "effect_points": -6.513308748477425,
+   "p": 0.07458017184399068,
+   "up": 9,
+   "down": 24,
+   "tied": 7
+  },
+  "neu_minus_b1_uncapped": {
+   "effect_points": -7.131765905896646,
+   "p": 0.09657091146800667,
+   "up": 12,
+   "down": 22,
+   "tied": 6
+  },
+  "budget_ratio_neu_over_b1": 0.9326,
+  "curve": {
+   "p50": {
+    "neu": 21.391,
+    "b1": 23.567
+   },
+   "p75": {
+    "neu": 29.44,
+    "b1": 32.183
+   },
+   "p90": {
+    "neu": 30.066,
+    "b1": 36.579
+   },
+   "max": {
+    "neu": 32.573,
+    "b1": 40.329
+   },
+   "none": {
+    "neu": 33.198,
+    "b1": 40.329
+   }
+  },
+  "arm": {
+   "runs": 160,
+   "budget": {
+    "n": 160,
+    "infinite": 0,
+    "mean": 29318.5,
+    "median": 13577.0
+   },
+   "budget_source": {
+    "offline": 160
+   },
+   "runs_without_subcall": 89,
+   "subcalls_mean": 53.81,
+   "wall_mean": 76.8,
+   "plan_compliance": {
+    "runs": 71,
+    "share": 0.4437
+   }
+  },
+  "delegation_vs_b1": {
+   "both": 42,
+   "neither": 44,
+   "only_comparator": 45,
+   "only_arm": 29
+  },
+  "mi_minus_neu_ceiling": {
+   "effect_points": 4.506359492284022,
+   "p": 0.3454903825186193,
+   "up": 18,
+   "down": 14,
+   "tied": 8
+  },
+  "mi_minus_neu_uncapped": {
+   "effect_points": 3.249813099696526,
+   "p": 0.48658281564712524,
+   "up": 17,
+   "down": 17,
+   "tied": 6
+  },
+  "budget_ratio_mi_over_neu": 0.7707
+ }
+}

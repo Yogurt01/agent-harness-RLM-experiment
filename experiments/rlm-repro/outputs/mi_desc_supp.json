@@ -1,0 +1,390 @@
+{
+ "sets": {
+  "S1|MI": {
+   "runs": 160,
+   "budget_mean": 22595.6,
+   "budget_median": 12665.0,
+   "budget_p90": 58444,
+   "over_b_star": 8,
+   "status": {
+    "ok": 160
+   },
+   "ended_by": {
+    "answer_ready": 151,
+    "default_answer": 9
+   },
+   "subcalls_failed_sum": 0,
+   "runs_with_failed_subcall": 0,
+   "exc_count_by_type": {},
+   "exc_runs_by_type": {},
+   "runs_with_any_exc": 0,
+   "plan_compliance": 160
+  },
+  "S1|NEU": {
+   "runs": 160,
+   "budget_mean": 29318.5,
+   "budget_median": 13577.0,
+   "budget_p90": 75462,
+   "over_b_star": 17,
+   "status": {
+    "ok": 159,
+    "BadRequestError": 1
+   },
+   "ended_by": {
+    "answer_ready": 150,
+    "default_answer": 9,
+    "none": 1
+   },
+   "subcalls_failed_sum": 81,
+   "runs_with_failed_subcall": 2,
+   "exc_count_by_type": {
+    "other": 82,
+    "AttributeError": 2
+   },
+   "exc_runs_by_type": {
+    "other": 2,
+    "AttributeError": 1
+   },
+   "runs_with_any_exc": 2,
+   "plan_compliance": 71
+  },
+  "S1|B1'": {
+   "runs": 160,
+   "budget_mean": 31436.2,
+   "budget_median": 14641.0,
+   "budget_p90": 74216,
+   "over_b_star": 15,
+   "status": {
+    "ok": 160
+   },
+   "ended_by": {
+    "answer_ready": 151,
+    "default_answer": 9
+   },
+   "subcalls_failed_sum": 20,
+   "runs_with_failed_subcall": 1,
+   "exc_count_by_type": {
+    "other": 20,
+    "AttributeError": 1
+   },
+   "exc_runs_by_type": {
+    "other": 1,
+    "AttributeError": 1
+   },
+   "runs_with_any_exc": 1,
+   "plan_compliance": 33
+  },
+  "CodeQA|MI": {
+   "runs": 76,
+   "budget_mean": 31803.3,
+   "budget_median": 21328.5,
+   "budget_p90": 76434,
+   "over_b_star": 8,
+   "status": {
+    "ok": 76
+   },
+   "ended_by": {
+    "answer_ready": 69,
+    "default_answer": 7
+   },
+   "subcalls_failed_sum": 10,
+   "runs_with_failed_subcall": 3,
+   "exc_count_by_type": {
+    "BadRequestError": 16,
+    "AttributeError": 1
+   },
+   "exc_runs_by_type": {
+    "BadRequestError": 3,
+    "AttributeError": 1
+   },
+   "runs_with_any_exc": 3,
+   "plan_compliance": 56
+  },
+  "CodeQA|B1R": {
+   "runs": 76,
+   "budget_mean": 28405.8,
+   "budget_median": 18702.5,
+   "budget_p90": 85759,
+   "over_b_star": 9,
+   "status": {
+    "ok": 76
+   },
+   "ended_by": {
+    "answer_ready": 72,
+    "default_answer": 4
+   },
+   "subcalls_failed_sum": 13,
+   "runs_with_failed_subcall": 3,
+   "exc_count_by_type": {
+    "BadRequestError": 19
+   },
+   "exc_runs_by_type": {
+    "BadRequestError": 3
+   },
+   "runs_with_any_exc": 3,
+   "plan_compliance": 0
+  },
+  "S-NIAH|MI": {
+   "runs": 50,
+   "budget_mean": 14258.7,
+   "budget_median": 9489.5,
+   "budget_p90": 32472,
+   "over_b_star": 0,
+   "status": {
+    "ok": 50
+   },
+   "ended_by": {
+    "answer_ready": 50
+   },
+   "subcalls_failed_sum": 0,
+   "runs_with_failed_subcall": 0,
+   "exc_count_by_type": {},
+   "exc_runs_by_type": {},
+   "runs_with_any_exc": 0,
+   "plan_compliance": 1
+  },
+  "S-NIAH|B1R": {
+   "runs": 50,
+   "budget_mean": 18810.3,
+   "budget_median": 11411.0,
+   "budget_p90": 51651,
+   "over_b_star": 1,
+   "status": {
+    "ok": 50
+   },
+   "ended_by": {
+    "answer_ready": 50
+   },
+   "subcalls_failed_sum": 0,
+   "runs_with_failed_subcall": 0,
+   "exc_count_by_type": {},
+   "exc_runs_by_type": {},
+   "runs_with_any_exc": 0,
+   "plan_compliance": 0
+  }
+ },
+ "diag_s1": {
+  "MI": {
+   "runs": 144,
+   "not_diagnosable": 16,
+   "no_trajectory": 0,
+   "no_subcall_runs": 106,
+   "no_subcall_causes": {
+    "completed_not_in_trajectory": 0,
+    "failed_timeout": 0,
+    "failed_other": 0,
+    "abandoned": 0,
+    "written_not_attempted": 0,
+    "never_written": 106
+   },
+   "line_coverage_mean": 0.2025,
+   "levels": {
+    "W0": {
+     "runs": 66,
+     "share": 0.4583,
+     "correct": 17,
+     "acc": 0.2576
+    },
+    "W1": {
+     "runs": 45,
+     "share": 0.3125,
+     "correct": 21,
+     "acc": 0.4667
+    },
+    "W2": {
+     "runs": 5,
+     "share": 0.0347,
+     "correct": 2,
+     "acc": 0.4
+    },
+    "W3": {
+     "runs": 28,
+     "share": 0.1944,
+     "correct": 9,
+     "acc": 0.3214
+    }
+   },
+   "h_flags": {
+    "H_answer_ne_code": {
+     "correct": 1,
+     "wrong": 33
+    },
+    "H_plan_as_answer": {
+     "correct": 1,
+     "wrong": 3
+    },
+    "H_repeat_phase": {
+     "correct": 1,
+     "wrong": 2
+    },
+    "H_default_answer": {
+     "correct": 2,
+     "wrong": 7
+    },
+    "H_out_of_turns": {
+     "correct": 2,
+     "wrong": 7
+    },
+    "H_truncated": {
+     "correct": 0,
+     "wrong": 1
+    }
+   },
+   "primary_stage_wrong": {
+    "H": 2,
+    "A": 0,
+    "P": 15,
+    "D": 73,
+    "unknown": 5
+   }
+  },
+  "NEU": {
+   "runs": 144,
+   "not_diagnosable": 16,
+   "no_trajectory": 0,
+   "no_subcall_runs": 74,
+   "no_subcall_causes": {
+    "completed_not_in_trajectory": 0,
+    "failed_timeout": 0,
+    "failed_other": 0,
+    "abandoned": 0,
+    "written_not_attempted": 0,
+    "never_written": 74
+   },
+   "line_coverage_mean": 0.3563,
+   "levels": {
+    "W0": {
+     "runs": 61,
+     "share": 0.4236,
+     "correct": 17,
+     "acc": 0.2787
+    },
+    "W1": {
+     "runs": 23,
+     "share": 0.1597,
+     "correct": 8,
+     "acc": 0.3478
+    },
+    "W2": {
+     "runs": 12,
+     "share": 0.0833,
+     "correct": 2,
+     "acc": 0.1667
+    },
+    "W3": {
+     "runs": 48,
+     "share": 0.3333,
+     "correct": 10,
+     "acc": 0.2083
+    }
+   },
+   "h_flags": {
+    "H_answer_ne_code": {
+     "correct": 2,
+     "wrong": 27
+    },
+    "H_plan_as_answer": {
+     "correct": 1,
+     "wrong": 5
+    },
+    "H_repeat_phase": {
+     "correct": 2,
+     "wrong": 6
+    },
+    "H_default_answer": {
+     "correct": 1,
+     "wrong": 8
+    },
+    "H_out_of_turns": {
+     "correct": 1,
+     "wrong": 8
+    },
+    "H_truncated": {
+     "correct": 0,
+     "wrong": 3
+    }
+   },
+   "primary_stage_wrong": {
+    "H": 1,
+    "A": 2,
+    "P": 30,
+    "D": 66,
+    "unknown": 8
+   }
+  },
+  "B1'": {
+   "runs": 144,
+   "not_diagnosable": 16,
+   "no_trajectory": 0,
+   "no_subcall_runs": 58,
+   "no_subcall_causes": {
+    "completed_not_in_trajectory": 0,
+    "failed_timeout": 0,
+    "failed_other": 0,
+    "abandoned": 0,
+    "written_not_attempted": 0,
+    "never_written": 58
+   },
+   "line_coverage_mean": 0.4537,
+   "levels": {
+    "W0": {
+     "runs": 45,
+     "share": 0.3125,
+     "correct": 12,
+     "acc": 0.2667
+    },
+    "W1": {
+     "runs": 24,
+     "share": 0.1667,
+     "correct": 12,
+     "acc": 0.5
+    },
+    "W2": {
+     "runs": 13,
+     "share": 0.0903,
+     "correct": 6,
+     "acc": 0.4615
+    },
+    "W3": {
+     "runs": 62,
+     "share": 0.4306,
+     "correct": 17,
+     "acc": 0.2742
+    }
+   },
+   "h_flags": {
+    "H_answer_ne_code": {
+     "correct": 7,
+     "wrong": 28
+    },
+    "H_plan_as_answer": {
+     "correct": 3,
+     "wrong": 3
+    },
+    "H_repeat_phase": {
+     "correct": 1,
+     "wrong": 5
+    },
+    "H_default_answer": {
+     "correct": 5,
+     "wrong": 4
+    },
+    "H_out_of_turns": {
+     "correct": 5,
+     "wrong": 4
+    },
+    "H_truncated": {
+     "correct": 0,
+     "wrong": 1
+    }
+   },
+   "primary_stage_wrong": {
+    "H": 0,
+    "A": 1,
+    "P": 39,
+    "D": 48,
+    "unknown": 9
+   }
+  }
+ }
+}

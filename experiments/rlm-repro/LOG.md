@@ -3752,3 +3752,45 @@ Entries above this section are kept verbatim; their paths refer to the old layou
 
   Push flags: `--accelerator NvidiaTeslaT4`.
 - **Status [obs]** (00:22:17 +07, once after the pushes): `rlm-mi-neu-a` QUEUED, `rlm-mi-neu-b` QUEUED. Quota then GPU 1.42 h used, 28.58 h left. Five of seven kernels are COMPLETE. No analysis was run; the analysis runs once, by a separate order, when all seven kernels are COMPLETE.
+
+## MI analysis order: NEU kernels not complete; stopped (2026-12-28)
+- **Remote [obs]:** `git ls-remote origin refs/heads/main` = `6a3ab843e90ed93b34d881f55a11363087b9b4c0` = local HEAD.
+- **Status [obs]** (00:40:56 +07, `kernels status`, once): `rlm-mi-neu-a` QUEUED, `rlm-mi-neu-b` QUEUED (pushed 00:21:29 and 00:21:39 +07).
+- **Action:** per the order, stopped at step 1. Nothing downloaded, no pooled check, `MAIN_RUN` untouched (False), no analysis run, `results/mi.md` not written. No kernel pushed.
+
+## MI main part: NEU complete; analysis STOP (2026-12-28)
+- **Remote [obs]:** `git ls-remote origin refs/heads/main` = `6a3ab843e90ed93b34d881f55a11363087b9b4c0` = local HEAD.
+- **Status [obs]** (14:14:15 +07, `kernels status`, once): `rlm-mi-neu-a` COMPLETE, `rlm-mi-neu-b` COMPLETE.
+- **Output checks [obs]** (`kernels output` into `../analysis-raw/mi/<name>/`, `kernels pull -m` into `../analysis-raw/mi/<name>-pulled/`; all exit 0; counts only):
+
+  | Check | `mi-neu-a` | `mi-neu-b` |
+  |---|---|---|
+  | Pulled `run_rlm.py` sha256 = registered (`095da1c`) | `c4818001…` yes | `ce416567…` yes |
+  | Rows / registered runs (NEU) | 80 / 80 | 80 / 80 |
+  | Missing / extra / duplicate run ids / parse errors / `skipped_budget` | 0 / 0 / 0 / 0 / 0 | 0 / 0 / 0 / 0 / 0 |
+  | Status | ok 79, BadRequestError 1 | ok 80 |
+  | Rows with an `error` field | 1 (the BadRequestError row) | 0 |
+  | `guard_stop` set / `guard_cap_exceeded` | 0 / 0 | 0 / 0 |
+  | `ended_by` | answer_ready 77, default_answer 2, none 1 | answer_ready 73, default_answer 7 |
+  | Rows with insertion | 80 | 80 |
+  | Rows with sub-call error exceptions / failed sub-calls / event-loop tracebacks kept | 0 / 0 / 0 | 2 / 81 / 0 |
+  | "Traceback" in the kernel log | 0 | 0 |
+  | Preflight | ok | ok |
+  | Stages (`timings.json`) | 7 / 7 ok; worker 5,708 s | 7 / 7 ok; worker 6,579 s |
+  | Kernel run time (last log event) | 5,947 s = 1.65 GPU-h (registered point 2.70, high 5.41) | 6,809 s = 1.89 GPU-h (point 2.70, high 5.41) |
+  | End | normal end, below the 21,600 s cap | normal end, below the 21,600 s cap |
+
+  Both complete (all registered runs have a row): no INCOMPLETE entry.
+- **Pooled count check [obs]** (before the analysis; `../analysis-raw/mi` and the stored comparators; counts only): S1 MI 160, NEU 160, B1' 160 (40 tasks × seeds 1–4 each); CodeQA MI 76, B1R 76 (19 × 4); S-NIAH MI 50, B1R 50; 0 task–seed pairs twice, 0 pairs without the other arm; 14 determinism rows, each with a stored row.
+- **Memory [obs]:** MemAvailable 8.40 GB before the main run (≥ 5 GB), 8.48 GB before the NEU run.
+- **Analysis [obs]:** `tools/mi_analysis.py` (sha256 `27af0397…`, unchanged since `0de47c2`), `MAIN_RUN = True` for these two runs only, reset to False afterwards (sha256 again `27af0397…`). Inputs: `--raw ../analysis-raw`, tokenizer `aeb13307…`, `--data` LongBench-v2 `data.json` `15d61c22…`, `--shards` the 19 cached shards, default `--sniah-spec`.
+  - Main mode: 14:21:38–14:22:47 +07, exit 0, peak 4.69 GB; output `outputs/mi_main_analysis.json` (sha256 `1831733f…`). Label **STOP**, preflight ok.
+  - NEU mode (`--neu`): 14:22:56–14:23:24 +07, exit 0, peak 0.95 GB; output `outputs/mi_neu_analysis.json` (sha256 `3e791e92…`). Label COMPLETE (descriptive).
+  - Raw copies, stdout, stderr, exit and time files in `../analysis-raw/mi/mi-{main,neu}-analysis.*`.
+- **Result [obs]:** complete, not INVALID (rules 1, 2, 4: 0 / 0.0 / medians 0.9969, 0.9976, 0.9968; determinism 14 / 14; stored B1' 40.329 / 38.125 / 31,436.2 reproduced). S1 ceiling score MI 34.572, B1' 36.579, MI − B1' −2.0069492561934026 points, exact p 0.7153815208002925, 16 / 17 / 7. CodeQA MI − B1R −2.632 (CI −13.16 to 7.89). S-NIAH −2.0. Mean budget ratios S1 0.7188, CodeQA 1.1196, S-NIAH 0.758. c1 no, c2 no, c3 yes, c4 yes, c5 no → **STOP**. Details: [results/mi.md](../../results/mi.md).
+- **Supplementary descriptive [obs]:** `tools/mi_desc_supp.py` (sha256 `1a7fd359…`; not registered, no test, no decision), output `outputs/mi_desc_supp.json` (sha256 `6e1be76c…`): budget p90 and runs above b*, default answers, sub-call errors by type, plan rule on comparator runs, S1 stage diagnosis (W0–W3, H flags). Cross-checks: B1' p90 = 74,216 = b*; the B1' diagnosis equals `results/b1r-rerun.md`.
+- **Deviations [obs]:**
+  - The analysis tool was invoked twice, once per registered part (main, then NEU), each once; no crash, no re-run. The order said "exactly once"; the NEU part has its own mode (`docs/mi.md` "Run: once per part").
+  - The trajectory parse check of HANDOFF §11 was run after the two analysis runs, not before: 460 of 460 trajectory files of the seven kernels parse and hold an iteration record.
+- **Ledger and decision-log [doc]:** `docs/experiment-ledger.md` row #66 (STOP, 9.43 GPU-h), §2 MI entry moved to §1, §3 counts (81 ideas; STOP 18; total 66; GPU-h about 181.41), §4 two group rows; `docs/decision-log.md` one row (2026-12-28).
+- **Quota [obs]** (14:26:02 +07): GPU 4.96 h used, 25.04 h left, refresh 2027-01-02. No kernel pushed.
