@@ -3814,3 +3814,17 @@ Entries above this section are kept verbatim; their paths refer to the old layou
   - Room on S1: oracle-by-seed delegation 44.353 (+4.02); gold sub-call replies +12.5 fully correct (#16); coverage ≥ 0.90 within task −5.5.
   - Harness-scan estimate: S1 0.91–1.25 × B1', CodeQA 4.2–4.8 ×, S-NIAH 1.2–2.1 ×.
   - LoRA data: 29 / 160, 25 / 76, 8 / 50 delegating and correct B1' runs.
+
+## Experiment matrix, review of ideas not run; PS stopped at the task selection (2026-12-30)
+- **Remote [obs]:** `git ls-remote origin refs/heads/main` = `b268ed2458d5a4093a726312f9ce7c0f93228ca5` = local HEAD. Decision-log row added: mentor (28 Dec): stop method development; findings paper; experiment matrix; only confirmatory or robustness runs from now on.
+- **Part 1 [doc]:** [docs/experiment-matrix.md](../../docs/experiment-matrix.md), 66 rows (#1–#66 of the ledger): reproduction 20, label / HA 20, general harness 9, diagnosis 17. Decision step root 32, harness 16, none 18. The compact table [paper/tables/matrix.tex](../../paper/tables/matrix.tex) has 6 benchmarks × 8 interventions, with 17 of 48 cells run. Numbers are copied from the ledger and the results files; none is recomputed. A test compile outside the repository gave 0 errors and 0 overfull. The table is not yet `\input` in `paper/main.tex`. No PDF staged.
+- **Part 2 [doc]:** [docs/pending-review.md](../../docs/pending-review.md) has 18 entries: the 15 ideas of ledger §2 (#7 split into two options) and 2 ideas of `results/why-stop.md` §5. They are classified as method (closed) 10, confirmatory / robustness 4 (#3 option G, #4 option I, #5 Draft C, #7b 8B replay of the 4B sub-call prompts) and neither 4. Nothing was run.
+- **Part 3, PS (prompt sensitivity): STOPPED at the task selection [obs]**, under the order's rule "fewer than 40 unused tasks → stop and report".
+  - trec_coarse validation at 16K has 50 tasks in 2 windows (`tools/oolong_inventory.json`). S1 (`h40`) uses 40 of them. The other 10 (`tools/oolong_pick_v5.json`, `held_out_10`) lie in the same two windows. No unused trec_coarse window exists at 16K (`results/window-inventory.md`).
+  - So at most 10 tasks are unused, and none lies outside S1's windows.
+  - Nothing was written for PS: no registration, NEU-B text, runner, test, analysis tool or kernel. No approval commit. 0 GPU-h; no kernel push.
+  - **Options for the project lead (none chosen):**
+    - (i) the 16K windows of the datasets with no run so far: imdb, metaphors and multinli, 6 windows of 25 tasks, all in the test split (`results/window-inventory.md`). The HA dataset feasibility check (#50) read their rows offline, without a model.
+    - (ii) trec_coarse at another length: 8,192 tokens (windows 9 and 10; no run recorded) or 32,768 tokens. Which 32K window OOLONG-Pairs (#54) used is not checked here [Unv].
+    - Either option changes the ordered design ("same task selection as S1").
+- **Quota [obs]** (18:56:04 +07): GPU 4.96 h used, 25.04 h left, refresh 2027-01-02. No kernel pushed.
