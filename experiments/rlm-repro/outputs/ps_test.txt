@@ -1,0 +1,21 @@
+  D1 changed lines mi-neu-a -> ps-a: 9 removed, 30 added; ps-a -> ps-b 6
+PASS D1 diff: only edits P1-P4 on the approved mi-neu-a runner; ps-a and ps-b differ only in session lines
+  D2 requests (ps40) B1R 14, NEU-off 14, NEUB-off 14; (h40) b1r-s12 14, PS B1R 14
+PASS D2 MI_ON = False: NEU and NEUB send B1R's bodies; the PS runner's B1R sends b1r-s12's B1R bodies
+  D3 NEU: root bodies 5, sub bodies 9; NEUB: root bodies 5, sub bodies 9; B1R root bodies 5
+PASS D3 NEU and NEUB on: only the turn-1 user message changes (ends with the arm's text); sub-calls = B1R's; rows ok
+  L2b NEU-B chars 361, NEU-A chars 355, ratio 1.0169, tokens 76, instruction words 0, shared sentences 0
+PASS L2b NEU-B: length within 5% of NEU-A, no instruction word, no question, bounded, no sentence of NEU-A
+  G1b terms 41, label names 13; hits 0
+PASS G1b generality: no benchmark, label, question-kind or task-specific string in NEU-B
+  T1 ids 40, sha256 bcb2e4cc87247bbc…, strata [14, 13, 13]; overlap with other task sets 0, with other tools json 0; scan files 19836, hits 0, name hits 0
+PASS T1 task list: recorded draw reproduced, strata 14/13/13, from the 16K rows, no overlap with used tasks, scan clean
+  N1 tasks 40, shards 3
+PASS N1 PS loader: 40 tasks from the local shards with every sha256 check
+  ps-a: sha256 f1df4669ba6bd478b2e0288090911a2fdb584b65b3f7ec808069595a0ac97da2, 198785 bytes, runs 122
+  ps-b: sha256 0fddfe8f66cf4ab79a7ab6e0039e4c551eb8179128a919de80c965954608e4bd, 198785 bytes, runs 122
+  dataset text matches 0; registered sha256 recorded: True
+PASS K1 ps-a, ps-b: rebuild, compile, < 1 MiB, check_module (122 runs), registered sha256, no dataset text
+  A1 labels {'confirmed': 'CONFIRMED', 'null': 'NOT CONFIRMED', 'reversed': 'NOT CONFIRMED', 'incomplete': 'INCOMPLETE', 'det': 'INVALID', 'status': 'INVALID', 'insert': 'INVALID'}; reversed p 1.82e-12; RUN=False exit 3
+PASS A1 analysis on synthetic kernels: CONFIRMED, NOT CONFIRMED, INCOMPLETE, INVALID; RUN = False refuses
+9 / 9 PASS

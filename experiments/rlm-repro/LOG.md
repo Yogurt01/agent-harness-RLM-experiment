@@ -3828,3 +3828,24 @@ Entries above this section are kept verbatim; their paths refer to the old layou
     - (ii) trec_coarse at another length: 8,192 tokens (windows 9 and 10; no run recorded) or 32,768 tokens. Which 32K window OOLONG-Pairs (#54) used is not checked here [Unv].
     - Either option changes the ordered design ("same task selection as S1").
 - **Quota [obs]** (18:56:04 +07): GPU 4.96 h used, 25.04 h left, refresh 2027-01-02. No kernel pushed.
+
+## PS (prompt sensitivity), data option (i): selection rule recorded before the draw (2026-12-30)
+- **Remote [obs]:** `git ls-remote origin refs/heads/main` = `20f7651c9606a595c2e56db1bf863976eac6a953` (pushed by the project lead).
+- **Rule [doc]** (2026-12-30 19:32:32 +0700, before the draw): `tools/ps_prepare.py` sha256 `4632bcc0d025b2c35b2cac4e3cbf70740ef69cc895dcbeaa80eef9b7f5550aac`; `docs/ps.md` (draft registration with the rule, section "Data") sha256 `5290f977b32e66ff2850c1b49cb80264a0bcd87e0d89a7a8abef25032b7694d4`. Strata 14 / 13 / 13 (imdb, metaphors, multinli); `random.Random(20261230)`; unused check over the stored files before the draw.
+- **Rule amended before any run of the tool [doc]** (2026-12-30 19:32:58 +0700): a positive control (scratch file and `b1r-s12` raw output; known S1 ids found, digit boundary respected) showed that run ids also name trajectory folders. The unused check now also tests every file and folder name. Selection steps unchanged. New sha256 `f252cba26603dc54cd4ed80a9cb1a04aac227b775b1fcde7455e4e38203dd9fa`.
+- **Scan method changed before any draw [doc]** (2026-12-30 23:21:43 +0700): the first full run (regex over every file) read about 3.6 MB/s. It was stopped after about 24 min, inside `outputs/`, before the draw; no output was written. The content check now uses a fixed-string `grep -rlF` pre-filter over all ids, then the same digit-boundary regex on the candidate files. Skip rules and selection steps are unchanged. The positive controls give the same counts as the regex-only version (scratch file 1 hit; `b1r-s12` raw: 3 files, 28 hits, 4 name hits). New sha256 `4c388f4cb2d0674cd89d631fc4f2f0412a15cd4a9684f5b097a56a79fa01c571`.
+- **Unused check, first full run [obs]:** 19,836 files and 17,279,962,436 bytes scanned; 28,398 names; name hits 0. One file had 2 content hits, so the draw was refused (exit 1, no output). The file is the vLLM server log of `analysis-raw/oolong-pairs-d1` (104,906,822 bytes). Both matches are digit runs inside random 32-character hexadecimal request ids, shown by a masked view: letters replaced, no content printed. They are not task occurrences.
+- **Rule amended before the draw [doc]** (2026-12-30 23:24:06 +0700): a hit must not be adjacent to a digit or a hex letter (a–f, A–F). Real occurrences are delimited by `_`, quotes, spaces or punctuation. The positive controls are unchanged (scratch file 1 hit; `b1r-s12` raw: 3 files, 28 hits, 4 name hits). `docs/ps.md` is amended to match. New sha256 `71afb43590fb01baf78c05fb3d79463dd08ff29209b2e7cab7c0d6fbb52bc91c`.
+- **Draw [obs]** (`tools/ps_prepare.py`, second full run, exit 0, 45.6 s). Unused check: 19,836 files, 17,279,963,722 bytes and 28,398 names; 0 content hits and 0 name hits. Output `tools/ps_tasks.json` (ids, window ids and counts only):
+  - 40 tasks: imdb 14, metaphors 13, multinli 13; per window imdb 20012 / 20013 5 / 9, metaphors 80012 / 80013 4 / 9, multinli 70012 / 70013 8 / 5;
+  - answer types COMPARISON 10, LABEL 7, NUMERIC 15, USER 8;
+  - ps40 sha256 `bcb2e4cc87247bbc90f8a4fe7cf65e4c67a9c1af15be1d0b966100fdf6849082`.
+  No question, answer or context was read.
+- **Registration and tools [doc]:**
+  - `docs/ps.md` (registration);
+  - `tools/ps_build.py`: the approved `mi-neu-a` runner, rebuilt to `c4818001…`, plus edits P1–P4; NEU-B 361 characters (1.0169 × NEU-A);
+  - `tools/test_ps.py`, output `outputs/ps_test.txt`: **9 / 9 PASS** (D1, D2, D3, L2b, G1b, T1, N1, K1, A1);
+  - `tools/ps_analysis.py` (`RUN = False`; the synthetic cases give CONFIRMED, NOT CONFIRMED, INCOMPLETE and INVALID).
+- **Kernels:** cap 40,000 s each (high + one 10,229 s hang); GPU-h point 4.12 / high 8.25 each; all 8.25 / 16.49.
+  - `ps-a` `run_rlm.py` sha256 `f1df4669ba6bd478b2e0288090911a2fdb584b65b3f7ec808069595a0ac97da2` (198,785 bytes, 122 runs);
+  - `ps-b` `0fddfe8f66cf4ab79a7ab6e0039e4c551eb8179128a919de80c965954608e4bd` (198,785 bytes, 122 runs).

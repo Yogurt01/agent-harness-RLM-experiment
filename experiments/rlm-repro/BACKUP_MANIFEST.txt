@@ -1,11 +1,11 @@
-# BACKUP_MANIFEST.txt — sha256 of every non-regenerable or authored file in experiments/rlm-repro/ (regenerated 2026-12-30T18:56:19+07:00; previous version: BACKUP_MANIFEST-2026-10-22.txt)
+# BACKUP_MANIFEST.txt — sha256 of every non-regenerable or authored file in experiments/rlm-repro/ (regenerated 2026-12-30T23:27:01+07:00; previous version: BACKUP_MANIFEST-2026-10-22.txt)
 # Format: sha256sum (two spaces, path relative to experiments/rlm-repro/). Verify: cd experiments/rlm-repro && sha256sum -c BACKUP_MANIFEST.txt
 # Covered: LOG.md, HANDOFF.md, compare.py, local-env-lock.txt, BACKUP_MANIFEST-2026-10-22.txt, kernel/, kernel_labelcheck/, kernel_replay/, tools/, outputs/ (all Kaggle results, trajectories, logs, freezes, derived files).
 # Excluded (regenerable): .venv/, __pycache__/ folders, BACKUP_MANIFEST.txt itself; upstream clones live in ../../third_party/ (d04208a / 973f8d4).
 # Regenerate (from experiments/rlm-repro/): find . -type f -not -path './.venv/*' -not -path '*/__pycache__/*' -not -name BACKUP_MANIFEST.txt | sed 's|^\./||' | LC_ALL=C sort | xargs -d '\n' sha256sum  (then put these header lines back on top)
 7b1e0ae67ea07486b7289a2894b431b2bd0ed9aabd2a24448ed87b82e6f18a53  BACKUP_MANIFEST-2026-10-22.txt
 a6d29051b80a137be7d1a6f4d3dea9dbbdfcd67506d8c93999b7738eb4cd9d44  HANDOFF.md
-6393e6f5787cea7200f3afd33eed85ae43eaa7f697004fb9f292e1d22bee3f4b  LOG.md
+8482d2f65c4a3146aff300b3f3d6bc4b9fe379fa4ec163f86b5307f277b6af24  LOG.md
 f2ddec6e174c89641591dfeea2d8fc293c00ee0e7f148b82deb4a7834b9c5769  compare.py
 18e651eb770ebcff53ec84c768bfb67dc3f93eca7a6ed317408f03a6e3b151af  kernel/kernel-metadata.json
 1a06e1248dcc126f5977fe82ac7682a25908fb23aba595d76e241d2578b8e77f  kernel/rlm-lock.txt
@@ -3678,6 +3678,7 @@ bebf5746c7c4883110373dd27b1784df5f003f1def947b909d6a92a5f86427ee  outputs/pilot_
 ab654a21d932ea78016138cf6f2a463ace5138072444738fe36e7b153350635b  outputs/pilot_long/vllm_qwen3-4b-instruct-2507.log
 92cab0e38ff385080b94cbca94cee887b324ea2f9f079ed9cacc9422613e91c6  outputs/pilot_long/worker.log
 14a465004656155c10a794aa082dc2a334b449af08cbe0debb0028c85872a0df  outputs/pilot_long_kernel.log
+12524a1c53fd5a5f0e7468cc995b3b24912e5af564316666f5be1466feb6f4e9  outputs/ps_test.txt
 9490f97d5d392579dbea476a376ab221449c57750841c5e7b69bda03b6f278fd  outputs/rb_analysis.txt
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  outputs/rb_analysis_stderr.txt
 48338bc8b1b2a8e9d4191e24b085dceb028026e4c1413c5a4831b9518fb98858  outputs/rb_followup.txt
@@ -5780,6 +5781,10 @@ bdf6ed65f6366e359da1842a2a74abe07b7740df49f465b67c0749d7e408f59a  tools/pilot_d1
 e5f544ff8ff8e5b04596fd1c45b418679fcd8fcb7f4bfd1a609b4dd53c7d0a67  tools/pilot_long_report.py
 cf4c8649ffb9e12939e3d1146a59c9d593842f615cb81784d84f07e144c6303c  tools/power_mde.py
 b2b8e07bb4fdce7695b4a28fdc84d7c1e4f9dcd346f409682c165c72e5d95853  tools/prepush_check.py
+9b853cd34f8a6cd62827990cabaa3970d7d19bb5471729726ac05b712c06c4f1  tools/ps_analysis.py
+1e36d4d15b7f12dab657a10b2aab2572413e8d20c5d1ee5989df7270134ba7a5  tools/ps_build.py
+71afb43590fb01baf78c05fb3d79463dd08ff29209b2e7cab7c0d6fbb52bc91c  tools/ps_prepare.py
+981292204899d851b707a393c97c7adf244000e773a9fe07958a807bbbc12583  tools/ps_tasks.json
 364145abc74184975e7357389013f07519eb3df7d99e2b58a324d49ab960ce27  tools/rb_analysis.py
 f8a3a5d6ed531d3724b50f31a98cc6151aa5e0379d00a9dd576486e2a297d1f3  tools/rb_build.py
 cce0be88abc5ed0c9470e874fae12818b0771eb28a79f38163635dd262640445  tools/rb_cost.py
@@ -5881,6 +5886,7 @@ f84aa0184da3544a874dcef6b47cb5a82638f2c79c2fa687517816a69800fa63  tools/test_ora
 d48dfdc569742f2f11f5f966eafb9b9a8bdb80703fcb312b2a0c1438aeba5160  tools/test_parser2.py
 430ee1db8f4ce584a6c04576c8f451f3e10c7db9af41c5554c79779a3c5da7d8  tools/test_pilot8b_report.py
 a57866bfcf2f6227659d7cc5f29d277351da9e35c325b898581660a6eeb74744  tools/test_prepush_check.py
+85aa64cf6aaf011d2287536cf7a67b19079325513512ebbad3bcde57fcabcb5d  tools/test_ps.py
 580ff6f4fe2359fb0893c54e5b107c335f5c85a2c0443c8bbb734372c6fab8ba  tools/test_r4_filter.py
 32c746fef68b0d6624860e3a726178dee6cf9ec2c5c989bdf92ced4b3269ad4a  tools/test_rb_analysis.py
 ffafcbafe457e1bde566bead11d5deefb8fe804399fd23ce532cf90578b90f58  tools/test_rb_followup.py
