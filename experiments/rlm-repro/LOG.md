@@ -3866,3 +3866,6 @@ Entries above this section are kept verbatim; their paths refer to the old layou
   - quota left 25.04 h ≥ 11.11 + 11.11 + 0.5 = 22.72 h.
   All met; pushed once at 01:00:55 +07, same flags (version 1).
 - **Status, checked once [obs]** (01:01:47 +07): `ps-a` QUEUED, `ps-b` QUEUED. Quota 4.96 h used, 25.04 h left (refresh 2027-01-02). No score was read; no analysis was run. The analysis runs once when all 244 runs exist, on a separate order.
+
+## 2026-12-31 — Paper update (offline)
+- `paper/`: MI results (results/mi.md) replace every `[MI RESULT PENDING]`; Table 1 MI rows; descriptive B1' / NEU / MI table; compact matrix `\input`; new `sections/discussion.tex` from results/why-stop.md (exploratory); Introduction, Conclusion, Abstract and Threats rewritten; `[PS RESULT PENDING]` in 5 places; test compile outside the repository 8 pages, 0 errors, 0 overfull boxes. No Kaggle call; no PS output read.

@@ -14,6 +14,8 @@ CodeQA has 19 tasks; S-NIAH has 50 tasks with one seed.
 \paragraph{Large MDE.}
 % results/power-mde-16k.md (13.0 at 40 x 4); docs/mi.md (about 16.1)
 The MDE is about 13.0 points at 40 tasks $\times$ 4 seeds, and about 16.1 points for MI.
+% results/why-stop.md, Section 1 (exploratory): MDE from the observed SD 6.34--18.81; 170 to 415,754 tasks
+Recomputed from each contrast's observed per-task SD, the MDEs range from 6.3 to 18.8 points; detecting the observed general-harness effects would need 170 to more than 400{,}000 tasks.
 A result that is not detected does not show that there is no effect.
 
 \paragraph{Recorded deviations.}
@@ -21,6 +23,12 @@ A result that is not detected does not show that there is no effect.
 Two S1 coverage-gate kernels ran without the registered time-out flag; both ended well below it.
 One SO CodeQA kernel needed an approved continuation kernel.
 Coverage v2.1 was revised after v2.0 failed; MI's coverage threshold was chosen after that failure.
+% results/structured-output.md, line "The first run (2026-12-22 18:38 +07) was killed by the out-of-memory killer"
+The first SO main analysis was killed by the out-of-memory killer before it wrote any output; it was re-run once, with no score seen before.
+% docs/mi.md, note of 2026-12-28 (documentation error)
+The MI registration said one T4 GPU, but every MI kernel ran on two T4 GPUs with tensor parallelism~2; an erratum records this, and no decision depends on it.
+% results/mi.md, "Deviations and notes", item 1
+The MI analysis tool ran in two parts, each once: the main mode (the test), then the NEU mode (descriptive).
 % docs/experiment-ledger.md (C153): 14 re-runs after an error or deviation
 Across the project, 14 runs were repeated because of an error or a deviation.
 
@@ -35,6 +43,14 @@ The kernel's budget then left 4 runs to the continuation kernel.
 One 335-character sentence changed turn-1 responses in 155 of 160 S1 pairs and moved delegation both ways.
 Any prompt-text intervention may act through this perturbation.
 MI therefore has a neutral-text control.
+% results/why-stop.md, Section 2 (exploratory): 73--83 of 160 pairs flipped, NEU included
+In exploratory analysis the neutral text itself flipped delegation in 74 of 160 S1 pairs. A registered test on new data is running: \pspending.
+
+\paragraph{Plan detector not specific.}
+% results/mi.md, "Per arm and benchmark", row "Plan written": B1' 33 (tools/mi_desc_supp.py, unregistered descriptive); NEU 71 (registered tool, NEU mode)
+MI's compliance rule detects a written plan at turn~1.
+It also flags 33 of 160 B1$'$ runs (an unregistered descriptive count) and 71 of 160 NEU runs, which received no planning text.
+MI's 160 of 160 compliance on S1 shows that the rule fired, not that every MI run carried out a plan.
 
 \paragraph{Comparators and multiplicity.}
 % results/structured-output.md, Arms (stored S1 B1'); docs/findings-16k-outline.md C68, C134

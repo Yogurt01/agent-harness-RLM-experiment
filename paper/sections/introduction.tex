@@ -1,19 +1,45 @@
 \section{Introduction}\label{sec:intro}
-% Skeleton only. Claims of docs/findings-16k-outline.md: C39--C44, C48, C10, C12, C135, C143, C150.
-An RLM stores a long input as a REPL variable. The root model writes code to inspect and split it and to call a sub-model on slices~\citep{rlm2025}.
-Depth~0 allows no sub-calls; depth~1 allows sub-LLM calls~\citep{rlm2025}.
-This paper studies a small root, Qwen3-4B-Instruct-2507, inside the general RLM library~\citep{rlmlib}.
-It asks two questions.
-Why does the root not split work well?
-Do general harness changes help at the same compute budget?
+% Claims of docs/findings-16k-outline.md: C39--C44, C48, C10, C12, C135, C143, C150; MI, matrix and
+% Discussion added 2026-12-31 from results/mi.md, docs/experiment-matrix.md and results/why-stop.md.
+A Recursive Language Model (RLM) stores a long input as a variable in a REPL. A root model writes code to inspect and split the input and to call a sub-model on slices~\citep{rlm2025}.
+Depth~0 allows no sub-calls; depth~1 allows sub-LLM calls.
+The approach relies on the root deciding well what to read, what to delegate and how to combine the replies.
+This paper studies that decision for a small root, Qwen3-4B-Instruct-2507, inside the authors' general RLM library~\citep{rlmlib}, with the same model as sub-model.
 
-% Earlier project results to summarise here (values in docs/findings-16k-outline.md):
-% C10 L - P = +16.875 points, p 0.000328 (results/v5-option-h.md);
-% C12 d1 - L = -3.75 points, not detected (results/stepA-depth1.md).
-Contributions, stated as findings only:
-(i) a pre-registered stage diagnosis of depth-1 runs (Section~\ref{sec:diagnosis});
-(ii) registered tests of general harness changes, with their validity checks (Section~\ref{sec:interventions});
-(iii) an exploratory account of why one change moved delegation (Section~\ref{sec:so-delegation});
-(iv) a validated reading measure (Section~\ref{sec:coverage}).
-The missing-information experiment is \pending.
-No novelty is claimed.
+The research question is why such a root does not split work well in a general harness, and whether general harness changes help at a matched compute budget.
+% results/v5-option-h.md (L - P = +16.9 points fully correct, p 0.000328, depth 0)
+% results/stepA-depth1.md (d1 - d0(L) = -3.8 points, p 0.373, not detected)
+Earlier work in this project set the frame. At depth~0, the library prompt scored 16.9 fully correct points above the paper's prompt ($p = 0.000328$).
+With the prompts matched, depth~1 against depth~0 differed by $-$3.8 points, and no recursion effect was detected.
+The prompt, more than the depth, moved the score.
+
+The paper reports findings, not a method. Its contributions are four.
+
+\emph{(i) A diagnosis of where depth-1 runs fail.}
+% results/stage-diagnosis-d1.md, F1 (D 58.1%, P 32.7% of 284 wrong runs)
+A stage diagnosis registered before its run places 58.1\% of 284 wrong runs in reading and 32.7\% in sub-call labels (Section~\ref{sec:diagnosis}).
+
+\emph{(ii) Registered tests of general harness changes.}
+Three general interventions were registered with fixed decision rules: a coverage gate (CF), structured sub-call replies (SO) and a missing-information plan (MI).
+% results/coverage-gate.md (+3.083, p 0.2147); results/structured-output.md (-0.161, p 0.9794); results/mi.md (-2.007, p 0.7154)
+All three ended with STOP: $+$3.08, $-$0.16 and $-$2.01 points on S1 (Section~\ref{sec:interventions}).
+% results/b1r-rerun.md (B2 - B1' = -14.965, p 0.0085, CONFIRMED)
+A registered re-run confirmed that a paper-style prompt scored 14.97 points below the library prompt.
+These results are the evidence for an analysis of why the root does not delegate well (Section~\ref{sec:discussion}).
+% results/why-stop.md, Sections 1 and 3 (exploratory)
+The observed effects lie well below the designs' sensitivity, and the room left lies more in sub-call label accuracy than in delegation or reading.
+
+\emph{(iii) Sensitivity of delegation to added prompt text.}
+% results/why-stop.md, Section 2 (73--83 of 160 pairs; same prompt 0 of 160); exploratory
+In exploratory analysis, every prompt change, including a neutral text, flipped delegation in 73 to 83 of 160 paired runs, against 0 of 160 under the same prompt.
+A registered experiment tests this on new data: \pspending.
+
+\emph{(iv) Where the large gains came from.}
+% docs/experiment-matrix.md, compact table; results/planner-harness-executor.md (+26.04); results/def-labels-k131.md (+18.2)
+The large GO results of the project came only from task-specific designs, in which the harness does the counting or supplies label definitions: $+$26.04 and $+$18.2 fully correct points on their comparison tasks (Section~\ref{sec:matrix}).
+None of the general changes, which leave the decisive step to the root, came close.
+
+All confirmatory tests are exact paired sign-flip tests over tasks, with the analysis committed before the run.
+Results planned after the outcome was known are labelled exploratory and decide nothing.
+A test that does not reject is reported as not detected, not as no effect.
+Section~\ref{sec:related} places the work, Section~\ref{sec:setup} gives the setup, and Section~\ref{sec:threats} lists the threats to validity.

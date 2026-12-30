@@ -1,0 +1,98 @@
+\section{Discussion}\label{sec:discussion}
+% Source of this section: results/why-stop.md (EXPLORATORY, post hoc, 2026-12-28; tool
+% tools/why_stop.py, output outputs/why_stop.json). No test, no decision, no label changed.
+\emph{Everything in this section is exploratory.} It was planned after all the results above were known and uses stored runs only.
+It contains no test and changes no label.
+
+\paragraph{(a) Effects far below the designs' sensitivity.}
+% results/why-stop.md, Section 1 (normal approximation, 80% power, two-sided alpha 0.05)
+Table~\ref{tab:sensitivity} sets each general-harness contrast on S1 beside the MDE recomputed from its own per-task SD.
+% Section 1, "Reading": within +-3.9 points; MDE 6.3--18.8; 170 to over 400,000 tasks
+Every contrast lies within $\pm$3.9 points, below half of its MDE (6.3 to 18.8 points).
+Detecting the observed effects at 80\% power would need 170 to more than 400{,}000 tasks; the S1 pool has 40.
+For SO and MI the observed sign is negative, so more tasks would not have turned either into a GO.
+Only the prompt replacement B2 ($-$15 points) was large enough for 40 tasks.
+% Section 1, Limits
+The approximation ignores the discreteness of the exact test, and it treats the noisy observed effect and SD as true.
+
+\begin{table}[t]
+\centering\small
+\caption{Observed contrasts on S1 against the design's sensitivity. Exploratory, post hoc (results/why-stop.md, Section~1). MDE from the observed per-task SD at 40 tasks; tasks needed for 80\% power at the observed effect.}
+\label{tab:sensitivity}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lrrrr}
+\toprule
+Contrast & Observed & MDE & SD & Tasks needed \\
+\midrule
+% results/why-stop.md, Section 1, row CF (#56)
+CF $-$ B2 & +3.08 & 6.34 & 0.1432 & 170 \\
+% row map-extract v1 (#57; pilot, 1 seed)
+ME $-$ B1 (1 seed) & +2.91 & 18.81 & 0.4247 & 1{,}668 \\
+% row SO (#63)
+SO $-$ B1$'$ & $-$0.16 & 16.44 & 0.3710 & 415{,}754 \\
+% row MI (#66), ceiling score (primary)
+MI $-$ B1$'$ (ceiling) & $-$2.01 & 15.31 & 0.3457 & 2{,}329 \\
+% row reference B2 - B1' (#61, CONFIRMED)
+B2 $-$ B1$'$ (reference) & $-$14.97 & 15.21 & 0.3434 & 42 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\paragraph{(b) Sensitivity to text added to the prompt.}
+% results/why-stop.md, Section 2 (S1, pairs of the same task and seed; delegation = >= 1 completed sub-call)
+Every prompt change flipped the root's delegation in 73 to 83 of 160 S1 pairs (SO 73, NEU 74, MI 77, B2 83), including NEU's neutral text.
+% Section 2 and results/so-delegation.md: same-prompt reference 0 of 160
+Under the same prompt, delegation was reproduced in every pair (0 of 160 discordant).
+Because serving is deterministic, a change of text acts like a new draw of the run.
+% Section 2, "Reading": flips mostly away from delegation (MI 63 against 14)
+The flips mostly went one way: in every arm more pairs lost delegation than gained it (MI 63 against 14).
+% Section 2, "Excess" column: NEU -0.0026; SO, MI, B2 0.045--0.070
+At the task level, NEU added no spread beyond seed noise (excess variance $-$0.0026), while SO, MI and B2 added 0.045 to 0.070.
+One reading is that part of every prompt-text intervention acts through this perturbation, not through its content [Hyp].
+The seed reference treats B1$'$'s four seeds as independent draws, and variances from four runs are noisy.
+
+\paragraph{Confirmatory test of (b).}
+% docs/ps.md (registered 4f37252, approved cc5d4e4); the kernels are running; no output has been read.
+A registered experiment (PS) tests the delegation part of (b) on new data: 40 unused 16K tasks of imdb, metaphors and multinli, with NEU's text (NEU-A) and a second neutral text (NEU-B, descriptive) against B1$'$.
+Its single test is NEU-A $-$ B1$'$ on the per-task share of runs without a completed sub-call.
+\pspending
+
+\paragraph{(c) Room left on S1.}
+% results/why-stop.md, Section 3 (upper bounds; selection by the gold score where stated)
+Three bounds locate the room left with B1$'$ (official 40.329).
+% Section 3 (a): oracle by seed, delegation: 44.353 (+4.02)
+If every B1$'$ run without a completed sub-call took the score of the best delegating run of the same task, the official score would be 44.353 (+4.0 points).
+% Section 3 (b)(ii): results/oracle.md, fully correct 38.1 -> 50.6 (+12.5); (b)(iii): results/noisy-oracle.md, 41.9 at q = 0.73
+Correct sub-call labels are worth more: gold single-question replies raised the fully correct score from 38.1 to 50.6 (+12.5), and at about the sub-model's own reply accuracy ($q = 0.73$) the score was 41.9.
+% Section 3 (b)(i): results/stage-diagnosis-d1.md Section 8 (lower bound +2.78)
+An offline label repair of stored runs gives a lower bound of +2.78 points.
+% Section 3 (c): within the 21 tasks with both kinds, high - low -5.511 official; 9 / 10 / 2
+Reading more does not help: within the 21 tasks that have both kinds, runs that read at least 90\% of the context scored 5.5 points below the others (9 / 10 / 2 tasks).
+% Section 3, Limits
+Bounds (a) choose with the gold score and are not reachable by any method; (b) used another runner with the library prompt; (c) is an association, because the runs that read more are selected by the root's own behaviour.
+
+\paragraph{(d) What the GO and STOP results share.}
+% results/why-stop.md, Section 4 (classification [Syn]; rows from docs/experiment-ledger.md)
+Every GO of the project puts the work in the harness: it executes, labels, checks or formats, and the root plans at most.
+Every GO also uses task structure, such as a counting rule, label units or label definitions.
+Every general-harness STOP leaves the decisive step to the root: whether to delegate, what to read and how to aggregate.
+Each STOP adds only a generic text or constraint that the root must follow.
+% Section 4, row #66: the root followed MI in form (160 of 160 S1 runs) and delegated less
+When the root followed such a text in form (MI), it delegated less, not more.
+% Section 4, Limits
+This grouping is our classification [Syn], and the GO rows differ in benchmark, context length and runner.
+
+\paragraph{Future work.}
+% results/why-stop.md, Section 5 (offline estimates only; no design, no registration)
+Two directions were costed offline; no experiment is proposed here.
+% Section 5 (A), estimate table
+(A) The harness scans the context by parts and the sub-model returns a record in the SO schema.
+This targets the label-accuracy room of (c).
+The estimated cost per run is 28{,}727 to 39{,}451 tokens on S1 (0.91 to 1.25 $\times$ B1$'$), 119{,}451 to 135{,}076 on CodeQA (4.21 to 4.76 $\times$ B1R) and 22{,}312 to 39{,}266 on S-NIAH (1.19 to 2.09 $\times$ B1R).
+It would meet a same-compute condition only at the low end on S1.
+The S-NIAH scan is scaled from S1 [Hyp], and the reply length per part is not measured.
+% Section 5 (B), table (29 / 25 / 8; 33 tasks)
+(B) A LoRA on the root, trained on B1$'$ trajectories that delegated and answered correctly.
+Such trajectories number 29 on S1, 25 on CodeQA and 8 on S-NIAH: 62 from 33 tasks.
+No gain and no training cost is estimated.
+The data are small, and the same tasks would serve for training and evaluation unless new tasks are drawn.

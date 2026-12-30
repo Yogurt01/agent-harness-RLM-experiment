@@ -1,10 +1,10 @@
 \section{Interventions}\label{sec:interventions}
-% Registered tests: results/coverage-gate.md, results/b1r-rerun.md, results/structured-output.md.
+% Registered tests: results/coverage-gate.md, results/b1r-rerun.md, results/structured-output.md, results/mi.md.
 % Exploratory: results/so-delegation.md. Measure validation: results/coverage-v2.md.
 
 \begin{table*}[t]
 \centering\footnotesize\setlength{\tabcolsep}{3pt}
-\caption{Registered tests of general harness changes (Qwen3-4B, depth~1). Differences in points; exact two-sided paired sign-flip test, task as the unit; Holm-adjusted $p$ of T1 equals its raw $p$. Up / down / tied counts tasks.}
+\caption{Registered tests of general harness changes (Qwen3-4B, depth~1). Differences in points; exact two-sided paired sign-flip test, task as the unit; Holm-adjusted $p$ of T1 equals its raw $p$. Up / down / tied counts tasks. S1 rows use the official score with partial credit, except MI's, which uses the registered ceiling score (a run above $b^{*} = 74{,}216$ tokens scores 0). CI: 95\% paired task bootstrap, descriptive.}
 \label{tab:registered}
 \begin{tabular}{llrrlll}
 \toprule
@@ -22,8 +22,12 @@ B1 re-run & B2 $-$ B1$'$ (S1) & 25.364 / 40.329 & $-$14.965 & 13 / 21 / 6 & 0.00
 SO (Sec.~\ref{sec:so}) & SO $-$ B1$'$ (S1) & 40.168 / 40.329 & $-$0.161 & 12 / 18 / 10 & 0.9794 & \multirow{3}{*}{STOP (c1--c4 fail)} \\
  & SO $-$ B1R (CodeQA) & 30.263 / 35.526 & $-$5.263 & 5 / 8 / 6 & CI $-$15.79 to +5.26 & \\
  & SO $-$ B1R (S-NIAH) & 30.0 / 36.0 & $-$6.0 & -- & -- & \\
-% docs/mi.md (registered d88e94b): primary MI - B1' on S1, ceiling score; c1--c5
-MI (Sec.~\ref{sec:mi}) & MI $-$ B1$'$ (S1, ceiling) & \multicolumn{5}{c}{\pending} \\
+% results/mi.md, "Primary test" (34.572 / 36.579; -2.0069; 16 / 17 / 7; p 0.7154), "Secondary conditions" (c3, c4) and "Decision" (c1, c2, c5 fail)
+MI (Sec.~\ref{sec:mi}) & MI $-$ B1$'$ (S1, ceiling) & 34.572 / 36.579 & $-$2.007 & 16 / 17 / 7 & 0.7154 & \multirow{3}{*}{STOP (c1, c2, c5 fail)} \\
+% results/mi.md, "Secondary conditions", c3 (CI descriptive)
+ & MI $-$ B1R (CodeQA) & 32.895 / 35.526 & $-$2.632 & 3 / 6 / 10 & CI $-$13.16 to +7.89 & \\
+% results/mi.md, "Secondary conditions", c4 (no CI registered)
+ & MI $-$ B1R (S-NIAH) & 34.0 / 36.0 & $-$2.0 & 9 / 10 / 31 & -- & \\
 \bottomrule
 \end{tabular}
 \end{table*}
@@ -125,13 +129,74 @@ On S-NIAH, the earlier gate measure was near 1 (mean 0.9994) while v2 was 0.2041
 Coverage did not separate correct from wrong runs. On S1, mean v2 was 0.2047 in fully correct B1$'$ runs and 0.3492 in the others (descriptive).
 
 \subsection{Missing-information prompt (MI)}\label{sec:mi}
-% docs/mi.md (registered d88e94b; pilot VALID 2026-12-24; main part running)
-Arm MI is B1$'$ plus a fixed text at the end of the turn-1 user message.
+% docs/mi.md (registered d88e94b; pilot VALID 8bb5863); results/mi.md, "Arms"
+Arm MI is B1$'$ plus a fixed planning text at the end of the turn-1 user message.
 Arm NEU adds a neutral text of the same length within 5\% at the same place; it is descriptive only.
-The primary test is MI $-$ B1$'$ on S1, on a ceiling score: a run scores 0 if its token budget exceeds 74{,}216 tokens.
-GO needs $p < 0.05$, a positive effect, no harm on CodeQA ($\geq -5$ points) and S-NIAH ($\geq -4$ points), and a mean budget ratio of at most 1.10 on each benchmark.
+The primary test is MI $-$ B1$'$ on S1, on a ceiling score: a run scores 0 if its token budget exceeds $b^{*} = 74{,}216$ tokens.
+GO needs $p < 0.05$ (c1), a positive effect (c2), no harm on CodeQA ($\geq -5$ points, c3) and S-NIAH ($\geq -4$ points, c4), and a mean budget ratio of at most 1.10 on each benchmark (c5).
 % docs/mi.md, MDE section
 The MDE is about 16.1 points.
-Result: \pending.
+% results/mi.md, "Completeness and validity" (complete; no INVALID rule met; determinism 14 of 14)
+The data were complete, no INVALID rule was met, and the determinism sample reproduced 14 of 14 stored runs.
 
-\figplaceholder{MI score against the token-budget curve (p50, p75, p90, max, none).}{tools/mi\_analysis.py main mode, not yet run: \pending}
+\paragraph{Result.}
+% results/mi.md, "Primary test"
+On S1, MI scored 34.572 against 36.579 for B1$'$ on the ceiling score ($-$2.007 points; 16 / 17 / 7 tasks; $p = 0.7154$).
+% results/mi.md, "Secondary conditions"
+The no-harm conditions held: $-$2.632 points on CodeQA and $-$2.0 on S-NIAH.
+The budget ratio was 0.7188 on S1 and 0.758 on S-NIAH, but 1.1196 on CodeQA, above the 1.10 limit.
+% results/mi.md, "Decision"
+Conditions c1, c2 and c5 fail, so the decision is STOP.
+With an MDE of about 16.1 points, effects smaller than about 16 points are not excluded.
+% results/mi.md, "Primary test", uncapped line (descriptive only)
+Without the ceiling, MI scored 36.447 against 40.329 ($-$3.882 points; 15 / 20 / 5 tasks). This official score is descriptive only and decides nothing.
+
+\paragraph{Descriptive comparison with NEU.}
+% results/mi.md, "Per arm and benchmark" and "Delegation discordance" (registered tool, main and NEU modes)
+Table~\ref{tab:mi-desc} sets MI and NEU beside B1$'$ on S1.
+MI roots delegated least: 122 of 160 runs completed no sub-call, against 73 for B1$'$.
+In 63 pairs only B1$'$ delegated, and in 14 only MI did.
+% results/mi.md, "NEU on S1" (NEU - B1' ceiling -6.513; 9 / 24 / 7)
+NEU also lowered delegation (89 of 160 runs without a completed sub-call), and its ceiling score was 6.513 points below B1$'$ (9 / 24 / 7 tasks). NEU is descriptive in the registration, so this difference decides nothing.
+
+\begin{table}[t]
+\centering\small
+\caption{B1$'$, NEU and MI on S1, 160 runs per arm. Descriptive only, no test (results/mi.md, ``Per arm and benchmark''; registered analysis tool).}
+\label{tab:mi-desc}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lrrr}
+\toprule
+ & B1$'$ & NEU & MI \\
+\midrule
+% results/mi.md, "Per arm and benchmark", row "Runs without a completed sub-call"
+Runs without a completed sub-call & 73 & 89 & 122 \\
+% same table, row "Sub-calls per run, mean"
+Sub-calls per run, mean & 87.42 & 53.81 & 26.44 \\
+% results/mi.md, "Ceiling-score curve on S1", row p90 = b*
+Ceiling score & 36.579 & 30.066 & 34.572 \\
+% same table, row "none"
+Official score, uncapped & 40.329 & 33.198 & 36.447 \\
+% results/mi.md, "Per arm and benchmark", row "Budget mean"
+Budget per run, mean (tokens) & 31{,}436.2 & 29{,}318.5 & 22{,}595.6 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\paragraph{Plan writing.}
+% results/mi.md, "Per arm and benchmark", row "Plan written" and "S-NIAH read with plan compliance"
+Under the registration's turn-1 rule, MI wrote a plan in 160 of 160 S1 runs, 56 of 76 CodeQA runs and 1 of 50 S-NIAH runs.
+The S-NIAH no-harm result therefore measures the inserted text with the plan step almost never carried out; why the root wrote no plan there is not examined [OQ].
+% results/mi.md, same row: B1' 33 (dagger: tools/mi_desc_supp.py); NEU 71 (registered tool, NEU mode)
+The rule is not specific to MI. Applied to B1$'$ as an unregistered descriptive count (\texttt{tools/mi\_desc\_supp.py}), it flags 33 of 160 runs; the registered tool flags 71 of 160 NEU runs.
+
+\figplaceholder{MI, NEU and B1$'$ ceiling score against the token cap (p50, p75, p90, max, none).}{results/mi.md, ``Ceiling-score curve on S1''}
+
+\subsection{All interventions by benchmark}\label{sec:matrix}
+% docs/experiment-matrix.md, "Compact table"; tables/matrix.tex names the source of every cell
+Table~\ref{tab:matrix} places every intervention of this section by benchmark, beside two task-specific designs from earlier project work.
+% results/planner-harness-executor.md (#43); results/def-labels-k131.md (#52)
+In HA the LLM only plans and harness code counts; DEF adds label definitions to the sub-call prompt within HA. Both use the structure of label-aggregation tasks.
+A ``guard'' cell is a no-harm condition of the experiment's rule: the arm must not fall below a fixed margin there.
+It reports a point estimate without a test; the experiment's decision is the label in its OOLONG 16K row.
+
+\input{tables/matrix}

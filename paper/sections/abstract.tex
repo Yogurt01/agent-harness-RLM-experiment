@@ -1,15 +1,17 @@
-% Abstract: draft of docs/paper-outline.md, Section 3. The concluding sentences wait for MI.
+% Abstract: docs/paper-outline.md, Section 3; MI result and the exploratory frame added 2026-12-31.
 \begin{abstract}
 Recursive Language Models (RLMs) let a root model inspect a long context in a REPL and pass slices to sub-calls.
-This paper asks why a small root, Qwen3-4B-Instruct, delegates poorly in a general RLM harness, and whether general harness changes help at a matched compute budget.
+This paper asks why a small root, Qwen3-4B-Instruct, does not split work well in a general RLM harness, and whether general harness changes help at a matched compute budget.
 % 478 primary runs, 458 diagnosed; D 58.1%, P 32.7% of 284 wrong runs: results/stage-diagnosis-d1.md, F1
 A stage diagnosis of 458 depth-1 runs placed most failures in reading (58.1\% of wrong runs) or in sub-call labels (32.7\%).
-% CF STOP: results/coverage-gate.md; SO STOP: results/structured-output.md
-Two registered general interventions, a coverage gate and structured sub-call replies, ended with STOP under their registered rules.
+% CF STOP: results/coverage-gate.md; SO STOP: results/structured-output.md; MI STOP: results/mi.md (-2.007, p 0.7154)
+Three registered general interventions, a coverage gate, structured sub-call replies and a missing-information plan, all ended with STOP under their registered rules; the plan scored 2.01 points below the baseline on a token-budget ceiling score ($p = 0.7154$).
 % B2 - B1' = -14.965, p 0.0085: results/b1r-rerun.md
 A paper-style prompt scored 14.97 points below the library prompt, and a registered re-run confirmed this.
-% so-delegation.md: 155 of 160 S1 pairs differ at turn 1 (exploratory)
-In exploratory analysis, one added sentence changed the root's first response in 155 of 160 paired runs.
-A missing-information prompt, tested against a neutral-text control under a token-budget ceiling: \pending.
-Conclusion: \pending.
+% results/why-stop.md, Sections 1--3 (exploratory, post hoc)
+Exploratory analysis, done after the results were known, finds the observed effects far below the designs' sensitivity.
+Any change of prompt text, including a neutral one, flipped delegation in 73 to 83 of 160 paired runs, against 0 of 160 under the same prompt.
+A registered test of this on new data is running: \pspending.
+% docs/experiment-matrix.md; results/planner-harness-executor.md; results/def-labels-k131.md
+The large gains in this project came only from task-specific designs in which the harness does the decisive step.
 \end{abstract}
