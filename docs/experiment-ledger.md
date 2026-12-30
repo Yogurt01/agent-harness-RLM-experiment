@@ -1,6 +1,6 @@
 # Experiment ledger (2026-12-16)
 
-**Status:** an index of every experiment or idea that was run, in time order, compiled on the project lead's order of 2026-12-16 (rows #63 and #64 added 2026-12-23; #65 and the MI entry of §2 added 2026-12-23; #66 added 2026-12-28) from committed sources only: [decision-log.md](decision-log.md), [gap1-go-stop-rules.md](gap1-go-stop-rules.md) (committed version), the other registration and planning files in `docs/`, `results/*.md` (including [method-summary-table.md](../results/method-summary-table.md) and the run table of [results/README.md](../results/README.md)) and `experiments/rlm-repro/LOG.md`. No number is recomputed and no new analysis is made. A reason that the source does not state is marked [Unv]. Aggregates only.
+**Status:** an index of every experiment or idea that was run, in time order, compiled on the project lead's order of 2026-12-16 (rows #63 and #64 added 2026-12-23; #65 and the MI entry of §2 added 2026-12-23; #66 added 2026-12-28; the PS entry of §2 added 2026-12-30) from committed sources only: [decision-log.md](decision-log.md), [gap1-go-stop-rules.md](gap1-go-stop-rules.md) (committed version), the other registration and planning files in `docs/`, `results/*.md` (including [method-summary-table.md](../results/method-summary-table.md) and the run table of [results/README.md](../results/README.md)) and `experiments/rlm-repro/LOG.md`. No number is recomputed and no new analysis is made. A reason that the source does not state is marked [Unv]. Aggregates only.
 
 **Reliability statements (from CLAUDE.md):**
 - Depth-1 results of v2 and v3 are **unreliable** (batching bug; v2 also a 300 s timeout). Never present them as evidence for or against recursion.
@@ -114,12 +114,13 @@ Notes:
 | S-NIAH (RULER `niah_single_2`) baseline | [benchmark-feasibility.md](benchmark-feasibility.md) §3 | not run | [Unv] (OOLONG-Pairs and CodeQA were registered; no decision on S-NIAH recorded) | – |
 | CF2: actionable coverage gate with a unit-aware measure | [cf2-draft.md](cf2-draft.md) (`a8380fd`) | not run: superseded by (a) | the draft still relies on the root following a prompt (5 of 291 delegations after a CF prompt on S1); the mentor chose direction (a) | decision-log 2026-12-21 |
 | Missing-information plan (arm MI; NEU control) | [mi-design.md](mi-design.md), registration [mi.md](mi.md) (`d88e94b`) | run: moved to §1 as #66 (STOP, 2026-12-28); listed here because it was proposed in §2 on 2026-12-23; not counted in §2 | the final direction of 2026-12-23 (decision-log); pilot VALID (`outputs/mi_pilot_validity.json`); main part and NEU approved 2026-12-24; result [results/mi.md](../results/mi.md) | decision-log 2026-12-23, 2026-12-24, 2026-12-28 |
+| Prompt sensitivity (PS): NEU-A − B1' on the share of runs without a completed sub-call; NEU-B descriptive | [ps.md](ps.md) (`4f37252`) | approved, not yet run | confirmatory run of the finding that a neutral text lowers delegation (#66, descriptive); data option (i): 40 new tasks of imdb, metaphors, multinli at 16K; not counted in §2 until run or dropped | decision-log 2026-12-28 (mentor), 2026-12-30 |
 | Structured sub-call replies (arm SO, direction (a)) | [structured-output.md](structured-output.md), design [structured-output-design.md](structured-output-design.md) | run: moved to §1 as #63 (STOP, 2026-12-23); listed here because it was proposed in §2 on 2026-12-21; not counted in §2 | pilot (validity only) then S1 SO − B1' (one test), CodeQA and S-NIAH (`niah_single_1`, 16K, 50 tasks) no-harm conditions; GPU-h point 13.18, high 24.85; actual 13.56 (pilot 1.70, main 11.86 incl. `so-cq-a2` 0.15) | decision-log 2026-12-21 |
 
 ## 3. Summary
 
 **Counts [Syn]** (from §1 and §2):
-- Ideas: 66 in §1 (all run) + 15 proposed but not run (§2; including CF2, superseded; the SO and MI entries of §2 are now #63 and #66 and not counted there) = **81** ideas recorded. *Updated 2026-12-28 (#66, MI): previously 65 + 16 = 81; before that 64 + 15 = 79; 62 + 16 = 78.*
+- Ideas: 66 in §1 (all run) + 15 proposed but not run (§2; including CF2, superseded; the SO and MI entries of §2 are now #63 and #66 and not counted there) = **81** ideas recorded. *2026-12-30: PS added to §2 as approved, not yet run (not counted until run or dropped).* *Updated 2026-12-28 (#66, MI): previously 65 + 16 = 81; before that 64 + 15 = 79; 62 + 16 = 78.*
 
 **By decision:**
 

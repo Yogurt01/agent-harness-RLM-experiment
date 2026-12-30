@@ -1,6 +1,6 @@
 # Prompt sensitivity (PS): registration (2026-12-30)
 
-**Status: REGISTERED (2026-12-30). Not approved until the separate approval commit; not run.**
+**Status: REGISTERED (2026-12-30, `4f37252`); APPROVED 2026-12-30 unchanged (decision-log); not yet run.**
 - Design fixed by the project lead (order of 2026-12-30), with data option (i) (decision of 2026-12-30).
 - Confirmatory run under the mentor's comment of 28 Dec (decision-log row 2026-12-28): it confirms a finding of the paper and is not a new method.
 - Builder `tools/ps_build.py` (registered sha256 in `EXPECTED`); tests `tools/test_ps.py` (output `experiments/rlm-repro/outputs/ps_test.txt`: 9 / 9 PASS); task selection `tools/ps_prepare.py` (output `tools/ps_tasks.json`); analysis `tools/ps_analysis.py` (`RUN = False`).

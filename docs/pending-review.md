@@ -56,6 +56,7 @@ The ledger's §2 also lists SO and MI; both were run (#63, #66) and are not coun
 |---|---|
 | Finding it confirms | F3: a neutral text insertion at turn 1 changes delegation (NEU − B1' −6.51 ceiling points, descriptive, #66; delegation flipped in 73–83 of 160 pairs, [why-stop.md](../results/why-stop.md) §2) |
 | Status | **not registered**: stopped at the task selection, because 40 unused OOLONG 16K tasks chosen as S1 was chosen do not exist (LOG.md, 2026-12-30) |
+| Status (update, 2026-12-30) | registered and approved with data option (i) (40 new tasks of imdb, metaphors, multinli at 16K; [ps.md](ps.md)); not yet run |
 | Cost of the ordered design (240 runs + 4 determinism runs) [Hyp] | point about 8.25 (244 × 0.0338), from the S1 rate of 0.0338 GPU-h per run ([mi.md](mi.md), "Rates per run"); high about 16.5 (2 × point) |
 
 ## Summary [Syn]
