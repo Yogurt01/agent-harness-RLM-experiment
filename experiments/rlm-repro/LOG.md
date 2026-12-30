@@ -3849,3 +3849,20 @@ Entries above this section are kept verbatim; their paths refer to the old layou
 - **Kernels:** cap 40,000 s each (high + one 10,229 s hang); GPU-h point 4.12 / high 8.25 each; all 8.25 / 16.49.
   - `ps-a` `run_rlm.py` sha256 `f1df4669ba6bd478b2e0288090911a2fdb584b65b3f7ec808069595a0ac97da2` (198,785 bytes, 122 runs);
   - `ps-b` `0fddfe8f66cf4ab79a7ab6e0039e4c551eb8179128a919de80c965954608e4bd` (198,785 bytes, 122 runs).
+
+## 2026-12-31 — PS: approval commit, git push, kernel pushes
+
+- **Commits [obs]:** registration `4f37252`, separate approval `cc5d4e4` (decision-log row "PS registered and approved (design fixed by project lead; data option (i))"; ledger §2 row "approved, not yet run"). Pre-push check over `origin/main..main` (2 commits): RESULT PASS. The git push was blocked by the permission layer; the project lead pushed by hand. `git ls-remote origin refs/heads/main` = `cc5d4e4`, checked before any kernel push.
+- **Push conditions, `ps-a` [obs]** (00:56–01:00 +07, 2026-12-31):
+  - `tools/test_ps.py` re-run: 9 / 9 PASS;
+  - rebuild: `run_rlm.py` sha256 `f1df4669…` = recorded; 198,785 bytes; metadata private, T4, no data, kernel or model sources;
+  - RUNNING / QUEUED kernels: 0 (100 kernels listed: 92 COMPLETE, 2 ERROR, 6 notebooks outside the project with no session);
+  - quota left 25.04 h ≥ 0 + 11.11 + 0.5 = 11.61 h.
+  All met; pushed once at 01:00:13 +07 with `--accelerator NvidiaTeslaT4 --timeout 40000` (version 1).
+- **Push conditions, `ps-b` [obs]:**
+  - tests as above;
+  - rebuild sha256 `0fddfe8f…` = recorded; 198,785 bytes; metadata as above;
+  - RUNNING / QUEUED: 1 (`ps-a`, QUEUED);
+  - quota left 25.04 h ≥ 11.11 + 11.11 + 0.5 = 22.72 h.
+  All met; pushed once at 01:00:55 +07, same flags (version 1).
+- **Status, checked once [obs]** (01:01:47 +07): `ps-a` QUEUED, `ps-b` QUEUED. Quota 4.96 h used, 25.04 h left (refresh 2027-01-02). No score was read; no analysis was run. The analysis runs once when all 244 runs exist, on a separate order.
