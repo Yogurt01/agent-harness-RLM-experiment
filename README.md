@@ -1,49 +1,140 @@
-# RLM reproduction and the depth-0 read budget
+# Recursive Language Models with a small root: a reproduction and findings
 
-This private research repository reproduces **Recursive Language Models** (RLM; Zhang, Kraska, Khattab, arXiv:2512.24601) on small open models and looks for ways to improve it. Twelve related papers were reviewed ([paper_review/](paper_review/README.md)). A research-gap analysis ([docs/research-gap.md](docs/research-gap.md)) selected **Gap 1**, a hypothesis: the root model's per-turn read budget at depth 0 (stdout truncation, iteration cap, prompt) may change the measured recursion effect (depth 1 − depth 0) and explain part of the disagreement between RLM and SRLM (Alizadeh et al., arXiv:2603.15653). **Gap 1 is a hypothesis. Novelty is not claimed. Citation search (2026-10-26): no pre-emption found in the sources searched; one PARTIAL entry (SRLM, the paper that motivated Gap 1) and two entries unresolved at the time, both read in full on 2026-11-05 and classified RELATED (Tripathi 2026 borderline PARTIAL; Zhou et al. 2026) ([docs/reading-list.md](docs/reading-list.md)).**
+This repository reproduces Recursive Language Models (RLM; Zhang, Kraska and Khattab, [arXiv:2512.24601](https://arxiv.org/abs/2512.24601)) with a small open model, `Qwen/Qwen3-4B-Instruct-2507` at revision `cdbee75f17c01a7cc42f958dc650907174af0554`, used as both the root and the sub-model.
+It also holds a findings paper in progress. The paper asks why a small root does not split work well in a general RLM harness, and whether general harness changes help at a matched compute budget.
+No novelty is claimed.
 
-## Status (2026-11-18)
-All planned experiments are finished and recorded: Phase 1 at 16K and 131K (Qwen3-4B), the read budget × depth experiment at 128K (versions 19–21; exploratory only, because the determinism sample failed) and the second model (c') with Qwen3-8B (versions 22–24; T1 and T2 not detected). No Kaggle session is running and no Kaggle push is approved. The next stage is a method phase, for which **no design exists**: the mentor's suggestions of 2026-11-18 are recorded in [docs/decision-log.md](docs/decision-log.md) (row of 2026-11-18) and are **not adopted as the plan**; the project lead evaluates them before any design.
+## Status (2026-12-31)
+- A findings paper is in progress, targeting AITI 2027 ([paper/](paper/main.tex)).
+- One confirmatory experiment, prompt sensitivity (PS), is running. It is registered in [docs/ps.md](docs/ps.md). Its result is not available yet.
+- Method development has stopped. Only confirmatory or robustness runs follow ([docs/decision-log.md](docs/decision-log.md), 2026-12-28).
 
-The current state of every run and experiment: [results/README.md](results/README.md), [results/phase1-summary.md](results/phase1-summary.md) and [experiments/rlm-repro/HANDOFF.md](experiments/rlm-repro/HANDOFF.md) ("Notes for the next agent" and §1–§2).
+## Key findings (registered tests)
+All tests are exact two-sided paired sign-flip tests with the task as the unit. Differences are in points. A test that does not reject means that no effect of at least the minimum detectable effect (MDE) was detected. It does not mean that there is no effect.
 
-Reliability, to keep in mind wherever the numbers appear:
-- **Depth-1 results of v2 and v3 are unreliable** (batching bug; v2 also a 300 s sub-call timeout). They are not evidence for or against recursion.
-- **v1 has only 5 OOLONG tasks.** **v4 is depth 0 only**; its 2,000- and 5,000-character limits are "untested" because they almost never cut output.
-- **The Table 1 cell GPT-5, OOLONG, depth 1 (56.5 in v1/v2, 56.0 in v3) is unexplained.**
+| Experiment | Contrast (benchmark) | Difference | p | Label | Result file |
+|---|---|---|---|---|---|
+| Prompt at depth 0 | library prompt − paper prompt (OOLONG 16K, fully correct) | +16.9 | 0.000328 | detected | [v5-option-h.md](results/v5-option-h.md) |
+| Recursion | depth 1 − depth 0, same prompt (OOLONG 16K, fully correct) | −3.8 | 0.373 | not detected | [stepA-depth1.md](results/stepA-depth1.md) |
+| Paper-style prompt (B2) | B2 − B1′ (OOLONG 16K) | −14.965 | 0.0085 | CONFIRMED (B2 worse) | [b1r-rerun.md](results/b1r-rerun.md) |
+| Coverage gate (CF) | CF − B2 (OOLONG 16K) | +3.083 | 0.2147 (Holm) | STOP | [coverage-gate.md](results/coverage-gate.md) |
+| Structured sub-call replies (SO) | SO − B1′ (OOLONG 16K) | −0.161 | 0.9794 | STOP | [structured-output.md](results/structured-output.md) |
+| Missing-information plan (MI) | MI − B1′ (OOLONG 16K, ceiling score) | −2.007 | 0.7154 | STOP | [mi.md](results/mi.md) |
+| Planner + harness executor (HA) | HA − depth 1 (OOLONG 16K, comparison tasks, fully correct) | +26.04 | 0.041624 (Holm 0.047134) | GO, task-specific | [planner-harness-executor.md](results/planner-harness-executor.md) |
+| HA at 131K | HA − depth 1 (OOLONG 131K, comparison tasks) | +12.80 | 0.227936 (Holm 0.350552) | STOP, task-specific | [planner-harness-executor-131k.md](results/planner-harness-executor-131k.md) |
+| HA on new datasets | HA − depth 1 (agnews, yahoo, spam at 16K, 69 tasks) | +45.36 | < 0.0000005 | GO, task-specific | [generalization-16k.md](results/generalization-16k.md) |
+| Label definitions (DEF) | HA with definitions − HA (OOLONG 131K) | +18.2 | 0.003906 (Holm 0.004105) | GO, task-specific | [def-labels-k131.md](results/def-labels-k131.md) |
 
-## Structure
-| Path | Contents | In git |
+Notes:
+- B1′ is the library prompt in the newer runner. B2 is the paper's prompt with answer submission adapted to the library.
+- CF, SO and MI are general changes: they work on any task. HA and DEF are task-specific: the harness counts, or supplies label definitions, for label-aggregation tasks.
+- The MDE is about 13 points at 40 tasks × 4 seeds ([power-mde-16k.md](results/power-mde-16k.md)) and about 16.1 points for MI ([mi.md](results/mi.md)).
+- Every experiment, with its label, is listed in [docs/experiment-matrix.md](docs/experiment-matrix.md).
+
+### Exploratory findings (post hoc; not tests)
+These analyses were planned after the results above were known. They decide nothing. Source: [results/why-stop.md](results/why-stop.md).
+- **Small effects.** Every general-harness contrast lies within ±3.9 points, below half of its MDE (6.3 to 18.8 points).
+- **Sensitivity to added prompt text.** Every prompt change, including a neutral text, flipped the root's delegation in 73 to 83 of 160 paired runs. Under the same prompt, 0 of 160 pairs flipped. PS tests this on new data; its result is pending ([docs/ps.md](docs/ps.md)).
+- **Room left.** Making every non-delegating run delegate, at the best seed's quality, adds about 4.0 points. Gold sub-call replies add 12.5 fully correct points. Runs that read at least 90% of the context scored 5.5 points lower within the same tasks.
+
+### Reliability notes
+- Depth-1 results of v2 and v3 are unreliable (a batching bug; v2 also had a 300 s sub-call timeout). They are not evidence for or against recursion.
+- v1 has only 5 OOLONG tasks. v4 is depth 0 only; its 2,000- and 5,000-character limits are "untested" because they almost never cut output.
+- The Table 1 cell GPT-5, OOLONG, depth 1 (56.5 in v1/v2, 56.0 in v3) is unexplained.
+- Gap 1 ([docs/research-gap.md](docs/research-gap.md)) is a hypothesis. Novelty is not claimed.
+
+## Method discipline
+- Each experiment is registered in a commit before its runs. The registration fixes the arms, the single test, the decision rule, and the INVALID and INCOMPLETE rules.
+- Approval is a separate commit, recorded in [docs/decision-log.md](docs/decision-log.md).
+- The analysis script is committed with its run switch off and is run once.
+- Before any score is read, the runner hash, row counts, status and preflight checks are verified.
+- Labels:
+  - GO or CONFIRMED needs every registered condition.
+  - STOP or NOT CONFIRMED is given otherwise.
+  - INVALID is given when a validity rule fails, such as determinism or an error rate.
+  - INCOMPLETE is given when runs are missing.
+- Deviations are recorded with their reason.
+- Analyses planned after a result are labelled exploratory.
+- Every idea, run or not, is listed in [docs/experiment-ledger.md](docs/experiment-ledger.md). The matrix of benchmarks and interventions is [docs/experiment-matrix.md](docs/experiment-matrix.md).
+
+## Repository layout
+| Path | Role |
+|---|---|
+| [docs/](docs/) | registrations, designs, the decision log, the experiment ledger and matrix, data and privacy rules |
+| [results/](results/README.md) | one file per experiment: aggregate results, checks and limits |
+| [experiments/rlm-repro/](experiments/rlm-repro/HANDOFF.md) | the experiment: `LOG.md` (lab log), `HANDOFF.md` (resume guide), `kernel/` (Kaggle runner), `BACKUP_MANIFEST.txt`, `local-env-lock.txt` |
+| [experiments/rlm-repro/tools/](experiments/rlm-repro/tools/) | builders, tests and analysis scripts for every registered experiment |
+| [paper/](paper/main.tex) | LaTeX source of the findings paper |
+| [paper_review/](paper_review/README.md) | reviews of related papers |
+| `third_party/` | not in the repository: clones of the RLM library at pinned commits (see below) |
+
+Run outputs, trajectories and files with dataset text are not in the repository ([docs/data-and-privacy.md](docs/data-and-privacy.md)).
+
+## Reproducing
+Environment used:
+- Kaggle notebooks with 2 × NVIDIA T4 GPUs (tensor parallelism 2), fp16, 32,768-token window.
+- vLLM 0.8.5.post1.
+- The RLM library [alexzhang13/rlm](https://github.com/alexzhang13/rlm) at commit `d04208afbad29ca675ab13478c40ee8bebc84bfe`, unmodified. Changes are runtime patches in the runner.
+- Model `Qwen/Qwen3-4B-Instruct-2507`, revision `cdbee75f17c01a7cc42f958dc650907174af0554`.
+- Locally: Python 3.12 and `uv`.
+
+A Kaggle account with GPU quota is required. Kaggle gives about 30 GPU-hours per week. One PS kernel is estimated at 4.1 to 8.3 GPU-hours ([docs/ps.md](docs/ps.md)).
+
+Set up the local environment from the repository root:
+```bash
+git clone https://github.com/alexzhang13/rlm third_party/rlm
+git -C third_party/rlm checkout d04208afbad29ca675ab13478c40ee8bebc84bfe
+cd experiments/rlm-repro
+uv venv .venv --python 3.12
+grep -v -e '^rlms' -e '^#' local-env-lock.txt > /tmp/constraints.txt
+VIRTUAL_ENV=$PWD/.venv uv pip install -r /tmp/constraints.txt ../../third_party/rlm
+```
+
+Test and build a kernel, using PS as the example (from `experiments/rlm-repro/`):
+```bash
+env -u VIRTUAL_ENV .venv/bin/python -I -B tools/test_ps.py
+env -u VIRTUAL_ENV .venv/bin/python -I -B tools/ps_build.py --kernel ps-a --out ../../../kaggle-push/rlm-ps-a
+```
+- `test_ps.py` expects two folders next to the repository folder: `rlm-cache/shards19/data/` with the OOLONG parquet shards, and `analysis-raw/qwen3-tokenizer/tokenizer.json`.
+- `ps_build.py` prints the sha256 of the built `run_rlm.py`. It writes the folder only if the sha256 equals the registered value.
+- The kernel downloads the model and the data itself. No Kaggle dataset is attached.
+
+To run the kernel on your own account, set `id` in `kernel-metadata.json` to your Kaggle username, then push:
+```bash
+kaggle kernels push -p ../../../kaggle-push/rlm-ps-a --accelerator NvidiaTeslaT4 --timeout 40000
+```
+Keep the Kaggle token in the CLI's own credential store, never in the repository.
+
+More detail: [experiments/rlm-repro/HANDOFF.md](experiments/rlm-repro/HANDOFF.md) §4–§5.
+
+## Data
+The repository contains no dataset files and no dataset text. Results hold aggregates only.
+
+| Benchmark | Source | Notes |
 |---|---|---|
-| `README.md`, `CLAUDE.md` | this overview; conventions for coding agents | yes |
-| `docs/` | research gap, Gap 1 rationale, Phase 1 and 2 plans, roadmap, open issues, reading list, data and privacy, glossary, decision log, and the earlier evidence note `additional-information.md` | yes |
-| `paper_review/` | twelve paper reviews and an index | yes |
-| `results/` | per-run summaries and small aggregate tables | yes |
-| `experiments/rlm-repro/` | the experiment: `LOG.md` (full lab log), `HANDOFF.md` (resume guide), `compare.py`, `kernel/` (Kaggle runner), `kernel_replay/` (replay kernel), `tools/`, `outputs/` (Kaggle outputs), `BACKUP_MANIFEST.txt`, `local-env-lock.txt` | code, logs and summaries yes; trajectories and files with dataset text no |
-| `third_party/rlm`, `third_party/rlm-minimal` | upstream clones at d04208a and 973f8d4 | no (re-clone below) |
-| `raw_papers/` | PDFs of the reviewed papers; [raw_papers/README.md](raw_papers/README.md) lists them | README only |
-| `kaggle-cli/` | `KAGGLE_GPU_GUIDE.md` (how Kaggle GPU runs are set up here) | guide only |
-| `rlm-repro/` | legacy folder with the old `.venv` (absolute paths) and caches; safe to delete by the project lead | no |
-| `rlm-repro-backup-2026-10-22.tar.gz`, `rlm-repro-backup-2026-11-15.tar.gz`, `rlm-repro-backup-2026-11-18.tar.gz` | backup archives of all non-regenerable experiment files (the newest, 2026-11-18, has 3,782 entries); local only, sizes, sha256 and copies in `HANDOFF.md` §10; no git bundles since 2026-11-16 | no |
+| OOLONG (S1 and PS) | Hugging Face `oolongbench/oolong-synth`, revision `81d2f8d9349f6ff329d695f9be494051e9f05cb9` | MIT license on the dataset card. The licenses of the upstream sources are not stated there. |
+| CodeQA | Hugging Face `zai-org/LongBench-v2` (= `THUDM/LongBench-v2`), revision `2b48e494f2c7a2f0af81aae178e05c7e1dde0fe9`, code-repository tasks | Apache-2.0 |
+| S-NIAH | `niah_single_1`, generated with [NVIDIA/RULER](https://github.com/NVIDIA/RULER) at commit `db43f92ff634bbce1c33d1fb15858aec4bba509a` | Apache-2.0 |
 
-What is kept out of git and why: [docs/data-and-privacy.md](docs/data-and-privacy.md).
+Sources: [docs/data-and-privacy.md](docs/data-and-privacy.md), [docs/benchmark-feasibility.md](docs/benchmark-feasibility.md) and [docs/codeqa-d1.md](docs/codeqa-d1.md).
 
-## How to resume
-0. Clone the private GitHub repository (`https://github.com/Yogurt01/agent-harness-RLM-experiment.git`; also in `HANDOFF.md` §4) and work from its root. The remote holds committed files only, so the git-ignored outputs (trajectories, `results.jsonl`, files with dataset text) are restored from the newest backup archive, without overwriting the clone's tracked files:
-   ```bash
-   git clone https://github.com/Yogurt01/agent-harness-RLM-experiment.git agent-harness-RLM-experiment && cd agent-harness-RLM-experiment
-   mkdir ../restore-archive && tar -xzf <path>/rlm-repro-backup-<date>.tar.gz -C ../restore-archive
-   cp -rn ../restore-archive/. experiments/rlm-repro/    # -n keeps the clone's tracked files
-   ```
-   Step 3 below then verifies every file against the clone's manifest.
-1. Re-clone the upstream code at the pinned commits (from the repository root):
-   ```bash
-   git clone https://github.com/alexzhang13/rlm third_party/rlm && git -C third_party/rlm checkout d04208afbad29ca675ab13478c40ee8bebc84bfe
-   git clone https://github.com/alexzhang13/rlm-minimal third_party/rlm-minimal && git -C third_party/rlm-minimal checkout 973f8d4acf3af2c86dc170af91607bf8b0c4d0ea
-   ```
-2. Rebuild the local environment and run the checks: [experiments/rlm-repro/HANDOFF.md](experiments/rlm-repro/HANDOFF.md) §5 (Python 3.12 venv from `local-env-lock.txt`; expected 354 passed, 7 skipped in the library tests).
-3. Verify the experiment files: `cd experiments/rlm-repro && sha256sum -c BACKUP_MANIFEST.txt`.
-4. Read [docs/roadmap.md](docs/roadmap.md) and [docs/open-issues.md](docs/open-issues.md); the prerequisites before any depth-1 re-run are in [docs/phase1-evidence-plan.md](docs/phase1-evidence-plan.md) §6.
-5. Kaggle: the CLI token stays in `~/.kaggle/access_token` on the machine, never in the repository; see `HANDOFF.md` §5 and `kaggle-cli/KAGGLE_GPU_GUIDE.md`. Quota: 13.86 of 30 GPU-h used in the week ending 2026-11-21, after version 24 (`HANDOFF.md` §4, "GPU quota used"); 30 GPU-h per week, reset Saturday 00:00 UTC.
+Users must follow the license and terms of each dataset and of its upstream sources.
 
-Labels used in the documents: [Src] source-supported with a locator, [Syn] synthesis, [Hyp] hypothesis, [OQ] open question, [Unv] unverified. LOG.md and HANDOFF.md use their own labels ([obs], [paper], [doc], [hyp], [assump]).
+## References
+- Zhang, Kraska, Khattab. Recursive Language Models. arXiv:2512.24601, 2025.
+- A. Bertsch, A. Pratapa, T. Mitamura, G. Neubig, M. R. Gormley. Oolong: Evaluating Long Context Reasoning and Aggregation Capabilities. COLM 2026. arXiv:2511.02817.
+- Y. Bai et al. LongBench v2: Towards Deeper Understanding and Reasoning on Realistic Long-Context Multitasks. ACL 2025. arXiv:2412.15204.
+- Hsieh et al. RULER: What's the Real Context Size of Your Long-Context Language Models? COLM 2024. arXiv:2404.06654.
+- Qwen Team. Qwen3 Technical Report. arXiv:2505.09388, 2025.
+- W. Kwon et al. Efficient Memory Management for Large Language Model Serving with PagedAttention (vLLM). SOSP 2023.
+- H. Joshi, P. Shethia, J. Dao, M. S. Lam. SLIDERS: Evidence Synthesis with Autonomous Database Reconciliation for Systematic Reviews. NeurIPS 2026. arXiv:2604.22294.
+- E. Lumer, S. Sen, K. Paul, V. K. Subbiah. Recursive Agent Harnesses. arXiv:2606.13643, 2026.
+- Tripathi. Async Budgeted Sandbox Runtime for Recursive Language Models: Improving Reliability, Cost Stability, and Safety (ABS-RLM). AIAI 2026, IFIP AICT 793.
+
+The full list, with the other related work, is in [paper/refs.bib](paper/refs.bib).
+
+## License
+[TBD by project lead]
+
+## Contact
+GitHub: [Yogurt01](https://github.com/Yogurt01)
