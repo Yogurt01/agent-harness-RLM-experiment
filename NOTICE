@@ -1,0 +1,42 @@
+NOTICE
+
+This repository contains no dataset files and no dataset text. Its code downloads
+the datasets below at run time, and its results hold aggregate numbers only.
+Users who download the datasets must follow each dataset's license and the terms
+of its upstream sources.
+
+1. OOLONG (oolong-synth)
+   Source: Hugging Face dataset oolongbench/oolong-synth, revision
+   81d2f8d9349f6ff329d695f9be494051e9f05cb9.
+   License: MIT, as declared on the dataset card (field "license: mit").
+   Copyright holder and year: [Unv] (no LICENSE file of the Oolong repository was
+   available locally; only the dataset card's license field was checked).
+   Attribution: A. Bertsch, A. Pratapa, T. Mitamura, G. Neubig, M. R. Gormley.
+   "Oolong: Evaluating Long Context Reasoning and Aggregation Capabilities."
+   arXiv:2511.02817.
+   Upstream sources: OOLONG builds its tasks from existing labelled datasets
+   (for example the TREC question-classification data behind trec_coarse, and
+   imdb, metaphors, multinli, agnews, yahoo and spam used in this project). The
+   dataset card does not state their licenses [Unv]. The TREC question-
+   classification data is distributed by its original providers under their own
+   terms of use; those terms were not checked for this project [Unv]. Users must
+   check them before any use of trec_coarse.
+
+2. LongBench v2 (CodeQA tasks)
+   Source: Hugging Face dataset zai-org/LongBench-v2 (= THUDM/LongBench-v2),
+   revision 2b48e494f2c7a2f0af81aae178e05c7e1dde0fe9.
+   License: Apache License 2.0, as recorded in docs/benchmark-feasibility.md.
+   Attribution: Y. Bai et al. "LongBench v2: Towards Deeper Understanding and
+   Reasoning on Realistic Long-Context Multitasks." ACL 2025. arXiv:2412.15204.
+
+3. RULER (S-NIAH, niah_single_1)
+   Source: github.com/NVIDIA/RULER at commit
+   db43f92ff634bbce1c33d1fb15858aec4bba509a; the tasks are generated with its
+   scripts.
+   License: Apache License 2.0, as recorded in docs/benchmark-feasibility.md.
+   Attribution: Hsieh et al. "RULER: What's the Real Context Size of Your
+   Long-Context Language Models?" COLM 2024. arXiv:2404.06654.
+
+The RLM library (github.com/alexzhang13/rlm) and the model
+Qwen/Qwen3-4B-Instruct-2507 are not included in this repository; they are
+downloaded under their own licenses.

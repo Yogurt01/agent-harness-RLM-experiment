@@ -53,7 +53,7 @@ Unresolved, possible PARTIAL (2):
   observation/context budgets are varied inside agent or REPL loops (→ PARTIAL) or only for plain inputs (→ RELATED).
 
 **Resolved 2026-11-05** (both read in full by the project lead from the literature vault; reviews in `paper_review/`); neither pre-empts Gap 1:
-- Tripathi 2026 — **RELATED (borderline PARTIAL)**: only the dollar budget is varied, always with sub-calls on and with no depth-0 variant, so no Δ is reported; no prompt or step-cap variant is reported, and truncation of REPL output is not described in the paper. Borderline: PARTIAL only if a cost cap that ends runs early is read as an iteration cap ([ABS-RLM.md](../paper_review/ABS-RLM.md), "g. Re-checking the PARTIAL verdict"). Read 2026-11-05.
+- Tripathi 2026 — **RELATED (borderline PARTIAL)**: only the dollar budget is varied, always with sub-calls on and with no depth-0 variant, so no Δ is reported; no prompt or step-cap variant is reported, and truncation of REPL output is not described in the paper. Borderline: PARTIAL only if a cost cap that ends runs early is read as an iteration cap ([ABS-RLM.md](../paper_review/ABS-RLM.md), "Relation to this project"). Read 2026-11-05.
 - Zhou et al. 2026, *Optimal Context Stopping for Large Language Models* (COLM 2026 ER Workshop; OpenReview UtS1BwTilq) — **RELATED**: context length is varied only for single model calls; no REPL or agent loop, no sub-calls or depth comparison, no per-turn read limit ([Optimal_Context_Stopping.md](../paper_review/Optimal_Context_Stopping.md), "f. Is RELATED still right?"). Read 2026-11-05.
 
 Sources: Semantic Scholar citers of 2512.24601 (101 unique) and of 2603.15653 (+2 not in that list);

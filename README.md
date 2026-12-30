@@ -120,6 +120,11 @@ Sources: [docs/data-and-privacy.md](docs/data-and-privacy.md), [docs/benchmark-f
 
 Users must follow the license and terms of each dataset and of its upstream sources.
 
+Attribution and licenses are collected in [NOTICE](NOTICE):
+- OOLONG is used under the MIT license declared on its dataset card (Bertsch et al., arXiv:2511.02817).
+- trec_coarse comes from the TREC question-classification data, which has its own terms of use. These terms were not checked for this project; check them before use.
+- LongBench v2 and RULER are used under the Apache License 2.0.
+
 ## References
 - Zhang, Kraska, Khattab. Recursive Language Models. arXiv:2512.24601, 2025.
 - A. Bertsch, A. Pratapa, T. Mitamura, G. Neubig, M. R. Gormley. Oolong: Evaluating Long Context Reasoning and Aggregation Capabilities. COLM 2026. arXiv:2511.02817.
