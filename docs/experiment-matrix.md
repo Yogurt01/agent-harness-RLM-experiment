@@ -1,6 +1,6 @@
 # Experiment matrix (2026-12-30)
 
-**Status:** a matrix of every experiment that was run, either registered or with a descriptive result. It was compiled on the project lead's order of 2026-12-30, after the mentor's comment of 28 Dec (decision-log row 2026-12-28, recorded 2026-12-30). Every row comes from §1 of [experiment-ledger.md](experiment-ledger.md) (66 rows, #1–#66). Every number is copied from that row; the results file named in the last column holds it. No number is recomputed, and no new analysis is made. The compact table for the paper is in [paper/tables/matrix.tex](../paper/tables/matrix.tex) (section "Compact table" below). Aggregates only.
+**Status:** a matrix of every experiment that was run, either registered or with a descriptive result. It was compiled on the project lead's order of 2026-12-30, after the mentor's comment of 28 Dec (decision-log row 2026-12-28, recorded 2026-12-30). Every row comes from §1 of [experiment-ledger.md](experiment-ledger.md) (67 rows, #1–#67; #67 added 2026-12-31). Every number is copied from that row; the results file named in the last column holds it. No number is recomputed, and no new analysis is made. The compact table for the paper is in [paper/tables/matrix.tex](../paper/tables/matrix.tex) (section "Compact table" below). Aggregates only.
 
 **Reliability statements (from CLAUDE.md):**
 - Depth-1 results of v2 and v3 are **unreliable** (batching bug; v2 also a 300 s timeout). Never present them as evidence for or against recursion. Rows #2 and #3 therefore show no depth-1 − depth-0 difference.
@@ -99,20 +99,21 @@
 | 64 | SO delegation analysis | general harness | – | – | – | stored SO, B1', B1R runs | – | in 78 pairs where only the baseline delegated, SO never wrote a sub-call | – | descriptive | 0 | R/so-delegation.md |
 | 65 | coverage measure v2 (validation) | diagnosis | – (measure) | – | general | 13 + 14 synthetic traces; 38 B1' runs; stored runs | registered pass rule | v2.0 FAIL (R2 18/38); v2.1 PASS (R2 38/38) | – | PASS (after one registered revision) | 0 | R/coverage-v2.md |
 | 66 | missing-information plan (MI; NEU control) | general harness | fixed plan request at the end of the turn-1 message; NEU = neutral text | root | general | S1 × 4 seeds; CodeQA 19 × 4; S-NIAH 50 × 1; NEU S1 × 4 | MI − B1', S1 ceiling score (b* = 74,216) | −2.0069492561934026 (CodeQA −2.632; S-NIAH −2.0; NEU − B1' −6.513, descriptive) | 0.7153815208002925 | STOP | 9.43 | R/mi.md |
+| 67 | prompt sensitivity (PS; NEU-A, NEU-B) | general harness | NEU's neutral text (NEU-A) at the end of the turn-1 message; NEU-B = a second neutral text, descriptive | root | general | imdb 14, metaphors 13, multinli 13 (OOLONG-synth test split, 16K) × 2 seeds; B1R, NEU, NEUB + 4 determinism re-runs | NEU-A − B1', share of runs without a completed sub-call | −0.0125 (a share, not points; NEU-B − B1' −0.1375, descriptive) | 1.0 | NOT CONFIRMED | 5.52 | R/ps.md |
 
 ## Counts [Syn]
-**Rows: 66** (#1–#66 of the ledger). Ideas that were not run are not rows; they are in §2 of the ledger and in [pending-review.md](pending-review.md).
+**Rows: 67** (#1–#67 of the ledger). Ideas that were not run are not rows; they are in §2 of the ledger and in [pending-review.md](pending-review.md).
 
 | Phase | Rows | Decision step root / harness / – | Scope task-specific / general / baseline / – |
 |---|---|---|---|
 | Reproduction | 20 | 20 / 0 / 0 | 0 / 0 / 20 / 0 |
 | Label / HA | 20 | 4 / 15 / 1 | 20 / 0 / 0 / 0 |
-| General harness | 9 | 6 / 0 / 3 | 0 / 6 / 1 / 2 |
+| General harness | 10 | 7 / 0 / 3 | 0 / 7 / 1 / 2 |
 | Diagnosis | 17 | 2 / 1 / 14 | 3 / 1 / 0 / 13 |
-| **Total** | **66** | **32 / 16 / 18** | **23 / 7 / 21 / 15** |
+| **Total** | **67** | **33 / 16 / 18** | **23 / 8 / 21 / 15** |
 
-- Per phase: reproduction #1–#4, #7–#13, #18, #20–#23, #25, #31, #54, #55; label / HA #27–#30, #33–#46, #51, #52; general harness #56–#59, #61–#64, #66; diagnosis #5, #6, #14–#17, #19, #24, #26, #32, #47–#50, #53, #60, #65.
-- Every GO of the method work (#28, #33 R1-keyed, #43, #51, #52) has the decision step in the harness and a task-specific scope. Every STOP of the general harness phase (#56, #57, #63, #66) has the decision step in the root. This is the pattern of [why-stop.md](../results/why-stop.md) §4.
+- Per phase: reproduction #1–#4, #7–#13, #18, #20–#23, #25, #31, #54, #55; label / HA #27–#30, #33–#46, #51, #52; general harness #56–#59, #61–#64, #66, #67; diagnosis #5, #6, #14–#17, #19, #24, #26, #32, #47–#50, #53, #60, #65.
+- Every GO of the method work (#28, #33 R1-keyed, #43, #51, #52) has the decision step in the harness and a task-specific scope. Every STOP of the general harness phase (#56, #57, #63, #66) has the decision step in the root. #67 (PS, NOT CONFIRMED) also has the decision step in the root; it is a test of delegation, not a STOP. This is the pattern of [why-stop.md](../results/why-stop.md) §4.
 
 ## Compact table (paper) [Src]
 Each cell gives the label and the difference in points against the arm's comparator. "–" marks a cell that was not run. LaTeX version: [paper/tables/matrix.tex](../paper/tables/matrix.tex).

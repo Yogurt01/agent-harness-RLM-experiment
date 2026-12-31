@@ -3905,3 +3905,6 @@ Entries above this section are kept verbatim; their paths refer to the old layou
 
 ## 2026-12-31 — Paper and documents updated for the PS result (offline)
 - `paper/`: the 5 `[PS RESULT PENDING]` places replaced and the claim that added prompt text lowers delegation limited to S1 (exploratory), with the registered PS result (NOT CONFIRMED) in the Abstract, Introduction (iii), Interventions (new subsection PS, Table 1 row, matrix column), Discussion (b) and (d), Threats and Conclusion; `README.md`, `results/README.md`, `docs/experiment-ledger.md` (PS = #67) and `docs/decision-log.md` (correction row on the Kaggle guide) updated; no Kaggle call.
+
+## 2026-12-31 — Experiment matrix row #67 and results/README run table completed (offline)
+- `docs/experiment-matrix.md`: row #67 (PS) and the counts (67 rows); `results/README.md`: 11 rows (2026-12-10 to 2026-12-28) added from the ledger and the results files before the PS row; Total 116.20 → 186.93 GPU-h including PS (= ledger §3), opening text updated (53 rows); no Kaggle call.
