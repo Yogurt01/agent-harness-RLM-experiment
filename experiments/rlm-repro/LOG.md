@@ -3877,3 +3877,28 @@ Entries above this section are kept verbatim; their paths refer to the old layou
 - **Scope [obs]:** 11 redactions in 10 entries: 2026-11-03 (2), 2026-11-09, 2026-11-11, 2026-11-16 (the reply of 2026-11-13), 2026-11-18, 2026-11-20 (Amendment 1), 2026-11-25, 2026-11-27, 2026-12-03, 2026-12-04. Every redacted decision already had its row in `docs/decision-log.md` (2026-10-30, 2026-11-03, 2026-11-09, 2026-11-11, 2026-11-13, 2026-11-18, 2026-11-20, 2026-11-25, 2026-11-27, 2026-11-30, 2026-12-03); no row was added for them. Short clause-level references to the supervisor's decisions elsewhere in this LOG are kept.
 - **History [doc]:** git history is not rewritten and still holds the earlier text.
 - **Also [doc]:** `kaggle-cli/KAGGLE_GPU_GUIDE.md` removed from HEAD with `git rm` (source unknown; it remains in history); `docs/data-and-privacy.md` checklist items 3 and 5 marked done; one row of 2026-12-31 in `docs/decision-log.md`.
+
+## 2026-12-31 — PS: kernels COMPLETE, registered analysis run once (NOT CONFIRMED)
+- **Remote [obs]:** `git ls-remote origin refs/heads/main` = HEAD = `f8ae65d`, checked first.
+- **Privacy doc [doc]:** `docs/data-and-privacy.md` checklist item 3 and the matching pre-push note now say that `kaggle-cli/KAGGLE_GPU_GUIDE.md` was written by the project author; it was removed from HEAD on 2026-12-31 (the author keeps a copy elsewhere) and remains in history (project lead, order of 2026-12-31).
+- **Status, checked once [obs]** (14:07:32 +07): `ps-a` COMPLETE, `ps-b` COMPLETE (version 1 each).
+- **Download [obs]:** `kernels output` to `../analysis-raw/ps/<kernel>/` and `kernels pull -m` to `../analysis-raw/ps/<kernel>-pulled/` (the folders of the registration and of `tools/ps_analysis.py`). The pulled sources equal the registered sha256 (`f1df4669…`, `0fddfe8f…`).
+- **Per-kernel checks [obs]** (counts only):
+  - 122 / 122 registered run ids per kernel; 0 missing, 0 extra, 0 duplicates, 0 parse errors;
+  - status ok 122 per kernel; 0 rows with an `error` field; 0 `guard_stop`, 0 `guard_cap_exceeded`;
+  - 0 "Traceback" lines in the kernel, worker and vLLM logs; `ended_by` `answer_ready` 118 / 115, `default_answer` 4 / 7;
+  - preflight: `data_versions.json` 3 / 3 shard sha256 flags true per kernel; NEU / NEUB rows with `mi.inserted` = 1: 80 / 80 per kernel; B1R rows with `mi`: 0;
+  - kernel time 9,914.3 s and 9,960.8 s (cap 40,000 s, not reached); 0 `skipped_budget`.
+- **Merged [obs]:** 240 main rows, with no missing task–seed–arm triple, and 4 determinism rows. 4 / 4 re-runs have a response identical to the original. Status ok 240. VALID under the registered rules.
+- **Analysis [obs]:**
+  - available RAM 5.9 GB (≥ 5 GB);
+  - `tools/ps_analysis.py` (sha256 `9b853cd3…`) was run once with `RUN = True` (exit 0, no stderr) and then set back to `RUN = False`; the sha256 is unchanged;
+  - output `outputs/ps_analysis.json`; raw stdout and stderr in `../analysis-raw/ps/`.
+- **Primary test [obs]:**
+  - share of runs without a completed sub-call: NEU-A 0.825, B1' 0.8375;
+  - D = −0.0125, exact p = 1.0, tasks 7 / 8 / 25;
+  - **NOT CONFIRMED.**
+- **Supplementary [obs]:** budget p90 and the split by dataset come from the new tool `tools/ps_desc_supp.py` (not registered; it reuses the functions of `ps_analysis.py`). Output `outputs/ps_desc_supp.json`.
+- **Results:** `results/ps.md`; ledger row PS updated; decision-log row 2026-12-31. `paper/` is not changed.
+- **GPU-h [obs]:** 5.52 h of kernel time (estimate point 8.25, high 16.49). `kaggle quota` (read-only, 14:17 +07): 10.49 of 30 GPU-h used, 19.51 h left; refresh 2027-01-02.
+- **Deviations:** none in the run or the analysis. The three amendments to `tools/ps_prepare.py` before the draw (2026-12-30 entry) are listed in `results/ps.md`.

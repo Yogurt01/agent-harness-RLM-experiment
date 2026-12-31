@@ -1,0 +1,131 @@
+{
+ "note": "supplementary descriptive, not registered; no test",
+ "b_star": 74216,
+ "budget_p90": {
+  "B1R": 46485,
+  "NEU": 57807,
+  "NEUB": 63272
+ },
+ "by_dataset": {
+  "imdb": {
+   "tasks": 14,
+   "runs_per_arm": 28,
+   "B1R": {
+    "share_no_subcall": 0.7857142857142857,
+    "runs_without_subcall": 22,
+    "official_points": 56.895,
+    "ceiling_points": 56.895,
+    "subcalls_mean": 3,
+    "budget_mean": 13783.2
+   },
+   "NEU": {
+    "share_no_subcall": 0.8571428571428571,
+    "runs_without_subcall": 24,
+    "official_points": 58.588,
+    "ceiling_points": 50.315,
+    "subcalls_mean": 0.57,
+    "budget_mean": 24083
+   },
+   "NEUB": {
+    "share_no_subcall": 0.7857142857142857,
+    "runs_without_subcall": 22,
+    "official_points": 63.435,
+    "ceiling_points": 63.435,
+    "subcalls_mean": 5.68,
+    "budget_mean": 19682.9
+   },
+   "NEU_minus_B1R": {
+    "mean_difference_share": 0.07142857142857142,
+    "up": 4,
+    "down": 3,
+    "tied": 7
+   },
+   "NEUB_minus_B1R": {
+    "mean_difference_share": 0.0,
+    "up": 3,
+    "down": 4,
+    "tied": 7
+   }
+  },
+  "metaphors": {
+   "tasks": 13,
+   "runs_per_arm": 26,
+   "B1R": {
+    "share_no_subcall": 0.8076923076923077,
+    "runs_without_subcall": 21,
+    "official_points": 23.524,
+    "ceiling_points": 19.556,
+    "subcalls_mean": 46.35,
+    "budget_mean": 29984.2
+   },
+   "NEU": {
+    "share_no_subcall": 0.8076923076923077,
+    "runs_without_subcall": 21,
+    "official_points": 20.014,
+    "ceiling_points": 16.168,
+    "subcalls_mean": 68.35,
+    "budget_mean": 21227.6
+   },
+   "NEUB": {
+    "share_no_subcall": 0.7307692307692307,
+    "runs_without_subcall": 19,
+    "official_points": 36.211,
+    "ceiling_points": 32.365,
+    "subcalls_mean": 29.62,
+    "budget_mean": 24594.0
+   },
+   "NEU_minus_B1R": {
+    "mean_difference_share": 0.0,
+    "up": 2,
+    "down": 1,
+    "tied": 10
+   },
+   "NEUB_minus_B1R": {
+    "mean_difference_share": -0.07692307692307693,
+    "up": 2,
+    "down": 5,
+    "tied": 6
+   }
+  },
+  "multinli": {
+   "tasks": 13,
+   "runs_per_arm": 26,
+   "B1R": {
+    "share_no_subcall": 0.9230769230769231,
+    "runs_without_subcall": 24,
+    "official_points": 30.77,
+    "ceiling_points": 23.078,
+    "subcalls_mean": 8.81,
+    "budget_mean": 16483.3
+   },
+   "NEU": {
+    "share_no_subcall": 0.8076923076923077,
+    "runs_without_subcall": 21,
+    "official_points": 15.436,
+    "ceiling_points": 15.436,
+    "subcalls_mean": 17.65,
+    "budget_mean": 22848.9
+   },
+   "NEUB": {
+    "share_no_subcall": 0.5769230769230769,
+    "runs_without_subcall": 15,
+    "official_points": 19.625,
+    "ceiling_points": 11.933,
+    "subcalls_mean": 45.04,
+    "budget_mean": 34940.5
+   },
+   "NEU_minus_B1R": {
+    "mean_difference_share": -0.11538461538461539,
+    "up": 1,
+    "down": 4,
+    "tied": 8
+   },
+   "NEUB_minus_B1R": {
+    "mean_difference_share": -0.34615384615384615,
+    "up": 0,
+    "down": 8,
+    "tied": 5
+   }
+  }
+ }
+}

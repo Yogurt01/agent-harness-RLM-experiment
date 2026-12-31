@@ -1,0 +1,139 @@
+{
+ "b_star": 74216,
+ "registered_runs": 244,
+ "missing_runs": 0,
+ "main_rows": 240,
+ "determinism_rows": 4,
+ "complete": true,
+ "validity": {
+  "determinism": {
+   "runs": 4,
+   "identical": 4,
+   "ok": true
+  },
+  "status_counts": {
+   "ok": 240
+  },
+  "bad_status_share": 0.0,
+  "bad_status_ok": true,
+  "preflight": {
+   "ps-a": {
+    "data_versions_files": 1,
+    "sha_flags": 3,
+    "sha_all_true": true,
+    "pulled_source_files": 1,
+    "pulled_source_sha_ok": true
+   },
+   "ps-b": {
+    "data_versions_files": 1,
+    "sha_flags": 3,
+    "sha_all_true": true,
+    "pulled_source_files": 1,
+    "pulled_source_sha_ok": true
+   }
+  },
+  "preflight_ok": true,
+  "insert_missing": 0,
+  "b1r_rows_with_mi": 0,
+  "rows_without_subcalls_field": 0,
+  "duplicates": 0
+ },
+ "valid": true,
+ "primary_neu_a_minus_b1r": {
+  "mean_difference_share": -0.0125,
+  "mean_difference_points": -1.25,
+  "p": 1.0,
+  "up": 7,
+  "down": 8,
+  "tied": 25,
+  "arm_share_no_subcall": 0.825,
+  "b1r_share_no_subcall": 0.8375
+ },
+ "label": "NOT CONFIRMED",
+ "descriptive": {
+  "neu_b_minus_b1r": {
+   "mean_difference_share": -0.1375,
+   "mean_difference_points": -13.75,
+   "p": 0.07041740417480469,
+   "up": 5,
+   "down": 17,
+   "tied": 18,
+   "arm_share_no_subcall": 0.7,
+   "b1r_share_no_subcall": 0.8375
+  },
+  "flips": {
+   "NEU": {
+    "b1r_delegated_arm_not": 8,
+    "arm_delegated_b1r_not": 9,
+    "both_delegated": 5,
+    "neither": 58
+   },
+   "NEUB": {
+    "b1r_delegated_arm_not": 7,
+    "arm_delegated_b1r_not": 18,
+    "both_delegated": 6,
+    "neither": 49
+   }
+  },
+  "arms": {
+   "B1R": {
+    "runs": 80,
+    "official_points": 37.559,
+    "ceiling_points": 33.769,
+    "fully_correct": 26,
+    "runs_without_subcall": 67,
+    "subcalls_mean": 18.98,
+    "budget": {
+     "n": 80,
+     "infinite": 0,
+     "mean": 19926.1,
+     "median": 10567.5
+    },
+    "budget_source": {
+     "offline": 80
+    },
+    "wall_mean": 70.4
+   },
+   "NEU": {
+    "runs": 80,
+    "official_points": 32.027,
+    "ceiling_points": 27.882,
+    "fully_correct": 20,
+    "runs_without_subcall": 66,
+    "subcalls_mean": 28.15,
+    "budget": {
+     "n": 80,
+     "infinite": 0,
+     "mean": 22753.9,
+     "median": 12297.5
+    },
+    "budget_source": {
+     "offline": 80
+    },
+    "wall_mean": 78.0
+   },
+   "NEUB": {
+    "runs": 80,
+    "official_points": 40.349,
+    "ceiling_points": 36.599,
+    "fully_correct": 26,
+    "runs_without_subcall": 56,
+    "subcalls_mean": 26.25,
+    "budget": {
+     "n": 80,
+     "infinite": 0,
+     "mean": 26237.7,
+     "median": 16841.5
+    },
+    "budget_source": {
+     "offline": 80
+    },
+    "wall_mean": 91.3
+   }
+  },
+  "budget_ratio_to_b1r": {
+   "NEU": 1.1419,
+   "NEUB": 1.3168
+  }
+ }
+}
