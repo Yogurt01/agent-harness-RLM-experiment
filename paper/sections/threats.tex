@@ -29,6 +29,8 @@ The first SO main analysis was killed by the out-of-memory killer before it wrot
 The MI registration said one T4 GPU, but every MI kernel ran on two T4 GPUs with tensor parallelism~2; an erratum records this, and no decision depends on it.
 % results/mi.md, "Deviations and notes", item 1
 The MI analysis tool ran in two parts, each once: the main mode (the test), then the NEU mode (descriptive).
+% results/ps.md, "Deviations" (three amendments of tools/ps_prepare.py, all before the draw)
+The PS task-selection tool was amended three times before the draw (name check, scan method, hexadecimal boundary); the selection steps did not change.
 % docs/experiment-ledger.md (C153): 14 re-runs after an error or deviation
 Across the project, 14 runs were repeated because of an error or a deviation.
 
@@ -44,7 +46,12 @@ One 335-character sentence changed turn-1 responses in 155 of 160 S1 pairs and m
 Any prompt-text intervention may act through this perturbation.
 MI therefore has a neutral-text control.
 % results/why-stop.md, Section 2 (exploratory): 73--83 of 160 pairs flipped, NEU included
-In exploratory analysis the neutral text itself flipped delegation in 74 of 160 S1 pairs. A registered test on new data is running: \pspending.
+In exploratory analysis the neutral text itself flipped delegation in 74 of 160 S1 pairs.
+% results/ps.md, "Primary test" (p 1.0, NOT CONFIRMED) and "Delegation flips" (17 / 80; NEU-B 7 lost, 18 gained)
+On 40 new tasks the registered PS test did not confirm that it lowers delegation ($p = 1.0$); flips were rarer (17 of 80 pairs), and a second neutral text moved delegation the other way (descriptive).
+The direction of such a perturbation is therefore not known in advance.
+% docs/ps.md, "Limits"
+PS covers two neutral texts, one model, two seeds and three datasets other than S1's.
 
 \paragraph{Plan detector not specific.}
 % results/mi.md, "Per arm and benchmark", row "Plan written": B1' 33 (tools/mi_desc_supp.py, unregistered descriptive); NEU 71 (registered tool, NEU mode)

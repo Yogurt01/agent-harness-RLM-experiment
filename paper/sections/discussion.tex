@@ -1,7 +1,8 @@
 \section{Discussion}\label{sec:discussion}
 % Source of this section: results/why-stop.md (EXPLORATORY, post hoc, 2026-12-28; tool
 % tools/why_stop.py, output outputs/why_stop.json). No test, no decision, no label changed.
-\emph{Everything in this section is exploratory.} It was planned after all the results above were known and uses stored runs only.
+\emph{Everything in this section is exploratory}, except the paragraph ``Confirmatory test of (b)'', which summarises the registered PS result of Section~\ref{sec:ps}.
+The rest was planned after all the results above were known and uses stored runs only.
 It contains no test and changes no label.
 
 \paragraph{(a) Effects far below the designs' sensitivity.}
@@ -45,17 +46,20 @@ Every prompt change flipped the root's delegation in 73 to 83 of 160 S1 pairs (S
 Under the same prompt, delegation was reproduced in every pair (0 of 160 discordant).
 Because serving is deterministic, a change of text acts like a new draw of the run.
 % Section 2, "Reading": flips mostly away from delegation (MI 63 against 14)
-The flips mostly went one way: in every arm more pairs lost delegation than gained it (MI 63 against 14).
+On S1 the flips mostly went one way: in every arm more pairs lost delegation than gained it (MI 63 against 14).
 % Section 2, "Excess" column: NEU -0.0026; SO, MI, B2 0.045--0.070
 At the task level, NEU added no spread beyond seed noise (excess variance $-$0.0026), while SO, MI and B2 added 0.045 to 0.070.
 One reading is that part of every prompt-text intervention acts through this perturbation, not through its content [Hyp].
 The seed reference treats B1$'$'s four seeds as independent draws, and variances from four runs are noisy.
 
 \paragraph{Confirmatory test of (b).}
-% docs/ps.md (registered 4f37252, approved cc5d4e4); the kernels are running; no output has been read.
-A registered experiment (PS) tests the delegation part of (b) on new data: 40 unused 16K tasks of imdb, metaphors and multinli, with NEU's text (NEU-A) and a second neutral text (NEU-B, descriptive) against B1$'$.
-Its single test is NEU-A $-$ B1$'$ on the per-task share of runs without a completed sub-call.
-\pspending
+% docs/ps.md (registered 4f37252, approved cc5d4e4); results/ps.md (analysis run once; VALID)
+A registered experiment (PS, Section~\ref{sec:ps}) tested the delegation part of (b) on 40 unused 16K tasks of imdb, metaphors and multinli, with NEU's text (NEU-A) and a second neutral text (NEU-B, descriptive) against B1$'$.
+% results/ps.md, "Primary test" (0.825 / 0.8375; -0.0125; p 1.0; 7 / 8 / 25)
+It did not confirm it: the per-task share of runs without a completed sub-call was 0.825 with NEU-A against 0.8375 with B1$'$ ($-$0.0125, $p = 1.0$, 7 / 8 / 25 tasks; NOT CONFIRMED).
+% results/ps.md, "Delegation flips" (17 / 80, 25 / 80; NEU-B 7 lost, 18 gained) and "Reading" (B1' 67 of 80; S1 73 of 160)
+Descriptively, flips were rarer than on S1 (17 and 25 of 80 pairs for NEU-A and NEU-B), the baseline delegated less than on S1, and the second neutral text moved delegation the other way (7 pairs lost it, 18 gained it).
+What (b) supports is therefore narrower: delegation is sensitive to prompt text, but the direction of the change is not stable across texts and datasets, and added text is not shown to lower delegation.
 
 \paragraph{(c) Room left on S1.}
 % results/why-stop.md, Section 3 (upper bounds; selection by the gold score where stated)
@@ -77,8 +81,8 @@ Every GO of the project puts the work in the harness: it executes, labels, check
 Every GO also uses task structure, such as a counting rule, label units or label definitions.
 Every general-harness STOP leaves the decisive step to the root: whether to delegate, what to read and how to aggregate.
 Each STOP adds only a generic text or constraint that the root must follow.
-% Section 4, row #66: the root followed MI in form (160 of 160 S1 runs) and delegated less
-When the root followed such a text in form (MI), it delegated less, not more.
+% Section 4, row #66: the root followed MI in form (160 of 160 S1 runs) and delegated less; results/ps.md (NOT CONFIRMED)
+On S1, when the root followed such a text in form (MI), it delegated less, not more; PS did not confirm on new data that added text as such lowers delegation.
 % Section 4, Limits
 This grouping is our classification [Syn], and the GO rows differ in benchmark, context length and runner.
 

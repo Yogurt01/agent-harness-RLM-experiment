@@ -6,7 +6,7 @@ No novelty is claimed.
 
 ## Status (2026-12-31)
 - A findings paper is in progress, targeting AITI 2027 ([paper/](paper/main.tex)).
-- One confirmatory experiment, prompt sensitivity (PS), is running. It is registered in [docs/ps.md](docs/ps.md). Its result is not available yet.
+- The confirmatory experiment on prompt sensitivity (PS) ended NOT CONFIRMED (registration [docs/ps.md](docs/ps.md); result [results/ps.md](results/ps.md)).
 - Method development has stopped. Only confirmatory or robustness runs follow ([docs/decision-log.md](docs/decision-log.md), 2026-12-28).
 
 ## Key findings (registered tests)
@@ -24,6 +24,7 @@ All tests are exact two-sided paired sign-flip tests with the task as the unit. 
 | HA at 131K | HA − depth 1 (OOLONG 131K, comparison tasks) | +12.80 | 0.227936 (Holm 0.350552) | STOP, task-specific | [planner-harness-executor-131k.md](results/planner-harness-executor-131k.md) |
 | HA on new datasets | HA − depth 1 (agnews, yahoo, spam at 16K, 69 tasks) | +45.36 | < 0.0000005 | GO, task-specific | [generalization-16k.md](results/generalization-16k.md) |
 | Label definitions (DEF) | HA with definitions − HA (OOLONG 131K) | +18.2 | 0.003906 (Holm 0.004105) | GO, task-specific | [def-labels-k131.md](results/def-labels-k131.md) |
+| Prompt sensitivity (PS) | NEU-A − B1′, share of runs without a completed sub-call (imdb, metaphors, multinli at 16K, 40 new tasks; a share, not points) | −0.0125 | 1.0 | NOT CONFIRMED | [ps.md](results/ps.md) |
 
 Notes:
 - B1′ is the library prompt in the newer runner. B2 is the paper's prompt with answer submission adapted to the library.
@@ -34,7 +35,7 @@ Notes:
 ### Exploratory findings (post hoc; not tests)
 These analyses were planned after the results above were known. They decide nothing. Source: [results/why-stop.md](results/why-stop.md).
 - **Small effects.** Every general-harness contrast lies within ±3.9 points, below half of its MDE (6.3 to 18.8 points).
-- **Sensitivity to added prompt text.** Every prompt change, including a neutral text, flipped the root's delegation in 73 to 83 of 160 paired runs. Under the same prompt, 0 of 160 pairs flipped. PS tests this on new data; its result is pending ([docs/ps.md](docs/ps.md)).
+- **Sensitivity to added prompt text.** On S1, every prompt change, including a neutral text, flipped the root's delegation in 73 to 83 of 160 paired runs, mostly away from delegation. Under the same prompt, 0 of 160 pairs flipped. The registered PS test on 40 new tasks of three other OOLONG datasets did not confirm that the neutral text lowers delegation (share of runs without a completed sub-call 0.825 against 0.8375 for B1′; p = 1.0; [results/ps.md](results/ps.md)). Delegation is sensitive to prompt text, but the direction of the change was not stable across texts and datasets. No claim is made that added text lowers delegation.
 - **Room left.** Making every non-delegating run delegate, at the best seed's quality, adds about 4.0 points. Gold sub-call replies add 12.5 fully correct points. Runs that read at least 90% of the context scored 5.5 points lower within the same tasks.
 
 ### Reliability notes

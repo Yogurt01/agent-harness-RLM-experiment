@@ -1,4 +1,4 @@
-% Abstract: docs/paper-outline.md, Section 3; MI result and the exploratory frame added 2026-12-31.
+% Abstract: docs/paper-outline.md, Section 3; MI result and the exploratory frame added 2026-12-31; PS result (results/ps.md) added 2026-12-31.
 \begin{abstract}
 Recursive Language Models (RLMs) let a root model inspect a long context in a REPL and pass slices to sub-calls.
 This paper asks why a small root, Qwen3-4B-Instruct, does not split work well in a general RLM harness, and whether general harness changes help at a matched compute budget.
@@ -10,8 +10,11 @@ Three registered general interventions, a coverage gate, structured sub-call rep
 A paper-style prompt scored 14.97 points below the library prompt, and a registered re-run confirmed this.
 % results/why-stop.md, Sections 1--3 (exploratory, post hoc)
 Exploratory analysis, done after the results were known, finds the observed effects far below the designs' sensitivity.
-Any change of prompt text, including a neutral one, flipped delegation in 73 to 83 of 160 paired runs, against 0 of 160 under the same prompt.
-A registered test of this on new data is running: \pspending.
+On S1, any added prompt text, including a neutral one, flipped delegation in 73 to 83 of 160 paired runs, mostly away from delegation, against 0 of 160 under the same prompt.
+% results/ps.md, "Primary test": NEU-A 0.825, B1' 0.8375, -0.0125, p 1.0, 7 / 8 / 25 tasks; NOT CONFIRMED
+A registered test on 40 new tasks of three other OOLONG datasets did not confirm that the neutral text lowers delegation (runs without a completed sub-call: 0.825 against 0.8375; $p = 1.0$).
+% results/ps.md, "Reading" (descriptive: direction differed by text and dataset)
+Delegation is sensitive to prompt text, but the direction of the change was not stable across texts and datasets.
 % docs/experiment-matrix.md; results/planner-harness-executor.md; results/def-labels-k131.md
 The large gains in this project came only from task-specific designs in which the harness does the decisive step.
 \end{abstract}

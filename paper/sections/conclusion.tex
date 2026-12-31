@@ -1,12 +1,14 @@
 \section{Conclusion}\label{sec:conclusion}
 % Sources: results/coverage-gate.md, results/structured-output.md, results/mi.md (STOP labels);
 % results/b1r-rerun.md (-14.97, CONFIRMED); results/why-stop.md (exploratory, Sections 1--4);
-% docs/experiment-matrix.md (HA, DEF). PS (docs/ps.md) is running: no result is anticipated.
+% docs/experiment-matrix.md (HA, DEF); results/ps.md (PS, NOT CONFIRMED).
 This paper asked why a small root, Qwen3-4B-Instruct, does not split work well in a general RLM harness, and whether general harness changes help at a matched compute budget.
 Three registered general changes, a coverage gate, structured sub-call replies and a missing-information plan, all ended with STOP.
 Their observed effects were within $\pm$3.9 points, far below the designs' minimum detectable effects, and two of them were negative.
 A prompt replacement, in contrast, lowered the score by 14.97 points, and a registered re-run confirmed it.
-Exploratory analysis, written after these results were known, suggests why: any change of prompt text acts on the root like a new draw of the run and mostly moves it away from delegation, and the room left lies more in sub-call label accuracy than in delegation or reading.
-Whether the first part holds on new data is the subject of a registered test: \pspending.
+Exploratory analysis, written after these results were known, suggests why: on S1, any change of prompt text acted on the root like a new draw of the run, and the room left lies more in sub-call label accuracy than in delegation or reading.
+% results/ps.md ("Primary test": -0.0125, p 1.0, NOT CONFIRMED; "Descriptive": NEU-B 0.7, 7 / 18 pairs)
+On S1 most of these flips went away from delegation, but a registered test on 40 new tasks of three other OOLONG datasets did not confirm that a neutral text lowers delegation ($p = 1.0$), and a second neutral text moved delegation the other way (descriptive).
+The root's delegation is sensitive to prompt text, but the direction of the change was not stable across texts and datasets.
 The large gains of the project came only from task-specific designs in which the harness, not the root, does the decisive step.
 All results come from one model and small task sets, so effects below the designs' minimum detectable effects (6.3 to 18.8 points) are not excluded.

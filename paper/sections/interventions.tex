@@ -1,11 +1,12 @@
 \section{Interventions}\label{sec:interventions}
-% Registered tests: results/coverage-gate.md, results/b1r-rerun.md, results/structured-output.md, results/mi.md.
+% Registered tests: results/coverage-gate.md, results/b1r-rerun.md, results/structured-output.md, results/mi.md, results/ps.md.
 % Exploratory: results/so-delegation.md. Measure validation: results/coverage-v2.md.
 
 \begin{table*}[t]
 \centering\footnotesize\setlength{\tabcolsep}{3pt}
-\caption{Registered tests of general harness changes (Qwen3-4B, depth~1). Differences in points; exact two-sided paired sign-flip test, task as the unit; Holm-adjusted $p$ of T1 equals its raw $p$. Up / down / tied counts tasks. S1 rows use the official score with partial credit, except MI's, which uses the registered ceiling score (a run above $b^{*} = 74{,}216$ tokens scores 0). CI: 95\% paired task bootstrap, descriptive.}
+\caption{Registered tests (Qwen3-4B, depth~1). Differences in points, except PS$^{\dagger}$; exact two-sided paired sign-flip test, task as the unit; Holm-adjusted $p$ of T1 equals its raw $p$. Up / down / tied counts tasks. S1 rows use the official score with partial credit, except MI's, which uses the registered ceiling score (a run above $b^{*} = 74{,}216$ tokens scores 0). CI: 95\% paired task bootstrap, descriptive. $^{\dagger}$PS: share of runs without a completed sub-call on 40 new 16K tasks of imdb, metaphors and multinli; CONFIRMED needs $p < 0.05$ and a positive difference.}
 \label{tab:registered}
+\resizebox{\textwidth}{!}{%
 \begin{tabular}{llrrlll}
 \toprule
 Experiment & Contrast (benchmark) & Scores & Difference & Up / down / tied & $p$ & Decision \\
@@ -28,8 +29,10 @@ MI (Sec.~\ref{sec:mi}) & MI $-$ B1$'$ (S1, ceiling) & 34.572 / 36.579 & $-$2.007
  & MI $-$ B1R (CodeQA) & 32.895 / 35.526 & $-$2.632 & 3 / 6 / 10 & CI $-$13.16 to +7.89 & \\
 % results/mi.md, "Secondary conditions", c4 (no CI registered)
  & MI $-$ B1R (S-NIAH) & 34.0 / 36.0 & $-$2.0 & 9 / 10 / 31 & -- & \\
+% results/ps.md, "Primary test" (0.825 / 0.8375; -0.0125; 7 / 8 / 25; p 1.0; NOT CONFIRMED)
+PS (Sec.~\ref{sec:ps}) & NEU-A $-$ B1$'$ (new data$^{\dagger}$) & 0.825 / 0.8375 & $-$0.0125 & 7 / 8 / 25 & 1.0 & NOT CONFIRMED \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \end{table*}
 
 \subsection{Coverage gate (CF)}\label{sec:cf}
@@ -157,7 +160,9 @@ Table~\ref{tab:mi-desc} sets MI and NEU beside B1$'$ on S1.
 MI roots delegated least: 122 of 160 runs completed no sub-call, against 73 for B1$'$.
 In 63 pairs only B1$'$ delegated, and in 14 only MI did.
 % results/mi.md, "NEU on S1" (NEU - B1' ceiling -6.513; 9 / 24 / 7)
-NEU also lowered delegation (89 of 160 runs without a completed sub-call), and its ceiling score was 6.513 points below B1$'$ (9 / 24 / 7 tasks). NEU is descriptive in the registration, so this difference decides nothing.
+On S1, NEU also lowered delegation (89 of 160 runs without a completed sub-call), and its ceiling score was 6.513 points below B1$'$ (9 / 24 / 7 tasks). NEU is descriptive in the registration, so this difference decides nothing.
+% results/ps.md (NOT CONFIRMED)
+On new data, the registered PS test did not confirm the lower delegation (Section~\ref{sec:ps}).
 
 \begin{table}[t]
 \centering\small
@@ -190,6 +195,27 @@ The S-NIAH no-harm result therefore measures the inserted text with the plan ste
 The rule is not specific to MI. Applied to B1$'$ as an unregistered descriptive count (\texttt{tools/mi\_desc\_supp.py}), it flags 33 of 160 runs; the registered tool flags 71 of 160 NEU runs.
 
 \figplaceholder{MI, NEU and B1$'$ ceiling score against the token cap (p50, p75, p90, max, none).}{results/mi.md, ``Ceiling-score curve on S1''}
+
+\subsection{Prompt sensitivity on new data (PS)}\label{sec:ps}
+% docs/ps.md (registered 4f37252, approved cc5d4e4); results/ps.md (tools/ps_analysis.py, run once)
+PS tests the exploratory S1 observation that NEU's neutral text lowered delegation (Section~\ref{sec:mi}).
+% docs/ps.md, "Data" and "Runs": 40 tasks (imdb 14, metaphors 13, multinli 13), seeds 1--2, 240 runs + 4 determinism re-runs
+It uses 40 new 16K tasks of three other OOLONG-synth datasets (imdb, metaphors and multinli), two seeds and three arms: B1$'$, B1$'$ with NEU's text (NEU-A), and B1$'$ with a second neutral text of about the same length (NEU-B, descriptive).
+The single test is NEU-A $-$ B1$'$ on the per-task share of runs without a completed sub-call; CONFIRMED requires $p < 0.05$ and a positive difference.
+% results/ps.md, "Validity" (244 / 244 rows; determinism 4 / 4; status ok 240 / 240)
+The run was complete and VALID, and 4 of 4 determinism re-runs reproduced their originals.
+% results/ps.md, "Primary test"
+The result is NOT CONFIRMED: 0.825 for NEU-A against 0.8375 for B1$'$, a difference of $-$0.0125 ($p = 1.0$; 7 / 8 / 25 tasks).
+
+% results/ps.md, "Descriptive" (NEU-B 0.7; flips NEU-A 8 / 9, NEU-B 7 / 18 of 80 pairs)
+Descriptively, NEU-B's share was 0.7. NEU-A flipped delegation in 17 of 80 task--seed pairs (8 lost it, 9 gained it), NEU-B in 25 (7 lost, 18 gained).
+% results/ps.md, "Per arm" (ceiling 33.769 / 27.882 / 36.599)
+Against B1$'$, the ceiling score at $b^{*}$ was $-$5.887 points for NEU-A and +2.830 for NEU-B.
+% results/ps.md, "By dataset" (tools/ps_desc_supp.py, unregistered descriptive): NEU-A - B1' +0.071 / 0.000 / -0.115
+An unregistered descriptive split by dataset gives NEU-A $-$ B1$'$ of +0.071 (imdb), 0.000 (metaphors) and $-$0.115 (multinli).
+% results/ps.md, "Reading" (B1' 67 of 80 runs without a completed sub-call; S1 73 of 160)
+The baseline delegated less than on S1 (67 of 80 runs without a completed sub-call, against 73 of 160), which leaves less room for a rise [Hyp].
+None of these descriptive differences decides anything.
 
 \subsection{All interventions by benchmark}\label{sec:matrix}
 % docs/experiment-matrix.md, "Compact table"; tables/matrix.tex names the source of every cell

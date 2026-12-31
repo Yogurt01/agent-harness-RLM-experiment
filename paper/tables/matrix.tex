@@ -3,41 +3,46 @@
 % Aggregates only. Input in sections/interventions.tex, Section "All interventions by benchmark" (2026-12-31).
 % Sources: B2 results/b1r-rerun.md (#61), results/coverage-gate.md (#56, CodeQA section);
 %   CF results/coverage-gate.md; ME results/map-extract-pilot.md (#57), results/map-extract-pilot-v2.md (#59);
-%   SO results/structured-output.md (#63); MI and NEU results/mi.md (#66);
+%   SO results/structured-output.md (#63); MI and NEU results/mi.md (#66); PS results/ps.md (NOT CONFIRMED);
 %   HA results/planner-harness-executor.md (#43), results/planner-harness-executor-131k.md (#44),
 %   results/generalization-16k.md (#51); DEF results/def-labels-k131.md (#52).
 \begin{table*}[t]
 \centering
 \footnotesize
 \setlength{\tabcolsep}{2pt}
-\begin{tabular}{@{}lllllllll@{}}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llllllllll@{}}
 \toprule
-Benchmark & B2 prompt & CF & ME & SO & MI & NEUTRAL & HA & DEF \\
+Benchmark & B2 prompt & CF & ME & SO & MI & NEUTRAL & HA & DEF & PS \\
 \midrule
 OOLONG 16K
-  & CONF.\ $-14.97$ & STOP $+3.08$ & STOP $+2.91^{a}$ & STOP $-0.16$ & STOP $-2.01^{b}$ & desc.\ $-6.51^{b}$ & GO $+26.04^{c}$ & -- \\
+  & CONF.\ $-14.97$ & STOP $+3.08$ & STOP $+2.91^{a}$ & STOP $-0.16$ & STOP $-2.01^{b}$ & desc.\ $-6.51^{b}$ & GO $+26.04^{c}$ & -- & -- \\
+% results/ps.md, "Primary test" (-0.0125, NOT CONFIRMED) and "Per arm" (NEU-A ceiling -5.887, descriptive)
+OOLONG 16K new$^{e}$
+  & -- & -- & -- & -- & -- & desc.\ $-5.89^{b}$ & -- & -- & NOT CONF.\ $-0.0125^{e}$ \\
 OOLONG 128K
-  & -- & -- & -- & -- & -- & -- & STOP $+12.80^{c}$ & GO $+18.2^{c}$ \\
+  & -- & -- & -- & -- & -- & -- & STOP $+12.80^{c}$ & GO $+18.2^{c}$ & -- \\
 OOLONG-Pairs
-  & -- & -- & -- & -- & -- & -- & -- & -- \\
+  & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
 CodeQA
-  & guard $-13.16$ & guard $+1.32$ & guard $+5.26^{a}$ & guard $-5.263$ & guard $-2.632$ & -- & -- & -- \\
+  & guard $-13.16$ & guard $+1.32$ & guard $+5.26^{a}$ & guard $-5.263$ & guard $-2.632$ & -- & -- & -- & -- \\
 S-NIAH
-  & -- & -- & -- & guard $-6.0$ & guard $-2.0$ & -- & -- & -- \\
+  & -- & -- & -- & guard $-6.0$ & guard $-2.0$ & -- & -- & -- & -- \\
 OOLONG-synth$^{d}$
-  & -- & -- & -- & -- & -- & -- & GO $+45.36^{c}$ & -- \\
+  & -- & -- & -- & -- & -- & -- & GO $+45.36^{c}$ & -- & -- \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \caption{Interventions by benchmark (Qwen3-4B-Instruct-2507 root and sub-model). Each cell gives the registered
 label and the difference in points against the arm's comparator: B2 against B1$'$ on S1 and B1 on CodeQA; CF against
-B2; map-extract against B1; SO, MI and NEUTRAL against B1$'$ (B1R on CodeQA and S-NIAH); HA against depth~1;
+B2; map-extract against B1; SO, MI, NEUTRAL and PS against B1$'$ (B1R on CodeQA and S-NIAH); HA against depth~1;
 DEF against HA; ME = map-extract. ``guard'': a no-harm condition with a point estimate and no test; the experiment's label is the one
-in its S1 row. ``--'': not run. CONF.\ = CONFIRMED; desc.\ = descriptive. S1 cells use the official score with
+in its S1 row. ``--'': not run. CONF.\ = CONFIRMED; NOT CONF.\ = NOT CONFIRMED; desc.\ = descriptive. S1 cells use the official score with
 partial credit; CodeQA and S-NIAH cells use accuracy. The measures differ across cells, so the cells are not
 comparable across columns.
 $^{a}$~Pilot, one seed; the second map-extract pilot was INVALID.
 $^{b}$~Ceiling score at $b^{*} = 74{,}216$ tokens.
 $^{c}$~Fully correct on the comparison tasks.
-$^{d}$~16K windows of agnews, yahoo and spam.}
+$^{d}$~16K windows of agnews, yahoo and spam.
+$^{e}$~PS: 40 new 16K tasks of imdb, metaphors and multinli; the PS cell is NEU-A $-$ B1$'$ on the share of runs without a completed sub-call, not points; the NEUTRAL cell is NEU-A's ceiling score, descriptive.}
 \label{tab:matrix}
 \end{table*}

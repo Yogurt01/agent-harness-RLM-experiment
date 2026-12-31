@@ -3902,3 +3902,6 @@ Entries above this section are kept verbatim; their paths refer to the old layou
 - **Results:** `results/ps.md`; ledger row PS updated; decision-log row 2026-12-31. `paper/` is not changed.
 - **GPU-h [obs]:** 5.52 h of kernel time (estimate point 8.25, high 16.49). `kaggle quota` (read-only, 14:17 +07): 10.49 of 30 GPU-h used, 19.51 h left; refresh 2027-01-02.
 - **Deviations:** none in the run or the analysis. The three amendments to `tools/ps_prepare.py` before the draw (2026-12-30 entry) are listed in `results/ps.md`.
+
+## 2026-12-31 — Paper and documents updated for the PS result (offline)
+- `paper/`: the 5 `[PS RESULT PENDING]` places replaced and the claim that added prompt text lowers delegation limited to S1 (exploratory), with the registered PS result (NOT CONFIRMED) in the Abstract, Introduction (iii), Interventions (new subsection PS, Table 1 row, matrix column), Discussion (b) and (d), Threats and Conclusion; `README.md`, `results/README.md`, `docs/experiment-ledger.md` (PS = #67) and `docs/decision-log.md` (correction row on the Kaggle guide) updated; no Kaggle call.
